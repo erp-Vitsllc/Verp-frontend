@@ -11,6 +11,7 @@ import PageSizeSelect from '@/app/inventory/PageSizeSelect';
 import { pageLimit, pageSizeParam, pageWindow } from '@/app/inventory/listPageSize';
 import AddCustomerModal from './AddCustomerModal';
 import PurchaseApprovalBell from '@/app/inventory/PurchaseApprovalBell';
+import { heldPartyRecord, listPurchaseApprovals } from '@/app/inventory/purchaseApprovalApi';
 import { useCrmAccess } from './crmAccess';
 import { customerApiMessage, deleteCustomer, isSavedCustomer, listCustomers } from './customerApi';
 
@@ -245,6 +246,7 @@ export default function CustomerManagementList() {
     const access = useCrmAccess();
     const columnSort = useColumnSort();
     const [editor, setEditor] = useState(null);
+    const openedHeld = useRef('');
     const [reloadKey, setReloadKey] = useState(0);
     const [query, setQuery] = useState(() => textParam(searchParams, 'search'));
     const [debouncedQuery, setDebouncedQuery] = useState(() => textParam(searchParams, 'search').trim());
@@ -262,6 +264,32 @@ export default function CustomerManagementList() {
     const [openCells, setOpenCells] = useState(() => new Set());
     const showActions = access.canEdit || access.canDelete;
     const columnCount = showActions ? 9 : 8;
+
+    useEffect(() => {
+        const id = searchParams.get('approvalId') || '';
+        if (!id || openedHeld.current === id) return undefined;
+        let cancelled = false;
+        listPurchaseApprovals(['customer', 'customerContact'], { scope: 'crm' })
+            .then((result) => {
+                if (cancelled) return;
+                const row = (result?.approvals || []).find((item) => item.id === id);
+                if (!row) return;
+                openedHeld.current = id;
+                if (row.kind === 'customerContact' && row.parentId) {
+                    router.push(`/CRM/Customer/${row.parentId}?approvalId=${encodeURIComponent(id)}`);
+                    return;
+                }
+                if (row.kind !== 'customer') return;
+                setEditor({
+                    customer: heldPartyRecord(row.payload),
+                    approval: { id: row.id, canDecide: Boolean(result?.viewerCanDecide), scope: 'crm' },
+                });
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [router, searchParams]);
 
     const listHref = useMemo(() => customerListHref({
         search: query.trim(),
@@ -589,9 +617,10 @@ export default function CustomerManagementList() {
             {editor ? (
                 <AddCustomerModal
                     customer={editor.customer}
+                    approval={editor.approval || null}
                     onClose={() => setEditor(null)}
                     onSaved={() => {
-                        const created = !editor.customer;
+                        const created = !editor.customer?.id && !editor.approval;
                         setEditor(null);
                         if (created) setPage(1);
                         setReloadKey((value) => value + 1);

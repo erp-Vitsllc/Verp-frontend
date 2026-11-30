@@ -7,6 +7,14 @@ import ItemMasterShell from '../ItemMasterShell';
 import ItemForm from '../ItemForm';
 import { useInventoryAccess } from '../itemMasterAccess';
 import { apiMessage, createItem, decideBoqNewItem, listBoqNewItems } from '../itemMasterApi';
+import {
+    approvePurchaseApproval,
+    listPurchaseApprovals,
+    purchaseApprovalMessage,
+    rejectPurchaseApproval,
+    sameActor,
+    updatePurchaseApproval,
+} from '../../purchaseApprovalApi';
 import { useToast } from '@/hooks/use-toast';
 
 function BoqItemReview({ workOrderId, itemKey }) {
@@ -113,6 +121,119 @@ function BoqItemReview({ workOrderId, itemKey }) {
     );
 }
 
+function heldItemInitial(payload = {}) {
+    const unit = payload.unitOfMeasure;
+    return {
+        categoryId: payload.categoryId || '',
+        categoryName: payload.categoryName || '',
+        subcategoryId: payload.subcategoryId || '',
+        subcategoryName: payload.subcategoryName || '',
+        itemOptionId: payload.itemOptionId || '',
+        itemName: payload.itemName || payload.description || '',
+        brandId: payload.brandId || '',
+        brandName: payload.brandName || '',
+        modelNumber: payload.modelNumber || '',
+        unitOfMeasure: unit === 'Box' || unit === 'Metre' || unit === 'Quantity' ? unit : 'None',
+        manufacturerPartNumber: payload.manufacturerPartNumber || '',
+        reservationQuantity: Number(payload.reservationQuantity) || 0,
+        hsCode: payload.hsCode || '',
+        countryOfOrigin: payload.countryOfOrigin || '',
+        status: payload.status || 'Active',
+    };
+}
+
+function HeldPurchaseItem({ approvalId }) {
+    const router = useRouter();
+    const { toast } = useToast();
+    const [approval, setApproval] = useState(null);
+    const [canDecide, setCanDecide] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [missing, setMissing] = useState(false);
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+        listPurchaseApprovals(['item'])
+            .then((result) => {
+                if (cancelled) return;
+                const found = (Array.isArray(result?.approvals) ? result.approvals : []).find((row) => row.id === approvalId);
+                setApproval(found || null);
+                setCanDecide(Boolean(result?.viewerCanDecide));
+                setMissing(!found);
+            })
+            .catch(() => {
+                if (!cancelled) setMissing(true);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [approvalId]);
+
+    const run = async (decision, reason) => {
+        if (saving) return;
+        setSaving(true);
+        try {
+            if (decision === 'approve') await approvePurchaseApproval(approvalId);
+            else await rejectPurchaseApproval(approvalId, reason);
+            toast({
+                title: decision === 'approve' ? 'Item approved' : 'Item rejected',
+                description: decision === 'approve' ? 'The item is stored on Item Master.' : 'The request was rejected.',
+            });
+            router.push('/inventory/item-master');
+        } catch (err) {
+            toast({
+                title: decision === 'approve' ? 'Could not approve' : 'Could not reject',
+                description: purchaseApprovalMessage(err, 'Try again.'),
+                variant: 'destructive',
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (loading) return <p className="text-sm text-slate-500">Loading item…</p>;
+    if (missing || !approval) {
+        return <p className="rounded-2xl border border-[#E6EDF5] bg-white p-5 text-sm text-slate-500">This item is no longer waiting for approval.</p>;
+    }
+
+    const note = `Pending for approval${approval.requestedByName ? ` · ${approval.requestedByName}` : ''}.`;
+    const owner = !canDecide && sameActor(approval.requestedByUserId);
+    const saveHeld = async (payload) => {
+        setSaving(true);
+        try {
+            await updatePurchaseApproval(approvalId, payload);
+            toast({
+                title: 'Saved',
+                description: 'It is still pending for approval.',
+            });
+            router.push('/inventory/item-master?approval=pending');
+        } catch (err) {
+            toast({
+                title: 'Could not save',
+                description: purchaseApprovalMessage(err, 'Try again.'),
+                variant: 'destructive',
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <ItemForm
+            initial={heldItemInitial(approval.payload)}
+            saving={saving}
+            reviewOnly={!owner}
+            pendingNote={note}
+            onSubmit={owner ? saveHeld : undefined}
+            onApprove={canDecide ? () => run('approve') : undefined}
+            onReject={canDecide ? (reason) => run('reject', reason) : undefined}
+        />
+    );
+}
+
 function AddInventoryItemForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -122,18 +243,19 @@ function AddInventoryItemForm() {
     const access = useInventoryAccess();
     const workOrderId = searchParams.get('boqWorkOrder') || '';
     const itemKey = searchParams.get('boqItem') || '';
+    const approvalId = searchParams.get('approvalId') || '';
 
     const save = async (payload) => {
         setSaving(true);
         setError('');
         try {
             const saved = await createItem(payload);
-            if (saved?.pendingApproval && !saved?._id) {
+            if (saved?.approvalStatus === 'pending' || (saved?.pendingApproval && !saved?._id)) {
                 toast({
                     title: 'Sent for approval',
-                    description: 'The purchase officer has to approve this before it is saved.',
+                    description: 'It stays pending until the purchase officer approves it. You can still edit or delete it.',
                 });
-                if (!tryNavigateListReturn(router)) router.push('/inventory/item-master');
+                router.push('/inventory/item-master?approval=pending');
                 return;
             }
             toast({ title: 'Item saved' });
@@ -148,6 +270,7 @@ function AddInventoryItemForm() {
     };
 
     if (workOrderId && itemKey) return <BoqItemReview workOrderId={workOrderId} itemKey={itemKey} />;
+    if (approvalId) return <HeldPurchaseItem approvalId={approvalId} />;
 
     return (
         <>

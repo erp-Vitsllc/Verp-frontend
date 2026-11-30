@@ -216,6 +216,7 @@ export default function ItemForm({
     pendingNote = '',
     onApprove,
     onReject,
+    reviewOnly = false,
 }) {
     const router = useRouter();
     const [form, setForm] = useState(() => ({ ...emptyForm, ...(initial || {}) }));
@@ -263,7 +264,15 @@ export default function ItemForm({
     useEffect(() => {
         let cancelled = false;
         if (!localStorage.getItem('token')) return undefined;
-        Promise.all([listCategories(), listSubcategories(), listBrands(), listItemOptions()])
+        const categoryInclude = initial?.categoryId ? { include: initial.categoryId } : undefined;
+        const subcategoryInclude = initial?.subcategoryId ? { include: initial.subcategoryId } : undefined;
+        const brandInclude = initial?.brandId ? { include: initial.brandId } : undefined;
+        Promise.all([
+            listCategories(categoryInclude),
+            listSubcategories(subcategoryInclude),
+            listBrands(brandInclude),
+            listItemOptions(),
+        ])
             .then(([categoryRows, subcategoryRows, brandRows, optionRows]) => {
                 if (cancelled) return;
                 setCategories(asRows(categoryRows));
@@ -277,7 +286,7 @@ export default function ItemForm({
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [initial?.categoryId, initial?.subcategoryId, initial?.brandId]);
 
     const categoryOptions = useMemo(
         () => categories.map((row) => ({ value: String(row._id), label: row.name || 'Category', searchText: row.name || '' })),
@@ -504,6 +513,7 @@ export default function ItemForm({
             return;
         }
         setError('');
+        if (!onSubmit) return;
         onSubmit(result.payload);
     };
 
@@ -548,9 +558,11 @@ export default function ItemForm({
                     <button type="button" onClick={leave} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-slate-700">
                         Back
                     </button>
-                    <button type="submit" disabled={saving || unchanged} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
-                        {saving ? 'Saving...' : 'Save'}
-                    </button>
+                    {reviewOnly || onApprove ? null : (
+                        <button type="submit" disabled={saving || unchanged} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                            {saving ? 'Saving...' : 'Save'}
+                        </button>
+                    )}
                     {onApprove ? (
                         <button type="button" onClick={approve} disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
                             Approve
@@ -589,6 +601,7 @@ export default function ItemForm({
             <p className="mb-4 border-b border-blue-600 pb-2 text-sm font-semibold text-blue-700">1. General Information</p>
             {error ? <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
 
+            <fieldset disabled={reviewOnly} className="min-w-0 border-0 p-0 disabled:opacity-100">
             <div className="grid grid-cols-1 items-start gap-x-8 gap-y-4 md:grid-cols-2">
                 <div className="flex flex-col gap-4">
                     <NameSuggest
@@ -673,6 +686,7 @@ export default function ItemForm({
                     </Field>
                 </div>
             </div>
+            </fieldset>
         </form>
     );
 }

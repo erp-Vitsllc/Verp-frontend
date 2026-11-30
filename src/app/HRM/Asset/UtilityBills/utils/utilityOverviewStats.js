@@ -4,10 +4,9 @@ import { getMonthlyRentalAmount, isEntryActive, normalizePaymentDay, entryRequir
 import {
     billDisplayStatus,
     entryAvailableFromMonth,
-    isUnpaidUtilityBill,
     normalizeBillMonthKey,
     openUtilityBillMonthKey,
-    utilityBillIsPaidOrPrepaid,
+    utilityBillIsInZoho,
     utilityCalendarMonthKey,
     shiftUtilityMonthKey,
 } from './utilityBillStats';
@@ -265,28 +264,32 @@ export function buildPaidBillRows({ bills = [], refDate = new Date() } = {}) {
         .sort(sortOverviewBillRows);
 }
 
+function entryRecordIds(entry) {
+    return [entry?.id, entry?._id].map((value) => String(value || '').trim()).filter(Boolean);
+}
+
 /**
- * Header pending rows are real bills that still need payment.
- * A month is left out when the number was not created yet, the month is Not Updated
- * (no bill), or the bill is already paid or prepaid.
- * The number is included only when its create month is that month or earlier.
+ * Header rows are bills that were updated for that number and month and are not uploaded.
+ * Not updated months are left out. Vendor payment does not put a bill here.
+ * A number is included only when it was created in that month or earlier.
  */
-export function buildUnpaidBillRows({ bills = [], entries = [], refDate = new Date() } = {}) {
+export function buildNotUploadedBillRows({ bills = [], entries = [], refDate = new Date() } = {}) {
     const endYm = openUtilityBillMonthKey(refDate);
     const entriesById = new Map();
     for (const entry of Array.isArray(entries) ? entries : []) {
-        const id = String(entry?.id || entry?._id || '').trim();
-        if (id) entriesById.set(id, entry);
+        for (const id of entryRecordIds(entry)) entriesById.set(id, entry);
     }
 
     const rows = [];
     for (const bill of Array.isArray(bills) ? bills : []) {
-        if (!isUnpaidUtilityBill(bill) || utilityBillIsPaidOrPrepaid(bill)) continue;
+        if (String(bill?.status || '').trim() === 'Rejected') continue;
+        if (utilityBillIsInZoho(bill)) continue;
         const ym = normalizeBillMonthKey(bill?.billMonth);
         if (!ym || !endYm || ym > endYm) continue;
         const entryId = String(bill?.entryId || bill?.entry?._id || bill?.entry || '').trim();
         const entry = entriesById.get(entryId) || null;
         if (entry) {
+            if (!isEntryActive(entry) || !entryRequiresMonthlyBill(entry)) continue;
             const created = entryAvailableFromMonth(entry);
             if (created && created > ym) continue;
         }
@@ -404,16 +407,16 @@ function sumOverviewRows(rows = []) {
 
 /**
  * Pending bills split into:
- * - current: last closed bill month (opens on the 1st of this calendar month)
- * - previous: earlier months that have a real unpaid bill
- * Not Updated, not-yet-created, and prepaid months are omitted.
+ * - current: the open bill month, when that bill was updated and not uploaded
+ * - previous: earlier months with a bill that was updated and not uploaded
+ * Not updated months and vendor payment status are left out.
  */
 export function buildPendingBillOverview({ bills = [], entries = [], refDate = new Date() } = {}) {
-    const unpaid = buildUnpaidBillRows({ bills, entries, refDate });
+    const pendingRows = buildNotUploadedBillRows({ bills, entries, refDate });
     const currentYm = openUtilityBillMonthKey(refDate);
     const currentLabel = monthLabelFromYm(currentYm);
 
-    const withPeriod = unpaid
+    const withPeriod = pendingRows
         .filter((row) => {
             const ym = String(row.billMonth || '');
             return ym && ym <= currentYm;

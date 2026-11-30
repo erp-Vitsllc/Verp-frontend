@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Building2, Pencil, Plus, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
 import PurchaseApprovalBell from '@/app/inventory/PurchaseApprovalBell';
+import { heldContactRecord, listPurchaseApprovals } from '@/app/inventory/purchaseApprovalApi';
 import { tryNavigateListReturn } from '@/utils/listReturnNavigation';
 import AddCustomerContactModal from './AddCustomerContactModal';
 import { CustomerDeliveries, CustomerInvoices, CustomerProjects } from './CustomerRecords';
@@ -83,11 +84,34 @@ function customerWithPrimary(current, contact) {
 
 export default function CustomerDetail({ customer, onReload }) {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const access = useCrmAccess();
     const [tab, setTab] = useState('Contacts');
     const [syncing, setSyncing] = useState(false);
     const [syncError, setSyncError] = useState('');
     const [contactModal, setContactModal] = useState(null);
+    const openedHeld = useRef('');
+    const approvalQuery = searchParams.get('approvalId') || '';
+    useEffect(() => {
+        if (!approvalQuery || !customer?.id || openedHeld.current === approvalQuery) return undefined;
+        let cancelled = false;
+        listPurchaseApprovals(['customerContact'], { scope: 'crm', parentId: customer.id })
+            .then((result) => {
+                if (cancelled) return;
+                const row = (result?.approvals || []).find((item) => item.id === approvalQuery);
+                if (!row) return;
+                openedHeld.current = approvalQuery;
+                setTab('Contacts');
+                setContactModal({
+                    contact: heldContactRecord(row.payload),
+                    approval: { id: row.id, canDecide: Boolean(result?.viewerCanDecide) },
+                });
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [approvalQuery, customer?.id]);
     const [busyId, setBusyId] = useState('');
     const [actionError, setActionError] = useState('');
     const contacts = Array.isArray(customer.contacts) ? customer.contacts : [];
@@ -364,6 +388,7 @@ export default function CustomerDetail({ customer, onReload }) {
                 <AddCustomerContactModal
                     customerId={customer.id}
                     contact={contactModal.contact}
+                    approval={contactModal.approval || null}
                     onClose={() => setContactModal(null)}
                     onSaved={() => {
                         setContactModal(null);

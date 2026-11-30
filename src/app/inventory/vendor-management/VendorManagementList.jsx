@@ -13,6 +13,7 @@ import { pageLimit, pageSizeParam, pageWindow } from '../listPageSize';
 import { useInventoryAccess } from '../item-master/itemMasterAccess';
 import AddVendorModal from './AddVendorModal';
 import PurchaseApprovalBell from '../PurchaseApprovalBell';
+import { heldPartyRecord, listPurchaseApprovals } from '../purchaseApprovalApi';
 import { deleteVendor, listVendors, vendorApiMessage } from './vendorManagementApi';
 
 const EMPTY_FILTERS = { products: [], brands: [], paymentTerms: [] };
@@ -368,6 +369,7 @@ export default function VendorManagementList() {
     const access = useInventoryAccess();
     const columnSort = useColumnSort();
     const [editor, setEditor] = useState(null);
+    const openedHeld = useRef('');
     const [reloadKey, setReloadKey] = useState(0);
     const [query, setQuery] = useState(() => textParam(searchParams, 'search'));
     const [debouncedQuery, setDebouncedQuery] = useState(() => textParam(searchParams, 'search').trim());
@@ -384,6 +386,32 @@ export default function VendorManagementList() {
     const [deletingId, setDeletingId] = useState('');
     const showActions = access.canEditVendor || access.canDeleteVendor;
     const columnCount = showActions ? 11 : 10;
+
+    useEffect(() => {
+        const id = searchParams.get('approvalId') || '';
+        if (!id || openedHeld.current === id) return undefined;
+        let cancelled = false;
+        listPurchaseApprovals(['vendor', 'vendorContact'])
+            .then((result) => {
+                if (cancelled) return;
+                const row = (result?.approvals || []).find((item) => item.id === id);
+                if (!row) return;
+                openedHeld.current = id;
+                if (row.kind === 'vendorContact' && row.parentId) {
+                    router.push(`/inventory/vendor-management/${row.parentId}?approvalId=${encodeURIComponent(id)}`);
+                    return;
+                }
+                if (row.kind !== 'vendor') return;
+                setEditor({
+                    vendor: heldPartyRecord(row.payload),
+                    approval: { id: row.id, canDecide: Boolean(result?.viewerCanDecide) },
+                });
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [router, searchParams]);
 
     const listHref = useMemo(() => vendorListHref({
         search: query.trim(),
@@ -712,9 +740,10 @@ export default function VendorManagementList() {
             {editor ? (
                 <AddVendorModal
                     vendor={editor.vendor}
+                    approval={editor.approval || null}
                     onClose={() => setEditor(null)}
                     onSaved={() => {
-                        const created = !editor.vendor;
+                        const created = !editor.vendor?.id && !editor.approval;
                         setEditor(null);
                         if (created) setPage(1);
                         setReloadKey((value) => value + 1);

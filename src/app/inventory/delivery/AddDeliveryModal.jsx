@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { announcePurchaseApprovalsChanged } from '../purchaseApprovalApi';
+import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
 import { createPortal } from 'react-dom';
 import {
     Boxes,
@@ -517,7 +518,7 @@ function DateField({ value, onChange }) {
 }
 
 
-export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer = false, delivery = null, readOnly = false }) {
+export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer = false, delivery = null, readOnly = false, approval = null, onDecide = null }) {
     const { toast } = useToast();
     const [form, setForm] = useState(() => formFromDelivery(delivery));
     const [draft, setDraft] = useState(emptyDraft);
@@ -1258,7 +1259,7 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
                             <Boxes className="h-5 w-5" />
                         </span>
                         <div className="min-w-0">
-                            <h2 id="add-delivery-title" className="truncate text-xl font-bold text-slate-900">{readOnly ? 'Delivery' : delivery?.id ? 'Edit Delivery' : 'Add Delivery'}</h2>
+                            <h2 id="add-delivery-title" className="truncate text-xl font-bold text-slate-900">{approval?.id ? 'Add Delivery' : (readOnly ? 'Delivery' : (delivery?.id ? 'Edit Delivery' : 'Add Delivery'))}</h2>
                             {readOnly && (delivery?.stockApplied || delivery?.status === 'Confirmed') ? (
                                 <p className="text-xs font-medium text-slate-500">Delivered. Editing is locked for everyone.</p>
                             ) : null}
@@ -1658,9 +1659,37 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
                             onClick={onClose}
                             className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                         >
-                            {readOnly ? 'Close' : 'Cancel'}
+                            {readOnly || approval?.id ? 'Close' : 'Cancel'}
                         </button>
-                        {readOnly ? null : (
+                        {approval?.id && approval.canDecide ? (
+                            <PurchaseApprovalReview
+                                id={approval.id}
+                                onDone={() => {
+                                    onSaved?.({ decided: true });
+                                    onClose?.();
+                                }}
+                            />
+                        ) : null}
+                        {onDecide ? (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => onDecide('reject')}
+                                    className="inline-flex h-10 items-center rounded-xl border border-red-200 bg-white px-4 text-sm font-semibold text-red-600 hover:bg-red-50"
+                                >
+                                    Reject
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onDecide('approve')}
+                                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9]"
+                                >
+                                    <Check className="h-4 w-4" />
+                                    Approve
+                                </button>
+                            </>
+                        ) : null}
+                        {readOnly || approval?.id ? null : (
                         <button
                             type="button"
                             disabled={Boolean(saving)}

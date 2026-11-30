@@ -14,30 +14,36 @@ const listImages = (path) => (ids) => axiosInstance
     .get(`${base}/${path}/images`, { params: { ids: ids.join(',') } })
     .then(dataOf);
 
-export const listCategories = () => axiosInstance.get(`${base}/categories`).then(dataOf);
+export const listCategories = (params) => axiosInstance.get(`${base}/categories`, { params: params || undefined }).then(dataOf);
 export const listCategoryImages = listImages('categories');
 export const createCategory = (payload) => axiosInstance.post(`${base}/categories`, payload).then(dataOf);
 export const updateCategory = (id, payload) => axiosInstance.put(`${base}/categories/${id}`, payload).then(dataOf);
 export const deleteCategory = (id) => axiosInstance.delete(`${base}/categories/${id}`).then(dataOf);
+export const decideCategory = (id, body) => axiosInstance.post(`${base}/categories/${id}/decision`, body).then(dataOf);
 
 export const listSubcategoryImages = listImages('subcategories');
-export const listSubcategories = (categoryId) => axiosInstance
-    .get(`${base}/subcategories`, { params: categoryId ? { categoryId } : {} })
-    .then(dataOf);
+export const listSubcategories = (categoryId) => {
+    const params = categoryId && typeof categoryId === 'object'
+        ? categoryId
+        : (categoryId ? { categoryId } : {});
+    return axiosInstance.get(`${base}/subcategories`, { params }).then(dataOf);
+};
 export const createSubcategory = (payload) => axiosInstance.post(`${base}/subcategories`, payload).then(dataOf);
 export const updateSubcategory = (id, payload) => axiosInstance.put(`${base}/subcategories/${id}`, payload).then(dataOf);
 export const deleteSubcategory = (id) => axiosInstance.delete(`${base}/subcategories/${id}`).then(dataOf);
+export const decideSubcategory = (id, body) => axiosInstance.post(`${base}/subcategories/${id}/decision`, body).then(dataOf);
 
 export const listItemOptions = (subcategoryId) => axiosInstance
     .get(`${base}/item-options`, { params: subcategoryId ? { subcategoryId } : {} })
     .then(dataOf);
 export const createItemOption = (payload) => axiosInstance.post(`${base}/item-options`, payload).then(dataOf);
 
-export const listBrands = () => axiosInstance.get(`${base}/brands`).then(dataOf);
+export const listBrands = (params) => axiosInstance.get(`${base}/brands`, { params: params || undefined }).then(dataOf);
 export const listBrandImages = listImages('brands');
 export const createBrand = (payload) => axiosInstance.post(`${base}/brands`, payload).then(dataOf);
 export const updateBrand = (id, payload) => axiosInstance.put(`${base}/brands/${id}`, payload).then(dataOf);
 export const deleteBrand = (id) => axiosInstance.delete(`${base}/brands/${id}`).then(dataOf);
+export const decideBrand = (id, body) => axiosInstance.post(`${base}/brands/${id}/decision`, body).then(dataOf);
 
 export const listItems = (params) => axiosInstance.get(`${base}/items`, { params }).then(dataOf);
 export const getInventoryDashboard = (params) => axiosInstance.get(`${base}/dashboard`, { params, skipToast: true }).then(dataOf);
@@ -48,6 +54,7 @@ export const listItemDocuments = (id) => axiosInstance.get(`${base}/items/${id}/
 export const createItem = (payload) => axiosInstance.post(`${base}/items`, payload).then(dataOf);
 export const updateItem = (id, payload) => axiosInstance.put(`${base}/items/${id}`, payload).then(dataOf);
 export const deleteItem = (id) => axiosInstance.delete(`${base}/items/${id}`).then(dataOf);
+export const decideItem = (id, body) => axiosInstance.post(`${base}/items/${id}/decision`, body).then(dataOf);
 export const listStockOptions = () => axiosInstance.get(`${base}/items/stock-options`).then(dataOf);
 export const createPendingItem = (payload) => axiosInstance.post(`${base}/items/pending`, payload).then(dataOf);
 export const addItemStock = (id, payload) => axiosInstance.post(`${base}/items/${id}/stock`, payload).then(dataOf);

@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CatalogModal, { fieldClass, labelClass } from './CatalogModal';
-import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval } from '../purchaseApprovalApi';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval, updatePurchaseApproval } from '../purchaseApprovalApi';
+import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
 import {
     apiMessage,
     createBrand,
     createCategory,
     createSubcategory,
+    decideBrand,
+    decideCategory,
+    decideSubcategory,
     readImageFile,
     updateBrand,
     updateCategory,
@@ -23,17 +27,88 @@ function FormError({ message }) {
     return <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{message}</p>;
 }
 
-function ModalForm({ onSubmit, onClose, saving, disabled, submitLabel = 'Create', children }) {
+function reviewOf(record, onSaved) {
+    if (!record?.approvalId || !record?.canDecide) return null;
+    return {
+        id: record.approvalId,
+        canDecide: true,
+        onDone: () => onSaved?.({ decided: true }),
+    };
+}
+
+function realRecordId(record) {
+    const id = String(record?._id || '');
+    return id && !id.startsWith('hold:') ? id : '';
+}
+
+function CatalogReject({ onReject }) {
+    const [open, setOpen] = useState(false);
+    const [reason, setReason] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState('');
+
+    const send = async () => {
+        const trimmed = reason.trim();
+        if (!trimmed) {
+            setMessage('A reject reason is required.');
+            return;
+        }
+        setBusy(true);
+        setMessage('');
+        try {
+            await onReject(trimmed);
+        } catch (err) {
+            setMessage(apiMessage(err, 'Could not reject this.'));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (!open) {
+        return (
+            <button type="button" onClick={() => setOpen(true)} className="h-9 rounded-lg border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700">
+                Reject
+            </button>
+        );
+    }
     return (
-        <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-            <div className="max-h-[min(32rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">{children}</div>
-            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
+        <>
+            <input
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="Reason"
+                className="h-9 min-w-[10rem] flex-1 rounded-lg border border-[#E2E8F0] px-3 text-sm"
+            />
+            <button type="button" onClick={send} disabled={busy} className="h-9 rounded-lg border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 disabled:opacity-60">
+                {busy ? 'Rejecting...' : 'Reject'}
+            </button>
+            {message ? <p className="w-full text-right text-xs text-red-600">{message}</p> : null}
+        </>
+    );
+}
+
+function ModalForm({ onSubmit, onClose, saving, disabled, submitLabel = 'Create', review = null, onReject = null, children }) {
+    return (
+        <form onSubmit={review ? (event) => event.preventDefault() : onSubmit} className="flex min-h-0 flex-col">
+            <div className="max-h-[min(32rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
+                <fieldset disabled={Boolean(review)} className="min-w-0 border-0 p-0 disabled:opacity-100">
+                    {children}
+                </fieldset>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
                 <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                    Cancel
+                    {review ? 'Close' : 'Cancel'}
                 </button>
-                <button type="submit" disabled={saving || disabled} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
-                    {saving ? 'Saving...' : submitLabel}
-                </button>
+                {review?.id && review.canDecide ? (
+                    <PurchaseApprovalReview id={review.id} onDone={review.onDone} />
+                ) : review ? null : (
+                    <>
+                        {onReject ? <CatalogReject onReject={onReject} /> : null}
+                        <button type="submit" disabled={saving || disabled} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                            {saving ? 'Saving...' : submitLabel}
+                        </button>
+                    </>
+                )}
             </div>
         </form>
     );
@@ -142,16 +217,32 @@ function PhotoUpload({ id, file, onFile, note = '', currentName = '' }) {
 }
 
 function finishCatalogCreate(saved, onSaved, toast) {
-    if (isHeldApproval(saved)) {
+    if (saved?.approvalStatus === 'pending' || saved?.kind) {
+        toast({
+            title: 'Sent for approval',
+            description: 'It stays pending until the purchase officer approves it. You can still edit or delete it.',
+        });
+        announcePurchaseApprovalsChanged();
+    } else if (isHeldApproval(saved)) {
         toast(PENDING_APPROVAL_TOAST);
         announcePurchaseApprovalsChanged();
     }
     onSaved(saved);
 }
 
+function catalogTitle(record, editing, addLabel, editLabel) {
+    if (record?.approvalId) return record.canDecide ? addLabel : editLabel;
+    return editing ? editLabel : addLabel;
+}
+
+function catalogSubmitLabel(record, editing) {
+    if (record?.canDecide && record?.approvalStatus === 'pending' && realRecordId(record)) return 'Approve';
+    return editing ? 'Save' : 'Create';
+}
+
 export function AddCategoryModal({ onClose, onSaved, record = null }) {
     const { toast } = useToast();
-    const editing = Boolean(record?._id);
+    const editing = Boolean(realRecordId(record));
     const [name, setName] = useState(record?.name || '');
     const [file, setFile] = useState(null);
     const [error, setError] = useState('');
@@ -169,7 +260,11 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
         try {
             const image = await readImageFile(file, { required: false });
             const payload = image ? { name: trimmed, image } : { name: trimmed };
-            const saved = editing ? await updateCategory(record._id, payload) : await createCategory(payload);
+            const saved = record?.approvalId && !record?.canDecide
+                ? await updatePurchaseApproval(record.approvalId, payload)
+                : editing
+                    ? await updateCategory(record._id, payload)
+                    : await createCategory(payload);
             finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the category.'));
@@ -178,9 +273,21 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
         }
     };
 
+    const reject = async (reason) => {
+        await decideCategory(record._id, { decision: 'reject', reason });
+        onSaved?.({ decided: true });
+    };
+
     return (
-        <CatalogModal title={editing ? 'Edit Category' : 'Add Category'} onClose={onClose}>
-            <ModalForm onSubmit={submit} onClose={onClose} saving={saving} submitLabel={editing ? 'Save' : 'Create'}>
+        <CatalogModal title={catalogTitle(record, editing, 'Add Category', 'Edit Category')} onClose={onClose}>
+            <ModalForm
+                onSubmit={submit}
+                onClose={onClose}
+                saving={saving}
+                submitLabel={catalogSubmitLabel(record, editing)}
+                review={reviewOf(record, onSaved)}
+                onReject={record?.canDecide && record?.approvalStatus === 'pending' && editing ? reject : null}
+            >
                 <FormError message={error} />
                 <label className={labelClass} htmlFor="category-name">
                     Category name <span className="text-red-500">*</span>
@@ -208,7 +315,7 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
 
 export function AddSubcategoryModal({ categories = [], loadError = '', canCreateCategory = false, onClose, onSaved, onCreateCategory, record = null }) {
     const { toast } = useToast();
-    const editing = Boolean(record?._id);
+    const editing = Boolean(realRecordId(record));
     const [categoryId, setCategoryId] = useState(record?.categoryId || '');
     const [name, setName] = useState(record?.name || '');
     const [reservationMode, setReservationMode] = useState(record?.reservationQuantity == null ? 'not_applicable' : 'count');
@@ -248,7 +355,11 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
             const image = await readImageFile(file, { required: false });
             const payload = { name: trimmed, categoryId, reservationQuantity };
             if (image) payload.image = image;
-            const saved = editing ? await updateSubcategory(record._id, payload) : await createSubcategory(payload);
+            const saved = record?.approvalId && !record?.canDecide
+                ? await updatePurchaseApproval(record.approvalId, payload)
+                : editing
+                    ? await updateSubcategory(record._id, payload)
+                    : await createSubcategory(payload);
             finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the subcategory.'));
@@ -257,9 +368,22 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
         }
     };
 
+    const reject = async (reason) => {
+        await decideSubcategory(record._id, { decision: 'reject', reason });
+        onSaved?.({ decided: true });
+    };
+
     return (
-        <CatalogModal title={editing ? 'Edit Sub Category' : 'Add Sub Category'} onClose={onClose}>
-            <ModalForm onSubmit={submit} onClose={onClose} saving={saving} disabled={!hasCategories} submitLabel={editing ? 'Save' : 'Create'}>
+        <CatalogModal title={catalogTitle(record, editing, 'Add Sub Category', 'Edit Sub Category')} onClose={onClose}>
+            <ModalForm
+                onSubmit={submit}
+                onClose={onClose}
+                saving={saving}
+                disabled={!hasCategories}
+                submitLabel={catalogSubmitLabel(record, editing)}
+                review={reviewOf(record, onSaved)}
+                onReject={record?.canDecide && record?.approvalStatus === 'pending' && editing ? reject : null}
+            >
                 <FormError message={error} />
                 <span className={labelClass}>
                     Category <span className="text-red-500">*</span>
@@ -357,7 +481,7 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
 
 export function AddBrandModal({ onClose, onSaved, record = null }) {
     const { toast } = useToast();
-    const editing = Boolean(record?._id);
+    const editing = Boolean(realRecordId(record));
     const [name, setName] = useState(record?.name || '');
     const [file, setFile] = useState(null);
     const [error, setError] = useState('');
@@ -375,7 +499,11 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
         try {
             const image = await readImageFile(file, { required: false });
             const payload = image ? { name: trimmed, image } : { name: trimmed };
-            const saved = editing ? await updateBrand(record._id, payload) : await createBrand(payload);
+            const saved = record?.approvalId && !record?.canDecide
+                ? await updatePurchaseApproval(record.approvalId, payload)
+                : editing
+                    ? await updateBrand(record._id, payload)
+                    : await createBrand(payload);
             finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the brand.'));
@@ -384,9 +512,21 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
         }
     };
 
+    const reject = async (reason) => {
+        await decideBrand(record._id, { decision: 'reject', reason });
+        onSaved?.({ decided: true });
+    };
+
     return (
-        <CatalogModal title={editing ? 'Edit Brand' : 'Add Brand'} onClose={onClose}>
-            <ModalForm onSubmit={submit} onClose={onClose} saving={saving} submitLabel={editing ? 'Save' : 'Create'}>
+        <CatalogModal title={catalogTitle(record, editing, 'Add Brand', 'Edit Brand')} onClose={onClose}>
+            <ModalForm
+                onSubmit={submit}
+                onClose={onClose}
+                saving={saving}
+                submitLabel={catalogSubmitLabel(record, editing)}
+                review={reviewOf(record, onSaved)}
+                onReject={record?.canDecide && record?.approvalStatus === 'pending' && editing ? reject : null}
+            >
                 <FormError message={error} />
                 <label className={labelClass} htmlFor="brand-name">
                     Brand name <span className="text-red-500">*</span>

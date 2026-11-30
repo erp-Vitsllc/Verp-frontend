@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
 import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresentation';
@@ -37,6 +38,97 @@ export function mapPurchaseRows(rows) {
         row.kind = 'purchase';
         return row;
     });
+}
+
+export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
+    const [rejecting, setRejecting] = useState(false);
+    const [reason, setReason] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+
+    async function approve() {
+        setBusy(true);
+        setError('');
+        try {
+            await approvePurchaseApproval(id, scope);
+            onDone?.();
+        } catch (actionError) {
+            setError(purchaseApprovalMessage(actionError, 'Could not approve this.'));
+            setBusy(false);
+        }
+    }
+
+    async function reject() {
+        const text = reason.trim();
+        if (!text) {
+            setError('A reject reason is required.');
+            return;
+        }
+        setBusy(true);
+        setError('');
+        try {
+            await rejectPurchaseApproval(id, text, scope);
+            onDone?.();
+        } catch (actionError) {
+            setError(purchaseApprovalMessage(actionError, 'Could not reject this.'));
+            setBusy(false);
+        }
+    }
+
+    if (rejecting) {
+        return (
+            <>
+                {error ? <p className="mr-auto text-xs text-red-600">{error}</p> : null}
+                <input
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                    placeholder="Reject reason"
+                    className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-2 text-sm text-slate-700"
+                />
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={reject}
+                    className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                    Reject
+                </button>
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                        setRejecting(false);
+                        setError('');
+                    }}
+                    className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600"
+                >
+                    Cancel
+                </button>
+            </>
+        );
+    }
+
+    return (
+        <>
+            {error ? <p className="mr-auto text-xs text-red-600">{error}</p> : null}
+            <button
+                type="button"
+                disabled={busy}
+                onClick={approve}
+                className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
+            >
+                Approve
+            </button>
+            <button
+                type="button"
+                disabled={busy}
+                onClick={() => setRejecting(true)}
+                className="inline-flex h-9 items-center rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-600 disabled:opacity-50"
+            >
+                Reject
+            </button>
+        </>
+    );
 }
 
 export function PurchaseApprovalActions({ id, scope = 'inventory', onDone }) {
@@ -136,6 +228,7 @@ export default function PurchaseApprovalBell({
     parentId = '',
     buttonClassName = 'relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50',
 }) {
+    const router = useRouter();
     const [open, setOpen] = useState(false);
     const [rows, setRows] = useState([]);
     const [canDecide, setCanDecide] = useState(false);
@@ -193,20 +286,11 @@ export default function PurchaseApprovalBell({
                 items={items}
                 emptyMessage="No approvals."
                 getItemHref={(item) => item?.raw?.path || item?.path || ''}
-                renderRowActions={(raw) => (
-                    raw?.kind === 'purchase' && raw.canDecide
-                        ? (
-                            <PurchaseApprovalActions
-                                id={raw.id}
-                                scope={scope}
-                                onDone={() => {
-                                    setOpen(false);
-                                    load();
-                                }}
-                            />
-                        )
-                        : null
-                )}
+                onItemClick={(raw) => {
+                    setOpen(false);
+                    const path = raw?.path || '';
+                    if (path) router.push(path);
+                }}
             />
         </>
     );

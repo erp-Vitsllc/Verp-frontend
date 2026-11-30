@@ -1,17 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/utils/axios';
 import WorkOrderQuotationModal from './WorkOrderQuotationModal';
 import { formatAed, formatWorkOrderDate, nextWorkOrderNo } from './workOrderNumber';
 import { workOrderDetailsHref, workOrderHrefFromLegacy } from './workOrderPaths';
+import { viewerKeysFromStorage, workOrderPendingNotices } from './workOrderPendingCount';
 import { handleNavigateFromListClick, replaceRouteWithoutStackPush } from '@/utils/listReturnNavigation';
 import {
     CheckCircle2,
     ChevronRight,
     ClipboardList,
+    Bell,
     FileText,
     Gavel,
     Receipt,
@@ -248,12 +250,16 @@ export default function WorkOrderDashboard() {
     const [orders, setOrders] = useState([]);
     const [pulseTable, setPulseTable] = useState(false);
     const [quotePreview, setQuotePreview] = useState(null);
+    const [bellOpen, setBellOpen] = useState(false);
+    const bellRef = useRef(null);
 
     const loadOrders = useCallback(async () => {
         try {
             const response = await axiosInstance.get('/WorkOrder');
             const rows = Array.isArray(response.data?.workOrders) ? response.data.workOrders.map(mapOrder) : [];
             setOrders(rows);
+            const count = workOrderPendingNotices(rows, viewerKeysFromStorage()).count;
+            window.dispatchEvent(new CustomEvent('work-order-pending-count', { detail: { count } }));
         } catch {
             setOrders([]);
         }
@@ -262,6 +268,15 @@ export default function WorkOrderDashboard() {
     useEffect(() => {
         loadOrders();
     }, [loadOrders]);
+
+    useEffect(() => {
+        if (!bellOpen) return undefined;
+        const close = (event) => {
+            if (!bellRef.current?.contains(event.target)) setBellOpen(false);
+        };
+        window.addEventListener('mousedown', close);
+        return () => window.removeEventListener('mousedown', close);
+    }, [bellOpen]);
 
     useEffect(() => {
         if (!linkedId) return;
@@ -285,18 +300,7 @@ export default function WorkOrderDashboard() {
     }, []);
 
     const summary = useMemo(() => summarize(orders), [orders]);
-    const seesOrder = (ids) => ids.filter(Boolean).some((id) => viewerKeys.includes(String(id)));
-    const draftNotices = orders.filter((order) => (
-        order.status === 'Draft' && seesOrder([
-            order.salespersonId,
-            order.salespersonEmployeeId,
-            order.createdBy,
-            ...order.draftForEmployeeIds,
-        ])
-    ));
-    const lpoNotices = orders.filter((order) => (
-        order.lpoAlert?.active && seesOrder(order.lpoAlert.forEmployeeIds || [])
-    ));
+    const { drafts: draftNotices, lpos: lpoNotices, count: bellCount } = workOrderPendingNotices(orders, viewerKeys);
     const recentOrders = orders.slice(0, 4);
     const nextNo = nextWorkOrderNo(orders.map((order) => order.no));
     const invoiceMatch = summary.orderValue > 0 ? (summary.invoiced / summary.orderValue) * 100 : 0;
@@ -328,44 +332,10 @@ export default function WorkOrderDashboard() {
 
     return (
         <div className="relative text-slate-800">
-            {draftNotices.length > 0 ? (
-                <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    <p className="font-semibold">Draft pending</p>
-                    <ul className="mt-1 space-y-1">
-                        {draftNotices.map((order) => (
-                            <li key={order.id}>
-                                <Link href={workOrderDetailsHref(order.id)} onClick={(event) => openOrder(event, order.id)} className={`font-semibold text-amber-950 hover:underline ${FOCUS}`}>
-                                    {order.no}
-                                </Link>
-                                {' '}for {order.customer}
-                                {order.salespersonName ? ` is pending with ${order.salespersonName}` : ''}
-                            </li>
-                        ))}
-                    </ul>
+            <header className="relative mb-3 min-h-[92px]">
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                    <Skyline />
                 </div>
-            ) : null}
-            {lpoNotices.length > 0 ? (
-                <div className="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-950">
-                    <p className="font-semibold">
-                        {lpoNotices.every((order) => order.lpoAlert.kind === 'attachment') ? 'Attachment needed' : 'LPO not filled'}
-                    </p>
-                    <ul className="mt-1 space-y-2">
-                        {lpoNotices.map((order) => (
-                            <li key={order.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <Link href={workOrderDetailsHref(order.id)} onClick={(event) => openOrder(event, order.id)} className={`font-semibold hover:underline ${FOCUS}`}>
-                                    {order.no}
-                                </Link>
-                                <span>{order.lpoAlert.message}</span>
-                                <button type="button" onClick={() => dismissLpoNotice(order.id)} className={`text-[12px] font-semibold text-orange-800 hover:underline ${FOCUS}`}>
-                                    Dismiss
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : null}
-            <header className="relative mb-3 min-h-[92px] overflow-hidden">
-                <Skyline />
                 <div className="relative">
                     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[#3b82f6]">
                         <Home size={14} aria-hidden="true" />
@@ -386,6 +356,73 @@ export default function WorkOrderDashboard() {
                             </h1>
                             <p className="text-[13px] text-slate-500">Project & Work Order Management</p>
                         </div>
+                    </div>
+                    <div ref={bellRef} className="absolute right-0 top-0 z-20">
+                        <button
+                            type="button"
+                            aria-label="Work order pendings"
+                            aria-expanded={bellOpen}
+                            onClick={() => setBellOpen((open) => !open)}
+                            className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-gray-800/20 bg-white text-slate-700 shadow-sm hover:bg-gray-100"
+                        >
+                            <Bell size={18} />
+                            {bellCount > 0 ? (
+                                <span className="absolute -right-2 -top-2 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                    {bellCount > 99 ? '99+' : bellCount}
+                                </span>
+                            ) : null}
+                        </button>
+                        {bellOpen ? (
+                            <div className="absolute right-0 mt-2 w-96 overflow-hidden rounded-xl border border-[#E6EDF5] bg-white shadow-xl">
+                                <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Pendings</p>
+                                <div className="max-h-80 overflow-y-auto">
+                                    {draftNotices.map((order) => (
+                                        <Link
+                                            key={order.id}
+                                            href={workOrderDetailsHref(order.id)}
+                                            onClick={(event) => {
+                                                setBellOpen(false);
+                                                openOrder(event, order.id);
+                                            }}
+                                            className={`block border-b border-slate-100 px-4 py-3 hover:bg-slate-50 ${FOCUS}`}
+                                        >
+                                            <p className="text-sm font-semibold text-slate-800">Draft pending · {order.no}</p>
+                                            <p className="mt-1 text-[13px] text-slate-600">
+                                                {order.customer}
+                                                {order.salespersonName ? ` is pending with ${order.salespersonName}` : ''}
+                                            </p>
+                                        </Link>
+                                    ))}
+                                    {lpoNotices.map((order) => (
+                                        <div key={order.id} className="border-b border-slate-100 px-4 py-3 last:border-b-0">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <Link
+                                                    href={workOrderDetailsHref(order.id)}
+                                                    onClick={(event) => {
+                                                        setBellOpen(false);
+                                                        openOrder(event, order.id);
+                                                    }}
+                                                    className={`text-sm font-semibold text-slate-800 hover:underline ${FOCUS}`}
+                                                >
+                                                    {order.lpoAlert.kind === 'attachment' ? 'Attachment needed' : 'LPO not filled'} · {order.no}
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => dismissLpoNotice(order.id)}
+                                                    className={`shrink-0 text-[12px] font-semibold text-orange-800 hover:underline ${FOCUS}`}
+                                                >
+                                                    Dismiss
+                                                </button>
+                                            </div>
+                                            <p className="mt-1 text-[13px] text-slate-600">{order.lpoAlert.message}</p>
+                                        </div>
+                                    ))}
+                                    {bellCount === 0 ? (
+                                        <p className="px-4 py-6 text-sm text-slate-500">No pendings.</p>
+                                    ) : null}
+                                </div>
+                            </div>
+                        ) : null}
                     </div>
                 </div>
             </header>

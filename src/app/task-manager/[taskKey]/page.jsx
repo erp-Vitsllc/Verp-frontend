@@ -1114,8 +1114,10 @@ function TaskDetailsPage() {
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex flex-wrap items-center gap-2">
                                                             <p className="text-sm font-semibold text-slate-800">{item.authorName}</p>
-                                                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{item.kind || 'Work Update'}</span>
-                                                            {item.badge && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">{item.badge}</span>}
+                                                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.kind === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>{item.kind || 'Work Update'}</span>
+                                                            {item.badge && item.badge !== item.kind ? (
+                                                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.badge === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700'}`}>{item.badge}</span>
+                                                            ) : null}
                                                         </div>
                                                         <p className="text-xs text-slate-500">{item.authorRole || '—'}</p>
                                                         <LinkedText text={item.text} className="mt-1 whitespace-pre-wrap text-sm text-slate-700" />

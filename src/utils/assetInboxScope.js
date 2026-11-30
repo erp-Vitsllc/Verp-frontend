@@ -146,7 +146,8 @@ function billReminderGroupKey(row = {}) {
     const utilityType = String(meta.utilityType || '').trim().toLowerCase();
     const month = String(meta.billMonth || meta.yearMonth || '').trim();
     if (!utilityType || !month) return '';
-    return `${utilityType}|${month}`;
+    const kind = String(meta.noticeKind || '').trim();
+    return `${utilityType}|${month}|${kind}`;
 }
 
 function monthLabelFromKey(yearMonth) {

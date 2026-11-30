@@ -1,11 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { isSystemSuperUser } from '@/utils/permissions';
 import AddDeliveryModal, { formatDoDate } from './AddDeliveryModal';
-import { PurchaseApprovalActions } from '../PurchaseApprovalBell';
 import { PURCHASE_APPROVALS_CHANGED, listPurchaseApprovals } from '../purchaseApprovalApi';
 import { approveDelivery, deleteDelivery, deliveryApiMessage, listDeliveries, rejectDelivery } from './deliveryApi';
 
@@ -76,6 +75,7 @@ export default function DeliveryBoard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [readOnly, setReadOnly] = useState(false);
@@ -91,6 +91,10 @@ export default function DeliveryBoard() {
     const [savedNote, setSavedNote] = useState('');
     const [heldApprovals, setHeldApprovals] = useState([]);
     const [canDecideHeld, setCanDecideHeld] = useState(false);
+    const [heldReview, setHeldReview] = useState(null);
+    const [decideRow, setDecideRow] = useState(null);
+    const openedHeld = useRef('');
+    const openedDelivery = useRef('');
     const bellRef = useRef(null);
     const [sortKey, setSortKey] = useState('');
     const [sortDir, setSortDir] = useState('asc');
@@ -154,6 +158,24 @@ export default function DeliveryBoard() {
         return () => document.removeEventListener('mousedown', close);
     }, [menuId, bellOpen]);
 
+    function openHeld(row) {
+        setDecideRow(null);
+        setHeldReview({ id: row.id, canDecide: canDecideHeld });
+        setEditing(row.payload && typeof row.payload === 'object' ? row.payload : { customerName: row.title || '' });
+        setReadOnly(true);
+        setOpen(true);
+        setBellOpen(false);
+    }
+
+    function openNotice(row) {
+        setHeldReview(null);
+        setDecideRow(row.notice === 'approval' ? row : null);
+        setEditing(row.notice === 'draft' ? row : deliveryForEdit(row));
+        setReadOnly(row.notice !== 'draft');
+        setOpen(true);
+        setBellOpen(false);
+    }
+
     function deliveryForEdit(row) {
         if (!row?.pendingEdit) return row;
         return {
@@ -166,6 +188,28 @@ export default function DeliveryBoard() {
             stockLines: row.lines,
         };
     }
+
+    useEffect(() => {
+        const id = searchParams.get('approvalId') || '';
+        if (!id || openedHeld.current === id) return;
+        const row = heldApprovals.find((item) => item.id === id);
+        if (!row) return;
+        openedHeld.current = id;
+        openHeld(row);
+    }, [heldApprovals, searchParams]);
+
+    useEffect(() => {
+        const id = searchParams.get('delivery') || '';
+        if (!id || openedDelivery.current === id) return;
+        const row = rows.find((item) => String(item.id) === id);
+        if (!row) return;
+        openedDelivery.current = id;
+        setHeldReview(null);
+        setDecideRow(purchasingOfficer && (row.status === 'Submitted' || row.editPending) ? { ...row, notice: 'approval' } : null);
+        setEditing(deliveryForEdit(row));
+        setReadOnly(true);
+        setOpen(true);
+    }, [purchasingOfficer, rows, searchParams]);
 
     async function removeDelivery(row) {
         if (!canDelete) return;
@@ -197,6 +241,9 @@ export default function DeliveryBoard() {
         try {
             if (action === 'approve') await approveDelivery(row.id);
             else await rejectDelivery(row.id);
+            setOpen(false);
+            setEditing(null);
+            setDecideRow(null);
             await load();
         } catch (decideError) {
             setError(deliveryApiMessage(decideError, action === 'approve' ? 'Could not approve this delivery.' : 'Could not reject this delivery.'));
@@ -280,12 +327,7 @@ export default function DeliveryBoard() {
                                             <li key={`${row.notice}-${row.id}`} className="border-b border-slate-100 px-4 py-3 last:border-b-0">
                                                 <button
                                                     type="button"
-                                                    onClick={() => {
-                                                        setEditing(row.notice === 'draft' ? row : deliveryForEdit(row));
-                                                        setReadOnly(row.notice !== 'draft');
-                                                        setOpen(true);
-                                                        setBellOpen(false);
-                                                    }}
+                                                    onClick={() => openNotice(row)}
                                                     className="block w-full text-left"
                                                 >
                                                     <p className="text-sm font-semibold text-slate-800">{row.deliveryNo}</p>
@@ -297,48 +339,20 @@ export default function DeliveryBoard() {
                                                                 : `${row.customerName || 'A customer'} delivery is waiting.`}
                                                     </p>
                                                 </button>
-                                                {row.notice === 'approval' ? (
-                                                <div className="mt-2 flex gap-2">
-                                                    <button
-                                                        type="button"
-                                                        disabled={decidingId === row.id}
-                                                        onClick={() => decide(row, 'approve')}
-                                                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#7C3AED] px-2.5 text-xs font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-40"
-                                                    >
-                                                        <Check className="h-3.5 w-3.5" />
-                                                        Approve
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        disabled={decidingId === row.id}
-                                                        onClick={() => decide(row, 'reject')}
-                                                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40"
-                                                    >
-                                                        <X className="h-3.5 w-3.5" />
-                                                        Reject
-                                                    </button>
-                                                </div>
-                                                ) : null}
                                             </li>
                                         ))}
                                         {heldApprovals.map((row) => (
                                             <li key={row.id} className="border-b border-slate-100 last:border-b-0">
-                                                <div className="px-4 py-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openHeld(row)}
+                                                    className="block w-full px-4 py-3 text-left"
+                                                >
                                                     <p className="text-sm font-semibold text-slate-800">{row.title || 'Delivery'}</p>
                                                     <p className="mt-0.5 text-sm text-slate-600">
                                                         {[row.detail, row.requestedByName].filter(Boolean).join(' · ') || 'Waiting for the purchase officer.'}
                                                     </p>
-                                                </div>
-                                                {canDecideHeld ? (
-                                                    <PurchaseApprovalActions
-                                                        id={row.id}
-                                                        onDone={() => {
-                                                            setBellOpen(false);
-                                                            load();
-                                                            loadHeld();
-                                                        }}
-                                                    />
-                                                ) : null}
+                                                </button>
                                             </li>
                                         ))}
                                     </ul>
@@ -388,7 +402,9 @@ export default function DeliveryBoard() {
                             <tr
                                 key={row.id}
                                 onClick={() => {
-                                    setEditing(row);
+                                    setHeldReview(null);
+                                    setDecideRow(purchasingOfficer && !deliveryIsDelivered(row) && (row.status === 'Submitted' || row.editPending) ? row : null);
+                                    setEditing(row.editPending ? deliveryForEdit(row) : row);
                                     setReadOnly(true);
                                     setOpen(true);
                                 }}
@@ -524,13 +540,17 @@ export default function DeliveryBoard() {
 
             {open ? (
                 <AddDeliveryModal
-                    key={`${editing?.id || 'new-delivery'}-${readOnly ? 'view' : 'edit'}`}
+                    key={`${heldReview?.id || editing?.id || 'new-delivery'}-${readOnly ? 'view' : 'edit'}`}
                     delivery={editing}
                     readOnly={readOnly}
                     purchasingOfficer={purchasingOfficer}
+                    approval={heldReview}
+                    onDecide={decideRow ? (action) => decide(decideRow, action) : null}
                     onClose={() => {
                         setOpen(false);
                         setEditing(null);
+                        setHeldReview(null);
+                        setDecideRow(null);
                     }}
                     onSaved={(result) => {
                         setOpen(false);

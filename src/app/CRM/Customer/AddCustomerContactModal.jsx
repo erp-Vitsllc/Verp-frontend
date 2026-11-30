@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged } from '@/app/inventory/purchaseApprovalApi';
+import { PurchaseApprovalReview } from '@/app/inventory/PurchaseApprovalBell';
 import dynamic from 'next/dynamic';
 import CatalogModal, { fieldClass, labelClass } from '../../inventory/item-master/CatalogModal';
 import { emailProblem, normalizePhone, phoneProblem } from '../../inventory/vendor-management/vendorFieldValidation';
@@ -10,7 +11,7 @@ import { createCustomerContact, customerApiMessage, updateCustomerContact } from
 
 const PhoneInputField = dynamic(() => import('@/components/ui/phone-input'), { ssr: false });
 
-export default function AddCustomerContactModal({ customerId, contact, onClose, onSaved, stacked = false }) {
+export default function AddCustomerContactModal({ customerId, contact, onClose, onSaved, stacked = false, approval = null }) {
     const { toast } = useToast();
     const [name, setName] = useState(contact?.name || '');
     const [designation, setDesignation] = useState(contact?.designation || '');
@@ -28,6 +29,7 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
 
     async function onSubmit(event) {
         event.preventDefault();
+        if (approval?.id) return;
         const missingEmail = !email.trim() ? 'Email is required.' : emailProblem(email);
         const missingPhone = !phone.trim() ? 'Phone number is required.' : phoneProblem(phone);
         if (!name.trim() || missingEmail || missingPhone) {
@@ -58,9 +60,9 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
     }
 
     return (
-        <CatalogModal title={contact ? 'Edit Contact' : 'Add Contact'} onClose={onClose} wide stacked={stacked}>
+        <CatalogModal title={(approval?.id || !contact?.id) ? 'Add Contact' : 'Edit Contact'} onClose={onClose} wide stacked={stacked}>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <div className="max-h-[min(40rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
+                <fieldset disabled={Boolean(approval?.id)} className="max-h-[min(40rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block">
@@ -103,14 +105,18 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
                             </div>
                         </div>
                     </div>
-                </div>
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
+                </fieldset>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
                     <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                        Cancel
+                        {approval?.id ? 'Close' : 'Cancel'}
                     </button>
+                    {approval?.id && approval.canDecide ? (
+                        <PurchaseApprovalReview id={approval.id} scope="crm" onDone={() => onSaved?.()} />
+                    ) : approval?.id ? null : (
                     <button type="submit" disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
                         {saving ? 'Saving...' : 'OK'}
                     </button>
+                    )}
                 </div>
             </form>
         </CatalogModal>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval } from '@/app/inventory/purchaseApprovalApi';
+import { PurchaseApprovalReview } from '@/app/inventory/PurchaseApprovalBell';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Search } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '@/app/inventory/item-master/CatalogModal';
@@ -153,9 +154,10 @@ function TextField({ label, value, onChange, type = 'text' }) {
     );
 }
 
-export default function AddCustomerModal({ onClose, onSaved, customer = null, stacked = false }) {
+export default function AddCustomerModal({ onClose, onSaved, customer = null, stacked = false, approval = null }) {
     const { toast } = useToast();
-    const editing = isSavedCustomer(customer);
+    const reviewing = Boolean(approval?.id);
+    const editing = isSavedCustomer(customer) && !reviewing;
     const savedZohoId = String(customer?.zohoContactId || '');
     const [options, setOptions] = useState([]);
     const [linkedIds, setLinkedIds] = useState([]);
@@ -199,7 +201,7 @@ export default function AddCustomerModal({ onClose, onSaved, customer = null, st
     }, [editing]);
 
     useEffect(() => {
-        if (!zohoContactId || (editing && zohoContactId === savedZohoId)) {
+        if (reviewing || !zohoContactId || (editing && zohoContactId === savedZohoId)) {
             setLoadingPreview(false);
             return undefined;
         }
@@ -258,6 +260,7 @@ export default function AddCustomerModal({ onClose, onSaved, customer = null, st
 
     async function onSubmit(event) {
         event.preventDefault();
+        if (reviewing) return;
         if (!zohoContactId) {
             setError('Select a customer.');
             return;
@@ -306,7 +309,7 @@ export default function AddCustomerModal({ onClose, onSaved, customer = null, st
     return (
         <CatalogModal title={customer?.id ? 'Edit Customer' : 'Add Customer'} onClose={onClose} wide stacked={stacked}>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <div className="max-h-[min(36rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
+                <fieldset disabled={reviewing} className="max-h-[min(36rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="block">
                         <span className={labelClass}>Select customer</span>
@@ -364,11 +367,14 @@ export default function AddCustomerModal({ onClose, onSaved, customer = null, st
                             </select>
                         </label>
                     </div>
-                </div>
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
+                </fieldset>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
                     <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                        Cancel
+                        {reviewing ? 'Close' : 'Cancel'}
                     </button>
+                    {reviewing && approval.canDecide ? (
+                        <PurchaseApprovalReview id={approval.id} scope="crm" onDone={() => onSaved?.({ decided: true })} />
+                    ) : reviewing ? null : (
                     <button
                         type="submit"
                         disabled={saving || loadingOptions || loadingPreview || !zohoContactId}
@@ -376,6 +382,7 @@ export default function AddCustomerModal({ onClose, onSaved, customer = null, st
                     >
                         {saving ? 'Saving...' : 'Save'}
                     </button>
+                    )}
                 </div>
             </form>
         </CatalogModal>

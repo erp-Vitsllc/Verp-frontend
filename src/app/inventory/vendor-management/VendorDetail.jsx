@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Building2, Pencil, Plus, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
 import PurchaseApprovalBell from '../PurchaseApprovalBell';
@@ -9,6 +9,7 @@ import AddContactModal from './AddContactModal';
 import VendorBills from './VendorBills';
 import { tryNavigateListReturn } from '@/utils/listReturnNavigation';
 import { deleteVendorContact, markVendorContactPrimary, syncVendorFromZoho, vendorApiMessage } from './vendorManagementApi';
+import { heldContactRecord, listPurchaseApprovals } from '../purchaseApprovalApi';
 
 const TABS = ['Overview', 'Contacts', 'Products', 'Brands', 'Bills', 'Pricing', 'RFQs', 'POs', 'Documents'];
 
@@ -145,6 +146,28 @@ export default function VendorDetail({ vendor, onReload }) {
     const [categoryFilter, setCategoryFilter] = useState('');
     const [brandFilter, setBrandFilter] = useState('');
     const [contactModal, setContactModal] = useState(null);
+    const openedHeld = useRef('');
+    const approvalQuery = searchParams.get('approvalId') || '';
+    useEffect(() => {
+        if (!approvalQuery || !vendor?.id || openedHeld.current === approvalQuery) return undefined;
+        let cancelled = false;
+        listPurchaseApprovals(['vendorContact'], { parentId: vendor.id })
+            .then((result) => {
+                if (cancelled) return;
+                const row = (result?.approvals || []).find((item) => item.id === approvalQuery);
+                if (!row) return;
+                openedHeld.current = approvalQuery;
+                setTab('Contacts');
+                setContactModal({
+                    contact: heldContactRecord(row.payload),
+                    approval: { id: row.id, canDecide: Boolean(result?.viewerCanDecide) },
+                });
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [approvalQuery, vendor?.id]);
     const [busyId, setBusyId] = useState('');
     const [actionError, setActionError] = useState('');
     const [syncing, setSyncing] = useState(false);
@@ -504,6 +527,7 @@ export default function VendorDetail({ vendor, onReload }) {
                 <AddContactModal
                     vendorId={vendor.id}
                     contact={contactModal.contact}
+                    approval={contactModal.approval || null}
                     onClose={() => setContactModal(null)}
                     onSaved={() => {
                         setContactModal(null);

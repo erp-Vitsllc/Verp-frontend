@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Paperclip, Receipt, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
@@ -72,6 +72,8 @@ function SortHeading({ label, columnKey, sortKey, sortDir, onSort }) {
 export default function BillsBoard() {
     const { toast } = useToast();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const openedBill = useRef('');
     const access = useInventoryAccess();
     const canAddBill = access.canCreateItem || access.canEditItem;
     const [canManage, setCanManage] = useState(false);
@@ -125,9 +127,13 @@ export default function BillsBoard() {
     }, [menuId]);
 
     useEffect(() => {
-        const billId = new URLSearchParams(window.location.search).get('bill');
-        if (billId) setEditEntryId(billId);
-    }, []);
+        const billId = searchParams.get('bill') || '';
+        if (!billId || openedBill.current === billId) return;
+        openedBill.current = billId;
+        setViewEntryId('');
+        setAddOpen(false);
+        setEditEntryId(billId);
+    }, [searchParams]);
 
     const removeBill = async (bill) => {
         if (bill.deleteDisabled || deletingId) return;

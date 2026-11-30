@@ -48,6 +48,7 @@ import {
     ensureAssetFlowchartRoleMeta,
 } from '@/utils/assetFlowchartModuleAccess';
 import axiosInstance, { isSessionAuthError, shouldSkipSidebarPolling, pauseSidebarPolling, blockSidebarPollingForAuth } from '@/utils/axios';
+import { viewerKeysFromStorage, workOrderPendingNotices } from '@/app/production/work-order/workOrderPendingCount';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { performLogout } from '@/utils/authSession';
 import { loadModuleNotificationBundle, invalidateModuleNotificationFeedsCache, MODULE_NOTIFICATIONS_UPDATED, getCachedModuleNotificationBundle, getCachedModuleNotificationFeeds, peekCachedModuleNotificationBundle, readPersistedModuleNotificationCounts } from '@/utils/moduleNotifications';
@@ -368,6 +369,7 @@ export default function Sidebar() {
     });
     const [sidebarCounts, setSidebarCounts] = useState(EMPTY_SIDEBAR_COUNTS);
     const [taskManagerCount, setTaskManagerCount] = useState(0);
+    const [workOrderCount, setWorkOrderCount] = useState(0);
     const [canRestoreRecovery, setCanRestoreRecovery] = useState(false);
     const [canWhatsAppInbox, setCanWhatsAppInbox] = useState(false);
     const [canNotificationEmails, setCanNotificationEmails] = useState(false);
@@ -483,6 +485,15 @@ export default function Sidebar() {
                 })
                 .catch(() => {});
 
+            axiosInstance
+                .get('/WorkOrder', { skipToast: true })
+                .then((res) => {
+                    const rows = Array.isArray(res.data?.workOrders) ? res.data.workOrders : [];
+                    const count = workOrderPendingNotices(rows, viewerKeysFromStorage()).count;
+                    setWorkOrderCount((prev) => (prev === count ? prev : count));
+                })
+                .catch(() => {});
+
             const peeked =
                 peekCachedModuleNotificationBundle()?.counts ||
                 getCachedModuleNotificationBundle()?.counts ||
@@ -564,8 +575,14 @@ export default function Sidebar() {
             if (!Number.isFinite(count)) return;
             setTaskManagerCount(count);
         };
+        const handleWorkOrderCount = (event) => {
+            const count = Number(event?.detail?.count);
+            if (!Number.isFinite(count)) return;
+            setWorkOrderCount(count);
+        };
         if (typeof window !== 'undefined') {
             window.addEventListener('task-manager-assignee-count', handleTaskManagerCount);
+            window.addEventListener('work-order-pending-count', handleWorkOrderCount);
             window.addEventListener(MODULE_NOTIFICATIONS_UPDATED, handleModuleNotificationsUpdated);
             window.addEventListener(ASSET_PENDING_INBOX_CHANGED, handleInboxChanged);
             window.addEventListener(FINE_PENDING_INBOX_CHANGED, handleInboxChanged);
@@ -583,6 +600,7 @@ export default function Sidebar() {
             if (typeof window !== 'undefined') {
                 window.removeEventListener('focus', handleFocus);
                 window.removeEventListener('task-manager-assignee-count', handleTaskManagerCount);
+                window.removeEventListener('work-order-pending-count', handleWorkOrderCount);
                 window.removeEventListener(MODULE_NOTIFICATIONS_UPDATED, handleModuleNotificationsUpdated);
                 window.removeEventListener(ASSET_PENDING_INBOX_CHANGED, handleInboxChanged);
                 window.removeEventListener(FINE_PENDING_INBOX_CHANGED, handleInboxChanged);
@@ -624,6 +642,7 @@ export default function Sidebar() {
             return 0;
         }
         if (parentId === 'Accounts' && label === 'Payments') return sidebarCounts.payments;
+        if (parentId === 'Production' && label === 'Work Order') return workOrderCount;
         return 0;
     };
 
@@ -1220,6 +1239,11 @@ export default function Sidebar() {
                                                 {item.id === 'Accounts' && accountsTotalBadgeCount > 0 && (
                                                     <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {accountsTotalBadgeCount > 99 ? '99+' : accountsTotalBadgeCount}
+                                                    </span>
+                                                )}
+                                                {item.id === 'Production' && workOrderCount > 0 && (
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                        {workOrderCount > 99 ? '99+' : workOrderCount}
                                                     </span>
                                                 )}
                                                 {item.submenu && (

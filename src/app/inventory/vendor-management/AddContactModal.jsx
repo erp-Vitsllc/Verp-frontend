@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged } from '../purchaseApprovalApi';
+import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Plus, Search, X } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '../item-master/CatalogModal';
@@ -265,7 +266,7 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
     );
 }
 
-export default function AddContactModal({ vendorId, contact, onClose, onSaved }) {
+export default function AddContactModal({ vendorId, contact, onClose, onSaved, approval = null }) {
     const { toast } = useToast();
     const [name, setName] = useState(contact?.name || '');
     const [designation, setDesignation] = useState(contact?.designation || '');
@@ -349,6 +350,7 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved })
 
     async function onSubmit(event) {
         event.preventDefault();
+        if (approval?.id) return;
         const missingEmail = !email.trim() ? 'Email is required.' : emailProblem(email);
         const missingPhone = !phone.trim() ? 'Phone number is required.' : phoneProblem(phone);
         if (!name.trim() || missingEmail || missingPhone) {
@@ -383,9 +385,9 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved })
     }
 
     return (
-        <CatalogModal title={contact ? 'Edit Contact' : 'Add Contact'} onClose={onClose} wide>
+        <CatalogModal title={(approval?.id || !contact?.id) ? 'Add Contact' : 'Edit Contact'} onClose={onClose} wide>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <div className="max-h-[min(40rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
+                <fieldset disabled={Boolean(approval?.id)} className="max-h-[min(40rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block">
@@ -521,14 +523,18 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved })
                             Add more
                         </button>
                     </div>
-                </div>
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
+                </fieldset>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
                     <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                        Cancel
+                        {approval?.id ? 'Close' : 'Cancel'}
                     </button>
+                    {approval?.id && approval.canDecide ? (
+                        <PurchaseApprovalReview id={approval.id} onDone={() => onSaved?.()} />
+                    ) : approval?.id ? null : (
                     <button type="submit" disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
                         {saving ? 'Saving...' : 'OK'}
                     </button>
+                    )}
                 </div>
             </form>
         </CatalogModal>

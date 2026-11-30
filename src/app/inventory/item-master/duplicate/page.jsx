@@ -35,12 +35,12 @@ export default function DuplicateInventoryItemPage() {
         try {
             const saved = await createItem(payload);
             clearItemDuplicateDraft();
-            if (saved?.pendingApproval && !saved?._id) {
+            if (saved?.approvalStatus === 'pending' || (saved?.pendingApproval && !saved?._id)) {
                 toast({
                     title: 'Sent for approval',
-                    description: 'The purchase officer has to approve this before it is saved.',
+                    description: 'It stays pending until the purchase officer approves it. You can still edit or delete it.',
                 });
-                router.push('/inventory/item-master');
+                router.push('/inventory/item-master?approval=pending');
                 return;
             }
             toast({ title: 'New item saved', description: saved.itemCode });

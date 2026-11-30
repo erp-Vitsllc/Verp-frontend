@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval } from '../purchaseApprovalApi';
+import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Search } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '../item-master/CatalogModal';
@@ -143,9 +144,10 @@ function TextField({ label, value, onChange, type = 'text', readOnly = false, pl
     );
 }
 
-export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
+export default function AddVendorModal({ onClose, onSaved, vendor = null, approval = null }) {
     const { toast } = useToast();
-    const editing = Boolean(vendor?.id);
+    const reviewing = Boolean(approval?.id);
+    const editing = Boolean(vendor?.id) && !reviewing;
     const savedZohoId = String(vendor?.zohoContactId || '');
     const [options, setOptions] = useState([]);
     const [linkedIds, setLinkedIds] = useState([]);
@@ -185,8 +187,8 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
                 if (cancelled) return;
                 setOptions(Array.isArray(vendors) ? vendors : []);
                 setLinkedIds(Array.isArray(code?.linkedZohoIds) ? code.linkedZohoIds.map(String) : []);
-                if (!editing && code?.vendorCode) {
-                    writeForm((current) => ({ ...current, code: code.vendorCode }));
+                if (!editing && !reviewing && code?.vendorCode) {
+                    writeForm((current) => ({ ...current, code: current.code || code.vendorCode }));
                 }
             })
             .catch((loadError) => {
@@ -201,7 +203,7 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
     }, [editing]);
 
     useEffect(() => {
-        if (!zohoContactId || (editing && zohoContactId === savedZohoId)) {
+        if (reviewing || !zohoContactId || (editing && zohoContactId === savedZohoId)) {
             setLoadingPreview(false);
             return undefined;
         }
@@ -254,6 +256,7 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
 
     async function onSubmit(event) {
         event.preventDefault();
+        if (reviewing) return;
         const current = formRef.current;
         if (!zohoContactId) {
             setError('Select a vendor.');
@@ -301,9 +304,9 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
     }
 
     return (
-        <CatalogModal title={editing ? 'Edit Vendor' : 'Add Vendor'} onClose={onClose}>
+        <CatalogModal title={reviewing || !editing ? 'Add Vendor' : 'Edit Vendor'} onClose={onClose}>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <div className="max-h-[min(36rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
+                <fieldset disabled={reviewing} className="max-h-[min(36rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="block">
                         <span className={labelClass}>Select vendor</span>
@@ -366,11 +369,14 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
                             </select>
                         </label>
                     </div>
-                </div>
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
+                </fieldset>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
                     <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                        Cancel
+                        {reviewing ? 'Close' : 'Cancel'}
                     </button>
+                    {reviewing && approval.canDecide ? (
+                        <PurchaseApprovalReview id={approval.id} onDone={() => onSaved?.({ decided: true })} />
+                    ) : reviewing ? null : (
                     <button
                         type="submit"
                         disabled={saving || loadingOptions || loadingPreview || !zohoContactId}
@@ -378,6 +384,7 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
                     >
                         {saving ? 'Saving...' : 'Save'}
                     </button>
+                    )}
                 </div>
             </form>
         </CatalogModal>
