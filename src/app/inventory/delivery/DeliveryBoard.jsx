@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Pencil, Plu
 import { isSystemSuperUser } from '@/utils/permissions';
 import AddDeliveryModal, { formatDoDate } from './AddDeliveryModal';
 import { PURCHASE_APPROVALS_CHANGED, listPurchaseApprovals } from '../purchaseApprovalApi';
+import { announceInventoryBellCountsRefresh } from '../inventoryBellCounts';
 import { approveDelivery, deleteDelivery, deliveryApiMessage, listDeliveries, rejectDelivery } from './deliveryApi';
 
 const DELIVERY_COLUMNS = [
@@ -107,6 +108,7 @@ export default function DeliveryBoard() {
                 setPurchasingOfficer(Boolean(data?.purchasingOfficer));
                 setViewerId(String(data?.viewerId || ''));
                 setError('');
+                announceInventoryBellCountsRefresh();
             })
             .catch((loadError) => {
                 setRows([]);
@@ -123,6 +125,7 @@ export default function DeliveryBoard() {
                 if (cancelled) return;
                 setCanDecideHeld(Boolean(result?.viewerCanDecide));
                 setHeldApprovals(Array.isArray(result?.approvals) ? result.approvals : []);
+                announceInventoryBellCountsRefresh();
             })
             .catch(() => {
                 if (!cancelled) setHeldApprovals([]);

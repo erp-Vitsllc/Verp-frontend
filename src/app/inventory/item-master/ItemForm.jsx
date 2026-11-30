@@ -555,28 +555,36 @@ export default function ItemForm({
                     {pendingNote ? <p className="mt-1 text-sm text-amber-800">{pendingNote}</p> : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" onClick={leave} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-slate-700">
-                        Back
-                    </button>
-                    {reviewOnly || onApprove ? null : (
-                        <button type="submit" disabled={saving || unchanged} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
-                            {saving ? 'Saving...' : 'Save'}
+                    {reviewOnly ? (
+                        <button type="button" onClick={leave} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white">
+                            OK
                         </button>
-                    )}
-                    {onApprove ? (
-                        <button type="button" onClick={approve} disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
-                            Approve
-                        </button>
-                    ) : null}
-                    {onReject ? (
-                        <button type="button" onClick={reject} disabled={saving} className="h-9 rounded-lg border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 disabled:opacity-60">
-                            Reject
-                        </button>
-                    ) : null}
-                    {onApprove ? null : (
-                        <button type="button" onClick={leave} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-slate-700">
-                            Cancel
-                        </button>
+                    ) : onApprove ? (
+                        <>
+                            <button type="button" onClick={approve} disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                                {saving ? 'Saving...' : 'Approve'}
+                            </button>
+                            {onReject ? (
+                                <button type="button" onClick={reject} disabled={saving} className="h-9 rounded-lg border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 disabled:opacity-60">
+                                    Reject
+                                </button>
+                            ) : null}
+                            <button type="button" onClick={leave} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
+                                Cancel
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button type="button" onClick={leave} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-slate-700">
+                                Back
+                            </button>
+                            <button type="submit" disabled={saving || unchanged} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                                {saving ? 'Saving...' : 'Save'}
+                            </button>
+                            <button type="button" onClick={leave} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-slate-700">
+                                Cancel
+                            </button>
+                        </>
                     )}
                 </div>
             </div>

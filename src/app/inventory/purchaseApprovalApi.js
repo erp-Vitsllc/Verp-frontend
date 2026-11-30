@@ -18,6 +18,7 @@ export function isHeldApproval(saved) {
 export function announcePurchaseApprovalsChanged() {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new Event(PURCHASE_APPROVALS_CHANGED));
+    window.dispatchEvent(new Event('inventory-bell-counts-refresh'));
 }
 
 export function listPurchaseApprovals(kinds, { scope = 'inventory', parentId = '' } = {}) {
@@ -26,6 +27,11 @@ export function listPurchaseApprovals(kinds, { scope = 'inventory', parentId = '
         params: { kinds: kinds.join(','), parentId },
         skipToast: true,
     }).then(dataOf);
+}
+
+export function getPurchaseApproval(id, scope = 'inventory') {
+    const base = scope === 'crm' ? '/CRM' : '/Inventory';
+    return axiosInstance.get(`${base}/purchase-approvals/${id}`, { skipToast: true }).then(dataOf);
 }
 
 export function approvePurchaseApproval(id, scope = 'inventory') {

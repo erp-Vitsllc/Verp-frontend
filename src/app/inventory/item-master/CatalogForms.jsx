@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CatalogModal, { fieldClass, labelClass } from './CatalogModal';
-import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval, updatePurchaseApproval } from '../purchaseApprovalApi';
-import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, approvePurchaseApproval, getPurchaseApproval, isHeldApproval, rejectPurchaseApproval, updatePurchaseApproval } from '../purchaseApprovalApi';
 import {
     apiMessage,
     createBrand,
@@ -14,6 +13,9 @@ import {
     decideBrand,
     decideCategory,
     decideSubcategory,
+    listBrandImages,
+    listCategoryImages,
+    listSubcategoryImages,
     readImageFile,
     updateBrand,
     updateCategory,
@@ -25,15 +27,6 @@ const MAX_PHOTO_BYTES = 1_500_000;
 function FormError({ message }) {
     if (!message) return null;
     return <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{message}</p>;
-}
-
-function reviewOf(record, onSaved) {
-    if (!record?.approvalId || !record?.canDecide) return null;
-    return {
-        id: record.approvalId,
-        canDecide: true,
-        onDone: () => onSaved?.({ decided: true }),
-    };
 }
 
 function realRecordId(record) {
@@ -87,22 +80,35 @@ function CatalogReject({ onReject }) {
     );
 }
 
-function ModalForm({ onSubmit, onClose, saving, disabled, submitLabel = 'Create', review = null, onReject = null, children }) {
+function ModalForm({ onSubmit, onClose, saving, disabled, submitLabel = 'Create', onReject = null, viewOnly = false, children }) {
+    const deciding = !viewOnly && submitLabel === 'Approve' && Boolean(onReject);
     return (
-        <form onSubmit={review ? (event) => event.preventDefault() : onSubmit} className="flex min-h-0 flex-col">
+        <form onSubmit={viewOnly ? (event) => event.preventDefault() : onSubmit} className="flex min-h-0 flex-col">
             <div className="max-h-[min(32rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
-                <fieldset disabled={Boolean(review)} className="min-w-0 border-0 p-0 disabled:opacity-100">
+                <fieldset disabled={viewOnly} className="min-w-0 border-0 p-0 disabled:opacity-100">
                     {children}
                 </fieldset>
             </div>
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
-                <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                    {review ? 'Close' : 'Cancel'}
-                </button>
-                {review?.id && review.canDecide ? (
-                    <PurchaseApprovalReview id={review.id} onDone={review.onDone} />
-                ) : review ? null : (
+                {viewOnly ? (
+                    <button type="button" onClick={onClose} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white">
+                        OK
+                    </button>
+                ) : deciding ? (
                     <>
+                        <button type="submit" disabled={saving || disabled} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                            {saving ? 'Saving...' : 'Approve'}
+                        </button>
+                        <CatalogReject onReject={onReject} />
+                        <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
+                            Cancel
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
+                            Cancel
+                        </button>
                         {onReject ? <CatalogReject onReject={onReject} /> : null}
                         <button type="submit" disabled={saving || disabled} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
                             {saving ? 'Saving...' : submitLabel}
@@ -114,7 +120,12 @@ function ModalForm({ onSubmit, onClose, saving, disabled, submitLabel = 'Create'
     );
 }
 
-function PhotoUpload({ id, file, onFile, note = '', currentName = '' }) {
+function imageSrc(value) {
+    const text = String(value || '');
+    return text.startsWith('data:image/') ? text : '';
+}
+
+function PhotoUpload({ id, file, onFile, note = '', currentName = '', currentSrc = '' }) {
     const inputRef = useRef(null);
     const [preview, setPreview] = useState('');
     const [message, setMessage] = useState('');
@@ -173,9 +184,9 @@ function PhotoUpload({ id, file, onFile, note = '', currentName = '' }) {
                 }}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed px-3 py-3 ${dragOver ? 'border-blue-500 bg-blue-50' : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-blue-400'}`}
             >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
-                    {preview ? (
-                        <img src={preview} alt="" className="h-full w-full object-cover" />
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
+                    {preview || currentSrc ? (
+                        <img src={preview || currentSrc} alt="" className="h-full w-full object-contain" />
                     ) : (
                         <ImagePlus size={20} className="text-slate-400" />
                     )}
@@ -236,13 +247,87 @@ function catalogTitle(record, editing, addLabel, editLabel) {
 }
 
 function catalogSubmitLabel(record, editing) {
-    if (record?.canDecide && record?.approvalStatus === 'pending' && realRecordId(record)) return 'Approve';
+    if (record?.canDecide && (record?.approvalId || (record?.approvalStatus === 'pending' && realRecordId(record)))) return 'Approve';
     return editing ? 'Save' : 'Create';
+}
+
+function canRejectCatalog(record) {
+    return Boolean(record?.canDecide && (record?.approvalId || (record?.approvalStatus === 'pending' && realRecordId(record))));
+}
+
+function catalogViewOnly(record) {
+    return Boolean(record?.review && !record?.canDecide);
+}
+
+const IMAGE_LOADERS = {
+    category: listCategoryImages,
+    subcategory: listSubcategoryImages,
+    brand: listBrandImages,
+};
+
+function useCatalogPhoto(kind, record) {
+    const [photo, setPhoto] = useState(() => ({
+        src: imageSrc(record?.imageData),
+        name: record?.imageName || '',
+        data: imageSrc(record?.imageData),
+    }));
+
+    useEffect(() => {
+        const direct = imageSrc(record?.imageData);
+        if (direct) {
+            setPhoto({ src: direct, name: record?.imageName || '', data: direct });
+            return undefined;
+        }
+        let cancelled = false;
+        const apply = (data, name) => {
+            if (cancelled) return;
+            const src = imageSrc(data);
+            setPhoto({ src, name: name || record?.imageName || '', data: src });
+        };
+        if (record?.approvalId) {
+            getPurchaseApproval(record.approvalId)
+                .then((row) => {
+                    const image = row?.payload?.image;
+                    apply(image?.data, image?.name);
+                })
+                .catch(() => {});
+        } else {
+            const id = realRecordId(record);
+            const load = IMAGE_LOADERS[kind];
+            if (!id || !load) return undefined;
+            load([id])
+                .then((rows) => {
+                    const match = (Array.isArray(rows) ? rows : []).find((row) => String(row._id) === id);
+                    apply(match?.image, record?.imageName);
+                })
+                .catch(() => {});
+        }
+        return () => {
+            cancelled = true;
+        };
+    }, [kind, record?.approvalId, record?._id, record?.imageData, record?.imageName]);
+
+    return photo;
+}
+
+async function saveCatalogRecord(record, payload, updateRecord) {
+    const next = { ...payload };
+    if (!next.image && record?.imageData) {
+        next.image = { data: record.imageData, name: record.imageName || '' };
+    }
+    if (record?.approvalId && record?.canDecide) {
+        await updatePurchaseApproval(record.approvalId, next);
+        await approvePurchaseApproval(record.approvalId);
+        return { decided: true };
+    }
+    if (record?.approvalId) return updatePurchaseApproval(record.approvalId, next);
+    return updateRecord();
 }
 
 export function AddCategoryModal({ onClose, onSaved, record = null }) {
     const { toast } = useToast();
     const editing = Boolean(realRecordId(record));
+    const photo = useCatalogPhoto('category', record);
     const [name, setName] = useState(record?.name || '');
     const [file, setFile] = useState(null);
     const [error, setError] = useState('');
@@ -260,11 +345,9 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
         try {
             const image = await readImageFile(file, { required: false });
             const payload = image ? { name: trimmed, image } : { name: trimmed };
-            const saved = record?.approvalId && !record?.canDecide
-                ? await updatePurchaseApproval(record.approvalId, payload)
-                : editing
-                    ? await updateCategory(record._id, payload)
-                    : await createCategory(payload);
+            const saved = await saveCatalogRecord({ ...record, imageData: photo.data, imageName: photo.name }, payload, () => (
+                editing ? updateCategory(record._id, payload) : createCategory(payload)
+            ));
             finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the category.'));
@@ -274,7 +357,8 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
     };
 
     const reject = async (reason) => {
-        await decideCategory(record._id, { decision: 'reject', reason });
+        if (record?.approvalId) await rejectPurchaseApproval(record.approvalId, reason);
+        else await decideCategory(record._id, { decision: 'reject', reason });
         onSaved?.({ decided: true });
     };
 
@@ -285,8 +369,8 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
                 onClose={onClose}
                 saving={saving}
                 submitLabel={catalogSubmitLabel(record, editing)}
-                review={reviewOf(record, onSaved)}
-                onReject={record?.canDecide && record?.approvalStatus === 'pending' && editing ? reject : null}
+                onReject={canRejectCatalog(record) ? reject : null}
+                viewOnly={catalogViewOnly(record)}
             >
                 <FormError message={error} />
                 <label className={labelClass} htmlFor="category-name">
@@ -305,8 +389,9 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
                     id="category-photo"
                     file={file}
                     onFile={setFile}
-                    currentName={record?.imageName || ''}
-                    note={editing ? 'Choose a new photo only if you want to replace the current one.' : ''}
+                    currentName={photo.name || record?.imageName || ''}
+                    currentSrc={photo.src}
+                    note={editing || record?.approvalId ? 'Choose a new photo only if you want to replace the current one.' : ''}
                 />
             </ModalForm>
         </CatalogModal>
@@ -316,6 +401,7 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
 export function AddSubcategoryModal({ categories = [], loadError = '', canCreateCategory = false, onClose, onSaved, onCreateCategory, record = null }) {
     const { toast } = useToast();
     const editing = Boolean(realRecordId(record));
+    const photo = useCatalogPhoto('subcategory', record);
     const [categoryId, setCategoryId] = useState(record?.categoryId || '');
     const [name, setName] = useState(record?.name || '');
     const [reservationMode, setReservationMode] = useState(record?.reservationQuantity == null ? 'not_applicable' : 'count');
@@ -355,11 +441,9 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
             const image = await readImageFile(file, { required: false });
             const payload = { name: trimmed, categoryId, reservationQuantity };
             if (image) payload.image = image;
-            const saved = record?.approvalId && !record?.canDecide
-                ? await updatePurchaseApproval(record.approvalId, payload)
-                : editing
-                    ? await updateSubcategory(record._id, payload)
-                    : await createSubcategory(payload);
+            const saved = await saveCatalogRecord({ ...record, imageData: photo.data, imageName: photo.name }, payload, () => (
+                editing ? updateSubcategory(record._id, payload) : createSubcategory(payload)
+            ));
             finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the subcategory.'));
@@ -369,7 +453,8 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
     };
 
     const reject = async (reason) => {
-        await decideSubcategory(record._id, { decision: 'reject', reason });
+        if (record?.approvalId) await rejectPurchaseApproval(record.approvalId, reason);
+        else await decideSubcategory(record._id, { decision: 'reject', reason });
         onSaved?.({ decided: true });
     };
 
@@ -381,8 +466,8 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
                 saving={saving}
                 disabled={!hasCategories}
                 submitLabel={catalogSubmitLabel(record, editing)}
-                review={reviewOf(record, onSaved)}
-                onReject={record?.canDecide && record?.approvalStatus === 'pending' && editing ? reject : null}
+                onReject={canRejectCatalog(record) ? reject : null}
+                viewOnly={catalogViewOnly(record)}
             >
                 <FormError message={error} />
                 <span className={labelClass}>
@@ -471,8 +556,9 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
                     id="subcategory-photo"
                     file={file}
                     onFile={setFile}
-                    currentName={record?.imageName || ''}
-                    note={editing ? 'Choose a new photo only if you want to replace the current one.' : ''}
+                    currentName={photo.name || record?.imageName || ''}
+                    currentSrc={photo.src}
+                    note={editing || record?.approvalId ? 'Choose a new photo only if you want to replace the current one.' : ''}
                 />
             </ModalForm>
         </CatalogModal>
@@ -482,6 +568,7 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
 export function AddBrandModal({ onClose, onSaved, record = null }) {
     const { toast } = useToast();
     const editing = Boolean(realRecordId(record));
+    const photo = useCatalogPhoto('brand', record);
     const [name, setName] = useState(record?.name || '');
     const [file, setFile] = useState(null);
     const [error, setError] = useState('');
@@ -499,11 +586,9 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
         try {
             const image = await readImageFile(file, { required: false });
             const payload = image ? { name: trimmed, image } : { name: trimmed };
-            const saved = record?.approvalId && !record?.canDecide
-                ? await updatePurchaseApproval(record.approvalId, payload)
-                : editing
-                    ? await updateBrand(record._id, payload)
-                    : await createBrand(payload);
+            const saved = await saveCatalogRecord({ ...record, imageData: photo.data, imageName: photo.name }, payload, () => (
+                editing ? updateBrand(record._id, payload) : createBrand(payload)
+            ));
             finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the brand.'));
@@ -513,7 +598,8 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
     };
 
     const reject = async (reason) => {
-        await decideBrand(record._id, { decision: 'reject', reason });
+        if (record?.approvalId) await rejectPurchaseApproval(record.approvalId, reason);
+        else await decideBrand(record._id, { decision: 'reject', reason });
         onSaved?.({ decided: true });
     };
 
@@ -524,8 +610,8 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
                 onClose={onClose}
                 saving={saving}
                 submitLabel={catalogSubmitLabel(record, editing)}
-                review={reviewOf(record, onSaved)}
-                onReject={record?.canDecide && record?.approvalStatus === 'pending' && editing ? reject : null}
+                onReject={canRejectCatalog(record) ? reject : null}
+                viewOnly={catalogViewOnly(record)}
             >
                 <FormError message={error} />
                 <label className={labelClass} htmlFor="brand-name">
@@ -544,8 +630,9 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
                     id="brand-photo"
                     file={file}
                     onFile={setFile}
-                    currentName={record?.imageName || ''}
-                    note={editing ? 'Choose a new photo only if you want to replace the current one.' : ''}
+                    currentName={photo.name || record?.imageName || ''}
+                    currentSrc={photo.src}
+                    note={editing || record?.approvalId ? 'Choose a new photo only if you want to replace the current one.' : ''}
                 />
             </ModalForm>
         </CatalogModal>

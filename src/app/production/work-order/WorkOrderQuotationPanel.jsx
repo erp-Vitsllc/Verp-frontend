@@ -550,87 +550,7 @@ function stockText(line, catalog) {
     return Number(stock) === 0 ? 'Out of Stock' : String(stock);
 }
 
-const PURCHASER_NEW_ITEM_MESSAGE = 'Approve or reject each new item on its own. The actual BOQ can be approved after every new item is decided.';
-
-function boqLineItemKey(line) {
-    return String(line?.newItemKey || ['category', 'subcategory', 'item', 'brand', 'modelNo']
-        .map((key) => String(line?.[key] || '').trim().toLowerCase())
-        .join('|'));
-}
-
-function NewItemDecision({ orderId, itemKey, onSaved }) {
-    const { toast } = useToast();
-    const [busy, setBusy] = useState(false);
-    const [rejecting, setRejecting] = useState(false);
-    const [reason, setReason] = useState('');
-
-    const decide = async (decision) => {
-        const text = reason.trim();
-        if (decision === 'reject' && !text) return;
-        setBusy(true);
-        try {
-            const response = await axiosInstance.post('/Inventory/boq-new-items/decide', {
-                workOrderId: orderId,
-                itemKey,
-                decision,
-                ...(decision === 'reject' ? { reason: text } : {}),
-            }, { skipToast: true });
-            if (response.data?.workOrder) onSaved?.(response.data.workOrder);
-            toast({
-                title: decision === 'approve' ? 'Item approved' : 'Item rejected',
-                description: decision === 'approve'
-                    ? 'This item is stored. The other new items stay pending.'
-                    : 'This row was removed. The other new items stay pending.',
-            });
-        } catch (error) {
-            toast({
-                title: decision === 'approve' ? 'Could not approve' : 'Could not reject',
-                description: error?.response?.data?.message || 'Try again.',
-                variant: 'destructive',
-            });
-            setBusy(false);
-        }
-    };
-
-    return (
-        <div className="mt-1 flex flex-col gap-1" onClick={(event) => event.stopPropagation()}>
-            {rejecting ? (
-                <>
-                    <input
-                        value={reason}
-                        onChange={(event) => setReason(event.target.value)}
-                        placeholder="Reject reason"
-                        className="h-6 w-full rounded border border-rose-200 bg-white px-1 text-[10px] text-slate-700 outline-none"
-                    />
-                    <div className="flex gap-1">
-                        <button type="button" disabled={busy || !reason.trim()} onClick={() => decide('reject')} className="h-6 rounded bg-rose-600 px-1.5 text-[10px] font-semibold text-white disabled:opacity-50">Reject</button>
-                        <button type="button" disabled={busy} onClick={() => setRejecting(false)} className="h-6 rounded border border-slate-200 bg-white px-1.5 text-[10px] font-semibold text-slate-600">Cancel</button>
-                    </div>
-                </>
-            ) : (
-                <div className="flex gap-1">
-                    <button type="button" disabled={busy} onClick={() => decide('approve')} className="h-6 rounded bg-[#2f6fed] px-1.5 text-[10px] font-semibold text-white disabled:opacity-50">Approve</button>
-                    <button type="button" disabled={busy} onClick={() => setRejecting(true)} className="h-6 rounded border border-rose-200 bg-white px-1.5 text-[10px] font-semibold text-rose-700 disabled:opacity-50">Reject</button>
-                </div>
-            )}
-        </div>
-    );
-}
-
-function isNewBoqItem(line, catalog) {
-    if (line?.kind === 'header') return false;
-    const status = String(line?.purchaserItemStatus || '');
-    if (status === 'pending' || status === 'rejected') return true;
-    if (status === 'approved') return false;
-    const itemName = String(line?.item || '').trim();
-    if (!itemName) return false;
-    const itemId = String(line?.itemId || '');
-    if (itemId) {
-        const listed = (catalog || []).some((item) => item.id === itemId);
-        if (listed || !(catalog || []).length) return false;
-    }
-    return stockOwners(line, catalog).length === 0;
-}
+const PURCHASER_NEW_ITEM_MESSAGE = 'New items are pending on the item page. Approve or reject them there. This actual BOQ can be approved after every new item is decided.';
 
 function loadBoqCatalog() {
     const vendorsOf = (response) => (Array.isArray(response?.data?.vendors) ? response.data.vendors : []);
@@ -1788,8 +1708,8 @@ function ActualBoqTable({ order, onSaved }) {
                 {!locked ? (
                     <p className="mb-2 text-[12px] leading-5 text-slate-500">
                         {scope === 'main'
-                            ? 'Choose an existing category and subcategory. Item, brand, and model no can be new. Each new item shows with a yellow border and stays Pending for approval until the purchase officer approves or rejects that item on its own. Its stock is Out of Stock.'
-                            : 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item is added on this BOQ now. After approval it is stored with the other items, and its stock is Out of Stock.'}
+                            ? 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item is saved on the item page as Pending for approval, and its stock is Out of Stock.'
+                            : 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item is saved on the item page. After it is approved it stays with the other items, and its stock is Out of Stock.'}
                     </p>
                 ) : null}
                 <div className="max-w-full overflow-auto">
@@ -1910,11 +1830,7 @@ function ActualBoqTable({ order, onSaved }) {
                                 );
                             }
                             const description = shownDescription(line);
-                            const purchaserStatus = scope === 'main' ? String(line.purchaserItemStatus || '') : '';
-                            const newItemRow = scope === 'main' && isNewBoqItem(line, catalog);
-                            const lineCell = newItemRow
-                                ? 'relative break-words border-2 border-yellow-400 bg-yellow-50 px-1 py-1 align-top font-normal'
-                                : cell;
+                            const lineCell = cell;
                             return (
                                 <tr
                                     key={line.key}
@@ -1936,21 +1852,6 @@ function ActualBoqTable({ order, onSaved }) {
                                                 layoutKey={fitted[field]}
                                                 onPick={(value) => patchRow(scope, rowIndex, withLiveDescription(pickCatalogValue(line, field, value, catalog)))}
                                             />
-                                            {field === 'item' && purchaserStatus === 'pending' ? (
-                                                <div className="px-0.5 pt-0.5">
-                                                    <p className="text-[10px] font-semibold leading-4 text-amber-700">Pending for approval</p>
-                                                    {order?.viewerIsPurchaseOfficer ? (
-                                                        <NewItemDecision
-                                                            orderId={order._id}
-                                                            itemKey={boqLineItemKey(line)}
-                                                            onSaved={onSaved}
-                                                        />
-                                                    ) : null}
-                                                </div>
-                                            ) : null}
-                                            {field === 'item' && purchaserStatus === 'rejected' ? (
-                                                <p className="px-0.5 pt-0.5 text-[10px] font-semibold leading-4 text-rose-700">Rejected</p>
-                                            ) : null}
                                         </td>
                                     ))}
                                     <td className={lineCell} style={rowStyle}>
@@ -2152,7 +2053,7 @@ function ActualBoqTable({ order, onSaved }) {
                 {pending && !canDecide ? (
                     <p className="text-sm text-amber-800">
                         {purchaserGate
-                            ? `Waiting for ${order?.purchaseOfficerName || 'the purchase officer'}. Each new item is Pending for approval and is approved or rejected on its own.`
+                            ? `Waiting for ${order?.purchaseOfficerName || 'the purchase officer'}. New items are Pending for approval on the item page.`
                             : `Waiting for ${order?.projectManagerName || 'the project manager'}. Their notification opens this actual BOQ, where they can approve or reject.`}
                     </p>
                 ) : null}

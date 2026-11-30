@@ -10,6 +10,7 @@ import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
 import { buildListReturnHref, navigateFromList } from '@/utils/listReturnNavigation';
 import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
 import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresentation';
+import { announceInventoryBellCountsRefresh } from '../inventoryBellCounts';
 import { purchaseRows } from '../PurchaseApprovalBell';
 import {
     PURCHASE_APPROVALS_CHANGED,
@@ -84,6 +85,17 @@ function matchesApproval(row, filter) {
     if (filter === 'all') return true;
     if (filter === 'pending') return status === 'pending';
     return status === 'active';
+}
+
+function reviewItemHref(row) {
+    if (row?.approvalStatus !== 'pending') return '';
+    if (row.held) {
+        const href = String(row.href || '');
+        if (!href) return '';
+        return href.includes('review=1') ? href : `${href}${href.includes('?') ? '&' : '?'}review=1`;
+    }
+    if (row._id) return `/inventory/item-master/${row._id}/edit?review=1`;
+    return '';
 }
 
 function ownsPending(row) {
@@ -381,6 +393,7 @@ export default function ItemMasterList() {
                 itemKey: entry.itemKey,
                 requestType: 'Item Approval',
                 type: 'Item Approval',
+                itemId: entry.itemId || '',
                 extra1: entry.item || 'New item',
                 extra2: [
                     entry.modelNo || '',
@@ -425,6 +438,10 @@ export default function ItemMasterList() {
         }
         if (!item?.id) return;
         if (item.kind === 'item') {
+            if (item.itemId) {
+                router.push(`/inventory/item-master/${item.itemId}/edit`);
+                return;
+            }
             const next = new URLSearchParams();
             next.set('boqWorkOrder', item.workOrderId || '');
             next.set('boqItem', item.itemKey || '');
@@ -511,6 +528,7 @@ export default function ItemMasterList() {
                     isPurchaseOfficer: Boolean(result?.isPurchaseOfficer),
                     entries: Array.isArray(result?.entries) ? result.entries : [],
                 });
+                announceInventoryBellCountsRefresh();
             })
             .catch(() => {});
         listBoqNewItems()
@@ -520,6 +538,7 @@ export default function ItemMasterList() {
                     isPurchaseOfficer: Boolean(result?.isPurchaseOfficer),
                     items: Array.isArray(result?.items) ? result.items : [],
                 });
+                announceInventoryBellCountsRefresh();
             })
             .catch(() => {});
         listPurchaseApprovals(['category', 'subcategory', 'brand', 'item'])
@@ -529,6 +548,7 @@ export default function ItemMasterList() {
                     canDecide: Boolean(result?.viewerCanDecide),
                     approvals: Array.isArray(result?.approvals) ? result.approvals : [],
                 });
+                announceInventoryBellCountsRefresh();
             })
             .catch(() => {});
         return () => {
@@ -625,6 +645,7 @@ export default function ItemMasterList() {
             brandId,
             status: approvalFilter === 'pending' ? 'All' : (status !== DEFAULT_STOCK_STATUS ? status : ''),
             approval: approvalFilter,
+            excludeStockWaiting: approvalFilter === 'active' ? '1' : '',
             sort: itemSort.sortKey,
             dir: itemSort.sortDir,
         })
@@ -865,6 +886,32 @@ export default function ItemMasterList() {
         setModal(kind);
     };
 
+    const openPendingReview = (kind, row) => {
+        if (row?.held || row?.approvalId) {
+            const approval = (catalogApprovals.approvals || []).find((item) => item.id === row.approvalId);
+            if (approval) {
+                setTab(kind);
+                setDraft({ ...reviewRecord(approval, catalogApprovals.canDecide), review: true });
+                setModal(kind);
+                return;
+            }
+        }
+        setDraft({
+            ...row,
+            canDecide: Boolean(row?.approvalStatus === 'pending' && catalogApprovals.canDecide),
+            review: true,
+        });
+        setModal(kind);
+    };
+
+    const openCatalogRow = (kind, row, whenActive) => {
+        if (row?.approvalStatus === 'pending') {
+            openPendingReview(kind, row);
+            return;
+        }
+        whenActive();
+    };
+
     const openEdit = (kind, row) => {
         if (row?.held || row?.approvalId) {
             const approval = (catalogApprovals.approvals || []).find((item) => item.id === row.approvalId);
@@ -992,6 +1039,7 @@ export default function ItemMasterList() {
                 brandId,
                 status: approvalFilter === 'pending' ? 'All' : (status !== DEFAULT_STOCK_STATUS ? status : ''),
                 approval: approvalFilter,
+                excludeStockWaiting: approvalFilter === 'active' ? '1' : '',
             });
             const header = ['Item Code', 'Item Name', 'Brand', 'Model', 'Description', 'Category', 'Subcategory', 'Qty', 'Status'];
             const lines = [header.map(csvCell).join(',')];
@@ -1290,7 +1338,7 @@ export default function ItemMasterList() {
                                 ) : rows.length === 0 ? (
                                     <tr><td colSpan={itemColumnCount} className="px-3 py-8 text-center text-sm text-slate-400">{approvalFilter === 'pending' && !appliedSearch && !categoryId && !subcategoryId && !itemOptionId && !brandId ? 'Nothing is pending for approval.' : (search || categoryId || subcategoryId || itemOptionId || brandId || status !== DEFAULT_STOCK_STATUS || approvalFilter !== 'active' ? 'No items match this filter.' : 'No items yet.')}</td></tr>
                                 ) : sortedItemRows.map((row) => {
-                                    const rowHref = row.held ? (row.href || '') : `/inventory/item-master/${row._id}`;
+                                    const rowHref = reviewItemHref(row) || (row.held ? (row.href || '') : `/inventory/item-master/${row._id}`);
                                     const savedItem = Boolean(row._id) && !row.held;
                                     const shownStatus = row.approvalStatus === 'pending' ? 'Pending for approval' : row.status;
                                     const line = (
@@ -1393,7 +1441,7 @@ export default function ItemMasterList() {
                         { label: 'Item', key: 'itemCount', count: true },
                     ]}
                     onOpen={(columnKey, row) => openCount('category', columnKey, row)}
-                    onRow={(row) => showCatalog('subcategory', { caption: `category ${row.name || ''}`.trim(), categoryId: row._id })}
+                    onRow={(row) => openCatalogRow('category', row, () => showCatalog('subcategory', { caption: `category ${row.name || ''}`.trim(), categoryId: row._id }))}
                     onEdit={(access.canEditCategory || access.canDeleteCategory || catalogApprovals.canDecide || visibleCategories.some((row) => ownsPending(row))) ? (row) => openEdit('category', row) : null}
                     onDelete={(access.canEditCategory || access.canDeleteCategory || catalogApprovals.canDecide || visibleCategories.some((row) => ownsPending(row))) ? (row) => removeCatalog('category', row) : null}
                     canEditRow={(row) => mayEditCatalog(access.canEditCategory, row)}
@@ -1426,11 +1474,11 @@ export default function ItemMasterList() {
                         { label: 'Item', key: 'itemCount', count: true },
                     ]}
                     onOpen={(columnKey, row) => openCount('subcategory', columnKey, row)}
-                    onRow={(row) => showItems({
+                    onRow={(row) => openCatalogRow('subcategory', row, () => showItems({
                         caption: `subcategory ${row.name || ''}`.trim(),
                         categoryId: row.categoryId || '',
                         subcategoryId: row._id,
-                    })}
+                    }))}
                     onEdit={(access.canEditSubcategory || access.canDeleteSubcategory || catalogApprovals.canDecide || visibleSubcategories.some((row) => ownsPending(row))) ? (row) => openEdit('subcategory', row) : null}
                     onDelete={(access.canEditSubcategory || access.canDeleteSubcategory || catalogApprovals.canDecide || visibleSubcategories.some((row) => ownsPending(row))) ? (row) => removeCatalog('subcategory', row) : null}
                     canEditRow={(row) => mayEditCatalog(access.canEditSubcategory, row)}
@@ -1462,7 +1510,7 @@ export default function ItemMasterList() {
                             { label: 'Item', key: 'itemCount', count: true },
                         ]}
                         onOpen={(columnKey, row) => openCount('brand', columnKey, row)}
-                        onRow={(row) => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id })}
+                        onRow={(row) => openCatalogRow('brand', row, () => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id }))}
                         onEdit={(access.canEditBrand || access.canDeleteBrand || catalogApprovals.canDecide || visibleBrands.some((row) => ownsPending(row))) ? (row) => openEdit('brand', row) : null}
                         onDelete={(access.canEditBrand || access.canDeleteBrand || catalogApprovals.canDecide || visibleBrands.some((row) => ownsPending(row))) ? (row) => removeCatalog('brand', row) : null}
                         canEditRow={(row) => mayEditCatalog(access.canEditBrand, row)}
@@ -1490,7 +1538,7 @@ export default function ItemMasterList() {
                         pageSize={pageSize}
                         onPageChange={setPage}
                         onPageSizeChange={changePageSize}
-                        onOpen={(row) => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id })}
+                        onOpen={(row) => openCatalogRow('brand', row, () => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id }))}
                         onEdit={(row) => openEdit('brand', row)}
                         onDelete={(row) => removeCatalog('brand', row)}
                         canEditRow={(row) => mayEditCatalog(access.canEditBrand, row)}
@@ -1541,6 +1589,7 @@ export default function ItemMasterList() {
                 emptyMessage="No approvals."
                 getItemHref={(item) => {
                     if (item?.kind === 'item') {
+                        if (item.itemId) return `/inventory/item-master/${item.itemId}/edit`;
                         const next = new URLSearchParams();
                         next.set('boqWorkOrder', item.workOrderId || '');
                         next.set('boqItem', item.itemKey || '');
@@ -1757,7 +1806,7 @@ function BrandThumbnailGrid({ rows, loading, empty, images, imagesLoading, page,
                                 <button
                                     type="button"
                                     title={name}
-                                    aria-label={`Show items for ${name}`}
+                                    aria-label={row.approvalStatus === 'pending' ? `Review ${name}` : `Show items for ${name}`}
                                     onClick={() => onOpen(row)}
                                     className={`flex aspect-square w-full min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-[#E6EDF5] shadow-sm transition hover:border-blue-300 hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${image ? 'bg-white p-2' : 'bg-[#F8FAFC]'}`}
                                 >

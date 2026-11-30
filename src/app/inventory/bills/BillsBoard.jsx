@@ -9,6 +9,7 @@ import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresenta
 import AddStockModal from '../item-master/AddStockModal';
 import { useInventoryAccess } from '../item-master/itemMasterAccess';
 import { approveStockEntry, rejectStockEntry } from '../item-master/itemMasterApi';
+import { announceInventoryBellCountsRefresh } from '../inventoryBellCounts';
 import { billsApiMessage, deleteInventoryBill, listInventoryBills } from './billsApi';
 
 function formatPurchaseDate(value) {
@@ -103,6 +104,7 @@ export default function BillsBoard() {
                 setCanManage(Boolean(data?.isManagement));
                 setIsPurchaseOfficer(Boolean(data?.isPurchaseOfficer));
                 setError('');
+                announceInventoryBellCountsRefresh();
             })
             .catch((loadError) => {
                 setRows([]);

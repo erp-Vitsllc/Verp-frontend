@@ -9,6 +9,7 @@ import { useInventoryAccess } from '../itemMasterAccess';
 import { apiMessage, createItem, decideBoqNewItem, listBoqNewItems } from '../itemMasterApi';
 import {
     approvePurchaseApproval,
+    getPurchaseApproval,
     listPurchaseApprovals,
     purchaseApprovalMessage,
     rejectPurchaseApproval,
@@ -142,7 +143,7 @@ function heldItemInitial(payload = {}) {
     };
 }
 
-function HeldPurchaseItem({ approvalId }) {
+function HeldPurchaseItem({ approvalId, review = false }) {
     const router = useRouter();
     const { toast } = useToast();
     const [approval, setApproval] = useState(null);
@@ -153,12 +154,16 @@ function HeldPurchaseItem({ approvalId }) {
 
     useEffect(() => {
         let cancelled = false;
-        listPurchaseApprovals(['item'])
-            .then((result) => {
+        Promise.all([
+            getPurchaseApproval(approvalId).catch(() => null),
+            listPurchaseApprovals(['item']).catch(() => null),
+        ])
+            .then(([full, result]) => {
                 if (cancelled) return;
-                const found = (Array.isArray(result?.approvals) ? result.approvals : []).find((row) => row.id === approvalId);
+                const listed = (Array.isArray(result?.approvals) ? result.approvals : []).find((row) => row.id === approvalId);
+                const found = full?.id === approvalId ? full : listed;
                 setApproval(found || null);
-                setCanDecide(Boolean(result?.viewerCanDecide));
+                setCanDecide(Boolean(result?.viewerCanDecide || full?.viewerCanDecide));
                 setMissing(!found);
             })
             .catch(() => {
@@ -172,12 +177,16 @@ function HeldPurchaseItem({ approvalId }) {
         };
     }, [approvalId]);
 
-    const run = async (decision, reason) => {
+    const run = async (decision, extra) => {
         if (saving) return;
         setSaving(true);
         try {
-            if (decision === 'approve') await approvePurchaseApproval(approvalId);
-            else await rejectPurchaseApproval(approvalId, reason);
+            if (decision === 'approve') {
+                if (extra && typeof extra === 'object') await updatePurchaseApproval(approvalId, extra);
+                await approvePurchaseApproval(approvalId);
+            } else {
+                await rejectPurchaseApproval(approvalId, extra);
+            }
             toast({
                 title: decision === 'approve' ? 'Item approved' : 'Item rejected',
                 description: decision === 'approve' ? 'The item is stored on Item Master.' : 'The request was rejected.',
@@ -201,6 +210,7 @@ function HeldPurchaseItem({ approvalId }) {
 
     const note = `Pending for approval${approval.requestedByName ? ` · ${approval.requestedByName}` : ''}.`;
     const owner = !canDecide && sameActor(approval.requestedByUserId);
+    const viewOnly = review ? !canDecide : (!owner && !canDecide);
     const saveHeld = async (payload) => {
         setSaving(true);
         try {
@@ -225,10 +235,10 @@ function HeldPurchaseItem({ approvalId }) {
         <ItemForm
             initial={heldItemInitial(approval.payload)}
             saving={saving}
-            reviewOnly={!owner}
+            reviewOnly={viewOnly}
             pendingNote={note}
-            onSubmit={owner ? saveHeld : undefined}
-            onApprove={canDecide ? () => run('approve') : undefined}
+            onSubmit={!viewOnly && owner ? saveHeld : undefined}
+            onApprove={canDecide ? (payload) => run('approve', payload) : undefined}
             onReject={canDecide ? (reason) => run('reject', reason) : undefined}
         />
     );
@@ -270,7 +280,7 @@ function AddInventoryItemForm() {
     };
 
     if (workOrderId && itemKey) return <BoqItemReview workOrderId={workOrderId} itemKey={itemKey} />;
-    if (approvalId) return <HeldPurchaseItem approvalId={approvalId} />;
+    if (approvalId) return <HeldPurchaseItem approvalId={approvalId} review={searchParams.get('review') === '1'} />;
 
     return (
         <>

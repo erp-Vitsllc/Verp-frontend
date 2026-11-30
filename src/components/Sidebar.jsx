@@ -49,6 +49,12 @@ import {
 } from '@/utils/assetFlowchartModuleAccess';
 import axiosInstance, { isSessionAuthError, shouldSkipSidebarPolling, pauseSidebarPolling, blockSidebarPollingForAuth } from '@/utils/axios';
 import { viewerKeysFromStorage, workOrderPendingNotices } from '@/app/production/work-order/workOrderPendingCount';
+import {
+    EMPTY_INVENTORY_BELL_COUNTS,
+    INVENTORY_BELL_COUNTS_REFRESH,
+    inventoryBellCountsEqual,
+    loadInventoryBellCounts,
+} from '@/app/inventory/inventoryBellCounts';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { performLogout } from '@/utils/authSession';
 import { loadModuleNotificationBundle, invalidateModuleNotificationFeedsCache, MODULE_NOTIFICATIONS_UPDATED, getCachedModuleNotificationBundle, getCachedModuleNotificationFeeds, peekCachedModuleNotificationBundle, readPersistedModuleNotificationCounts } from '@/utils/moduleNotifications';
@@ -370,6 +376,7 @@ export default function Sidebar() {
     const [sidebarCounts, setSidebarCounts] = useState(EMPTY_SIDEBAR_COUNTS);
     const [taskManagerCount, setTaskManagerCount] = useState(0);
     const [workOrderCount, setWorkOrderCount] = useState(0);
+    const [inventoryCounts, setInventoryCounts] = useState(EMPTY_INVENTORY_BELL_COUNTS);
     const [canRestoreRecovery, setCanRestoreRecovery] = useState(false);
     const [canWhatsAppInbox, setCanWhatsAppInbox] = useState(false);
     const [canNotificationEmails, setCanNotificationEmails] = useState(false);
@@ -473,8 +480,27 @@ export default function Sidebar() {
             setSidebarCounts((prev) => (sidebarCountsEqual(prev, next) ? prev : next));
         };
 
+        const refreshInventoryBells = () => {
+            if (shouldSkipSidebarPolling()) return;
+            loadInventoryBellCounts()
+                .then((counts) => {
+                    setInventoryCounts((prev) => (inventoryBellCountsEqual(prev, counts) ? prev : counts));
+                })
+                .catch(() => {});
+        };
+
+        let inventoryTimer = null;
+        const scheduleInventoryRefresh = () => {
+            if (inventoryTimer) clearTimeout(inventoryTimer);
+            inventoryTimer = setTimeout(() => {
+                inventoryTimer = null;
+                refreshInventoryBells();
+            }, 250);
+        };
+
         const loadSidebarCounts = async () => {
             if (shouldSkipSidebarPolling()) return;
+            refreshInventoryBells();
 
             axiosInstance
                 .get('/Employee/task-manager/assignee-count', { skipToast: true })
@@ -526,6 +552,7 @@ export default function Sidebar() {
         };
 
         const scheduleRefresh = () => {
+            scheduleInventoryRefresh();
             if (debounceTimer) clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
                 debounceTimer = null;
@@ -580,9 +607,11 @@ export default function Sidebar() {
             if (!Number.isFinite(count)) return;
             setWorkOrderCount(count);
         };
+        const handleInventoryBells = () => scheduleInventoryRefresh();
         if (typeof window !== 'undefined') {
             window.addEventListener('task-manager-assignee-count', handleTaskManagerCount);
             window.addEventListener('work-order-pending-count', handleWorkOrderCount);
+            window.addEventListener(INVENTORY_BELL_COUNTS_REFRESH, handleInventoryBells);
             window.addEventListener(MODULE_NOTIFICATIONS_UPDATED, handleModuleNotificationsUpdated);
             window.addEventListener(ASSET_PENDING_INBOX_CHANGED, handleInboxChanged);
             window.addEventListener(FINE_PENDING_INBOX_CHANGED, handleInboxChanged);
@@ -597,10 +626,12 @@ export default function Sidebar() {
             clearInterval(intervalId);
             if (debounceTimer) clearTimeout(debounceTimer);
             if (inboxRefreshTimer) clearTimeout(inboxRefreshTimer);
+            if (inventoryTimer) clearTimeout(inventoryTimer);
             if (typeof window !== 'undefined') {
                 window.removeEventListener('focus', handleFocus);
                 window.removeEventListener('task-manager-assignee-count', handleTaskManagerCount);
                 window.removeEventListener('work-order-pending-count', handleWorkOrderCount);
+                window.removeEventListener(INVENTORY_BELL_COUNTS_REFRESH, handleInventoryBells);
                 window.removeEventListener(MODULE_NOTIFICATIONS_UPDATED, handleModuleNotificationsUpdated);
                 window.removeEventListener(ASSET_PENDING_INBOX_CHANGED, handleInboxChanged);
                 window.removeEventListener(FINE_PENDING_INBOX_CHANGED, handleInboxChanged);
@@ -643,10 +674,22 @@ export default function Sidebar() {
         }
         if (parentId === 'Accounts' && label === 'Payments') return sidebarCounts.payments;
         if (parentId === 'Production' && label === 'Work Order') return workOrderCount;
+        if (parentId === 'inventory') {
+            if (label === 'Item Master') return inventoryCounts.itemMaster || 0;
+            if (label === 'Vendor Management') return inventoryCounts.vendor || 0;
+            if (label === 'Bills') return inventoryCounts.bills || 0;
+            if (label === 'Delivery') return inventoryCounts.delivery || 0;
+        }
+        if (parentId === 'CRM' && label === 'Customer') return inventoryCounts.customer || 0;
         return 0;
     };
 
     const accountsTotalBadgeCount = sidebarCounts.payments || 0;
+    const inventoryTotalBadgeCount = (inventoryCounts.bills || 0)
+        + (inventoryCounts.itemMaster || 0)
+        + (inventoryCounts.vendor || 0)
+        + (inventoryCounts.delivery || 0);
+    const crmTotalBadgeCount = inventoryCounts.customer || 0;
 
     const hrmTotalBadgeCount =
         (sidebarCounts.company || 0) +
@@ -1188,6 +1231,11 @@ export default function Sidebar() {
                                                     <Icon size={20} strokeWidth={SIDEBAR_ICON_STROKE} className={`shrink-0 ${finalIsActive ? '!text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
                                                     <span className={`ml-3 text-sm font-medium flex-1 text-left ${finalIsActive ? '!text-white' : ''}`}>{item.label}</span>
                                                 </Link>
+                                                {item.id === 'inventory' && inventoryTotalBadgeCount > 0 && (
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                        {inventoryTotalBadgeCount > 99 ? '99+' : inventoryTotalBadgeCount}
+                                                    </span>
+                                                )}
                                                 <button
                                                     type="button"
                                                     aria-label={isMenuOpen ? `Collapse ${item.label} menu` : `Expand ${item.label} menu`}
@@ -1244,6 +1292,11 @@ export default function Sidebar() {
                                                 {item.id === 'Production' && workOrderCount > 0 && (
                                                     <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {workOrderCount > 99 ? '99+' : workOrderCount}
+                                                    </span>
+                                                )}
+                                                {item.id === 'CRM' && crmTotalBadgeCount > 0 && (
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                        {crmTotalBadgeCount > 99 ? '99+' : crmTotalBadgeCount}
                                                     </span>
                                                 )}
                                                 {item.submenu && (

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
 import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresentation';
+import { announceInventoryBellCountsRefresh } from './inventoryBellCounts';
 import {
     PURCHASE_APPROVALS_CHANGED,
     approvePurchaseApproval,
@@ -242,6 +243,7 @@ export default function PurchaseApprovalBell({
                 if (cancelled) return;
                 setCanDecide(Boolean(result?.viewerCanDecide));
                 setRows(Array.isArray(result?.approvals) ? result.approvals : []);
+                announceInventoryBellCountsRefresh();
             })
             .catch(() => {
                 if (!cancelled) setRows([]);
