@@ -118,7 +118,7 @@ const PENDING_STEP = {
     'Work Order LPO': 'LPO',
     'Work Order LPO Attachment': 'LPO attachment',
     'Work Order LPO Approval': 'LPO approval',
-    'Work Order Actual BOQ': 'BOQ',
+    'Work Order Actual BOQ': 'Actual BOQ',
     'Work Order Actual BOQ Update': 'BOQ update',
     'Work Order MOM': 'MOM',
 };
@@ -144,6 +144,11 @@ export function visibleWorkOrderLeaves(leaves = [], listHasOpenTask = true) {
 
 function pendingStepLabel(task) {
     const type = String(task?.requestType || '').trim();
+    if (type === 'Work Order MOM') {
+        const name = String(task?.taskName || '').trim();
+        if (name && !/^approve the mom\b/i.test(name)) return name.split(/\s+[—–]\s+/)[0].trim();
+        return 'MOM';
+    }
     if (PENDING_STEP[type]) return PENDING_STEP[type];
     if (/^Work Order MR\b/i.test(type)) return 'MR';
     if (type === 'Work Order Checklist') {

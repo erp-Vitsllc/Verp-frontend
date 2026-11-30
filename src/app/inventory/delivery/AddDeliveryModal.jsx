@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { announcePurchaseApprovalsChanged } from '../purchaseApprovalApi';
 import { createPortal } from 'react-dom';
 import {
     Boxes,
@@ -1155,6 +1156,15 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
         try {
             const body = { ...payload(), action };
             const saved = delivery?.id ? await updateDelivery(delivery.id, body) : await createDelivery(body);
+            if (saved?.pendingApproval && !saved?.delivery) {
+                toast({
+                    title: 'Sent for approval',
+                    description: 'The purchase officer has to approve this before it is saved.',
+                });
+                announcePurchaseApprovalsChanged();
+                onSaved(saved);
+                return;
+            }
             if (action === 'draft') {
                 toast({
                     title: 'Draft saved',

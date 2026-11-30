@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged } from '@/app/inventory/purchaseApprovalApi';
 import dynamic from 'next/dynamic';
 import CatalogModal, { fieldClass, labelClass } from '../../inventory/item-master/CatalogModal';
 import { emailProblem, normalizePhone, phoneProblem } from '../../inventory/vendor-management/vendorFieldValidation';
@@ -9,6 +11,7 @@ import { createCustomerContact, customerApiMessage, updateCustomerContact } from
 const PhoneInputField = dynamic(() => import('@/components/ui/phone-input'), { ssr: false });
 
 export default function AddCustomerContactModal({ customerId, contact, onClose, onSaved, stacked = false }) {
+    const { toast } = useToast();
     const [name, setName] = useState(contact?.name || '');
     const [designation, setDesignation] = useState(contact?.designation || '');
     const [email, setEmail] = useState(contact?.emails?.[0] || '');
@@ -43,6 +46,10 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
             const saved = contact?.id
                 ? await updateCustomerContact(customerId, contact.id, payload)
                 : await createCustomerContact(customerId, payload);
+            if (!contact?.id && saved?.pendingApproval) {
+                toast(PENDING_APPROVAL_TOAST);
+                announcePurchaseApprovalsChanged();
+            }
             onSaved(saved);
         } catch (saveError) {
             setError(customerApiMessage(saveError, 'Could not save this contact.'));

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval } from '@/app/inventory/purchaseApprovalApi';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Search } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '@/app/inventory/item-master/CatalogModal';
@@ -152,6 +154,7 @@ function TextField({ label, value, onChange, type = 'text' }) {
 }
 
 export default function AddCustomerModal({ onClose, onSaved, customer = null, stacked = false }) {
+    const { toast } = useToast();
     const editing = isSavedCustomer(customer);
     const savedZohoId = String(customer?.zohoContactId || '');
     const [options, setOptions] = useState([]);
@@ -289,6 +292,10 @@ export default function AddCustomerModal({ onClose, onSaved, customer = null, st
         };
         try {
             const saved = editing ? await updateCustomer(customer.id, payload) : await createCustomer(payload);
+            if (!editing && isHeldApproval(saved)) {
+                toast(PENDING_APPROVAL_TOAST);
+                announcePurchaseApprovalsChanged();
+            }
             onSaved(saved);
         } catch (saveError) {
             setError(customerApiMessage(saveError, 'Could not save this customer.'));

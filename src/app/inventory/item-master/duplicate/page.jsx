@@ -35,6 +35,14 @@ export default function DuplicateInventoryItemPage() {
         try {
             const saved = await createItem(payload);
             clearItemDuplicateDraft();
+            if (saved?.pendingApproval && !saved?._id) {
+                toast({
+                    title: 'Sent for approval',
+                    description: 'The purchase officer has to approve this before it is saved.',
+                });
+                router.push('/inventory/item-master');
+                return;
+            }
             toast({ title: 'New item saved', description: saved.itemCode });
             router.push(`/inventory/item-master/${saved._id}`);
         } catch (err) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Bell, ChevronDown, Download, LayoutGrid, List, MoreVertical, Pencil, Plus, Receipt, Search, Trash2 } from 'lucide-react';
@@ -8,6 +8,16 @@ import ListTableRowLink from '@/components/ListTableRowLink';
 import { SortHeading, sortRowsByColumn, useColumnSort } from '@/components/ListColumnSort';
 import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
 import { buildListReturnHref, navigateFromList } from '@/utils/listReturnNavigation';
+import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
+import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresentation';
+import { PurchaseApprovalActions, purchaseRows } from '../PurchaseApprovalBell';
+import {
+    PURCHASE_APPROVALS_CHANGED,
+    approvePurchaseApproval,
+    listPurchaseApprovals,
+    purchaseApprovalMessage,
+    rejectPurchaseApproval,
+} from '../purchaseApprovalApi';
 import PageSizeSelect from '../PageSizeSelect';
 import { pageLimit, pageSizeParam, pageWindow, slicePage } from '../listPageSize';
 import { fieldClass } from './CatalogModal';
@@ -16,6 +26,7 @@ import { AddBrandModal, AddCategoryModal, AddSubcategoryModal } from './CatalogF
 import { useInventoryAccess } from './itemMasterAccess';
 import {
     apiMessage,
+    decideBoqNewItem,
     deleteBrand,
     deleteCategory,
     deleteItem,
@@ -54,8 +65,59 @@ const statusClass = {
 };
 
 function statusBadgeClass(status) {
-    if (String(status || '').startsWith('Waiting for ')) return 'bg-amber-50 text-amber-700';
+    if (String(status || '').startsWith('Waiting for ') || status === 'Pending for approval') return 'bg-amber-50 text-amber-700';
     return statusClass[status] || 'bg-slate-100 text-slate-600';
+}
+
+function approvalFilterParam(params) {
+    return params.get('approval') === 'pending' ? 'pending' : 'all';
+}
+
+function pendingText(row) {
+    return [
+        row.itemCode,
+        row.itemName,
+        row.brandName,
+        row.modelNumber,
+        row.description,
+        row.categoryName,
+        row.subcategoryName,
+        row.status,
+    ].join(' ').toLowerCase();
+}
+
+function matchesPendingFilters(row, { search, categoryId, subcategoryId, itemOptionId, brandId }) {
+    if (categoryId && String(row.categoryId || '') !== String(categoryId)) return false;
+    if (subcategoryId && String(row.subcategoryId || '') !== String(subcategoryId)) return false;
+    if (itemOptionId && String(row.itemOptionId || '') !== String(itemOptionId)) return false;
+    if (brandId && String(row.brandId || '') !== String(brandId)) return false;
+    const tokens = String(search || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return true;
+    const haystack = pendingText(row);
+    return tokens.every((token) => haystack.includes(token));
+}
+
+function purchasePendingRow(approval, canDecide) {
+    const summary = approval.summary && typeof approval.summary === 'object' ? approval.summary : {};
+    const kind = approval.kind;
+    return {
+        key: `purchase:${approval.id}`,
+        approvalId: approval.id,
+        canDecide,
+        itemCode: '',
+        itemName: summary.itemName || approval.title || approval.kindLabel || '',
+        brandName: kind === 'brand' ? (approval.title || '') : (summary.brandName || ''),
+        modelNumber: summary.modelNumber || '',
+        description: [approval.kindLabel, approval.detail, approval.requestedByName].filter(Boolean).join(' · '),
+        categoryName: kind === 'category' ? (approval.title || '') : (summary.categoryName || ''),
+        subcategoryName: kind === 'subcategory' ? (approval.title || '') : (summary.subcategoryName || ''),
+        categoryId: summary.categoryId || (kind === 'subcategory' ? approval.parentId : ''),
+        subcategoryId: summary.subcategoryId || '',
+        itemOptionId: summary.itemOptionId || '',
+        brandId: summary.brandId || '',
+        availableQuantity: '',
+        status: 'Pending for approval',
+    };
 }
 
 function asRows(value) {
@@ -143,7 +205,7 @@ function stockStatusParam(params) {
     return DEFAULT_STOCK_STATUS;
 }
 
-function itemListHref({ tab, search, categoryId, subcategoryId, itemOptionId, brandId, status, page, pageSize }) {
+function itemListHref({ tab, search, categoryId, subcategoryId, itemOptionId, brandId, status, approval, page, pageSize }) {
     return buildListReturnHref('/inventory/item-master', {
         tab: tab && tab !== 'items' ? tab : '',
         search,
@@ -152,6 +214,7 @@ function itemListHref({ tab, search, categoryId, subcategoryId, itemOptionId, br
         item: itemOptionId,
         brand: brandId,
         status: status !== DEFAULT_STOCK_STATUS ? status : '',
+        approval: approval === 'pending' ? 'pending' : '',
         page: page > 1 ? page : '',
         size: pageSize && pageSize !== '10' ? pageSize : '',
     });
@@ -286,12 +349,16 @@ export default function ItemMasterList() {
     const [itemOptionId, setItemOptionId] = useState(() => textParam(searchParams, 'item'));
     const [brandId, setBrandId] = useState(() => textParam(searchParams, 'brand'));
     const [status, setStatus] = useState(() => stockStatusParam(searchParams));
+    const [approvalFilter, setApprovalFilter] = useState(() => approvalFilterParam(searchParams));
+    const [waitingItems, setWaitingItems] = useState([]);
     const [linkedList, setLinkedList] = useState(null);
     const [modal, setModal] = useState('');
     const [addStockOpen, setAddStockOpen] = useState(() => searchParams.get('addStock') === '1' || Boolean(searchParams.get('stockEntry')));
     const [reviewEntryId, setReviewEntryId] = useState(() => searchParams.get('stockEntry') || '');
     const [stockApprovals, setStockApprovals] = useState({ isPurchaseOfficer: false, entries: [] });
     const [boqNewItems, setBoqNewItems] = useState({ isPurchaseOfficer: false, items: [] });
+    const [catalogApprovals, setCatalogApprovals] = useState({ canDecide: false, approvals: [] });
+    const [showNotifications, setShowNotifications] = useState(false);
     const [returnToSubcategory, setReturnToSubcategory] = useState(false);
     const [itemError, setItemError] = useState('');
     const [catalogError, setCatalogError] = useState('');
@@ -304,6 +371,70 @@ export default function ItemMasterList() {
     const [brandStock, setBrandStock] = useState('instock');
     const [imageTokens, setImageTokens] = useState({ category: 0, subcategory: 0, brand: 0 });
 
+    const notificationRows = useMemo(() => {
+        const stock = stockApprovals.isPurchaseOfficer
+            ? stockApprovals.entries.map((entry) => ({
+                id: String(entry._id),
+                kind: 'stock',
+                requestType: 'Stock Bill Approval',
+                type: 'Stock Bill Approval',
+                extra1: entry.billNo || 'Stock bill',
+                extra2: [
+                    entry.editPending ? 'Edit' : 'Stock bill',
+                    entry.submittedByName || '',
+                    `${entry.lineCount || 0} item${Number(entry.lineCount) === 1 ? '' : 's'}`,
+                ].filter(Boolean).join(' · '),
+                subjectName: entry.submittedByName || 'Item Master',
+                status: 'Pending',
+                requestedDate: entry.updatedAt || null,
+            }))
+            : [];
+        const created = boqNewItems.isPurchaseOfficer
+            ? boqNewItems.items.map((entry) => ({
+                id: String(entry.id),
+                kind: 'item',
+                workOrderId: entry.workOrderId,
+                itemKey: entry.itemKey,
+                requestType: 'Item Approval',
+                type: 'Item Approval',
+                extra1: entry.item || 'New item',
+                extra2: [
+                    entry.modelNo || '',
+                    entry.workOrderNo || '',
+                    entry.status === 'rejected' ? 'Rejected' : 'Pending for approval',
+                ].filter(Boolean).join(' · '),
+                subjectName: entry.workOrderNo || 'Item Master',
+                status: 'Pending',
+                requestedDate: null,
+            }))
+            : [];
+        const held = purchaseRows(catalogApprovals.approvals, catalogApprovals.canDecide);
+        return [...stock, ...created, ...held].map((item, index) => {
+            const row = mapDashboardNotificationToRow(item, index);
+            row.title = item.extra1;
+            row.category = item.extra2;
+            row.status = 'Pending';
+            return row;
+        });
+    }, [boqNewItems, catalogApprovals, stockApprovals]);
+
+    function openApproval(item) {
+        setShowNotifications(false);
+        if (!item?.id || item.kind === 'purchase') return;
+        if (item.kind === 'item') {
+            const next = new URLSearchParams();
+            next.set('boqWorkOrder', item.workOrderId || '');
+            next.set('boqItem', item.itemKey || '');
+            router.push(`/inventory/item-master/add?${next.toString()}`);
+            return;
+        }
+        setReviewEntryId(String(item.id));
+        setAddStockOpen(true);
+        const next = new URLSearchParams(searchParams.toString());
+        next.set('stockEntry', String(item.id));
+        router.replace(`/inventory/item-master?${next.toString()}`);
+    }
+
     const listHref = useMemo(() => itemListHref({
         tab,
         search: search.trim(),
@@ -312,9 +443,10 @@ export default function ItemMasterList() {
         itemOptionId,
         brandId,
         status: status !== DEFAULT_STOCK_STATUS ? status : '',
+        approval: approvalFilter,
         page,
         pageSize,
-    }), [brandId, categoryId, itemOptionId, page, pageSize, search, status, subcategoryId, tab]);
+    }), [approvalFilter, brandId, categoryId, itemOptionId, page, pageSize, search, status, subcategoryId, tab]);
 
     usePersistListReturnState({
         tab: tab !== 'items' ? tab : '',
@@ -324,6 +456,7 @@ export default function ItemMasterList() {
         item: itemOptionId,
         brand: brandId,
         status: status !== DEFAULT_STOCK_STATUS ? status : '',
+        approval: approvalFilter === 'pending' ? 'pending' : '',
         page: page > 1 ? page : '',
         size: pageSize !== '10' ? pageSize : '',
     });
@@ -340,6 +473,7 @@ export default function ItemMasterList() {
         setItemOptionId(textParam(searchParams, 'item'));
         setBrandId(textParam(searchParams, 'brand'));
         setStatus(stockStatusParam(searchParams));
+        setApprovalFilter(approvalFilterParam(searchParams));
         setPage(pageParam(searchParams));
         setPageSize(pageSizeParam(searchParams));
     }, [searchKey, searchParams]);
@@ -385,10 +519,25 @@ export default function ItemMasterList() {
                 });
             })
             .catch(() => {});
+        listPurchaseApprovals(['category', 'subcategory', 'brand', 'item'])
+            .then((result) => {
+                if (cancelled) return;
+                setCatalogApprovals({
+                    canDecide: Boolean(result?.viewerCanDecide),
+                    approvals: Array.isArray(result?.approvals) ? result.approvals : [],
+                });
+            })
+            .catch(() => {});
         return () => {
             cancelled = true;
         };
     }, [access.ready, access.canViewItems, reloadToken]);
+
+    useEffect(() => {
+        const refresh = () => setReloadToken((value) => value + 1);
+        window.addEventListener(PURCHASE_APPROVALS_CHANGED, refresh);
+        return () => window.removeEventListener(PURCHASE_APPROVALS_CHANGED, refresh);
+    }, []);
 
     const loadCatalog = useCallback((quiet = false) => {
         const requestId = catalogRequest.current + 1;
@@ -440,6 +589,24 @@ export default function ItemMasterList() {
             setLoading(false);
             return undefined;
         }
+        if (approvalFilter === 'pending') {
+            setLoading(true);
+            listItems({ approval: 'pending', limit: 'all', page: 1 })
+                .then((result) => {
+                    if (cancelled) return;
+                    setWaitingItems(result.items || []);
+                    setItemError('');
+                })
+                .catch((err) => {
+                    if (!cancelled) setItemError(apiMessage(err, 'Could not load items waiting for approval.'));
+                })
+                .finally(() => {
+                    if (!cancelled) setLoading(false);
+                });
+            return () => {
+                cancelled = true;
+            };
+        }
         setLoading(true);
         listItems({
             page,
@@ -468,7 +635,7 @@ export default function ItemMasterList() {
         return () => {
             cancelled = true;
         };
-    }, [access.ready, access.canViewItems, page, pageSize, appliedSearch, categoryId, subcategoryId, itemOptionId, brandId, status, reloadToken, itemSort.sortKey, itemSort.sortDir]);
+    }, [access.ready, access.canViewItems, page, pageSize, appliedSearch, categoryId, subcategoryId, itemOptionId, brandId, status, reloadToken, itemSort.sortKey, itemSort.sortDir, approvalFilter]);
 
     const { pageCount: pages, currentPage, from, to } = pageWindow(total, page, pageSize);
     const catalogQuery = catalogSearch.trim().toLowerCase();
@@ -479,7 +646,10 @@ export default function ItemMasterList() {
     const visibleSubcategories = subcategoryScope.filter((row) => matchesName(row, catalogQuery));
     const visibleBrands = brandScope.filter((row) => matchesName(row, catalogQuery));
     const thumbnailBrands = visibleBrands
-        .filter((row) => (brandStock === 'out' ? !row.inStock : Boolean(row.inStock)))
+        .filter((row) => {
+            if (brandStock === 'all') return true;
+            return brandStock === 'out' ? !row.inStock : Boolean(row.inStock);
+        })
         .slice()
         .sort((left, right) => countOf(right.stockQuantity) - countOf(left.stockQuantity) || String(left.name || '').localeCompare(String(right.name || '')));
     const categoryImageKey = useMemo(
@@ -700,6 +870,13 @@ export default function ItemMasterList() {
     };
 
     const finishCatalogSave = (kind, saved) => {
+        if (saved?.pendingApproval && !saved?._id) {
+            setDraft(null);
+            setModal('');
+            setReturnToSubcategory(false);
+            setReloadToken((value) => value + 1);
+            return;
+        }
         refreshImages(kind);
         if (draft?._id) {
             setDraft(null);
@@ -806,7 +983,9 @@ export default function ItemMasterList() {
     );
     const itemChoices = itemFilterChoices(itemOptions, subcategories, categoryId, subcategoryId);
     const showItemActions = access.canEditItem || access.canDeleteItem;
-    const itemColumnCount = showItemActions ? 10 : 9;
+    const pendingMode = approvalFilter === 'pending';
+    const showRowActions = pendingMode || showItemActions;
+    const itemColumnCount = showRowActions ? 10 : 9;
     const itemColumns = [
         { label: 'Item Code', key: 'itemCode' },
         { label: 'Item Name', key: 'itemName' },
@@ -816,18 +995,79 @@ export default function ItemMasterList() {
         { label: 'Category', key: 'categoryName' },
         { label: 'Subcategory', key: 'subcategoryName' },
         { label: 'Qty', key: 'availableQuantity' },
-        { label: 'Status', key: 'status' },
-        ...(showItemActions ? [{ label: 'Actions', key: '' }] : []),
+        { label: 'Stock Status', key: 'status' },
+        ...(showRowActions ? [{ label: 'Actions', key: '' }] : []),
     ];
     const sortedItemRows = sortRowsByColumn(rows, itemSort.sortKey, itemSort.sortDir, (row, key) => (
         key === 'availableQuantity' ? countOf(row.availableQuantity) : (row[key] ?? '')
     ));
+    const pendingFilters = { search: appliedSearch, categoryId, subcategoryId, itemOptionId, brandId };
+    const pendingSource = [
+        ...(catalogApprovals.approvals || []).map((row) => purchasePendingRow(row, catalogApprovals.canDecide)),
+        ...(stockApprovals.entries || []).map((entry) => ({
+            key: `stock:${entry._id}`,
+            stockEntryId: String(entry._id),
+            itemCode: entry.billNo || '',
+            itemName: 'Stock bill',
+            description: [
+                entry.editPending ? 'Edit' : 'Stock bill',
+                entry.submittedByName,
+                `${entry.lineCount || 0} item${Number(entry.lineCount) === 1 ? '' : 's'}`,
+            ].filter(Boolean).join(' · '),
+            availableQuantity: '',
+            status: 'Pending for approval',
+        })),
+        ...(boqNewItems.items || []).filter((entry) => entry.status !== 'rejected').map((entry) => ({
+            key: `boq:${entry.id}`,
+            href: `/inventory/item-master/add?boqWorkOrder=${encodeURIComponent(entry.workOrderId || '')}&boqItem=${encodeURIComponent(entry.itemKey || '')}`,
+            workOrderId: entry.workOrderId,
+            itemKey: entry.itemKey,
+            canDecide: Boolean(boqNewItems.isPurchaseOfficer),
+            itemName: entry.item || 'New item',
+            brandName: entry.brand || '',
+            modelNumber: entry.modelNo || '',
+            description: [entry.workOrderNo, entry.description].filter(Boolean).join(' · '),
+            categoryName: entry.category || '',
+            subcategoryName: entry.subcategory || '',
+            categoryId: entry.categoryId,
+            subcategoryId: entry.subcategoryId,
+            itemOptionId: entry.itemOptionId,
+            brandId: entry.brandId,
+            availableQuantity: '',
+            status: 'Pending for approval',
+        })),
+        ...waitingItems.map((row) => ({
+            ...row,
+            key: `saved:${row._id}`,
+            href: `/inventory/item-master/${row._id}`,
+        })),
+    ].filter((row) => matchesPendingFilters(row, pendingFilters));
+    const sortedPendingRows = sortRowsByColumn(pendingSource, itemSort.sortKey, itemSort.sortDir, (row, key) => (
+        key === 'availableQuantity' ? countOf(row.availableQuantity) : (row[key] ?? '')
+    ));
+    const pendingPageRows = slicePage(sortedPendingRows, page, pageSize);
+    const pendingWindow = pageWindow(sortedPendingRows.length, page, pageSize);
 
     return (
         <div className="rounded-2xl border border-[#E6EDF5] bg-white p-5 shadow-sm">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-slate-900">Item Master</h1>
                 <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        aria-label="Item notifications"
+                        aria-expanded={showNotifications}
+                        title="Approvals"
+                        onClick={() => setShowNotifications(true)}
+                        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50"
+                    >
+                        <Bell size={18} />
+                        {notificationRows.length ? (
+                            <span className="absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                {notificationRows.length > 99 ? '99+' : notificationRows.length}
+                            </span>
+                        ) : null}
+                    </button>
                     {tab === 'items' && (access.canCreateItem || access.canEditItem) ? (
                         <button type="button" onClick={() => {
                             setReviewEntryId('');
@@ -869,73 +1109,6 @@ export default function ItemMasterList() {
                     ) : null}
                 </div>
             </div>
-
-            {tab === 'items' && stockApprovals.isPurchaseOfficer && stockApprovals.entries.length ? (
-                <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-900">
-                        <Bell size={16} />
-                        Stock waiting for your approval
-                    </div>
-                    <ul className="space-y-1">
-                        {stockApprovals.entries.map((entry) => (
-                            <li key={entry._id}>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setReviewEntryId(String(entry._id));
-                                        setAddStockOpen(true);
-                                        const next = new URLSearchParams(searchParams.toString());
-                                        next.set('stockEntry', String(entry._id));
-                                        router.replace(`/inventory/item-master?${next.toString()}`);
-                                    }}
-                                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm text-amber-950 hover:bg-amber-100"
-                                >
-                                    <span>
-                                        {entry.billNo || 'Stock bill'}
-                                        {entry.editPending ? ' · edit' : ''}
-                                        {entry.submittedByName ? ` · ${entry.submittedByName}` : ''}
-                                        {` · ${entry.lineCount || 0} item${entry.lineCount === 1 ? '' : 's'}`}
-                                    </span>
-                                    <span className="shrink-0 font-semibold text-amber-800">Review</span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : null}
-
-            {tab === 'items' && boqNewItems.isPurchaseOfficer && boqNewItems.items.length ? (
-                <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-900">
-                        <Bell size={16} />
-                        New items waiting for your approval
-                    </div>
-                    <ul className="space-y-1">
-                        {boqNewItems.items.map((entry) => (
-                            <li key={entry.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const next = new URLSearchParams();
-                                        next.set('boqWorkOrder', entry.workOrderId);
-                                        next.set('boqItem', entry.itemKey);
-                                        router.push(`/inventory/item-master/add?${next.toString()}`);
-                                    }}
-                                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm text-amber-950 hover:bg-amber-100"
-                                >
-                                    <span>
-                                        {entry.item || 'New item'}
-                                        {entry.modelNo ? ` · ${entry.modelNo}` : ''}
-                                        {entry.workOrderNo ? ` · ${entry.workOrderNo}` : ''}
-                                        {entry.status === 'rejected' ? ' · rejected' : ' · pending for purchaser'}
-                                    </span>
-                                    <span className="shrink-0 font-semibold text-amber-800">Review</span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : null}
 
             <div role="tablist" aria-label="Item Master" className="mb-4 flex gap-1 overflow-x-auto border-b border-[#E6EDF5]">
                 {TABS.map((item) => (
@@ -981,6 +1154,7 @@ export default function ItemMasterList() {
                             }}
                             className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-slate-700"
                         >
+                            <option value="all">All</option>
                             <option value="instock">In stock</option>
                             <option value="out">Out of stock</option>
                         </select>
@@ -1022,10 +1196,16 @@ export default function ItemMasterList() {
                             options={[{ value: 'All', label: 'All' }, ...STATUSES.map((value) => ({ value, label: value }))]}
                         />
                         <Filter
-                            label="Warehouse"
-                            value=""
-                            onChange={() => {}}
-                            options={[{ value: '', label: 'All' }]}
+                            label="Approval"
+                            value={approvalFilter}
+                            onChange={(value) => {
+                                setPage(1);
+                                setApprovalFilter(value === 'pending' ? 'pending' : 'all');
+                            }}
+                            options={[
+                                { value: 'all', label: 'All' },
+                                { value: 'pending', label: 'Pending for approval' },
+                            ]}
                         />
                     </div>
                 ) : null}
@@ -1050,7 +1230,7 @@ export default function ItemMasterList() {
                     <div className="overflow-x-hidden">
                         <table className="w-full table-fixed text-left">
                             <colgroup>
-                                {(showItemActions
+                                {(showRowActions
                                     ? ['9%', '14%', '8%', '12%', '18%', '9%', '9%', '5%', '8%', '8%']
                                     : ['10%', '16%', '9%', '13%', '22%', '10%', '10%', '5%', '5%']
                                 ).map((width, index) => (
@@ -1078,76 +1258,100 @@ export default function ItemMasterList() {
                             </thead>
                             <tbody>
                                 {loading ? (
-                                    <tr><td colSpan={itemColumnCount} className="px-3 py-8 text-center text-sm text-slate-400">Loading items...</td></tr>
-                                ) : rows.length === 0 ? (
-                                    <tr><td colSpan={itemColumnCount} className="px-3 py-8 text-center text-sm text-slate-400">{search || categoryId || subcategoryId || itemOptionId || brandId || status !== DEFAULT_STOCK_STATUS ? 'No items match this filter.' : 'No items yet.'}</td></tr>
-                                ) : sortedItemRows.map((row) => (
-                                    <ListTableRowLink
-                                        key={row._id}
-                                        href={`/inventory/item-master/${row._id}`}
-                                        router={router}
-                                        listReturnHref={listHref}
-                                    >
-                                    <tr
-                                        className="cursor-pointer border-t border-slate-100 text-[13px] font-normal leading-5 text-slate-600 hover:bg-slate-50"
-                                    >
-                                        <td className="whitespace-nowrap px-3 py-3 align-top text-[13px] font-normal leading-5">{row.itemCode}</td>
-                                        <td className="px-3 py-3 align-top">
-                                            <p className="line-clamp-2 break-words text-[13px] font-normal leading-5 text-slate-600" title={row.itemName || ''}>{row.itemName}</p>
-                                        </td>
-                                        <ItemLinkCell
-                                            name={row.brandName}
-                                            label="brand"
-                                            small
-                                            onOpen={row.brandId ? () => showItems({ caption: `brand ${row.brandName || ''}`.trim(), brandId: row.brandId }) : null}
-                                        />
-                                        <td className="px-3 py-3 align-top">
-                                            <p className="line-clamp-2 break-words text-xs font-normal leading-4 text-slate-500" title={row.modelNumber || ''}>{row.modelNumber}</p>
-                                        </td>
-                                        <DescriptionCell row={row} />
-                                        <ItemLinkCell
-                                            name={row.categoryName}
-                                            label="category"
-                                            onOpen={row.categoryId ? () => showItems({ caption: `category ${row.categoryName || ''}`.trim(), categoryId: row.categoryId }) : null}
-                                        />
-                                        <ItemLinkCell
-                                            name={row.subcategoryName}
-                                            label="subcategory"
-                                            onOpen={row.subcategoryId ? () => showItems({ caption: `subcategory ${row.subcategoryName || ''}`.trim(), subcategoryId: row.subcategoryId }) : null}
-                                        />
-                                        <td className={`whitespace-nowrap px-3 py-3 align-top ${availableClass(row)}`}>{row.availableQuantity}</td>
-                                        <td className="whitespace-nowrap px-3 py-3 align-top">
-                                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(row.status)}`}>
-                                                {row.status}
-                                            </span>
-                                        </td>
-                                        {showItemActions ? (
-                                            <td className="whitespace-nowrap px-3 py-3 align-top" onClick={(event) => event.stopPropagation()}>
-                                                <ItemActionMenu
-                                                    deleting={deletingId === String(row._id)}
-                                                    editLabel={`Edit ${row.itemCode || 'item'}`}
-                                                    deleteLabel={`Delete ${row.itemCode || 'item'}`}
-                                                    onEdit={access.canEditItem ? () => navigateFromList(router, `/inventory/item-master/${row._id}/edit`, listHref) : null}
-                                                    onDelete={access.canDeleteItem ? () => removeItem(row) : null}
-                                                    deleteDisabled={countOf(row.availableQuantity) > 0}
-                                                    deleteTitle={STOCK_DELETE_TITLE}
-                                                />
+                                    <tr><td colSpan={itemColumnCount} className="px-3 py-8 text-center text-sm text-slate-400">{pendingMode ? 'Loading approvals...' : 'Loading items...'}</td></tr>
+                                ) : (pendingMode ? pendingPageRows.length === 0 : rows.length === 0) ? (
+                                    <tr><td colSpan={itemColumnCount} className="px-3 py-8 text-center text-sm text-slate-400">{pendingMode ? (appliedSearch || categoryId || subcategoryId || itemOptionId || brandId ? 'No approvals match this filter.' : 'Nothing is waiting for approval.') : (search || categoryId || subcategoryId || itemOptionId || brandId || status !== DEFAULT_STOCK_STATUS ? 'No items match this filter.' : 'No items yet.')}</td></tr>
+                                ) : (pendingMode ? pendingPageRows : sortedItemRows).map((row) => {
+                                    const rowHref = pendingMode ? (row.href || '') : `/inventory/item-master/${row._id}`;
+                                    const savedItem = Boolean(row._id);
+                                    const line = (
+                                        <tr className="cursor-pointer border-t border-slate-100 text-[13px] font-normal leading-5 text-slate-600 hover:bg-slate-50">
+                                            <td className="whitespace-nowrap px-3 py-3 align-top text-[13px] font-normal leading-5">{row.itemCode || '—'}</td>
+                                            <td className="px-3 py-3 align-top">
+                                                <p className="line-clamp-2 break-words text-[13px] font-normal leading-5 text-slate-600" title={row.itemName || ''}>{row.itemName || '—'}</p>
                                             </td>
-                                        ) : null}
-                                    </tr>
-                                    </ListTableRowLink>
-                                ))}
+                                            <ItemLinkCell
+                                                name={row.brandName}
+                                                label="brand"
+                                                small
+                                                onOpen={savedItem && row.brandId ? () => showItems({ caption: `brand ${row.brandName || ''}`.trim(), brandId: row.brandId }) : null}
+                                            />
+                                            <td className="px-3 py-3 align-top">
+                                                <p className="line-clamp-2 break-words text-xs font-normal leading-4 text-slate-500" title={row.modelNumber || ''}>{row.modelNumber || '—'}</p>
+                                            </td>
+                                            {pendingMode && !savedItem ? (
+                                                <td className="px-3 py-3 align-top">
+                                                    <p className="line-clamp-2 break-words text-xs font-normal leading-4 text-slate-500">{row.description || '—'}</p>
+                                                </td>
+                                            ) : <DescriptionCell row={row} />}
+                                            <ItemLinkCell
+                                                name={row.categoryName}
+                                                label="category"
+                                                onOpen={savedItem && row.categoryId ? () => showItems({ caption: `category ${row.categoryName || ''}`.trim(), categoryId: row.categoryId }) : null}
+                                            />
+                                            <ItemLinkCell
+                                                name={row.subcategoryName}
+                                                label="subcategory"
+                                                onOpen={savedItem && row.subcategoryId ? () => showItems({ caption: `subcategory ${row.subcategoryName || ''}`.trim(), subcategoryId: row.subcategoryId }) : null}
+                                            />
+                                            <td className={`whitespace-nowrap px-3 py-3 align-top ${availableClass(row)}`}>{row.availableQuantity === '' || row.availableQuantity == null ? '—' : row.availableQuantity}</td>
+                                            <td className="px-3 py-3 align-top">
+                                                <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(row.status)}`}>
+                                                    {row.status}
+                                                </span>
+                                            </td>
+                                            {showRowActions ? (
+                                                <td className="px-3 py-3 align-top" onClick={(event) => event.stopPropagation()} data-row-nav-ignore="">
+                                                    {pendingMode ? (
+                                                        row.approvalId && row.canDecide ? (
+                                                            <PendingDecision id={row.approvalId} onDone={() => setReloadToken((value) => value + 1)} />
+                                                        ) : row.workOrderId && row.itemKey && row.canDecide ? (
+                                                            <BoqItemDecision
+                                                                workOrderId={row.workOrderId}
+                                                                itemKey={row.itemKey}
+                                                                onDone={() => setReloadToken((value) => value + 1)}
+                                                            />
+                                                        ) : row.stockEntryId ? (
+                                                            <button type="button" onClick={() => openApproval({ id: row.stockEntryId, kind: 'stock' })} className="text-xs font-semibold text-blue-700 hover:underline">Review</button>
+                                                        ) : null
+                                                    ) : (
+                                                        <ItemActionMenu
+                                                            deleting={deletingId === String(row._id)}
+                                                            editLabel={`Edit ${row.itemCode || 'item'}`}
+                                                            deleteLabel={`Delete ${row.itemCode || 'item'}`}
+                                                            onEdit={access.canEditItem ? () => navigateFromList(router, `/inventory/item-master/${row._id}/edit`, listHref) : null}
+                                                            onDelete={access.canDeleteItem ? () => removeItem(row) : null}
+                                                            deleteDisabled={countOf(row.availableQuantity) > 0}
+                                                            deleteTitle={STOCK_DELETE_TITLE}
+                                                        />
+                                                    )}
+                                                </td>
+                                            ) : null}
+                                        </tr>
+                                    );
+                                    if (!rowHref) return <Fragment key={row.key || row._id}>{line}</Fragment>;
+                                    return (
+                                        <ListTableRowLink
+                                            key={row.key || row._id}
+                                            href={rowHref}
+                                            router={router}
+                                            listReturnHref={listHref}
+                                        >
+                                            {line}
+                                        </ListTableRowLink>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
 
                     <ListPager
-                        from={from}
-                        to={to}
-                        total={total}
-                        noun="items"
-                        page={currentPage}
-                        pages={pages}
+                        from={pendingMode ? pendingWindow.from : from}
+                        to={pendingMode ? pendingWindow.to : to}
+                        total={pendingMode ? sortedPendingRows.length : total}
+                        noun={pendingMode ? 'approvals' : 'items'}
+                        page={pendingMode ? pendingWindow.currentPage : currentPage}
+                        pages={pendingMode ? pendingWindow.pageCount : pages}
                         pageSize={pageSize}
                         onPageChange={setPage}
                         onPageSizeChange={changePageSize}
@@ -1244,7 +1448,11 @@ export default function ItemMasterList() {
                         rows={thumbnailBrands}
                         loading={catalogLoading && brands.length === 0}
                         empty={visibleBrands.length > 0 && thumbnailBrands.length === 0
-                            ? (brandStock === 'out' ? 'No brands are out of stock.' : 'No brands are in stock.')
+                            ? (brandStock === 'out'
+                                ? 'No brands are out of stock.'
+                                : brandStock === 'all'
+                                    ? 'No brands match this filter.'
+                                    : 'No brands are in stock.')
                             : catalogEmpty(catalogError, brands, brandScope, catalogQuery, 'Brands could not be loaded.', 'No brands yet.', 'No brands match your search.', linkedList)}
                         images={brandPics.images}
                         imagesLoading={brandPics.loading}
@@ -1289,6 +1497,38 @@ export default function ItemMasterList() {
                     onSaved={(saved) => finishCatalogSave('brand', saved)}
                 />
             ) : null}
+            <NotificationInboxModal
+                isOpen={showNotifications}
+                onClose={() => setShowNotifications(false)}
+                title="Item notifications"
+                subtitle="Approvals waiting for you."
+                items={notificationRows}
+                emptyMessage="No approvals."
+                getItemHref={(item) => {
+                    if (item?.kind === 'item') {
+                        const next = new URLSearchParams();
+                        next.set('boqWorkOrder', item.workOrderId || '');
+                        next.set('boqItem', item.itemKey || '');
+                        return `/inventory/item-master/add?${next.toString()}`;
+                    }
+                    if (item?.kind === 'stock' && item.id) return `/inventory/item-master?stockEntry=${encodeURIComponent(item.id)}`;
+                    return '';
+                }}
+                onItemClick={openApproval}
+                renderRowActions={(raw) => (
+                    raw?.kind === 'purchase' && raw.canDecide
+                        ? (
+                            <PurchaseApprovalActions
+                                id={raw.id}
+                                onDone={() => {
+                                    setShowNotifications(false);
+                                    setReloadToken((value) => value + 1);
+                                }}
+                            />
+                        )
+                        : null
+                )}
+            />
             {addStockOpen ? (
                 <AddStockModal
                     key={reviewEntryId || 'new-bill'}
@@ -1706,6 +1946,121 @@ function filterOptions(rows) {
         { value: '', label: 'All' },
         ...rows.map((row) => ({ value: String(row._id), label: row.name || '' })),
     ];
+}
+
+function BoqItemDecision({ workOrderId, itemKey, onDone }) {
+    const [rejecting, setRejecting] = useState(false);
+    const [reason, setReason] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+
+    async function decide(decision) {
+        const text = reason.trim();
+        if (decision === 'reject' && !text) {
+            setError('A reject reason is required.');
+            return;
+        }
+        setBusy(true);
+        setError('');
+        try {
+            await decideBoqNewItem({
+                workOrderId,
+                itemKey,
+                decision,
+                ...(decision === 'reject' ? { reason: text } : {}),
+            });
+            onDone?.();
+        } catch (actionError) {
+            setError(apiMessage(actionError, decision === 'approve' ? 'Could not approve this item.' : 'Could not reject this item.'));
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="flex min-w-[7.5rem] flex-col gap-1" data-row-nav-ignore="">
+            {error ? <p className="text-[11px] leading-4 text-red-600">{error}</p> : null}
+            {rejecting ? (
+                <>
+                    <input
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        placeholder="Reject reason"
+                        className="h-7 w-full rounded border border-slate-200 px-2 text-xs text-slate-700"
+                    />
+                    <div className="flex gap-1">
+                        <button type="button" disabled={busy} onClick={() => decide('reject')} className="h-7 rounded bg-red-600 px-2 text-[11px] font-semibold text-white disabled:opacity-50">Reject</button>
+                        <button type="button" disabled={busy} onClick={() => { setRejecting(false); setError(''); }} className="h-7 rounded border border-slate-200 px-2 text-[11px] font-semibold text-slate-600">Cancel</button>
+                    </div>
+                </>
+            ) : (
+                <div className="flex gap-1">
+                    <button type="button" disabled={busy} onClick={() => decide('approve')} className="h-7 rounded bg-blue-600 px-2 text-[11px] font-semibold text-white disabled:opacity-50">Approve</button>
+                    <button type="button" disabled={busy} onClick={() => setRejecting(true)} className="h-7 rounded border border-red-200 px-2 text-[11px] font-semibold text-red-600 disabled:opacity-50">Reject</button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function PendingDecision({ id, onDone }) {
+    const [rejecting, setRejecting] = useState(false);
+    const [reason, setReason] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+
+    async function approve() {
+        setBusy(true);
+        setError('');
+        try {
+            await approvePurchaseApproval(id);
+            onDone?.();
+        } catch (actionError) {
+            setError(purchaseApprovalMessage(actionError, 'Could not approve this.'));
+            setBusy(false);
+        }
+    }
+
+    async function reject() {
+        const text = reason.trim();
+        if (!text) {
+            setError('A reject reason is required.');
+            return;
+        }
+        setBusy(true);
+        setError('');
+        try {
+            await rejectPurchaseApproval(id, text);
+            onDone?.();
+        } catch (actionError) {
+            setError(purchaseApprovalMessage(actionError, 'Could not reject this.'));
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="flex min-w-[7.5rem] flex-col gap-1" data-row-nav-ignore="">
+            {error ? <p className="text-[11px] leading-4 text-red-600">{error}</p> : null}
+            {rejecting ? (
+                <>
+                    <input
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        placeholder="Reject reason"
+                        className="h-7 w-full rounded border border-slate-200 px-2 text-xs text-slate-700"
+                    />
+                    <div className="flex gap-1">
+                        <button type="button" disabled={busy} onClick={reject} className="h-7 rounded bg-red-600 px-2 text-[11px] font-semibold text-white disabled:opacity-50">Reject</button>
+                        <button type="button" disabled={busy} onClick={() => { setRejecting(false); setError(''); }} className="h-7 rounded border border-slate-200 px-2 text-[11px] font-semibold text-slate-600">Cancel</button>
+                    </div>
+                </>
+            ) : (
+                <div className="flex gap-1">
+                    <button type="button" disabled={busy} onClick={approve} className="h-7 rounded bg-blue-600 px-2 text-[11px] font-semibold text-white disabled:opacity-50">Approve</button>
+                    <button type="button" disabled={busy} onClick={() => setRejecting(true)} className="h-7 rounded border border-red-200 px-2 text-[11px] font-semibold text-red-600 disabled:opacity-50">Reject</button>
+                </div>
+            )}
+        </div>
+    );
 }
 
 function Filter({ label, value, onChange, options }) {

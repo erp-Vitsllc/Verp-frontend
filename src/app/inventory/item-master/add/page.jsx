@@ -87,7 +87,7 @@ function BoqItemReview({ workOrderId, itemKey }) {
         return <p className="rounded-2xl border border-[#E6EDF5] bg-white p-5 text-sm text-slate-500">This new item is no longer waiting for approval.</p>;
     }
 
-    const note = `${item.status === 'rejected' ? 'Rejected' : 'Pending for purchaser'}${item.workOrderNo ? ` · ${item.workOrderNo}` : ''}. Save updates the BOQ. Approve stores the item. Reject removes this row.`;
+    const note = `${item.status === 'rejected' ? 'Rejected' : 'Pending for approval'}${item.workOrderNo ? ` · ${item.workOrderNo}` : ''}. Save updates the BOQ. Approve stores this item only. Reject removes this row.`;
 
     return (
         <ItemForm
@@ -127,7 +127,15 @@ function AddInventoryItemForm() {
         setSaving(true);
         setError('');
         try {
-            await createItem(payload);
+            const saved = await createItem(payload);
+            if (saved?.pendingApproval && !saved?._id) {
+                toast({
+                    title: 'Sent for approval',
+                    description: 'The purchase officer has to approve this before it is saved.',
+                });
+                if (!tryNavigateListReturn(router)) router.push('/inventory/item-master');
+                return;
+            }
             toast({ title: 'Item saved' });
             if (!tryNavigateListReturn(router)) router.push('/inventory/item-master');
         } catch (err) {

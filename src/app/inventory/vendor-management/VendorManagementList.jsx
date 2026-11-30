@@ -12,6 +12,7 @@ import PageSizeSelect from '../PageSizeSelect';
 import { pageLimit, pageSizeParam, pageWindow } from '../listPageSize';
 import { useInventoryAccess } from '../item-master/itemMasterAccess';
 import AddVendorModal from './AddVendorModal';
+import PurchaseApprovalBell from '../PurchaseApprovalBell';
 import { deleteVendor, listVendors, vendorApiMessage } from './vendorManagementApi';
 
 const EMPTY_FILTERS = { products: [], brands: [], paymentTerms: [] };
@@ -536,6 +537,7 @@ export default function VendorManagementList() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-slate-900">Vendor Management</h1>
                 <div className="flex flex-wrap items-center gap-2">
+                    <PurchaseApprovalBell kinds={['vendor', 'vendorContact']} title="Vendor notifications" />
                     {access.ready && !access.canCreateVendor ? null : (
                         <button
                             type="button"

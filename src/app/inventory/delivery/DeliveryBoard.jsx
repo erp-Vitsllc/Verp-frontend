@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { isSystemSuperUser } from '@/utils/permissions';
 import AddDeliveryModal, { formatDoDate } from './AddDeliveryModal';
+import { PurchaseApprovalActions } from '../PurchaseApprovalBell';
+import { PURCHASE_APPROVALS_CHANGED, listPurchaseApprovals } from '../purchaseApprovalApi';
 import { approveDelivery, deleteDelivery, deliveryApiMessage, listDeliveries, rejectDelivery } from './deliveryApi';
 
 const DELIVERY_COLUMNS = [
@@ -87,6 +89,8 @@ export default function DeliveryBoard() {
     const [canDelete, setCanDelete] = useState(false);
     const [bellOpen, setBellOpen] = useState(false);
     const [savedNote, setSavedNote] = useState('');
+    const [heldApprovals, setHeldApprovals] = useState([]);
+    const [canDecideHeld, setCanDecideHeld] = useState(false);
     const bellRef = useRef(null);
     const [sortKey, setSortKey] = useState('');
     const [sortDir, setSortDir] = useState('asc');
@@ -107,9 +111,34 @@ export default function DeliveryBoard() {
             .finally(() => setLoading(false));
     }, []);
 
+    const loadHeld = useCallback(() => {
+        if (!localStorage.getItem('token')) return undefined;
+        let cancelled = false;
+        listPurchaseApprovals(['delivery'])
+            .then((result) => {
+                if (cancelled) return;
+                setCanDecideHeld(Boolean(result?.viewerCanDecide));
+                setHeldApprovals(Array.isArray(result?.approvals) ? result.approvals : []);
+            })
+            .catch(() => {
+                if (!cancelled) setHeldApprovals([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     useEffect(() => {
         load();
     }, [load]);
+
+    useEffect(() => loadHeld(), [loadHeld]);
+
+    useEffect(() => {
+        const refresh = () => loadHeld();
+        window.addEventListener(PURCHASE_APPROVALS_CHANGED, refresh);
+        return () => window.removeEventListener(PURCHASE_APPROVALS_CHANGED, refresh);
+    }, [loadHeld]);
 
     useEffect(() => {
         setCanDelete(isSystemSuperUser());
@@ -234,16 +263,16 @@ export default function DeliveryBoard() {
                             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6EDF5] bg-white text-slate-600 hover:bg-slate-50"
                         >
                             <Bell className="h-4 w-4" />
-                            {notices.length ? (
+                            {notices.length + heldApprovals.length ? (
                                 <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                                    {notices.length}
+                                    {notices.length + heldApprovals.length}
                                 </span>
                             ) : null}
                         </button>
                         {bellOpen ? (
                             <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl border border-[#E6EDF5] bg-white shadow-xl">
                                 <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Delivery notifications</p>
-                                {notices.length === 0 ? (
+                                {notices.length + heldApprovals.length === 0 ? (
                                     <p className="px-4 py-6 text-sm text-slate-500">No delivery notifications.</p>
                                 ) : (
                                     <ul className="max-h-80 overflow-y-auto">
@@ -289,6 +318,26 @@ export default function DeliveryBoard() {
                                                         Reject
                                                     </button>
                                                 </div>
+                                                ) : null}
+                                            </li>
+                                        ))}
+                                        {heldApprovals.map((row) => (
+                                            <li key={row.id} className="border-b border-slate-100 last:border-b-0">
+                                                <div className="px-4 py-3">
+                                                    <p className="text-sm font-semibold text-slate-800">{row.title || 'Delivery'}</p>
+                                                    <p className="mt-0.5 text-sm text-slate-600">
+                                                        {[row.detail, row.requestedByName].filter(Boolean).join(' · ') || 'Waiting for the purchase officer.'}
+                                                    </p>
+                                                </div>
+                                                {canDecideHeld ? (
+                                                    <PurchaseApprovalActions
+                                                        id={row.id}
+                                                        onDone={() => {
+                                                            setBellOpen(false);
+                                                            load();
+                                                            loadHeld();
+                                                        }}
+                                                    />
                                                 ) : null}
                                             </li>
                                         ))}
@@ -486,7 +535,11 @@ export default function DeliveryBoard() {
                     onSaved={(result) => {
                         setOpen(false);
                         setEditing(null);
-                        setSavedNote(result?.pendingApproval ? 'This edit was sent to the purchase officer for approval.' : '');
+                        setSavedNote(result?.pendingApproval
+                            ? (result?.delivery
+                                ? 'This edit was sent to the purchase officer for approval.'
+                                : 'Sent to the purchase officer. It is saved after they approve.')
+                            : '');
                         load();
                     }}
                 />

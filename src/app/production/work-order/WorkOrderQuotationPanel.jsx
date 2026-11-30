@@ -141,6 +141,53 @@ function rowKey() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function storedClientKey(value) {
+    const key = String(value || '').trim();
+    return /^[a-z0-9-]{6,40}$/i.test(key) ? key : '';
+}
+
+function storedRowHeight(value) {
+    const height = Math.round(Number(value));
+    if (!Number.isFinite(height) || height < 28 || height > 720) return 0;
+    return height;
+}
+
+function layoutStorageKey(orderId) {
+    return `verp-actual-boq-layout:${String(orderId || '').trim()}`;
+}
+
+function readLocalBoqLayout(orderId) {
+    if (!orderId || typeof window === 'undefined') return null;
+    try {
+        const raw = JSON.parse(window.localStorage.getItem(layoutStorageKey(orderId)) || 'null');
+        if (!raw || typeof raw !== 'object') return null;
+        return raw;
+    } catch {
+        return null;
+    }
+}
+
+function newerBoqLayout(server, local) {
+    const serverAt = Number(server?.savedAt) || 0;
+    const localAt = Number(local?.savedAt) || 0;
+    if (local && localAt > 0 && localAt >= serverAt) return local;
+    if (server && serverAt > 0) return server;
+    return local || server || null;
+}
+
+function boqLayoutFor(order) {
+    return newerBoqLayout(order?.actualBoq?.tableLayout, readLocalBoqLayout(order?._id)) || { columns: {}, rows: {} };
+}
+
+function heightsFromRows(list) {
+    const map = {};
+    (Array.isArray(list) ? list : []).forEach((row) => {
+        const height = storedRowHeight(row?.rowHeight);
+        if (height) map[row.key] = height;
+    });
+    return map;
+}
+
 function emptyActualRow() {
     return {
         key: rowKey(),
@@ -386,8 +433,12 @@ function editAmount(line, field, raw) {
 }
 
 function lineFromSaved(line) {
+    const base = emptyActualRow();
+    const rowHeight = storedRowHeight(line?.rowHeight);
     return syncLineTotal({
-        ...emptyActualRow(),
+        ...base,
+        key: storedClientKey(line?.clientKey) || base.key,
+        ...(rowHeight ? { rowHeight } : {}),
         slNo: line?.slNo ?? '',
         itemId: line?.itemId || '',
         categoryId: line?.categoryId || '',
@@ -425,7 +476,14 @@ function rowsFromTables(tables) {
         inner.forEach((row) => {
             if (row?.kind === 'header') {
                 const name = String(row?.title || '').trim();
-                if (name) rows.push({ key: rowKey(), kind: 'header', title: name });
+                if (!name) return;
+                const rowHeight = storedRowHeight(row?.rowHeight);
+                rows.push({
+                    key: storedClientKey(row?.clientKey) || rowKey(),
+                    kind: 'header',
+                    title: name,
+                    ...(rowHeight ? { rowHeight } : {}),
+                });
                 return;
             }
             rows.push(lineFromSaved(row));
@@ -492,7 +550,72 @@ function stockText(line, catalog) {
     return Number(stock) === 0 ? 'Out of Stock' : String(stock);
 }
 
-const PURCHASER_NEW_ITEM_MESSAGE = 'purchasor have a task on itemmaster new item is added approve that first';
+const PURCHASER_NEW_ITEM_MESSAGE = 'Approve or reject each new item on its own. The actual BOQ can be approved after every new item is decided.';
+
+function boqLineItemKey(line) {
+    return String(line?.newItemKey || ['category', 'subcategory', 'item', 'brand', 'modelNo']
+        .map((key) => String(line?.[key] || '').trim().toLowerCase())
+        .join('|'));
+}
+
+function NewItemDecision({ orderId, itemKey, onSaved }) {
+    const { toast } = useToast();
+    const [busy, setBusy] = useState(false);
+    const [rejecting, setRejecting] = useState(false);
+    const [reason, setReason] = useState('');
+
+    const decide = async (decision) => {
+        const text = reason.trim();
+        if (decision === 'reject' && !text) return;
+        setBusy(true);
+        try {
+            const response = await axiosInstance.post('/Inventory/boq-new-items/decide', {
+                workOrderId: orderId,
+                itemKey,
+                decision,
+                ...(decision === 'reject' ? { reason: text } : {}),
+            }, { skipToast: true });
+            if (response.data?.workOrder) onSaved?.(response.data.workOrder);
+            toast({
+                title: decision === 'approve' ? 'Item approved' : 'Item rejected',
+                description: decision === 'approve'
+                    ? 'This item is stored. The other new items stay pending.'
+                    : 'This row was removed. The other new items stay pending.',
+            });
+        } catch (error) {
+            toast({
+                title: decision === 'approve' ? 'Could not approve' : 'Could not reject',
+                description: error?.response?.data?.message || 'Try again.',
+                variant: 'destructive',
+            });
+            setBusy(false);
+        }
+    };
+
+    return (
+        <div className="mt-1 flex flex-col gap-1" onClick={(event) => event.stopPropagation()}>
+            {rejecting ? (
+                <>
+                    <input
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        placeholder="Reject reason"
+                        className="h-6 w-full rounded border border-rose-200 bg-white px-1 text-[10px] text-slate-700 outline-none"
+                    />
+                    <div className="flex gap-1">
+                        <button type="button" disabled={busy || !reason.trim()} onClick={() => decide('reject')} className="h-6 rounded bg-rose-600 px-1.5 text-[10px] font-semibold text-white disabled:opacity-50">Reject</button>
+                        <button type="button" disabled={busy} onClick={() => setRejecting(false)} className="h-6 rounded border border-slate-200 bg-white px-1.5 text-[10px] font-semibold text-slate-600">Cancel</button>
+                    </div>
+                </>
+            ) : (
+                <div className="flex gap-1">
+                    <button type="button" disabled={busy} onClick={() => decide('approve')} className="h-6 rounded bg-[#2f6fed] px-1.5 text-[10px] font-semibold text-white disabled:opacity-50">Approve</button>
+                    <button type="button" disabled={busy} onClick={() => setRejecting(true)} className="h-6 rounded border border-rose-200 bg-white px-1.5 text-[10px] font-semibold text-rose-700 disabled:opacity-50">Reject</button>
+                </div>
+            )}
+        </div>
+    );
+}
 
 function isNewBoqItem(line, catalog) {
     if (line?.kind === 'header') return false;
@@ -569,18 +692,29 @@ function blankBoqMessage(rows, catalog) {
     return `Every row and column must be filled. ${shown.join('; ')}${extra ? `; and ${extra} more` : ''}.`;
 }
 
-function rowPayload(row) {
+function rowPayload(row, rowHeight) {
+    const height = storedRowHeight(rowHeight);
     if (row.kind === 'header') {
         const title = String(row.title || '').trim();
-        return title ? { kind: 'header', title } : null;
+        if (!title) return null;
+        return {
+            kind: 'header',
+            title,
+            clientKey: row.key,
+            ...(height ? { rowHeight: height } : {}),
+        };
     }
-    const { key, ...rest } = row;
+    const rest = { ...row };
+    delete rest.key;
+    delete rest.rowHeight;
     const description = liveItemDescription(row);
     return {
         ...rest,
         kind: 'line',
+        clientKey: row.key,
         descriptionNew: description,
         descriptionOld: String(row.descriptionOld || '').trim() || description,
+        ...(height ? { rowHeight: height } : {}),
     };
 }
 
@@ -1038,9 +1172,40 @@ function ActualBoqTable({ order, onSaved }) {
     const [headerAsk, setHeaderAsk] = useState(null);
     const [dropAt, setDropAt] = useState(null);
     const [dropScope, setDropScope] = useState('');
-    const [colWidths, setColWidths] = useState({});
-    const [rowHeights, setRowHeights] = useState({});
+    const openedLayout = boqLayoutFor(order);
+    const [colWidths, setColWidths] = useState(openedLayout.columns || {});
+    const [rowHeights, setRowHeights] = useState(openedLayout.rows || {});
     const resizeRef = useRef(null);
+    const layoutRef = useRef({ columns: openedLayout.columns || {}, rows: openedLayout.rows || {} });
+    const rowsRef = useRef([]);
+    const updateRowsRef = useRef([]);
+    const persistLayoutRef = useRef(() => {});
+    rowsRef.current = rows;
+    updateRowsRef.current = updateRows;
+    persistLayoutRef.current = () => {
+        const orderId = String(order?._id || '');
+        if (!orderId) return;
+        const payload = {
+            columns: layoutRef.current.columns || {},
+            rows: layoutRef.current.rows || {},
+            orderedHeights: rowsRef.current.map((row) => layoutRef.current.rows?.[row.key] || 0),
+            savedAt: Date.now(),
+        };
+        try {
+            window.localStorage.setItem(layoutStorageKey(orderId), JSON.stringify(payload));
+        } catch {
+            /* the work order copy still restores the layout */
+        }
+        const stamp = (list) => list.map((row) => ({ key: row.key, height: payload.rows[row.key] || 0 }));
+        axiosInstance.patch(`/WorkOrder/${orderId}`, {
+            saveActualBoqLayout: true,
+            actualBoqLayout: {
+                ...payload,
+                mainRows: stamp(rowsRef.current),
+                updateRows: stamp(updateRowsRef.current),
+            },
+        }, { skipToast: true }).catch(() => {});
+    };
     const fitted = useMemo(() => {
         const map = {};
         const textsOf = (key) => {
@@ -1070,17 +1235,24 @@ function ActualBoqTable({ order, onSaved }) {
             const delta = session.kind === 'col' ? event.clientX - session.startX : event.clientY - session.startY;
             const size = Math.max(session.min, Math.min(session.max, Math.round(session.startSize + delta)));
             if (session.kind === 'col') {
-                setColWidths((current) => ({
-                    ...(Object.keys(current).length ? current : (session.baseWidths || {})),
-                    [session.key]: size,
-                }));
-            } else setRowHeights((current) => ({ ...current, [session.key]: size }));
+                const base = Object.keys(layoutRef.current.columns || {}).length
+                    ? layoutRef.current.columns
+                    : (session.baseWidths || {});
+                const next = { ...base, [session.key]: size };
+                layoutRef.current = { ...layoutRef.current, columns: next };
+                setColWidths(next);
+            } else {
+                const next = { ...(layoutRef.current.rows || {}), [session.key]: size };
+                layoutRef.current = { ...layoutRef.current, rows: next };
+                setRowHeights(next);
+            }
         };
         const stop = () => {
             if (!resizeRef.current) return;
             resizeRef.current = null;
             document.body.style.cursor = '';
             document.body.style.userSelect = '';
+            persistLayoutRef.current();
         };
         window.addEventListener('mousemove', move);
         window.addEventListener('mouseup', stop);
@@ -1122,10 +1294,31 @@ function ActualBoqTable({ order, onSaved }) {
         };
     }, [savedStatus]);
 
+    const rememberHeights = (next) => {
+        const layout = boqLayoutFor(order);
+        const ordered = Array.isArray(layout.orderedHeights) ? layout.orderedHeights : [];
+        const indexed = {};
+        if (ordered.length === next.length && !next.some((row) => storedRowHeight(row.rowHeight))) {
+            next.forEach((row, index) => {
+                const height = storedRowHeight(ordered[index]);
+                if (height) indexed[row.key] = height;
+            });
+        }
+        const extra = { ...indexed, ...heightsFromRows(next) };
+        if (!Object.keys(extra).length) return;
+        setRowHeights((current) => {
+            const merged = { ...current, ...extra };
+            layoutRef.current = { ...layoutRef.current, rows: merged };
+            return merged;
+        });
+    };
+
     useEffect(() => {
         const saved = Array.isArray(order?.actualBoq?.tables) ? order.actualBoq.tables : [];
         if (saved.length) {
-            setRows(rowsFromTables(saved));
+            const next = rowsFromTables(saved);
+            setRows(next);
+            rememberHeights(next);
             setLoading(false);
             setFailed(false);
             setMenu(null);
@@ -1140,7 +1333,9 @@ function ActualBoqTable({ order, onSaved }) {
             .then((response) => {
                 if (cancelled) return;
                 const lines = Array.isArray(response.data?.lines) ? response.data.lines : [];
-                setRows(lines.length ? lines.map((line) => lineFromSaved(line)) : [emptyActualRow()]);
+                const next = lines.length ? lines.map((line) => lineFromSaved(line)) : [emptyActualRow()];
+                setRows(next);
+                rememberHeights(next);
             })
             .catch(() => {
                 if (!cancelled) setFailed(true);
@@ -1182,7 +1377,16 @@ function ActualBoqTable({ order, onSaved }) {
             reason: open.reason || '',
             saved: Boolean(open.requestedAt),
         });
-        setUpdateRows(rowsFromTables(open.tables));
+        const nextUpdate = rowsFromTables(open.tables);
+        setUpdateRows(nextUpdate);
+        const extra = heightsFromRows(nextUpdate);
+        if (Object.keys(extra).length) {
+            setRowHeights((current) => {
+                const merged = { ...current, ...extra };
+                layoutRef.current = { ...layoutRef.current, rows: merged };
+                return merged;
+            });
+        }
         setMenu(null);
     }, [order?._id, updateStamp]);
 
@@ -1351,7 +1555,7 @@ function ActualBoqTable({ order, onSaved }) {
                 ...(mode === 'submit' ? { submitActualBoq: true } : { saveActualBoqDraft: true }),
                 actualBoqTables: [{
                     title: '',
-                    rows: rows.map(rowPayload).filter(Boolean),
+                    rows: rows.map((row) => rowPayload(row, rowHeights[row.key])).filter(Boolean),
                 }],
             });
             if (response.data?.workOrder) onSaved?.(response.data.workOrder);
@@ -1433,7 +1637,7 @@ function ActualBoqTable({ order, onSaved }) {
                 ...(mode === 'submit' ? { submitActualBoqUpdate: true } : { saveActualBoqUpdateDraft: true }),
                 actualBoqUpdateTables: [{
                     title: '',
-                    rows: updateRows.map(rowPayload).filter(Boolean),
+                    rows: updateRows.map((row) => rowPayload(row, rowHeights[row.key])).filter(Boolean),
                 }],
             });
             if (response.data?.workOrder) onSaved?.(response.data.workOrder);
@@ -1539,8 +1743,16 @@ function ActualBoqTable({ order, onSaved }) {
             delete next[key];
             return next;
         };
-        if (kind === 'col') setColWidths(clear);
-        else setRowHeights(clear);
+        if (kind === 'col') {
+            const next = clear(layoutRef.current.columns || {});
+            layoutRef.current = { ...layoutRef.current, columns: next };
+            setColWidths(next);
+        } else {
+            const next = clear(layoutRef.current.rows || {});
+            layoutRef.current = { ...layoutRef.current, rows: next };
+            setRowHeights(next);
+        }
+        persistLayoutRef.current();
     };
 
     const printPdf = async () => {
@@ -1576,7 +1788,7 @@ function ActualBoqTable({ order, onSaved }) {
                 {!locked ? (
                     <p className="mb-2 text-[12px] leading-5 text-slate-500">
                         {scope === 'main'
-                            ? 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item shows with a yellow border and stays pending for the purchaser until they approve it on Item Master. Its stock is Out of Stock.'
+                            ? 'Choose an existing category and subcategory. Item, brand, and model no can be new. Each new item shows with a yellow border and stays Pending for approval until the purchase officer approves or rejects that item on its own. Its stock is Out of Stock.'
                             : 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item is added on this BOQ now. After approval it is stored with the other items, and its stock is Out of Stock.'}
                     </p>
                 ) : null}
@@ -1725,7 +1937,16 @@ function ActualBoqTable({ order, onSaved }) {
                                                 onPick={(value) => patchRow(scope, rowIndex, withLiveDescription(pickCatalogValue(line, field, value, catalog)))}
                                             />
                                             {field === 'item' && purchaserStatus === 'pending' ? (
-                                                <p className="px-0.5 pt-0.5 text-[10px] font-semibold leading-4 text-amber-700">Pending for purchaser</p>
+                                                <div className="px-0.5 pt-0.5">
+                                                    <p className="text-[10px] font-semibold leading-4 text-amber-700">Pending for approval</p>
+                                                    {order?.viewerIsPurchaseOfficer ? (
+                                                        <NewItemDecision
+                                                            orderId={order._id}
+                                                            itemKey={boqLineItemKey(line)}
+                                                            onSaved={onSaved}
+                                                        />
+                                                    ) : null}
+                                                </div>
                                             ) : null}
                                             {field === 'item' && purchaserStatus === 'rejected' ? (
                                                 <p className="px-0.5 pt-0.5 text-[10px] font-semibold leading-4 text-rose-700">Rejected</p>
@@ -1931,20 +2152,19 @@ function ActualBoqTable({ order, onSaved }) {
                 {pending && !canDecide ? (
                     <p className="text-sm text-amber-800">
                         {purchaserGate
-                            ? `Waiting for ${order?.purchaseOfficerName || 'the purchaser'}. New items stay pending for the purchaser until they are approved on Item Master.`
+                            ? `Waiting for ${order?.purchaseOfficerName || 'the purchase officer'}. Each new item is Pending for approval and is approved or rejected on its own.`
                             : `Waiting for ${order?.projectManagerName || 'the project manager'}. Their notification opens this actual BOQ, where they can approve or reject.`}
                     </p>
                 ) : null}
                 {boqStatus === 'rejected' && order?.actualBoq?.reason ? (
                     <p className="text-sm text-rose-700">Rejected: {order.actualBoq.reason}</p>
                 ) : null}
-                {canDecide ? (
+                {canDecide && purchaserItemsOpen ? (
+                    <p className="text-sm text-amber-800">{PURCHASER_NEW_ITEM_MESSAGE}</p>
+                ) : null}
+                {canDecide && !purchaserItemsOpen ? (
                     <div className="flex flex-col gap-2">
-                        {purchaserItemsOpen ? (
-                            <p className="text-sm text-amber-800">{PURCHASER_NEW_ITEM_MESSAGE}</p>
-                        ) : (
-                            <p className="text-sm text-slate-600">Approve this actual BOQ, or reject it with a description.</p>
-                        )}
+                        <p className="text-sm text-slate-600">Approve this actual BOQ, or reject it with a description.</p>
                         <textarea
                             value={rejectNote}
                             onChange={(event) => setRejectNote(event.target.value)}

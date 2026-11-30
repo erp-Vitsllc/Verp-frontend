@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Building2, Pencil, Plus, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
+import PurchaseApprovalBell from '../PurchaseApprovalBell';
 import { useInventoryAccess } from '../item-master/itemMasterAccess';
 import AddContactModal from './AddContactModal';
 import VendorBills from './VendorBills';
@@ -238,6 +239,11 @@ export default function VendorDetail({ vendor, onReload }) {
                         Back
                     </button>
                     <h1 className="text-2xl font-bold text-slate-900">Vendor Detail</h1>
+                    <PurchaseApprovalBell
+                        kinds={['vendorContact']}
+                        parentId={vendor.id}
+                        title="Vendor contact notifications"
+                    />
                 </div>
                 <button
                     type="button"

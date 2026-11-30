@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Building2, Pencil, Plus, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
+import PurchaseApprovalBell from '@/app/inventory/PurchaseApprovalBell';
 import { tryNavigateListReturn } from '@/utils/listReturnNavigation';
 import AddCustomerContactModal from './AddCustomerContactModal';
 import { CustomerDeliveries, CustomerInvoices, CustomerProjects } from './CustomerRecords';
@@ -215,6 +216,14 @@ export default function CustomerDetail({ customer, onReload }) {
                         </div>
                     </dl>
                     <div className="flex flex-col items-start gap-2 lg:items-end">
+                        {isSavedCustomer(customer) ? (
+                            <PurchaseApprovalBell
+                                kinds={['customerContact']}
+                                parentId={customer.id}
+                                title="Customer contact notifications"
+                                scope="crm"
+                            />
+                        ) : null}
                         <button
                             type="button"
                             disabled={syncing}

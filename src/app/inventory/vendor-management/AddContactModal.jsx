@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged } from '../purchaseApprovalApi';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Plus, Search, X } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '../item-master/CatalogModal';
@@ -264,6 +266,7 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
 }
 
 export default function AddContactModal({ vendorId, contact, onClose, onSaved }) {
+    const { toast } = useToast();
     const [name, setName] = useState(contact?.name || '');
     const [designation, setDesignation] = useState(contact?.designation || '');
     const [email, setEmail] = useState(contact?.emails?.[0] || '');
@@ -365,8 +368,13 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved })
         setError('');
         const payload = { name: name.trim(), designation: designation.trim(), entries };
         try {
-            if (contact?.id) await updateVendorContact(vendorId, contact.id, payload);
-            else await createVendorContact(vendorId, payload);
+            const saved = contact?.id
+                ? await updateVendorContact(vendorId, contact.id, payload)
+                : await createVendorContact(vendorId, payload);
+            if (!contact?.id && saved?.pendingApproval) {
+                toast(PENDING_APPROVAL_TOAST);
+                announcePurchaseApprovalsChanged();
+            }
             onSaved();
         } catch (saveError) {
             setError(vendorApiMessage(saveError, 'Could not save this contact.'));

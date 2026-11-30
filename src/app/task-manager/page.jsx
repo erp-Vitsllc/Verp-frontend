@@ -1144,7 +1144,7 @@ function TaskManagerContent() {
     const [projectBucket, setProjectBucket] = useState(filtersFromUrl.projectBucket);
     const [pageSizeChoice, setPageSizeChoice] = useState(filtersFromUrl.pageSizeChoice);
     const [page, setPage] = useState(filtersFromUrl.page);
-    const [closedGroups, setClosedGroups] = useState({});
+    const [openGroups, setOpenGroups] = useState({});
     const [sortKey, setSortKey] = useState('listDate');
     const [sortDirection, setSortDirection] = useState('desc');
     const [selected, setSelected] = useState(() => new Set());
@@ -1542,7 +1542,7 @@ function TaskManagerContent() {
     };
 
     const toggleGroup = (workOrderNo) => {
-        setClosedGroups((current) => ({ ...current, [workOrderNo]: !current[workOrderNo] }));
+        setOpenGroups((current) => ({ ...current, [workOrderNo]: !current[workOrderNo] }));
     };
 
     const renderTaskRow = (task, nested = false, tree = null) => {
@@ -2028,7 +2028,7 @@ function TaskManagerContent() {
                                     {!loading &&
                                         pageBlocks.map((block) => {
                                             if (block.type !== 'tree') return renderTaskRow(block.task);
-                                            const open = closedGroups[block.workOrderNo] !== true;
+                                            const open = openGroups[block.workOrderNo] === true;
                                             return (
                                                 <Fragment key={`wo-${block.workOrderNo}`}>
                                                     {renderTaskRow(block.root, false, {

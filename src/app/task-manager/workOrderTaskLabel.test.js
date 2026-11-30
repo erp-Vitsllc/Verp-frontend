@@ -27,6 +27,10 @@ test('a work order with open tasks lists only the pending steps', () => {
 test('a submitted MOM is a pending approval under the work order', () => {
     const mom = task({ actionId: 'mom', requestType: 'Work Order MOM', status: 'Pending', taskName: 'Approve the MOM on WO-26-006' });
     assert.equal(workOrderPendingTitle(mom, 'Raseel M'), 'MOM pending with Raseel M');
+    const row = task({ actionId: 'row', requestType: 'Work Order MOM', status: 'Pending', taskName: 'Add BOQ preparation' });
+    assert.equal(workOrderPendingTitle(row, 'Raseel M'), 'Add BOQ preparation pending with Raseel M');
+    const boq = task({ actionId: 'boq-title', requestType: 'Work Order Actual BOQ', status: 'Pending', taskName: 'Actual BOQ' });
+    assert.equal(workOrderPendingTitle(boq, 'Raseel M'), 'Actual BOQ pending with Raseel M');
 });
 
 test('a cancelled-only list still shows those finished tasks', () => {

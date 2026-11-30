@@ -10,6 +10,7 @@ import { buildListReturnHref } from '@/utils/listReturnNavigation';
 import PageSizeSelect from '@/app/inventory/PageSizeSelect';
 import { pageLimit, pageSizeParam, pageWindow } from '@/app/inventory/listPageSize';
 import AddCustomerModal from './AddCustomerModal';
+import PurchaseApprovalBell from '@/app/inventory/PurchaseApprovalBell';
 import { useCrmAccess } from './crmAccess';
 import { customerApiMessage, deleteCustomer, isSavedCustomer, listCustomers } from './customerApi';
 
@@ -416,6 +417,11 @@ export default function CustomerManagementList() {
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-slate-900">Customer</h1>
                 <div className="flex flex-wrap items-center gap-2">
+                    <PurchaseApprovalBell
+                        kinds={['customer', 'customerContact']}
+                        title="Customer notifications"
+                        scope="crm"
+                    />
                     {access.ready && !access.canCreate ? null : (
                         <button
                             type="button"

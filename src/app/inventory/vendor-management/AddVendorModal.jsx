@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval } from '../purchaseApprovalApi';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Search } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '../item-master/CatalogModal';
@@ -142,6 +144,7 @@ function TextField({ label, value, onChange, type = 'text', readOnly = false, pl
 }
 
 export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
+    const { toast } = useToast();
     const editing = Boolean(vendor?.id);
     const savedZohoId = String(vendor?.zohoContactId || '');
     const [options, setOptions] = useState([]);
@@ -286,6 +289,10 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null }) {
         };
         try {
             const saved = editing ? await updateVendor(vendor.id, payload) : await createVendor(payload);
+            if (!editing && isHeldApproval(saved)) {
+                toast(PENDING_APPROVAL_TOAST);
+                announcePurchaseApprovalsChanged();
+            }
             onSaved(saved);
         } catch (saveError) {
             setError(vendorApiMessage(saveError, 'Could not save this vendor.'));

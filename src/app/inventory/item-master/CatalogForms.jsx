@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import CatalogModal, { fieldClass, labelClass } from './CatalogModal';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, isHeldApproval } from '../purchaseApprovalApi';
 import {
     apiMessage,
     createBrand,
@@ -139,7 +141,16 @@ function PhotoUpload({ id, file, onFile, note = '', currentName = '' }) {
     );
 }
 
+function finishCatalogCreate(saved, onSaved, toast) {
+    if (isHeldApproval(saved)) {
+        toast(PENDING_APPROVAL_TOAST);
+        announcePurchaseApprovalsChanged();
+    }
+    onSaved(saved);
+}
+
 export function AddCategoryModal({ onClose, onSaved, record = null }) {
+    const { toast } = useToast();
     const editing = Boolean(record?._id);
     const [name, setName] = useState(record?.name || '');
     const [file, setFile] = useState(null);
@@ -159,7 +170,7 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
             const image = await readImageFile(file, { required: false });
             const payload = image ? { name: trimmed, image } : { name: trimmed };
             const saved = editing ? await updateCategory(record._id, payload) : await createCategory(payload);
-            onSaved(saved);
+            finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the category.'));
         } finally {
@@ -196,6 +207,7 @@ export function AddCategoryModal({ onClose, onSaved, record = null }) {
 }
 
 export function AddSubcategoryModal({ categories = [], loadError = '', canCreateCategory = false, onClose, onSaved, onCreateCategory, record = null }) {
+    const { toast } = useToast();
     const editing = Boolean(record?._id);
     const [categoryId, setCategoryId] = useState(record?.categoryId || '');
     const [name, setName] = useState(record?.name || '');
@@ -237,7 +249,7 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
             const payload = { name: trimmed, categoryId, reservationQuantity };
             if (image) payload.image = image;
             const saved = editing ? await updateSubcategory(record._id, payload) : await createSubcategory(payload);
-            onSaved(saved);
+            finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the subcategory.'));
         } finally {
@@ -344,6 +356,7 @@ export function AddSubcategoryModal({ categories = [], loadError = '', canCreate
 }
 
 export function AddBrandModal({ onClose, onSaved, record = null }) {
+    const { toast } = useToast();
     const editing = Boolean(record?._id);
     const [name, setName] = useState(record?.name || '');
     const [file, setFile] = useState(null);
@@ -363,7 +376,7 @@ export function AddBrandModal({ onClose, onSaved, record = null }) {
             const image = await readImageFile(file, { required: false });
             const payload = image ? { name: trimmed, image } : { name: trimmed };
             const saved = editing ? await updateBrand(record._id, payload) : await createBrand(payload);
-            onSaved(saved);
+            finishCatalogCreate(saved, onSaved, toast);
         } catch (err) {
             setError(apiMessage(err, 'Could not save the brand.'));
         } finally {
