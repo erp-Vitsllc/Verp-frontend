@@ -1143,7 +1143,8 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
     }
 
     async function save(action) {
-        if (delivery?.id && (delivery.stockApplied || delivery.status === 'Confirmed')) {
+        const delivered = Boolean(delivery?.stockApplied) || delivery?.status === 'Confirmed';
+        if (delivery?.id && delivered && !purchasingOfficer) {
             setError('A delivered delivery cannot be edited.');
             return;
         }
@@ -1207,6 +1208,7 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
             workOrderNo: order?.no || delivery?.workOrderNo || '',
             deliveryNo: delivery?.deliveryNo || '',
             createdAt: delivery?.createdAt || '',
+            deliveredByName: delivery?.createdByName || '',
             inventoryItems,
         };
     }
@@ -1227,7 +1229,7 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
             return;
         }
         try {
-            preview.document.title = 'Delivery Order';
+            preview.document.title = 'Delivery Note';
         } catch {
             /* the blank tab can ignore a title until the PDF loads */
         }
@@ -1260,8 +1262,8 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
                         </span>
                         <div className="min-w-0">
                             <h2 id="add-delivery-title" className="truncate text-xl font-bold text-slate-900">{approval?.id ? 'Add Delivery' : (readOnly ? 'Delivery' : (delivery?.id ? 'Edit Delivery' : 'Add Delivery'))}</h2>
-                            {readOnly && (delivery?.stockApplied || delivery?.status === 'Confirmed') ? (
-                                <p className="text-xs font-medium text-slate-500">Delivered. Editing is locked for everyone.</p>
+                            {readOnly && !purchasingOfficer && (delivery?.stockApplied || delivery?.status === 'Confirmed') ? (
+                                <p className="text-xs font-medium text-slate-500">Delivered. Editing is locked.</p>
                             ) : null}
                         </div>
                     </div>

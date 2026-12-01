@@ -23,14 +23,22 @@ function handoverHrActuallyActed(historyEntry) {
 }
 
 /**
- * Tracker shows HR only when HR actually handled this handover.
- * Skipped / no-edit / leftover flowchart HR names are omitted.
+ * Show HR when this handover is waiting on HR, or HR has already approved it.
+ * A skipped or no-edit handover has no HR step.
  */
 export function handoverAssignWorkflowNeedsHrStep(vehicle, historyEntry, assetHistory = []) {
     if (!historyEntry) return false;
     if (historyEntry?.details?.hrApprovalSkipped === true) return false;
     if (isHandoverNoEditComplete(historyEntry, assetHistory, vehicle)) return false;
-    return handoverHrActuallyActed(historyEntry);
+    if (handoverHrActuallyActed(historyEntry)) return true;
+
+    const statusKey = String(
+        getHandoverDisplayStatus(historyEntry, vehicle, {
+            assetHistory,
+            noEditApproved: false,
+        })?.key || '',
+    ).toLowerCase();
+    return statusKey === 'accepted';
 }
 
 export function normalizeCategory(c) {
@@ -280,7 +288,11 @@ export function buildHandoverAssignWorkflowEvents({
             }
         }
         if (step.id === 3) {
-            return formatWorkflowActor(meta?.stages?.hr) || '—';
+            return (
+                formatWorkflowActor(meta?.stages?.hr) ||
+                nameFromFlowchartRow(flowchartHrRow) ||
+                'HR'
+            );
         }
         return '—';
     };
@@ -303,5 +315,7 @@ export function buildHandoverAssignWorkflowEvents({
         isRejected,
         currentActiveStepId,
         rejectionReason: historyEntry?.comments || '',
-    });
+    }).map((event) => (
+        event.badge === 'Approved' ? { ...event, badge: 'Done' } : event
+    ));
 }

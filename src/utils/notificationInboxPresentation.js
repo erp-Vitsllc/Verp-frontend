@@ -437,6 +437,8 @@ export function buildUnderstandableNotificationTitle(item = {}) {
             );
         case 'Salary Enrollment':
             return salaryEnrollmentInboxTitle(item);
+        case 'Salary Month Open':
+            return sanitizeNotificationText(item.extra1 || '') || 'Complete the salary process and payment';
         case 'Salary DMF Approval': {
             const raw = String(item.extra1 || '').trim();
             const cleaned = raw

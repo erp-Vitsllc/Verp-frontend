@@ -177,6 +177,7 @@ function customerDeliveryPdfSource(row) {
         workOrderNo: row.workOrderNo || '',
         deliveryNo: row.deliveryNo || '',
         createdAt: row.createdAt || '',
+        deliveredByName: row.createdByName || '',
         inventoryItems: [],
     };
 }
@@ -189,7 +190,7 @@ async function viewCustomerDelivery(row) {
     const preview = window.open('about:blank', '_blank');
     if (!preview) throw new Error('Allow popups to view this delivery order.');
     try {
-        preview.document.title = row.deliveryNo || 'Delivery Order';
+        preview.document.title = row.deliveryNo || 'Delivery Note';
     } catch {
         /* the blank tab can ignore a title until the PDF loads */
     }

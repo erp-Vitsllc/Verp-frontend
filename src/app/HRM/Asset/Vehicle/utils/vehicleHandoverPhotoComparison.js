@@ -305,6 +305,10 @@ export function hasHandoverPhotoChanges(historyEntry, assetHistory = [], asset =
     );
 }
 
+function reportMapLoaded(value) {
+    return Boolean(value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0);
+}
+
 /** Target accepted and accessories/body match the previous report — no HR, status is Approved. */
 export function isHandoverNoEditComplete(historyEntry, assetHistory = [], vehicle = null) {
     if (!historyEntry) return false;
@@ -323,5 +327,15 @@ export function isHandoverNoEditComplete(historyEntry, assetHistory = [], vehicl
     if (!targetDone) return false;
 
     if (!Array.isArray(assetHistory) || assetHistory.length === 0) return false;
+
+    const details = historyEntry.details || {};
+    // The handover table omits photo maps. An empty payload is not "nothing changed".
+    const reportsLoaded =
+        reportMapLoaded(details.receiverAssessment) ||
+        reportMapLoaded(details.vehicleAssessmentReportByReceiver) ||
+        reportMapLoaded(details.bodyConditionReport) ||
+        reportMapLoaded(details.bodyCondition);
+    if (!reportsLoaded) return false;
+
     return !hasHandoverPhotoChanges(historyEntry, assetHistory, vehicle);
 }

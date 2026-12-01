@@ -21,6 +21,14 @@ import {
 } from './itemMasterApi';
 
 const fieldClass = 'h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-slate-800 outline-none focus:border-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-700';
+
+function formatViewDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    if (!match) return '';
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
 const PURCHASER_REQUIRED = 'Add purchaser on workflow. Then only can create or submit. Else Draft or Cancel.';
 
 function sameId(left, right) {
@@ -336,7 +344,17 @@ function TypeSuggest({ label, text, options, placeholder, onText, onPick, onComm
     );
 }
 
-export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', editEntryId = '', viewOnly = false, allowEdit = false }) {
+export default function AddStockModal({
+    onClose,
+    onSaved,
+    reviewEntryId = '',
+    editEntryId = '',
+    viewOnly = false,
+    allowEdit = false,
+    vendorName = '',
+    paymentTermsLabel = '',
+    billStatus = '',
+}) {
     const { toast } = useToast();
     const access = useInventoryAccess();
     const [categories, setCategories] = useState([]);
@@ -355,7 +373,8 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
     const [purchaseSource, setPurchaseSource] = useState('vendor');
     const [vendors, setVendors] = useState([]);
     const [vendorId, setVendorId] = useState('');
-    const [vendorText, setVendorText] = useState('');
+    const [vendorText, setVendorText] = useState(vendorName);
+    const [paymentTerms, setPaymentTerms] = useState(paymentTermsLabel);
     const [purchaseDate, setPurchaseDate] = useState('');
     const [billNo, setBillNo] = useState('');
     const [lpoNo, setLpoNo] = useState('');
@@ -381,6 +400,7 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
         || (!officerCanDecide && Boolean(reviewEntryId))
         || (!officerCanDecide && Boolean(editEntryId) && loadedStatus !== '' && loadedStatus !== 'draft' && !allowEdit);
     const resubmitOnly = !officerCanDecide && !directPost && !viewOnly && Boolean(sourceEntryId) && loadedStatus !== '' && loadedStatus !== 'draft';
+    const showLineActions = !locked;
     const fileRef = useRef(null);
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
@@ -419,7 +439,8 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                 setClientRequestId(entry.clientRequestId || requestId());
                 setPurchaseSource(shown.purchaseSource === 'manual' ? 'manual' : 'vendor');
                 setVendorId(shown.vendorId || '');
-                setVendorText(vendor?.name || '');
+                setVendorText(vendor?.name || vendorName || '');
+                setPaymentTerms(vendor?.paymentTerms || paymentTermsLabel || '');
                 setPurchaseDate(shown.purchaseDate || '');
                 setBillNo(shown.billNo || '');
                 setLpoNo(shown.lpoNo || '');
@@ -438,7 +459,7 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
         return () => {
             cancelled = true;
         };
-    }, [sourceEntryId]);
+    }, [paymentTermsLabel, sourceEntryId, vendorName, viewOnly]);
 
     useEffect(() => {
         const onKey = (event) => {
@@ -1205,14 +1226,14 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                 className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Add Bill"
+                aria-label={viewOnly ? 'Bill' : 'Add Bill'}
             >
                 <div className="flex items-center justify-between gap-3 border-b border-[#EEF2F7] px-5 py-4">
                     <div className="flex items-center gap-2">
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                             <Boxes size={18} />
                         </span>
-                        <h2 className="text-lg font-semibold text-slate-900">Add Bill</h2>
+                        <h2 className="text-lg font-semibold text-slate-900">{viewOnly ? 'Bill' : 'Add Bill'}</h2>
                     </div>
                     <div className="flex items-center gap-2">
                         <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100">
@@ -1244,32 +1265,45 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                                 <>
                                     <div>
                                         <p className="mb-2 text-sm font-medium text-slate-700">Purchase Source</p>
+                                        {viewOnly ? (
+                                            <div className="inline-flex rounded-xl bg-[#F3F4F8] p-1">
+                                                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white">
+                                                    {purchaseSource === 'manual' ? <Pencil size={15} /> : <Store size={15} />}
+                                                    {purchaseSource === 'manual' ? 'Manual' : 'Vendor'}
+                                                </span>
+                                            </div>
+                                        ) : (
                                         <div className="inline-flex rounded-xl bg-[#F3F4F8] p-1">
                                             <button
                                                 type="button"
-                                                disabled={viewOnly}
                                                 onClick={() => setPurchaseSource('vendor')}
-                                                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed ${purchaseSource === 'vendor' ? 'bg-indigo-600 text-white disabled:opacity-100' : 'text-slate-600'}`}
+                                                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${purchaseSource === 'vendor' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}
                                             >
                                                 <Store size={15} /> Vendor
                                             </button>
                                             <button
                                                 type="button"
-                                                disabled={viewOnly}
                                                 onClick={() => setPurchaseSource('manual')}
-                                                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed ${purchaseSource === 'manual' ? 'bg-indigo-600 text-white disabled:opacity-100' : 'text-slate-600'}`}
+                                                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${purchaseSource === 'manual' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}
                                             >
                                                 <Pencil size={15} /> Manual
                                             </button>
                                         </div>
+                                        )}
                                     </div>
                                     {purchaseSource === 'vendor' ? (
                                         <div className="grid grid-cols-1 gap-3 rounded-xl bg-[#F5F7FB] p-4 sm:grid-cols-2 xl:grid-cols-4">
                                             {viewOnly ? (
+                                                <>
                                                 <label>
                                                     <span className="mb-1.5 block text-sm font-medium text-slate-700">Vendor Name</span>
-                                                    <input value={vendorText} disabled className={fieldClass} />
+                                                    <input value={vendorText || 'N/A'} disabled className={fieldClass} />
                                                 </label>
+                                                <label>
+                                                    <span className="mb-1.5 block text-sm font-medium text-slate-700">Payment Terms</span>
+                                                    <input value={paymentTerms || 'N/A'} disabled className={fieldClass} />
+                                                </label>
+                                                </>
                                             ) : (
                                                 <TypeSuggest
                                                     label="Vendor Name"
@@ -1283,23 +1317,55 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                                                 />
                                             )}
                                             <label>
-                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Purchase Date <span className="text-red-500">*</span></span>
-                                                <input type="date" value={purchaseDate} disabled={viewOnly} onChange={(event) => setPurchaseDate(event.target.value)} className={fieldClass} />
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Purchase Date {viewOnly ? null : <span className="text-red-500">*</span>}</span>
+                                                <input
+                                                    type={viewOnly ? 'text' : 'date'}
+                                                    value={viewOnly ? (formatViewDate(purchaseDate) || 'N/A') : purchaseDate}
+                                                    disabled={viewOnly}
+                                                    onChange={(event) => setPurchaseDate(event.target.value)}
+                                                    className={fieldClass}
+                                                />
                                             </label>
                                             <label>
-                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Bill No <span className="text-red-500">*</span></span>
-                                                <input value={billNo} disabled={viewOnly} onChange={(event) => setBillNo(event.target.value)} placeholder="Enter bill no" className={fieldClass} />
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Bill No {viewOnly ? null : <span className="text-red-500">*</span>}</span>
+                                                <input value={viewOnly ? (billNo || 'N/A') : billNo} disabled={viewOnly} onChange={(event) => setBillNo(event.target.value)} placeholder={viewOnly ? '' : 'Enter bill no'} className={fieldClass} />
                                             </label>
                                             <label>
                                                 <span className="mb-1.5 block text-sm font-medium text-slate-700">LPO No</span>
-                                                <input value={lpoNo} disabled={viewOnly} onChange={(event) => setLpoNo(event.target.value)} placeholder="Enter LPO no (optional)" className={fieldClass} />
+                                                <input value={viewOnly ? (lpoNo || 'N/A') : lpoNo} disabled={viewOnly} onChange={(event) => setLpoNo(event.target.value)} placeholder={viewOnly ? '' : 'Enter LPO no (optional)'} className={fieldClass} />
                                             </label>
+                                            {viewOnly ? (
+                                                <label>
+                                                    <span className="mb-1.5 block text-sm font-medium text-slate-700">Status</span>
+                                                    <input value={billStatus || 'N/A'} disabled className={fieldClass} />
+                                                </label>
+                                            ) : null}
                                             <label className="sm:col-span-2 xl:col-span-4">
                                                 <span className="mb-1.5 block text-sm font-medium text-slate-700">Note</span>
                                                 <textarea
-                                                    value={note}
+                                                    value={viewOnly ? (note || 'N/A') : note}
                                                     disabled={viewOnly}
                                                     onChange={(event) => setNote(event.target.value)}
+                                                    placeholder={viewOnly ? '' : 'Enter note...'}
+                                                    className={`${fieldClass} h-auto min-h-[88px] py-2`}
+                                                />
+                                            </label>
+                                        </div>
+                                    ) : viewOnly ? (
+                                        <div className="grid grid-cols-1 gap-3 rounded-xl bg-[#F5F7FB] p-4 sm:grid-cols-2">
+                                            <label>
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Bill No</span>
+                                                <input value={billNo || 'N/A'} disabled className={fieldClass} />
+                                            </label>
+                                            <label>
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Status</span>
+                                                <input value={billStatus || 'N/A'} disabled className={fieldClass} />
+                                            </label>
+                                            <label className="sm:col-span-2">
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700">Note</span>
+                                                <textarea
+                                                    value={note}
+                                                    disabled
                                                     placeholder="Enter note..."
                                                     className={`${fieldClass} h-auto min-h-[88px] py-2`}
                                                 />
@@ -1310,7 +1376,6 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                                             <span className="mb-1.5 block text-sm font-medium text-slate-700">Note</span>
                                             <textarea
                                                 value={note}
-                                                disabled={viewOnly}
                                                 onChange={(event) => setNote(event.target.value)}
                                                 placeholder="Enter note..."
                                                 className={`${fieldClass} h-auto min-h-[88px] py-2`}
@@ -1411,7 +1476,7 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                                 <table className="w-full min-w-[720px] text-left text-sm">
                                     <thead className="bg-[#EEF1F8] text-slate-500">
                                         <tr>
-                                            {['Sl.No', 'Item', 'Qty', 'Unit Price', 'Total', ''].map((heading) => (
+                                            {(showLineActions ? ['Sl.No', 'Item', 'Qty', 'Unit Price', 'Total', ''] : ['Sl.No', 'Item', 'Qty', 'Unit Price', 'Total']).map((heading) => (
                                                 <th key={heading || 'action'} className="px-3 py-3 font-medium">{heading}</th>
                                             ))}
                                         </tr>
@@ -1419,7 +1484,7 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                                     <tbody>
                                         {lines.length === 0 ? (
                                             <tr>
-                                                <td colSpan={6} className="px-3 py-6 text-center text-slate-400">No items added yet.</td>
+                                                <td colSpan={showLineActions ? 6 : 5} className="px-3 py-6 text-center text-slate-400">No items added yet.</td>
                                             </tr>
                                         ) : lines.map((line, index) => {
                                             const marked = lineMarkedByError(error, line, index);
@@ -1462,18 +1527,18 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                                                     />
                                                 </td>
                                                 <td className={`px-3 py-3 font-semibold ${marked ? 'text-red-600' : 'text-slate-900'}`}>{money(lineTotal(line.quantity, line.unitPrice))}</td>
+                                                {showLineActions ? (
                                                 <td className="px-3 py-3">
-                                                    {locked ? null : (
-                                                        <div className="flex items-center gap-3">
-                                                            <button type="button" onClick={() => startEdit(line)} aria-label={`Edit row ${index + 1}`} className="text-indigo-500 hover:text-indigo-700">
-                                                                <Pencil size={16} />
-                                                            </button>
-                                                            <button type="button" onClick={() => removeLine(line.key)} aria-label={`Remove row ${index + 1}`} className="text-red-500 hover:text-red-700">
-                                                                <Trash2 size={16} />
-                                                            </button>
-                                                        </div>
-                                                    )}
+                                                    <div className="flex items-center gap-3">
+                                                        <button type="button" onClick={() => startEdit(line)} aria-label={`Edit row ${index + 1}`} className="text-indigo-500 hover:text-indigo-700">
+                                                            <Pencil size={16} />
+                                                        </button>
+                                                        <button type="button" onClick={() => removeLine(line.key)} aria-label={`Remove row ${index + 1}`} className="text-red-500 hover:text-red-700">
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </div>
                                                 </td>
+                                                ) : null}
                                             </tr>
                                             );
                                         })}
@@ -1486,7 +1551,13 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                             <div>
                                 <p className="mb-2 text-sm font-medium text-slate-800">Bill Attachment <span className="font-normal text-slate-400">(Optional)</span></p>
                                 {locked ? (
-                                    <p className="rounded-xl border border-[#D5DDEA] bg-[#F8FAFC] px-4 py-3 text-sm text-slate-600">{attachment?.name || 'No attachment'}</p>
+                                    attachment?.url ? (
+                                        <a href={attachment.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5DDEA] bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-indigo-600 hover:underline">
+                                            {attachment.name || 'Attachment'}
+                                        </a>
+                                    ) : (
+                                        <p className="rounded-xl border border-[#D5DDEA] bg-[#F8FAFC] px-4 py-3 text-sm text-slate-600">{attachment?.name || 'No attachment'}</p>
+                                    )
                                 ) : (
                                     <div
                                         onDragOver={(event) => {
@@ -1528,6 +1599,7 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                     )}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#EEF2F7] px-5 py-4">
+                    {viewOnly ? null : (
                     <button
                         type="button"
                         onClick={printBill}
@@ -1535,6 +1607,8 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                     >
                         <Printer size={15} /> Print Bill
                     </button>
+                    )}
+                    {viewOnly ? null : (
                     <button
                         type="button"
                         onClick={viewBill}
@@ -1542,7 +1616,8 @@ export default function AddStockModal({ onClose, onSaved, reviewEntryId = '', ed
                     >
                         <Eye size={15} /> View Bill
                     </button>
-                    {(!locked && !purchaserAssigned) || (error && error !== PURCHASER_REQUIRED) ? (
+                    )}
+                    {viewOnly ? null : ((!locked && !purchaserAssigned) || (error && error !== PURCHASER_REQUIRED)) ? (
                         <div className="mr-auto flex min-w-[220px] max-w-xl flex-col gap-1">
                             {!locked && !purchaserAssigned ? (
                                 <p className="text-sm font-medium text-amber-700">{PURCHASER_REQUIRED}</p>

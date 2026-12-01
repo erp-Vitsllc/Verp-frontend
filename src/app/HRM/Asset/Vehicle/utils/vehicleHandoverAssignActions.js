@@ -12,7 +12,7 @@ import {
     nameFromFlowchartRow,
     pickFlowchartAdminRow,
 } from './vehicleHandoverAssignWorkflow';
-import { isVehicleInspectionHandoverEntry } from './vehicleHandoverHistory';
+import { isSupersededFleetHandover, isVehicleInspectionHandoverEntry } from './vehicleHandoverHistory';
 import { isHandoverNoEditComplete } from './vehicleHandoverPhotoComparison';
 
 /** History-record completeness only (matches backend accept gate — not live list / previous merge). */
@@ -172,6 +172,7 @@ export function isHandoverReceiverUser(vehicle, historyEntry, currentUser) {
 
 export function isHandoverHistoryFullyApproved(historyEntry, vehicle = null, assetHistory = []) {
     if (!historyEntry) return false;
+    if (isSupersededFleetHandover(historyEntry, vehicle, assetHistory)) return true;
 
     if (historyEntry?.details?.hrApprovalSkipped === true) return true;
     if (isHandoverNoEditComplete(historyEntry, assetHistory, vehicle)) return true;

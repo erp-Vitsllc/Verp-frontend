@@ -20,6 +20,7 @@ import { buildEmployeeHubDashboardPath, isEmployeeHubRequestItem } from '@/utils
 import { notifyAttendancePendingInboxChanged } from '../utils/attendancePendingInboxCount';
 import { attendanceRequestMarkHref } from '../utils/markAttendanceHref';
 import AttendanceLeaveDecideModal from '@/app/dashboard/components/AttendanceLeaveDecideModal';
+import ConfirmAlertDialog from '@/components/ConfirmAlertDialog';
 
 function isOffDayWorkItem(row) {
     return (
@@ -173,6 +174,8 @@ export default function PendingAttendanceRequestsModal({
     const [deciding, setDeciding] = useState(false);
     const [rejecting, setRejecting] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
+    const [removeTarget, setRemoveTarget] = useState(null);
+    const [removing, setRemoving] = useState(false);
     const itemsRef = useRef(items);
     itemsRef.current = items;
 
@@ -304,6 +307,40 @@ export default function PendingAttendanceRequestsModal({
         }
     };
 
+    const requestRemoveOffDay = (raw) => {
+        if (!isOffDayWorkItem(raw) || removing) return;
+        setRemoveTarget(raw);
+    };
+
+    const confirmRemoveOffDay = async () => {
+        const id = String(removeTarget?.id || removeTarget?.dashboardActionId || '').trim();
+        if (!id || removing) return;
+        setRemoving(true);
+        try {
+            await axiosInstance.post(
+                '/Attendance/dashboard/off-day-work/dismiss',
+                { id },
+                { skipToast: true },
+            );
+            toast({
+                title: 'Removed',
+                description: 'This work notification and its task were removed.',
+            });
+            setRemoveTarget(null);
+            notifyAttendancePendingInboxChanged();
+            await load({ force: true });
+            if (typeof onRefreshParent === 'function') onRefreshParent();
+        } catch (e) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not remove',
+                description: e?.response?.data?.message || 'The notification was not removed.',
+            });
+        } finally {
+            setRemoving(false);
+        }
+    };
+
     const waitingOnHr = review?.changeStage === 'pending_hr';
     const sickRequest =
         String(review?.statusKey || review?.requestedStatusKey || '') === 'sick_leave' ||
@@ -330,6 +367,25 @@ export default function PendingAttendanceRequestsModal({
                 emptyMessage="No pending attendance notifications for you."
                 onItemClick={handleRowActivate}
                 getItemHref={(row) => buildAttendancePath(row?.raw || row) || ''}
+                onDelete={requestRemoveOffDay}
+                canDeleteItem={(row) => isOffDayWorkItem(row)}
+                deleteTitle="Remove this notification"
+            />
+            <ConfirmAlertDialog
+                open={Boolean(removeTarget)}
+                onOpenChange={(open) => {
+                    if (!open && !removing) setRemoveTarget(null);
+                }}
+                title="Remove this notification?"
+                description={
+                    removeTarget
+                        ? `Remove “${removeTarget.extra2 || removeTarget.message || 'this day'}” and close its task. Only this day is removed. The worked day stays on the attendance record.`
+                        : ''
+                }
+                confirmLabel="Remove"
+                destructive
+                loading={removing}
+                onConfirm={confirmRemoveOffDay}
             />
             {review && sickRequest ? (
                 <AttendanceLeaveDecideModal

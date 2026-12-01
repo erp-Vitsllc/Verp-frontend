@@ -48,7 +48,7 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
             const saved = contact?.id
                 ? await updateCustomerContact(customerId, contact.id, payload)
                 : await createCustomerContact(customerId, payload);
-            if (!contact?.id && saved?.pendingApproval) {
+            if (saved?.pendingApproval) {
                 toast(PENDING_APPROVAL_TOAST);
                 announcePurchaseApprovalsChanged();
             }
@@ -60,7 +60,7 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
     }
 
     return (
-        <CatalogModal title={(approval?.id || !contact?.id) ? 'Add Contact' : 'Edit Contact'} onClose={onClose} wide stacked={stacked}>
+        <CatalogModal title={(contact?.id || contact?.action === 'update') ? 'Edit Contact' : 'Add Contact'} onClose={onClose} wide stacked={stacked}>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
                 <fieldset disabled={Boolean(approval?.id)} className="max-h-[min(40rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}

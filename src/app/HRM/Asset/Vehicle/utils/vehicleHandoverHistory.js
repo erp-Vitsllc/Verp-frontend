@@ -64,8 +64,8 @@ const STATUS_PENDING = {
 
 const STATUS_ACCEPTED = {
     key: 'accepted',
-    label: 'Accepted',
-    className: 'bg-amber-50 text-amber-800 border border-amber-200',
+    label: 'Pending',
+    className: 'bg-red-50 text-red-700 border border-red-200',
 };
 
 const STATUS_APPROVED = {
@@ -308,6 +308,16 @@ function resolveFleetHandoverLifecycle(entry, vehicle, options = {}) {
         return 'pending';
     }
 
+    // A later handover already moved on. This older row is finished history.
+    if (
+        !isLinked &&
+        lifecycle !== 'rejected' &&
+        lifecycle !== 'approved' &&
+        laterFleetHandoverExists(entry, options)
+    ) {
+        return 'approved';
+    }
+
     if (lifecycle === 'approved' || lifecycle === 'accepted' || lifecycle === 'pending' || lifecycle === 'rejected') {
         return lifecycle;
     }
@@ -325,6 +335,36 @@ function resolveFleetHandoverLifecycle(entry, vehicle, options = {}) {
     }
 
     return 'pending';
+}
+
+/** An older handover that is not the live flow, once a later handover exists. */
+export function isSupersededFleetHandover(entry, vehicle = null, assetHistory = []) {
+    if (!entry) return false;
+    const flow = vehicle?.pendingActionDetails?.vehicleHandoverFlow;
+    const isLinked =
+        flow?.historyId && entry?._id && String(flow.historyId) === String(entry._id);
+    if (isLinked) return false;
+    const lifecycle = String(entry?.details?.handoverLifecycleStatus || '').trim().toLowerCase();
+    if (lifecycle === 'rejected' || lifecycle === 'approved') return false;
+    return laterFleetHandoverExists(entry, { assetHistory });
+}
+
+function laterFleetHandoverExists(entry, options = {}) {
+    const rows = Array.isArray(options.assetHistory) ? options.assetHistory : [];
+    if (!entry || !rows.length) return false;
+    const entryTs = entryTimestamp(entry);
+    const entryId = String(entry._id || '');
+    return rows.some((row) => {
+        if (!row || String(row._id || '') === entryId) return false;
+        if (isVehicleInspectionHandoverEntry(row)) return false;
+        if (isRejectedHandoverAction(row)) return false;
+        const action = String(row.action || '').trim();
+        if (!HANDOVER_HISTORY_ACTIONS.has(action) || action === 'Rejected') return false;
+        const rowTs = entryTimestamp(row);
+        if (rowTs > entryTs) return true;
+        if (rowTs < entryTs) return false;
+        return String(row._id || '') > entryId;
+    });
 }
 
 function readFrozenHandoverLabel(entry, field, fallback) {

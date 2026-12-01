@@ -34,11 +34,14 @@ export function billBellCount(data) {
     }).length;
 }
 
-/** Same rows as the Item Master bell. */
-export function itemMasterBellCount(stock, boq, catalog) {
-    const stockCount = stock?.isPurchaseOfficer ? listOf(stock.entries).length : 0;
+function officerApprovals(data) {
+    return data?.isPurchaseOfficer ? listOf(data.approvals) : [];
+}
+
+/** Same rows as the Item Master bell. Bills stay on the Bills bell. */
+export function itemMasterBellCount(boq, catalog) {
     const boqCount = boq?.isPurchaseOfficer ? listOf(boq.items).length : 0;
-    return stockCount + boqCount + listOf(catalog?.approvals).length;
+    return boqCount + officerApprovals(catalog).length;
 }
 
 /** Same rows as the Delivery bell. */
@@ -51,7 +54,8 @@ export function deliveryBellCount(data, held) {
     const drafts = viewerId
         ? rows.filter((row) => row?.status === 'Draft' && String(row?.createdBy || '') === viewerId)
         : [];
-    return waiting.length + drafts.length + listOf(held?.approvals).length;
+    const heldCount = data?.purchasingOfficer ? listOf(held?.approvals).length : 0;
+    return waiting.length + drafts.length + heldCount;
 }
 
 export function inventoryBellCountsEqual(left, right) {
@@ -75,9 +79,8 @@ function read(url, params) {
 
 /** Bell totals for the logged-in user. Each number matches the bell on that page. */
 export async function loadInventoryBellCounts() {
-    const [bills, stock, boq, catalog, vendor, deliveries, deliveryHeld, customer] = await Promise.all([
+    const [bills, boq, catalog, vendor, deliveries, deliveryHeld, customer] = await Promise.all([
         read('/Inventory/bills'),
-        read('/Inventory/stock-entries/approval-context'),
         read('/Inventory/boq-new-items'),
         read('/Inventory/purchase-approvals', { kinds: 'category,subcategory,brand,item' }),
         read('/Inventory/purchase-approvals', { kinds: 'vendor,vendorContact' }),
@@ -87,9 +90,9 @@ export async function loadInventoryBellCounts() {
     ]);
     return {
         bills: billBellCount(bills),
-        itemMaster: itemMasterBellCount(stock, boq, catalog),
-        vendor: listOf(vendor?.approvals).length,
+        itemMaster: itemMasterBellCount(boq, catalog),
+        vendor: officerApprovals(vendor).length,
         delivery: deliveryBellCount(deliveries, deliveryHeld),
-        customer: listOf(customer?.approvals).length,
+        customer: officerApprovals(customer).length,
     };
 }

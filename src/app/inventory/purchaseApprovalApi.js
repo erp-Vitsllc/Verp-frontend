@@ -109,6 +109,7 @@ export function heldContactRecord(payload = {}) {
         designation: body.designation || '',
         emails: [first.email || body.email || ''],
         phones: [first.phone || body.phone || ''],
+        action: body.action === 'update' ? 'update' : '',
         lines: entries
             .map((entry) => ({
                 categoryId: entry?.categoryId || '',

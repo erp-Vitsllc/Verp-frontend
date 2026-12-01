@@ -34,7 +34,6 @@ import {
     listBrands,
     listCategories,
     listCategoryImages,
-    getStockApprovalContext,
     listBoqNewItems,
     listItemOptions,
     listItems,
@@ -351,9 +350,8 @@ export default function ItemMasterList() {
     const [modal, setModal] = useState('');
     const [addStockOpen, setAddStockOpen] = useState(() => searchParams.get('addStock') === '1' || Boolean(searchParams.get('stockEntry')));
     const [reviewEntryId, setReviewEntryId] = useState(() => searchParams.get('stockEntry') || '');
-    const [stockApprovals, setStockApprovals] = useState({ isPurchaseOfficer: false, entries: [] });
     const [boqNewItems, setBoqNewItems] = useState({ isPurchaseOfficer: false, items: [] });
-    const [catalogApprovals, setCatalogApprovals] = useState({ canDecide: false, approvals: [] });
+    const [catalogApprovals, setCatalogApprovals] = useState({ canDecide: false, isPurchaseOfficer: false, approvals: [] });
     const [showNotifications, setShowNotifications] = useState(false);
     const [returnToSubcategory, setReturnToSubcategory] = useState(false);
     const [itemError, setItemError] = useState('');
@@ -368,23 +366,6 @@ export default function ItemMasterList() {
     const [imageTokens, setImageTokens] = useState({ category: 0, subcategory: 0, brand: 0 });
 
     const notificationRows = useMemo(() => {
-        const stock = stockApprovals.isPurchaseOfficer
-            ? stockApprovals.entries.map((entry) => ({
-                id: String(entry._id),
-                kind: 'stock',
-                requestType: 'Stock Bill Approval',
-                type: 'Stock Bill Approval',
-                extra1: entry.billNo || 'Stock bill',
-                extra2: [
-                    entry.editPending ? 'Edit' : 'Stock bill',
-                    entry.submittedByName || '',
-                    `${entry.lineCount || 0} item${Number(entry.lineCount) === 1 ? '' : 's'}`,
-                ].filter(Boolean).join(' · '),
-                subjectName: entry.submittedByName || 'Item Master',
-                status: 'Pending',
-                requestedDate: entry.updatedAt || null,
-            }))
-            : [];
         const created = boqNewItems.isPurchaseOfficer
             ? boqNewItems.items.map((entry) => ({
                 id: String(entry.id),
@@ -405,15 +386,17 @@ export default function ItemMasterList() {
                 requestedDate: null,
             }))
             : [];
-        const held = purchaseRows(catalogApprovals.approvals, catalogApprovals.canDecide);
-        return [...stock, ...created, ...held].map((item, index) => {
+        const held = catalogApprovals.isPurchaseOfficer
+            ? purchaseRows(catalogApprovals.approvals, catalogApprovals.canDecide)
+            : [];
+        return [...created, ...held].map((item, index) => {
             const row = mapDashboardNotificationToRow(item, index);
             row.title = item.extra1;
             row.category = item.extra2;
             row.status = 'Pending';
             return row;
         });
-    }, [boqNewItems, catalogApprovals, stockApprovals]);
+    }, [boqNewItems, catalogApprovals]);
 
     function openHeldApproval(approval, canDecide = catalogApprovals.canDecide) {
         if (!approval) return;
@@ -431,6 +414,25 @@ export default function ItemMasterList() {
 
     function openApproval(item) {
         setShowNotifications(false);
+        if (item?.kind === 'catalog') {
+            const kind = item.catalogKind;
+            if (kind === 'item') {
+                router.push(`/inventory/item-master/${item.id}/edit?review=1`);
+                return;
+            }
+            if (kind === 'category' || kind === 'subcategory' || kind === 'brand') {
+                setTab(kind);
+                setDraft({
+                    ...(item.record || {}),
+                    _id: item.id,
+                    approvalStatus: 'pending',
+                    canDecide: Boolean(item.canDecide),
+                    review: true,
+                });
+                setModal(kind);
+            }
+            return;
+        }
         if (item?.kind === 'purchase') {
             const approval = (catalogApprovals.approvals || []).find((row) => row.id === String(item.id));
             openHeldApproval(approval, item.canDecide);
@@ -521,16 +523,6 @@ export default function ItemMasterList() {
         if (!access.ready || !access.canViewItems) return undefined;
         if (!localStorage.getItem('token')) return undefined;
         let cancelled = false;
-        getStockApprovalContext()
-            .then((result) => {
-                if (cancelled) return;
-                setStockApprovals({
-                    isPurchaseOfficer: Boolean(result?.isPurchaseOfficer),
-                    entries: Array.isArray(result?.entries) ? result.entries : [],
-                });
-                announceInventoryBellCountsRefresh();
-            })
-            .catch(() => {});
         listBoqNewItems()
             .then((result) => {
                 if (cancelled) return;
@@ -546,6 +538,7 @@ export default function ItemMasterList() {
                 if (cancelled) return;
                 setCatalogApprovals({
                     canDecide: Boolean(result?.viewerCanDecide),
+                    isPurchaseOfficer: Boolean(result?.isPurchaseOfficer),
                     approvals: Array.isArray(result?.approvals) ? result.approvals : [],
                 });
                 announceInventoryBellCountsRefresh();
@@ -1595,7 +1588,10 @@ export default function ItemMasterList() {
                         next.set('boqItem', item.itemKey || '');
                         return `/inventory/item-master/add?${next.toString()}`;
                     }
-                    if (item?.kind === 'stock' && item.id) return `/inventory/item-master?stockEntry=${encodeURIComponent(item.id)}`;
+                    if (item?.kind === 'catalog') {
+                        if (item.catalogKind === 'item' && item.id) return `/inventory/item-master/${item.id}/edit?review=1`;
+                        return item.path || '';
+                    }
                     if (item?.kind === 'purchase') return item.path || '';
                     return '';
                 }}

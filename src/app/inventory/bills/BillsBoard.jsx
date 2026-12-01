@@ -232,7 +232,7 @@ export default function BillsBoard() {
             id: notice.id,
             requestType: 'Inventory Bill Draft',
             type: 'Inventory Bill Draft',
-            extra1: notice.billNo || 'Bill',
+            extra1: notice.billNo || 'Stock bill',
             extra2: notice.message,
             subjectName: 'Bills',
             status: 'Pending',
@@ -241,6 +241,7 @@ export default function BillsBoard() {
         [bellItems],
     );
 
+    const viewedBill = viewEntryId ? rows.find((bill) => bill.id === viewEntryId) : null;
     const sortedRows = useMemo(() => {
         const indexed = rows.map((bill, index) => ({ bill, index }));
         if (!sortKey) return indexed;
@@ -329,19 +330,16 @@ export default function BillsBoard() {
                             <tr>
                                 <td colSpan={COLUMNS.length} className="px-4 py-10 text-center text-slate-500">No bills yet.</td>
                             </tr>
-                        ) : sortedRows.map(({ bill }, index) => {
-                            const isDraft = String(bill.status || '').toLowerCase() === 'draft';
-                            const openForDecision = isPurchaseOfficer && bill.awaitingApproval;
-                            return (
+                        ) : sortedRows.map(({ bill }, index) => (
                             <tr
                                 key={bill.id}
                                 onClick={() => {
-                                    if (!isDraft && !openForDecision) return;
-                                    setViewEntryId('');
+                                    setMenuId('');
+                                    setEditEntryId('');
                                     setAddOpen(false);
-                                    setEditEntryId(bill.id);
+                                    setViewEntryId(bill.id);
                                 }}
-                                className={`border-b border-slate-100 text-slate-700 ${isDraft || openForDecision ? 'cursor-pointer hover:bg-slate-50' : ''}`}
+                                className="cursor-pointer border-b border-slate-100 text-slate-700 hover:bg-slate-50"
                             >
                                 <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-slate-500">{index + 1}</td>
                                 <td className="whitespace-nowrap px-4 py-3.5">{shown(bill.billNo)}</td>
@@ -466,8 +464,7 @@ export default function BillsBoard() {
                                     </div>
                                 </td>
                             </tr>
-                            );
-                        })}
+                        ))}
                     </tbody>
                 </table>
             </div>
@@ -488,6 +485,9 @@ export default function BillsBoard() {
                     key={`view-${viewEntryId}`}
                     editEntryId={viewEntryId}
                     viewOnly
+                    vendorName={viewedBill?.vendorName || ''}
+                    paymentTermsLabel={viewedBill?.paymentTerms || ''}
+                    billStatus={viewedBill?.status || ''}
                     onClose={() => setViewEntryId('')}
                 />
             ) : null}

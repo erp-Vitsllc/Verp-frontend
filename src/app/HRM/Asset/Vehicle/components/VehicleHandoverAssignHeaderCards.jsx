@@ -126,7 +126,10 @@ export default function VehicleHandoverAssignHeaderCards({
 
     const isInspection = isVehicleInspectionHandoverEntry(historyEntry, vehicle);
     const noEditApproved = isHandoverNoEditComplete(historyEntry, assetHistory, vehicle);
-    const baseStatus = getHandoverDisplayStatus(historyEntry, vehicle, { noEditApproved });
+    const baseStatus = getHandoverDisplayStatus(historyEntry, vehicle, {
+        noEditApproved,
+        assetHistory,
+    });
     const status = getHandoverHistoryStatus(historyEntry, vehicle, { assetHistory, noEditApproved });
     const stage = getEffectiveHandoverStage(vehicle, historyEntry, assetHistory);
     const dayInfo =
@@ -139,11 +142,9 @@ export default function VehicleHandoverAssignHeaderCards({
     const handoverFullyApproved = isHandoverHistoryFullyApproved(historyEntry, vehicle, assetHistory);
 
     const statusBoxClass =
-        baseStatus.key === 'pending'
+        baseStatus.key === 'pending' || baseStatus.key === 'accepted'
             ? 'bg-amber-50 border-amber-200 text-amber-950'
-            : baseStatus.key === 'accepted'
-              ? 'bg-amber-50 border-amber-100 text-amber-700'
-              : baseStatus.key === 'rejected'
+            : baseStatus.key === 'rejected'
                 ? 'bg-slate-50 border-slate-100 text-slate-600'
                 : 'bg-emerald-50 border-emerald-100 text-emerald-700';
 

@@ -17,7 +17,9 @@ import {
 export function purchaseRows(approvals, canDecide) {
     return (Array.isArray(approvals) ? approvals : []).map((entry) => ({
         id: String(entry.id),
-        kind: 'purchase',
+        kind: entry.catalogRecord ? 'catalog' : 'purchase',
+        catalogKind: entry.kind || '',
+        record: entry.catalogRecord && typeof entry.catalogRecord === 'object' ? entry.catalogRecord : null,
         canDecide: Boolean(canDecide),
         path: entry.path || '',
         requestType: 'Purchase Approval',
@@ -242,7 +244,7 @@ export default function PurchaseApprovalBell({
             .then((result) => {
                 if (cancelled) return;
                 setCanDecide(Boolean(result?.viewerCanDecide));
-                setRows(Array.isArray(result?.approvals) ? result.approvals : []);
+                setRows(result?.isPurchaseOfficer && Array.isArray(result?.approvals) ? result.approvals : []);
                 announceInventoryBellCountsRefresh();
             })
             .catch(() => {

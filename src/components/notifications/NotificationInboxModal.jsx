@@ -237,6 +237,7 @@ export default function NotificationInboxModal({
     renderRowActions,
     showHoverChevron = true,
     onDelete,
+    canDeleteItem,
     deleteTitle = 'Remove notification',
     hideItemTitle = false,
     listMaxHeight,
@@ -650,7 +651,9 @@ export default function NotificationInboxModal({
                                                     {typeof renderRowActions === 'function'
                                                         ? renderRowActions(row.raw ?? row, row)
                                                         : null}
-                                                    {onDelete ? (
+                                                    {typeof onDelete === 'function'
+                                                    && (typeof canDeleteItem !== 'function'
+                                                        || canDeleteItem(row.raw ?? row, row)) ? (
                                                         <button
                                                             type="button"
                                                             onClick={() => onDelete(row.raw ?? row)}

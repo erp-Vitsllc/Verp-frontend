@@ -265,6 +265,7 @@ export default function DeliveryBoard() {
         ...waiting.map((row) => ({ ...row, notice: 'approval' })),
         ...myDrafts.map((row) => ({ ...row, notice: 'draft' })),
     ];
+    const officerHeld = purchasingOfficer ? heldApprovals : [];
     const sortedRows = useMemo(() => {
         if (!sortKey) return rows;
         const factor = sortDir === 'desc' ? -1 : 1;
@@ -313,16 +314,16 @@ export default function DeliveryBoard() {
                             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6EDF5] bg-white text-slate-600 hover:bg-slate-50"
                         >
                             <Bell className="h-4 w-4" />
-                            {notices.length + heldApprovals.length ? (
+                            {notices.length + officerHeld.length ? (
                                 <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                                    {notices.length + heldApprovals.length}
+                                    {notices.length + officerHeld.length}
                                 </span>
                             ) : null}
                         </button>
                         {bellOpen ? (
                             <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl border border-[#E6EDF5] bg-white shadow-xl">
                                 <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Delivery notifications</p>
-                                {notices.length + heldApprovals.length === 0 ? (
+                                {notices.length + officerHeld.length === 0 ? (
                                     <p className="px-4 py-6 text-sm text-slate-500">No delivery notifications.</p>
                                 ) : (
                                     <ul className="max-h-80 overflow-y-auto">
@@ -344,7 +345,7 @@ export default function DeliveryBoard() {
                                                 </button>
                                             </li>
                                         ))}
-                                        {heldApprovals.map((row) => (
+                                        {officerHeld.map((row) => (
                                             <li key={row.id} className="border-b border-slate-100 last:border-b-0">
                                                 <button
                                                     type="button"
@@ -500,7 +501,7 @@ export default function DeliveryBoard() {
                                                         transform: menuPos.openUp ? 'translate(-100%, -100%)' : 'translateX(-100%)',
                                                     }}
                                                 >
-                                                    {deliveryIsDelivered(row) ? (
+                                                    {deliveryIsDelivered(row) && !purchasingOfficer ? (
                                                         <p className="px-3 py-2 text-left text-xs leading-5 text-slate-400">
                                                             Delivered. Editing is locked.
                                                         </p>

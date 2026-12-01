@@ -7,22 +7,11 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
 import { dubaiDateKey } from './workOrderNumber';
+import { DEFAULT_MOM_TASKS } from './momTasks';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/40';
 const cell = 'relative break-words border border-slate-200 px-1 py-1 align-top font-normal';
 const head = 'relative break-words border border-slate-200 px-1 py-1 align-bottom font-semibold';
-
-const DEFAULT_MOM_TASKS = [
-    'Add BOQ preparation',
-    'MR completion',
-    'Budget submission',
-    'Customer invoice',
-    'LPO to vendor',
-    'Delivery date',
-    'Bill entry',
-    'Budget vs actual review',
-    'Close work order',
-];
 
 function rowKey() {
     return `mom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;

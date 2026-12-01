@@ -1071,7 +1071,13 @@ function GrowText({ value, onChange, readOnly = false, fill = false, layoutKey =
     );
 }
 
-function ActualBoqTable({ order, onSaved }) {
+function actualBoqStage(order, purchaserGate) {
+    const stored = String(order?.actualBoq?.approvalStage || '');
+    if (stored === 'purchaser' || stored === 'manager') return stored;
+    return purchaserGate ? 'purchaser' : 'manager';
+}
+
+function ActualBoqTable({ order, onSaved, onOpenMr }) {
     const { toast } = useToast();
     const dragFrom = useRef(null);
     const dropAtRef = useRef(null);
@@ -1455,7 +1461,8 @@ function ActualBoqTable({ order, onSaved }) {
     const purchaserItemRows = rows.filter((row) => row?.kind !== 'header' && row?.purchaserItemStatus);
     const purchaserGate = purchaserItemRows.length > 0;
     const purchaserItemsOpen = purchaserItemRows.some((row) => row.purchaserItemStatus !== 'approved');
-    const canDecide = pending && (purchaserGate ? Boolean(order?.viewerIsPurchaseOfficer) : Boolean(order?.viewerIsProjectManager));
+    const stage = actualBoqStage(order, purchaserGate);
+    const canDecide = pending && (stage === 'purchaser' ? Boolean(order?.viewerIsPurchaseOfficer) : Boolean(order?.viewerIsProjectManager));
     const canSave = !pending && !approved;
     const canEditUpdate = approved && updateOpen && updateMeta.status !== 'pending';
     const canDecideUpdate = approved && updateMeta.status === 'pending' && Boolean(order?.viewerIsPurchaseOfficer);
@@ -1513,10 +1520,15 @@ function ActualBoqTable({ order, onSaved }) {
             });
             setRejectNote('');
             if (response.data?.workOrder) onSaved?.(response.data.workOrder);
+            const forwarded = decision === 'approve' && response.data?.workOrder?.actualBoq?.approvalStage === 'manager';
             toast({
-                title: decision === 'approve' ? 'Approved actual BOQ' : 'Actual BOQ rejected',
+                title: decision === 'reject'
+                    ? 'Actual BOQ rejected'
+                    : forwarded
+                        ? 'Sent to the project manager'
+                        : 'Approved actual BOQ',
                 description: response.data?.emailMessage || (decision === 'approve'
-                    ? 'This actual BOQ is approved.'
+                    ? (forwarded ? 'The project manager has the actual BOQ.' : 'This actual BOQ is approved.')
                     : 'The rejection description was saved.'),
             });
         } catch (error) {
@@ -1673,6 +1685,32 @@ function ActualBoqTable({ order, onSaved }) {
             setRowHeights(next);
         }
         persistLayoutRef.current();
+    };
+
+    const openMr = async () => {
+        const existing = mrBatches(order);
+        const next = nextMrCreate(order);
+        if (!existing.length && next && !next.disabled) {
+            setSaving(true);
+            try {
+                const response = await axiosInstance.patch(
+                    `/WorkOrder/${order._id}`,
+                    { createMaterialRequest: true },
+                    { skipToast: true },
+                );
+                if (response.data?.workOrder) onSaved?.(response.data.workOrder);
+                onOpenMr?.();
+            } catch (error) {
+                toast({
+                    title: 'Could not create the material request',
+                    description: error?.response?.data?.message || 'Try again.',
+                });
+            } finally {
+                setSaving(false);
+            }
+            return;
+        }
+        onOpenMr?.();
     };
 
     const printPdf = async () => {
@@ -1943,13 +1981,25 @@ function ActualBoqTable({ order, onSaved }) {
                         </tr>
                     </tfoot>
                 </table>
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-600">
-                    <span>Cash: <span className="font-medium tabular-nums text-slate-800">{money(summary.cash)}</span></span>
-                    <span>Credit: <span className="font-medium tabular-nums text-slate-800">{money(summary.credit)}</span></span>
-                    <span>Vendor count: <span className="font-medium tabular-nums text-slate-800">{summary.vendorCount}</span></span>
-                    <span>Total qty: <span className="font-medium tabular-nums text-slate-800">{quantityLabel(summary.quantity)}</span></span>
-                    <span>Total count: <span className="font-medium tabular-nums text-slate-800">{summary.lineCount}</span></span>
-                </p>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                    <p className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-600">
+                        <span>Cash: <span className="font-medium tabular-nums text-slate-800">{money(summary.cash)}</span></span>
+                        <span>Credit: <span className="font-medium tabular-nums text-slate-800">{money(summary.credit)}</span></span>
+                        <span>Vendor count: <span className="font-medium tabular-nums text-slate-800">{summary.vendorCount}</span></span>
+                        <span>Total qty: <span className="font-medium tabular-nums text-slate-800">{quantityLabel(summary.quantity)}</span></span>
+                        <span>Total count: <span className="font-medium tabular-nums text-slate-800">{summary.lineCount}</span></span>
+                    </p>
+                    {scope === 'main' && approved ? (
+                        <button
+                            type="button"
+                            disabled={saving}
+                            onClick={openMr}
+                            className={`inline-flex h-9 items-center rounded-xl bg-[#2f6fed] px-3 text-[13px] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
+                        >
+                            {saving ? 'Saving…' : 'Create MR'}
+                        </button>
+                    ) : null}
                 </div>
                 </div>
                 );
@@ -2052,8 +2102,10 @@ function ActualBoqTable({ order, onSaved }) {
                 ) : null}
                 {pending && !canDecide ? (
                     <p className="text-sm text-amber-800">
-                        {purchaserGate
-                            ? `Waiting for ${order?.purchaseOfficerName || 'the purchase officer'}. New items are Pending for approval on the item page.`
+                        {stage === 'purchaser'
+                            ? (purchaserItemsOpen
+                                ? `Waiting for ${order?.purchaseOfficerName || 'the purchase officer'}. New items are Pending for approval on the item page.`
+                                : `Waiting for ${order?.purchaseOfficerName || 'the purchase officer'} to approve this actual BOQ.`)
                             : `Waiting for ${order?.projectManagerName || 'the project manager'}. Their notification opens this actual BOQ, where they can approve or reject.`}
                     </p>
                 ) : null}
@@ -2167,6 +2219,17 @@ function mrQtyNumber(value) {
     const amount = Number(text);
     if (!Number.isFinite(amount)) return 0;
     return Math.round(amount * 1000) / 1000;
+}
+
+function boqSourceLine(order, sourceKey) {
+    const parts = String(sourceKey || '').split(':');
+    if (parts[0] === 'boq') {
+        return order?.actualBoq?.tables?.[Number(parts[1])]?.rows?.[Number(parts[2])] || null;
+    }
+    if (parts[0] === 'update') {
+        return order?.actualBoq?.updates?.[Number(parts[1])]?.tables?.[Number(parts[2])]?.rows?.[Number(parts[3])] || null;
+    }
+    return null;
 }
 
 function mrGroupKey(sourceKey) {
@@ -2363,12 +2426,32 @@ function mrPendingRows(order, batches, edits) {
     return pending;
 }
 
+async function updateWorkOrder(id, body) {
+    try {
+        const response = await axiosInstance.patch(`/WorkOrder/${id}`, body, { skipToast: true });
+        return response.data || {};
+    } catch (error) {
+        throw new Error(error?.response?.data?.message || 'Could not save');
+    }
+}
+
 function MaterialRequest({ order, onSaved, onOpenBudget }) {
     const { toast } = useToast();
     const [edits, setEdits] = useState({});
     const [rejectNotes, setRejectNotes] = useState({});
     const [saving, setSaving] = useState(false);
+    const [catalog, setCatalog] = useState([]);
     const batches = useMemo(() => mrBatches(order), [order]);
+
+    useEffect(() => {
+        let ignore = false;
+        loadBoqCatalog().then((result) => {
+            if (!ignore) setCatalog(result.items || []);
+        });
+        return () => {
+            ignore = true;
+        };
+    }, []);
     const createNext = nextMrCreate(order);
     const pendingRows = mrPendingRows(order, batches, edits);
     const stamp = useMemo(() => JSON.stringify(batches.map((batch) => ({
@@ -2513,21 +2596,25 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                             <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{batch.reason}</p>
                         ) : null}
                         <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                            <table className="w-full min-w-[1180px] border-collapse text-sm">
+                            <table className="w-full min-w-[980px] border-collapse text-sm">
                                 <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                                     <tr>
-                                        {['Description', 'Qty', 'Unit price', 'Total price', 'Required date', 'Lead time', 'Vendor', 'Payment terms'].map((label) => (
+                                        {['Description', 'Available stock', 'Qty', 'Unit price', 'Total', 'Vendor name', 'Payment terms'].map((label) => (
                                             <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
                                         ))}
                                         {canEdit ? <th className="border-b border-slate-200 px-3 py-3">Remove</th> : null}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {rows.map((row, index) => (
+                                    {rows.map((row, index) => {
+                                        const stockLine = boqSourceLine(order, row.sourceKey);
+                                        const stock = stockLine ? stockText(stockLine, catalog) : '';
+                                        return (
                                         <tr key={row.sourceKey || index} className="border-b border-slate-100 align-top">
                                             <td className="px-3 py-2">
                                                 <input value={row.description} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { description: event.target.value })} className={`h-10 w-full min-w-[220px] rounded-lg border border-slate-200 px-2 ${FOCUS}`} />
                                             </td>
+                                            <td className="px-3 py-2 text-right tabular-nums text-slate-700">{stock || '—'}</td>
                                             <td className="px-3 py-2">
                                                 <input
                                                     value={row.quantity}
@@ -2550,9 +2637,7 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                                                 ) : null}
                                             </td>
                                             <td className="px-3 py-2"><input value={row.unitPrice} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { unitPrice: event.target.value })} className={`h-10 w-28 rounded-lg border border-slate-200 px-2 ${FOCUS}`} /></td>
-                                            <td className="px-3 py-2 text-slate-700">{money(row.total)}</td>
-                                            <td className="px-3 py-2"><input type="date" value={row.requiredDate} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { requiredDate: event.target.value })} className={`h-10 rounded-lg border border-slate-200 px-2 ${FOCUS}`} /></td>
-                                            <td className="px-3 py-2"><input value={row.leadTime} disabled={!canEdit} placeholder="Days" onChange={(event) => patchRow(batch.sourceKey, index, { leadTime: event.target.value })} className={`h-10 w-28 rounded-lg border border-slate-200 px-2 ${FOCUS}`} /></td>
+                                            <td className="px-3 py-2 text-right tabular-nums text-slate-700">{money(row.total)}</td>
                                             <td className="px-3 py-2"><input value={row.vendorName} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { vendorName: event.target.value })} className={`h-10 w-44 rounded-lg border border-slate-200 px-2 ${FOCUS}`} /></td>
                                             <td className="px-3 py-2">
                                                 <select value={paymentTermOption(row.paymentTerms) || row.paymentTerms || ''} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { paymentTerms: event.target.value })} className={`h-10 w-40 rounded-lg border border-slate-200 px-2 ${FOCUS}`}>
@@ -2568,7 +2653,8 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                                                 </td>
                                             ) : null}
                                         </tr>
-                                    ))}
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -2696,7 +2782,9 @@ export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, onOpen
                     </div>
                 ) : null}
             </div>
-            {view === 'actual' ? <ActualBoqTable order={order} onSaved={onSaved} /> : null}
+            {view === 'actual' ? (
+                <ActualBoqTable order={order} onSaved={onSaved} onOpenMr={() => onViewChange?.('mr')} />
+            ) : null}
             {view === 'mr' ? <MaterialRequest order={order} onSaved={onSaved} onOpenBudget={onOpenBudget} /> : null}
             {view === 'vendor-lpo' ? <VendorLpo order={order} /> : null}
             {view === 'proposed' && !hasQuote ? (
