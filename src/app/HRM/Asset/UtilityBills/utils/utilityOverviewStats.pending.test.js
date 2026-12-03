@@ -57,7 +57,7 @@ describe('bill pending card', () => {
         assert.equal(pending.previous.count, 0);
     });
 
-    it('keeps only the month that still has no bill', () => {
+    it('does not list a month that was never updated', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [
@@ -69,12 +69,7 @@ describe('bill pending card', () => {
         });
 
         assert.equal(pending.current.count, 0);
-        assert.deepEqual(
-            pending.previous.rows.map((row) => row.billMonth),
-            ['2026-09'],
-        );
-        assert.equal(pending.previous.rows[0].status, 'Not billed');
-        assert.equal(pending.previous.rows[0].amount, 50);
+        assert.equal(pending.previous.count, 0);
     });
 
     it('matches a created bill by account number when the entry id changed', () => {
@@ -102,7 +97,7 @@ describe('bill pending card', () => {
         );
     });
 
-    it('lists a month that was never billed', () => {
+    it('does not turn a not updated month into a pending bill', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [
@@ -112,14 +107,10 @@ describe('bill pending card', () => {
         });
 
         assert.equal(pending.current.count, 0);
-        assert.deepEqual(
-            pending.previous.rows.map((row) => row.billMonth),
-            ['2026-09', '2026-08', '2026-07'],
-        );
-        assert.equal(pending.previous.rows.every((row) => row.isMissingBill), true);
+        assert.equal(pending.previous.count, 0);
     });
 
-    it('puts an unbilled November on the current card on 3 December', () => {
+    it('leaves November empty on 3 December when that month was not updated', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [],
@@ -127,18 +118,8 @@ describe('bill pending card', () => {
         });
 
         assert.equal(pending.current.monthKey, '2026-11');
-        assert.equal(pending.current.monthLabel, 'November');
-        assert.deepEqual(
-            pending.current.rows.map((row) => row.billMonth),
-            ['2026-11'],
-        );
-        assert.equal(pending.current.rows[0].status, 'Not billed');
-        assert.equal(pending.current.rows[0].amount, 50);
-        assert.ok(pending.previous.rows.some((row) => row.billMonth === '2026-10'));
-        assert.equal(
-            pending.previous.rows.some((row) => row.billMonth === '2026-12'),
-            false,
-        );
+        assert.equal(pending.current.count, 0);
+        assert.equal(pending.previous.count, 0);
     });
 
     it('does not bill a number for months before it was added', () => {
@@ -148,10 +129,7 @@ describe('bill pending card', () => {
             refDate: new Date('2026-12-03T08:00:00Z'),
         });
 
-        assert.deepEqual(
-            pending.current.rows.map((row) => row.billMonth),
-            ['2026-11'],
-        );
+        assert.equal(pending.current.count, 0);
         assert.equal(pending.previous.count, 0);
     });
 
