@@ -3,6 +3,7 @@
 import { getMonthlyRentalAmount, isEntryActive, normalizePaymentDay, entryRequiresMonthlyBill } from './utilityBillsStorage';
 import {
     billDisplayStatus,
+    entryAvailableFromMonth,
     normalizeBillMonthKey,
     openUtilityBillMonthKey,
     utilityCalendarMonthKey,
@@ -262,12 +263,122 @@ export function buildPaidBillRows({ bills = [], refDate = new Date() } = {}) {
         .sort(sortOverviewBillRows);
 }
 
+function entryRecordIds(entry) {
+    return [entry?.id, entry?._id].map((value) => String(value || '').trim()).filter(Boolean);
+}
+
+function accountMatchKey(value) {
+    return String(value || '').replace(/\s+/g, '').trim().toLowerCase();
+}
+
+function entryAccountKeys(entry) {
+    const keys = new Set();
+    const add = (value) => {
+        const key = accountMatchKey(value);
+        if (key) keys.add(key);
+    };
+    add(entry?.values?.accountNumber);
+    add(entry?.values?.accountNo);
+    add(entry?.accountNo);
+    for (const revision of Array.isArray(entry?.detailRevisions) ? entry.detailRevisions : []) {
+        add(revision?.values?.accountNumber);
+        add(revision?.values?.accountNo);
+    }
+    return keys;
+}
+
+function mapMissingOverviewRow(entry, ym) {
+    const entryId = String(entry?.id || entry?._id || '').trim();
+    const values = entry?.values || {};
+    const accountNo = String(values.accountNumber || values.accountNo || '').trim();
+    const type = String(entry?.type || '').trim();
+    return {
+        id: `missing:${entryId}:${ym}`,
+        entryId,
+        batchId: '',
+        type,
+        title: String(values.provider || type || 'Utility').trim(),
+        subtitle: [accountNo, ym].filter(Boolean).join(' · '),
+        amount: getMonthlyRentalAmount(entry),
+        status: 'Not billed',
+        rawStatus: 'Not updated',
+        billMonth: ym,
+        paymentDay: null,
+        isOverdue: false,
+        href: entryId
+            ? `/HRM/Asset/UtilityBills/details/${encodeURIComponent(entryId)}`
+            : '',
+        isMissingBill: true,
+    };
+}
+
 /**
- * A month marked Not updated has no bill. It is not a pending bill, so it
- * is not listed here. Created bills are tracked on the bill itself.
+ * Pending rows for the immediately previous month only.
+ * Older not-updated months are not listed. A created bill is not pending.
+ * An account created in that month, or later, is not listed for it.
  */
-export function buildNotUploadedBillRows() {
-    return [];
+export function buildNotUploadedBillRows({ bills = [], entries = [], refDate = new Date() } = {}) {
+    const endYm = openUtilityBillMonthKey(refDate);
+    const entryList = Array.isArray(entries) ? entries : [];
+
+    const billsByEntry = new Map();
+    const billsByAccount = new Map();
+    for (const bill of Array.isArray(bills) ? bills : []) {
+        if (String(bill?.status || '').trim() === 'Rejected') continue;
+        const ym = normalizeBillMonthKey(bill?.billMonth);
+        if (!ym) continue;
+        const entryId = String(bill?.entryId || bill?.entry?._id || bill?.entry || '').trim();
+        if (entryId) {
+            const key = `${entryId}|${ym}`;
+            const list = billsByEntry.get(key) || [];
+            list.push(bill);
+            billsByEntry.set(key, list);
+        }
+        const account = accountMatchKey(bill?.accountNo);
+        if (account) {
+            const key = `${account}|${ym}`;
+            const list = billsByAccount.get(key) || [];
+            list.push(bill);
+            billsByAccount.set(key, list);
+        }
+    }
+
+    const liveBillsFor = (entry, ym) => {
+        const found = [];
+        const seen = new Set();
+        const push = (bill) => {
+            const id = String(bill?._id || bill?.id || '');
+            if (id && seen.has(id)) return;
+            if (id) seen.add(id);
+            found.push(bill);
+        };
+        for (const id of entryRecordIds(entry)) {
+            for (const bill of billsByEntry.get(`${id}|${ym}`) || []) push(bill);
+        }
+        for (const account of entryAccountKeys(entry)) {
+            for (const bill of billsByAccount.get(`${account}|${ym}`) || []) push(bill);
+        }
+        return found;
+    };
+
+    const rows = [];
+    const seen = new Set();
+    const pushRow = (row) => {
+        const key = `${row.entryId}|${row.billMonth}|${row.id}`;
+        if (!row.entryId || !row.billMonth || seen.has(key)) return;
+        seen.add(key);
+        rows.push(row);
+    };
+
+    for (const entry of entryList) {
+        if (!isEntryActive(entry) || !entryRequiresMonthlyBill(entry)) continue;
+        const created = entryAvailableFromMonth(entry);
+        if (!created || !endYm || created >= endYm) continue;
+        if (liveBillsFor(entry, endYm).length) continue;
+        pushRow(mapMissingOverviewRow(entry, endYm));
+    }
+
+    return rows.sort(sortOverviewBillRows);
 }
 
 /** Active (not expired) contracts with an end date, soonest end first. */
@@ -377,7 +488,8 @@ function sumOverviewRows(rows = []) {
 }
 
 /**
- * Not updated months are not pending bills. This card stays empty for them.
+ * Pending bills are only the previous calendar month, and only when no bill
+ * was created. Months older than that are not shown, even if they were never updated.
  */
 export function buildPendingBillOverview({ bills = [], entries = [], refDate = new Date() } = {}) {
     const pendingRows = buildNotUploadedBillRows({ bills, entries, refDate });
