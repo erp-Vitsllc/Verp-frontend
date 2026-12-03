@@ -6,7 +6,6 @@ import {
     entryAvailableFromMonth,
     normalizeBillMonthKey,
     openUtilityBillMonthKey,
-    utilityBillIsPaidOrPrepaid,
     utilityCalendarMonthKey,
     shiftUtilityMonthKey,
 } from './utilityBillStats';
@@ -283,10 +282,24 @@ function monthsFromThrough(fromYm, endYm) {
     return keys;
 }
 
-/** Paid in ERP or Zoho. Uploaded but still unpaid stays on the card. */
-function savedBillIsComplete(bill) {
-    if (!bill || String(bill.status || '').trim() === 'Rejected') return false;
-    return utilityBillIsPaidOrPrepaid(bill);
+function accountMatchKey(value) {
+    return String(value || '').replace(/\s+/g, '').trim().toLowerCase();
+}
+
+function entryAccountKeys(entry) {
+    const keys = new Set();
+    const add = (value) => {
+        const key = accountMatchKey(value);
+        if (key) keys.add(key);
+    };
+    add(entry?.values?.accountNumber);
+    add(entry?.values?.accountNo);
+    add(entry?.accountNo);
+    for (const revision of Array.isArray(entry?.detailRevisions) ? entry.detailRevisions : []) {
+        add(revision?.values?.accountNumber);
+        add(revision?.values?.accountNo);
+    }
+    return keys;
 }
 
 function mapMissingOverviewRow(entry, ym) {
@@ -316,37 +329,53 @@ function mapMissingOverviewRow(entry, ym) {
 
 /**
  * Pending rows for the open bill month and earlier.
- * On the 1st, the previous calendar month becomes the open month. A number
- * stays here until that month is paid: no bill, or a bill that is not paid.
- * A number is included only from the month it was created.
+ * On the 1st, the previous calendar month becomes the open month.
+ * A month stays here only while no bill has been created for that account.
+ * A created bill, paid or not, is no longer pending. A number is included
+ * only from the month it was created.
  */
 export function buildNotUploadedBillRows({ bills = [], entries = [], refDate = new Date() } = {}) {
     const endYm = openUtilityBillMonthKey(refDate);
     const entryList = Array.isArray(entries) ? entries : [];
-    const entriesById = new Map();
-    for (const entry of entryList) {
-        for (const id of entryRecordIds(entry)) entriesById.set(id, entry);
-    }
 
-    const billsByKey = new Map();
+    const billsByEntry = new Map();
+    const billsByAccount = new Map();
     for (const bill of Array.isArray(bills) ? bills : []) {
         if (String(bill?.status || '').trim() === 'Rejected') continue;
         const ym = normalizeBillMonthKey(bill?.billMonth);
+        if (!ym) continue;
         const entryId = String(bill?.entryId || bill?.entry?._id || bill?.entry || '').trim();
-        if (!ym || !entryId) continue;
-        const key = `${entryId}|${ym}`;
-        const list = billsByKey.get(key) || [];
-        list.push(bill);
-        billsByKey.set(key, list);
+        if (entryId) {
+            const key = `${entryId}|${ym}`;
+            const list = billsByEntry.get(key) || [];
+            list.push(bill);
+            billsByEntry.set(key, list);
+        }
+        const account = accountMatchKey(bill?.accountNo);
+        if (account) {
+            const key = `${account}|${ym}`;
+            const list = billsByAccount.get(key) || [];
+            list.push(bill);
+            billsByAccount.set(key, list);
+        }
     }
 
     const liveBillsFor = (entry, ym) => {
-        const lists = [];
+        const found = [];
+        const seen = new Set();
+        const push = (bill) => {
+            const id = String(bill?._id || bill?.id || '');
+            if (id && seen.has(id)) return;
+            if (id) seen.add(id);
+            found.push(bill);
+        };
         for (const id of entryRecordIds(entry)) {
-            const hit = billsByKey.get(`${id}|${ym}`);
-            if (hit) lists.push(...hit);
+            for (const bill of billsByEntry.get(`${id}|${ym}`) || []) push(bill);
         }
-        return lists;
+        for (const account of entryAccountKeys(entry)) {
+            for (const bill of billsByAccount.get(`${account}|${ym}`) || []) push(bill);
+        }
+        return found;
     };
 
     const rows = [];
@@ -363,24 +392,9 @@ export function buildNotUploadedBillRows({ bills = [], entries = [], refDate = n
         const created = entryAvailableFromMonth(entry);
         if (!created || !endYm) continue;
         for (const ym of monthsFromThrough(created, endYm)) {
-            const live = liveBillsFor(entry, ym);
-            if (live.length && live.every((bill) => savedBillIsComplete(bill))) continue;
-            const openBills = live.filter((bill) => !savedBillIsComplete(bill));
-            if (openBills.length) {
-                openBills.forEach((bill) => pushRow(mapBillToOverviewRow(bill, entry)));
-                continue;
-            }
+            if (liveBillsFor(entry, ym).length) continue;
             pushRow(mapMissingOverviewRow(entry, ym));
         }
-    }
-
-    for (const bill of Array.isArray(bills) ? bills : []) {
-        if (savedBillIsComplete(bill)) continue;
-        const ym = normalizeBillMonthKey(bill?.billMonth);
-        if (!ym || !endYm || ym > endYm) continue;
-        const entryId = String(bill?.entryId || bill?.entry?._id || bill?.entry || '').trim();
-        if (entriesById.has(entryId)) continue;
-        pushRow(mapBillToOverviewRow(bill, null));
     }
 
     return rows.sort(sortOverviewBillRows);
@@ -494,9 +508,9 @@ function sumOverviewRows(rows = []) {
 
 /**
  * Pending bills split into:
- * - current: the previous calendar month, from the 1st, while it is not paid
- * - previous: earlier months that are still not paid
- * A paid month drops off. The same rule applies on the 1st of every month.
+ * - current: the previous calendar month, from the 1st, while no bill is created
+ * - previous: earlier months that still have no bill
+ * A created bill drops off. The same rule applies on the 1st of every month.
  */
 export function buildPendingBillOverview({ bills = [], entries = [], refDate = new Date() } = {}) {
     const pendingRows = buildNotUploadedBillRows({ bills, entries, refDate });

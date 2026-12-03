@@ -41,7 +41,7 @@ function bill(overrides = {}) {
 }
 
 describe('bill pending card', () => {
-    it('keeps an uploaded bill on the card until that month is paid', () => {
+    it('drops a month once a bill has been created', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [
@@ -54,13 +54,10 @@ describe('bill pending card', () => {
         });
 
         assert.equal(pending.current.count, 0);
-        assert.deepEqual(
-            pending.previous.rows.map((row) => row.billMonth),
-            ['2026-07'],
-        );
+        assert.equal(pending.previous.count, 0);
     });
 
-    it('shows a bill that was updated and not uploaded', () => {
+    it('keeps only the month that still has no bill', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [
@@ -71,17 +68,38 @@ describe('bill pending card', () => {
             refDate,
         });
 
-        assert.deepEqual(
-            pending.current.rows.map((row) => row.billMonth),
-            ['2026-10'],
-        );
+        assert.equal(pending.current.count, 0);
         assert.deepEqual(
             pending.previous.rows.map((row) => row.billMonth),
-            ['2026-09', '2026-07'],
+            ['2026-09'],
         );
         assert.equal(pending.previous.rows[0].status, 'Not billed');
         assert.equal(pending.previous.rows[0].amount, 50);
-        assert.equal(pending.previous.rows[1].amount, 108.87);
+    });
+
+    it('matches a created bill by account number when the entry id changed', () => {
+        const pending = buildPendingBillOverview({
+            entries: [sim()],
+            bills: [
+                bill({
+                    _id: 'bill-oct',
+                    entryId: 'old-sim-id',
+                    accountNo: '0521841964',
+                    billMonth: '2026-10',
+                    status: 'Paid',
+                }),
+            ],
+            refDate,
+        });
+
+        assert.equal(
+            pending.current.rows.some((row) => row.billMonth === '2026-10'),
+            false,
+        );
+        assert.equal(
+            pending.previous.rows.some((row) => row.billMonth === '2026-10'),
+            false,
+        );
     });
 
     it('lists a month that was never billed', () => {
@@ -153,7 +171,7 @@ describe('bill pending card', () => {
         });
         assert.equal(january.current.monthKey, '2026-12');
         assert.equal(january.current.monthLabel, 'December');
-        assert.equal(january.current.count, 1);
+        assert.equal(january.current.count, 0);
 
         const februaryPaid = buildPendingBillOverview({
             entries: [sim({ id: 'sim-jan', createdAt: '2027-01-05T12:00:00Z' })],
