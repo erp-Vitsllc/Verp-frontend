@@ -177,6 +177,11 @@ function customerDeliveryPdfSource(row) {
         workOrderNo: row.workOrderNo || '',
         deliveryNo: row.deliveryNo || '',
         createdAt: row.createdAt || '',
+        createdByName: row.createdByName || '',
+        approverName: row.approverName || '',
+        approvedAt: row.approvedAt || '',
+        preparedSignature: row.preparedSignature || '',
+        approvedSignature: row.approvedSignature || '',
         deliveredByName: row.createdByName || '',
         inventoryItems: [],
     };

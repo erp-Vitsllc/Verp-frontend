@@ -1951,11 +1951,14 @@ export default function SalaryMonthControlCentre({ monthKey }) {
     }, [tab, tabMode, derived, policy, parsed, groupPolicies, monthRoster]);
 
     const readinessChecks = useMemo(() => {
+        const monthProcessed = String(monthDmf?.status || '').toLowerCase() === 'approved';
         const enrolled = (view.employees || []).filter((emp) => emp.enrolled !== false);
         const enrolledIds = new Set(enrolled.map((emp) => employeeIdKey(emp.employeeId)).filter(Boolean));
-        const requests = (Array.isArray(view.pendingRequests) ? view.pendingRequests : []).filter((item) =>
-            enrolledIds.has(employeeIdKey(item.employeeId)),
-        );
+        const requests = monthProcessed
+            ? []
+            : (Array.isArray(view.pendingRequests) ? view.pendingRequests : []).filter((item) =>
+                enrolledIds.has(employeeIdKey(item.employeeId)),
+            );
         const counts = REQUEST_CATEGORIES.reduce((acc, row) => {
             acc[row.key] = requests.filter((item) => item.category === row.key).length;
             return acc;
@@ -2004,6 +2007,9 @@ export default function SalaryMonthControlCentre({ monthKey }) {
     }, [view.employees, view.enrolledCount, view.pendingRequests, monthDmf]);
 
     const readinessPeople = useMemo(() => {
+        if (String(monthDmf?.status || '').toLowerCase() === 'approved') {
+            return { total: 0, preview: [], extra: 0 };
+        }
         const byEmp = view.pendingByEmployee || {};
         const employees = Array.isArray(view.employees) ? view.employees : [];
         const rows = Object.entries(byEmp)
@@ -2026,7 +2032,7 @@ export default function SalaryMonthControlCentre({ monthKey }) {
             preview: rows.slice(0, SIDEBAR_EMPLOYEE_LIMIT),
             extra: Math.max(0, rows.length - SIDEBAR_EMPLOYEE_LIMIT),
         };
-    }, [view.pendingByEmployee, view.employees]);
+    }, [view.pendingByEmployee, view.employees, monthDmf?.status]);
 
     const readinessEmployeeName = useMemo(() => {
         const id = String(readinessEmployeeId || '').trim();
@@ -2038,10 +2044,11 @@ export default function SalaryMonthControlCentre({ monthKey }) {
     }, [readinessEmployeeId, monthRoster, view.pendingByEmployee]);
 
     const readinessEmployeeItems = useMemo(() => {
+        if (String(monthDmf?.status || '').toLowerCase() === 'approved') return [];
         const id = String(readinessEmployeeId || '').trim();
         if (!id) return [];
         return Array.isArray(view.pendingByEmployee?.[id]) ? view.pendingByEmployee[id] : [];
-    }, [readinessEmployeeId, view.pendingByEmployee]);
+    }, [readinessEmployeeId, view.pendingByEmployee, monthDmf?.status]);
 
     useEffect(() => {
         setPayrollQuery('');
@@ -3347,7 +3354,11 @@ export default function SalaryMonthControlCentre({ monthKey }) {
                                             ))}
                                         </div>
                                     ) : (
-                                        <p className="spcc-ready-empty">No pending employees in this tab.</p>
+                                        <p className="spcc-ready-empty">
+                                            {dmfApproved
+                                                ? 'No pending items. This payroll is processed.'
+                                                : 'No pending employees in this tab.'}
+                                        </p>
                                     )}
 
                                     <div className="spcc-req-block">

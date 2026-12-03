@@ -3,7 +3,7 @@ export const WORK_ORDER_TAB_SLUGS = {
     lpo: 'LPO',
     quotation: 'Quotation',
     invoices: 'Invoices',
-    boq: 'BOQ',
+    bills: 'Bills',
     budget: 'Budget',
     mom: 'MOM',
     material: 'Material',

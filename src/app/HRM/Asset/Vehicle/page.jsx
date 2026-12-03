@@ -35,6 +35,7 @@ import {
     resolveVehicleListAssigneeStr,
     resolveVehicleListAssignedToDisplay,
     resolveVehicleListServiceStatusLabel,
+    sumVehicleListPendingServiceCount,
     vehicleProfileStatusBadgeClass,
 } from '@/app/HRM/Asset/Vehicle/components/vehicleAssetStatusUi';
 import VehicleListAssignmentStatusCell from '@/app/HRM/Asset/Vehicle/components/VehicleListAssignmentStatusCell';
@@ -74,6 +75,8 @@ import {
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleReminderMatch';
 import { applyVehicleAccessFineQuery, vehicleDashboardKpiHref, vehicleMatchesModelYearFilter } from '@/app/HRM/Asset/Vehicle/utils/vehicleFleetDashboardNavigation';
 import {
+    isVehicleAccessFineTypeIncluded,
+    isVehicleAccessFineVisible,
     vehicleAccessMenuHref,
     vehicleAccessPath,
     vehicleAccessServiceTypeFromSlug,
@@ -81,6 +84,7 @@ import {
     VEHICLE_ACCESS_MENU_PARAM,
     VEHICLE_ACCESS_PANEL_KEYS,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleAccessNav';
+import { sumEmployeeOutstandingOnFines } from '@/app/HRM/Fine/utils/employeeFineFinancials';
 
 const VEHICLE_STATUS_FILTERS = [
     'All',
@@ -411,6 +415,9 @@ function VehicleAssetPageContent() {
     const [accessFuelOpen, setAccessFuelOpen] = useState(false);
     const [accessMenuOpen, setAccessMenuOpen] = useState(false);
     const [canManageFuel, setCanManageFuel] = useState(false);
+    const [pendingHandoverCount, setPendingHandoverCount] = useState(0);
+    const [pendingFineCount, setPendingFineCount] = useState(0);
+    const [pendingFuelCount, setPendingFuelCount] = useState(0);
     const [selectedFineType, setSelectedFineType] = useState('all');
     const [fineFocus, setFineFocus] = useState({
         vehicleId: '',
@@ -494,11 +501,59 @@ function VehicleAssetPageContent() {
             });
     }, []);
 
+    const loadAccessMenuPendingCounts = useCallback(async () => {
+        const includeFuel = canAccessAddFuel() || canManageFuel;
+        const [handoverResult, fineResult, fuelResult] = await Promise.allSettled([
+            axiosInstance.get('/AssetItem/vehicle-access-handovers', { skipToast: true }),
+            axiosInstance.get('/Fine', {
+                params: { vehicleLinked: '1', limit: 1000 },
+                skipToast: true,
+            }),
+            includeFuel
+                ? axiosInstance.get('/VehicleFuel/access-list', {
+                      params: { countsOnly: '1' },
+                      skipToast: true,
+                  })
+                : Promise.resolve(null),
+        ]);
+
+        if (handoverResult.status === 'fulfilled') {
+            setPendingHandoverCount(Number(handoverResult.value?.data?.total) || 0);
+        }
+        if (fineResult.status === 'fulfilled') {
+            const payload = fineResult.value?.data;
+            const list = Array.isArray(payload?.fines)
+                ? payload.fines
+                : Array.isArray(payload)
+                  ? payload
+                  : [];
+            setPendingFineCount(
+                list.filter(
+                    (fine) =>
+                        isVehicleAccessFineVisible(fine) &&
+                        isVehicleAccessFineTypeIncluded(fine) &&
+                        sumEmployeeOutstandingOnFines([fine]) > 0.01,
+                ).length,
+            );
+        }
+        if (!includeFuel) {
+            setPendingFuelCount(0);
+        } else if (fuelResult.status === 'fulfilled' && fuelResult.value) {
+            setPendingFuelCount(Number(fuelResult.value?.data?.pendingCount) || 0);
+        }
+    }, [canManageFuel]);
+
     const openAccessMenu = useCallback(() => {
         rememberListFilterStep(vehicleDetailsMenuHref);
         setAccessMenuOpen(true);
         prefetchFuelAccess();
-    }, [vehicleDetailsMenuHref, prefetchFuelAccess]);
+        loadAccessMenuPendingCounts();
+    }, [vehicleDetailsMenuHref, prefetchFuelAccess, loadAccessMenuPendingCounts]);
+
+    useEffect(() => {
+        if (!mounted) return;
+        loadAccessMenuPendingCounts();
+    }, [mounted, loadAccessMenuPendingCounts]);
 
     const openAccessPath = useCallback(
         (panel) => {
@@ -925,12 +980,16 @@ function VehicleAssetPageContent() {
     }, [vehicles, searchQuery, statusFilter, fleetListTab, modelYearFilter]);
 
     const pendingServiceStatusCount = useMemo(
-        () =>
-            filteredVehicles.reduce(
-                (sum, v) => sum + (resolveVehicleListServiceStatusLabel(v) === 'Pending' ? 1 : 0),
-                0,
-            ),
+        () => sumVehicleListPendingServiceCount(filteredVehicles),
         [filteredVehicles],
+    );
+
+    const pendingServiceMenuCount = useMemo(
+        () =>
+            sumVehicleListPendingServiceCount(
+                vehicles.filter((vehicle) => !isSoldOrTotalLossDisposition(vehicle)),
+            ),
+        [vehicles],
     );
 
     const sortedFilteredVehicles = useMemo(() => {
@@ -1158,9 +1217,12 @@ function VehicleAssetPageContent() {
                                 >
                                     <Car size={16} />
                                     Vehicle Details
-                                    {pendingServiceStatusCount > 0 ? (
-                                        <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-teal-800 px-1.5 text-[9px] font-black text-white tabular-nums">
-                                            {pendingServiceStatusCount}
+                                    {pendingServiceMenuCount > 0 ? (
+                                        <span
+                                            className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-teal-800 px-1.5 text-[9px] font-black text-white tabular-nums"
+                                            title={`${pendingServiceMenuCount} pending services`}
+                                        >
+                                            {pendingServiceMenuCount}
                                         </span>
                                     ) : null}
                                 </button>
@@ -1393,7 +1455,10 @@ function VehicleAssetPageContent() {
                                                         >
                                                             {column.label}
                                                             {column.key === 'serviceStatus' && pendingServiceStatusCount > 0 ? (
-                                                                <span className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums">
+                                                                <span
+                                                                    className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums"
+                                                                    title={`${pendingServiceStatusCount} pending services`}
+                                                                >
                                                                     {pendingServiceStatusCount}
                                                                 </span>
                                                             ) : null}
@@ -1639,7 +1704,12 @@ function VehicleAssetPageContent() {
                               ? 'fuel'
                               : null
                 }
-                pendingServiceCount={pendingServiceStatusCount}
+                pendingCounts={{
+                    service: pendingServiceMenuCount,
+                    handover: pendingHandoverCount,
+                    fine: pendingFineCount,
+                    fuel: pendingFuelCount,
+                }}
                 listHref={buildVehicleListHref({
                     searchQuery,
                     statusFilter,

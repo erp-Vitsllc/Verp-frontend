@@ -41,7 +41,7 @@ function bill(overrides = {}) {
 }
 
 describe('bill pending card', () => {
-    it('leaves uploaded bills off the card when vendor payment is paid or unpaid', () => {
+    it('keeps an uploaded bill on the card until that month is paid', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [
@@ -54,7 +54,10 @@ describe('bill pending card', () => {
         });
 
         assert.equal(pending.current.count, 0);
-        assert.equal(pending.previous.count, 0);
+        assert.deepEqual(
+            pending.previous.rows.map((row) => row.billMonth),
+            ['2026-07'],
+        );
     });
 
     it('shows a bill that was updated and not uploaded', () => {
@@ -74,12 +77,14 @@ describe('bill pending card', () => {
         );
         assert.deepEqual(
             pending.previous.rows.map((row) => row.billMonth),
-            ['2026-07'],
+            ['2026-09', '2026-07'],
         );
-        assert.equal(pending.previous.rows[0].amount, 108.87);
+        assert.equal(pending.previous.rows[0].status, 'Not billed');
+        assert.equal(pending.previous.rows[0].amount, 50);
+        assert.equal(pending.previous.rows[1].amount, 108.87);
     });
 
-    it('does not list a month that was never updated', () => {
+    it('lists a month that was never billed', () => {
         const pending = buildPendingBillOverview({
             entries: [sim()],
             bills: [
@@ -89,6 +94,82 @@ describe('bill pending card', () => {
         });
 
         assert.equal(pending.current.count, 0);
+        assert.deepEqual(
+            pending.previous.rows.map((row) => row.billMonth),
+            ['2026-09', '2026-08', '2026-07'],
+        );
+        assert.equal(pending.previous.rows.every((row) => row.isMissingBill), true);
+    });
+
+    it('puts an unbilled November on the current card on 3 December', () => {
+        const pending = buildPendingBillOverview({
+            entries: [sim()],
+            bills: [],
+            refDate: new Date('2026-12-03T08:00:00Z'),
+        });
+
+        assert.equal(pending.current.monthKey, '2026-11');
+        assert.equal(pending.current.monthLabel, 'November');
+        assert.deepEqual(
+            pending.current.rows.map((row) => row.billMonth),
+            ['2026-11'],
+        );
+        assert.equal(pending.current.rows[0].status, 'Not billed');
+        assert.equal(pending.current.rows[0].amount, 50);
+        assert.ok(pending.previous.rows.some((row) => row.billMonth === '2026-10'));
+        assert.equal(
+            pending.previous.rows.some((row) => row.billMonth === '2026-12'),
+            false,
+        );
+    });
+
+    it('does not bill a number for months before it was added', () => {
+        const pending = buildPendingBillOverview({
+            entries: [sim({ id: 'sim-new', createdAt: '2026-11-10T12:00:00Z' })],
+            bills: [],
+            refDate: new Date('2026-12-03T08:00:00Z'),
+        });
+
+        assert.deepEqual(
+            pending.current.rows.map((row) => row.billMonth),
+            ['2026-11'],
+        );
         assert.equal(pending.previous.count, 0);
+    });
+
+    it('on the 1st of any later month, the new previous month is the one that shows', () => {
+        const january = buildPendingBillOverview({
+            entries: [sim({ createdAt: '2026-12-02T12:00:00Z' })],
+            bills: [
+                bill({
+                    _id: 'bill-dec',
+                    billMonth: '2026-12',
+                    status: 'Approved',
+                    zohoBillId: 'zb-dec',
+                    zohoBillStatus: 'open',
+                }),
+            ],
+            refDate: new Date('2027-01-01T08:00:00Z'),
+        });
+        assert.equal(january.current.monthKey, '2026-12');
+        assert.equal(january.current.monthLabel, 'December');
+        assert.equal(january.current.count, 1);
+
+        const februaryPaid = buildPendingBillOverview({
+            entries: [sim({ id: 'sim-jan', createdAt: '2027-01-05T12:00:00Z' })],
+            bills: [
+                bill({
+                    _id: 'bill-jan',
+                    entryId: 'sim-jan',
+                    billMonth: '2027-01',
+                    status: 'Paid',
+                    zohoBillId: 'zb-jan',
+                }),
+            ],
+            refDate: new Date('2027-02-01T08:00:00Z'),
+        });
+        assert.equal(februaryPaid.current.monthKey, '2027-01');
+        assert.equal(februaryPaid.current.count, 0);
+        assert.equal(februaryPaid.previous.count, 0);
     });
 });

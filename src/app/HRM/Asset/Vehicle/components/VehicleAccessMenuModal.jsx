@@ -31,12 +31,24 @@ const ACCESS_ACTIONS = [
     },
 ];
 
+const PENDING_BADGE_LABEL = {
+    service: 'pending services',
+    handover: 'pending handovers',
+    fine: 'unpaid fines',
+    fuel: 'open fuel bills',
+};
+
+function pendingBadgeCount(pendingCounts, id) {
+    const count = Number(pendingCounts?.[id] || 0);
+    return Number.isFinite(count) && count > 0 ? count : 0;
+}
+
 export default function VehicleAccessMenuModal({
     open,
     onClose,
     onSelect,
     activePanel = null,
-    pendingServiceCount = 0,
+    pendingCounts = {},
     listHref = '/HRM/Asset/Vehicle',
     showFuel = true,
 }) {
@@ -69,6 +81,8 @@ export default function VehicleAccessMenuModal({
                     {actions.map(({ id, label, hint, Icon }) => {
                         const isActive = activePanel === id;
                         const href = vehicleAccessPath(id, listHref);
+                        const pendingCount = pendingBadgeCount(pendingCounts, id);
+                        const pendingLabel = PENDING_BADGE_LABEL[id] || 'pending';
                         return (
                             <a
                                 key={id}
@@ -105,9 +119,12 @@ export default function VehicleAccessMenuModal({
                                         >
                                             {label}
                                         </span>
-                                        {id === 'service' && pendingServiceCount > 0 ? (
-                                            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums">
-                                                {pendingServiceCount}
+                                        {pendingCount > 0 ? (
+                                            <span
+                                                className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums"
+                                                title={`${pendingCount} ${pendingLabel}`}
+                                            >
+                                                {pendingCount}
                                             </span>
                                         ) : null}
                                     </span>

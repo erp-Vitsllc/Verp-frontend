@@ -1208,6 +1208,11 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
             workOrderNo: order?.no || delivery?.workOrderNo || '',
             deliveryNo: delivery?.deliveryNo || '',
             createdAt: delivery?.createdAt || '',
+            createdByName: delivery?.createdByName || '',
+            approverName: delivery?.approverName || '',
+            approvedAt: delivery?.approvedAt || '',
+            preparedSignature: delivery?.preparedSignature || '',
+            approvedSignature: delivery?.approvedSignature || '',
             deliveredByName: delivery?.createdByName || '',
             inventoryItems,
         };

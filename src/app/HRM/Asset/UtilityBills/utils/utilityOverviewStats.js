@@ -6,7 +6,7 @@ import {
     entryAvailableFromMonth,
     normalizeBillMonthKey,
     openUtilityBillMonthKey,
-    utilityBillIsInZoho,
+    utilityBillIsPaidOrPrepaid,
     utilityCalendarMonthKey,
     shiftUtilityMonthKey,
 } from './utilityBillStats';
@@ -268,32 +268,119 @@ function entryRecordIds(entry) {
     return [entry?.id, entry?._id].map((value) => String(value || '').trim()).filter(Boolean);
 }
 
+function monthsFromThrough(fromYm, endYm) {
+    const start = normalizeBillMonthKey(fromYm);
+    const end = normalizeBillMonthKey(endYm);
+    if (!start || !end || start > end) return [];
+    const keys = [];
+    let cursor = start;
+    let guard = 0;
+    while (cursor && cursor <= end && guard < 36) {
+        keys.push(cursor);
+        cursor = shiftUtilityMonthKey(cursor, 1);
+        guard += 1;
+    }
+    return keys;
+}
+
+/** Paid in ERP or Zoho. Uploaded but still unpaid stays on the card. */
+function savedBillIsComplete(bill) {
+    if (!bill || String(bill.status || '').trim() === 'Rejected') return false;
+    return utilityBillIsPaidOrPrepaid(bill);
+}
+
+function mapMissingOverviewRow(entry, ym) {
+    const entryId = String(entry?.id || entry?._id || '').trim();
+    const values = entry?.values || {};
+    const accountNo = String(values.accountNumber || values.accountNo || '').trim();
+    const type = String(entry?.type || '').trim();
+    return {
+        id: `missing:${entryId}:${ym}`,
+        entryId,
+        batchId: '',
+        type,
+        title: String(values.provider || type || 'Utility').trim(),
+        subtitle: [accountNo, ym].filter(Boolean).join(' · '),
+        amount: getMonthlyRentalAmount(entry),
+        status: 'Not billed',
+        rawStatus: 'Not updated',
+        billMonth: ym,
+        paymentDay: null,
+        isOverdue: false,
+        href: entryId
+            ? `/HRM/Asset/UtilityBills/details/${encodeURIComponent(entryId)}`
+            : '',
+        isMissingBill: true,
+    };
+}
+
 /**
- * Header rows are bills that were updated for that number and month and are not uploaded.
- * Not updated months are left out. Vendor payment does not put a bill here.
- * A number is included only when it was created in that month or earlier.
+ * Pending rows for the open bill month and earlier.
+ * On the 1st, the previous calendar month becomes the open month. A number
+ * stays here until that month is paid: no bill, or a bill that is not paid.
+ * A number is included only from the month it was created.
  */
 export function buildNotUploadedBillRows({ bills = [], entries = [], refDate = new Date() } = {}) {
     const endYm = openUtilityBillMonthKey(refDate);
+    const entryList = Array.isArray(entries) ? entries : [];
     const entriesById = new Map();
-    for (const entry of Array.isArray(entries) ? entries : []) {
+    for (const entry of entryList) {
         for (const id of entryRecordIds(entry)) entriesById.set(id, entry);
     }
 
-    const rows = [];
+    const billsByKey = new Map();
     for (const bill of Array.isArray(bills) ? bills : []) {
         if (String(bill?.status || '').trim() === 'Rejected') continue;
-        if (utilityBillIsInZoho(bill)) continue;
+        const ym = normalizeBillMonthKey(bill?.billMonth);
+        const entryId = String(bill?.entryId || bill?.entry?._id || bill?.entry || '').trim();
+        if (!ym || !entryId) continue;
+        const key = `${entryId}|${ym}`;
+        const list = billsByKey.get(key) || [];
+        list.push(bill);
+        billsByKey.set(key, list);
+    }
+
+    const liveBillsFor = (entry, ym) => {
+        const lists = [];
+        for (const id of entryRecordIds(entry)) {
+            const hit = billsByKey.get(`${id}|${ym}`);
+            if (hit) lists.push(...hit);
+        }
+        return lists;
+    };
+
+    const rows = [];
+    const seen = new Set();
+    const pushRow = (row) => {
+        const key = `${row.entryId}|${row.billMonth}|${row.id}`;
+        if (!row.entryId || !row.billMonth || seen.has(key)) return;
+        seen.add(key);
+        rows.push(row);
+    };
+
+    for (const entry of entryList) {
+        if (!isEntryActive(entry) || !entryRequiresMonthlyBill(entry)) continue;
+        const created = entryAvailableFromMonth(entry);
+        if (!created || !endYm) continue;
+        for (const ym of monthsFromThrough(created, endYm)) {
+            const live = liveBillsFor(entry, ym);
+            if (live.length && live.every((bill) => savedBillIsComplete(bill))) continue;
+            const openBills = live.filter((bill) => !savedBillIsComplete(bill));
+            if (openBills.length) {
+                openBills.forEach((bill) => pushRow(mapBillToOverviewRow(bill, entry)));
+                continue;
+            }
+            pushRow(mapMissingOverviewRow(entry, ym));
+        }
+    }
+
+    for (const bill of Array.isArray(bills) ? bills : []) {
+        if (savedBillIsComplete(bill)) continue;
         const ym = normalizeBillMonthKey(bill?.billMonth);
         if (!ym || !endYm || ym > endYm) continue;
         const entryId = String(bill?.entryId || bill?.entry?._id || bill?.entry || '').trim();
-        const entry = entriesById.get(entryId) || null;
-        if (entry) {
-            if (!isEntryActive(entry) || !entryRequiresMonthlyBill(entry)) continue;
-            const created = entryAvailableFromMonth(entry);
-            if (created && created > ym) continue;
-        }
-        rows.push(mapBillToOverviewRow(bill, entry));
+        if (entriesById.has(entryId)) continue;
+        pushRow(mapBillToOverviewRow(bill, null));
     }
 
     return rows.sort(sortOverviewBillRows);
@@ -407,9 +494,9 @@ function sumOverviewRows(rows = []) {
 
 /**
  * Pending bills split into:
- * - current: the open bill month, when that bill was updated and not uploaded
- * - previous: earlier months with a bill that was updated and not uploaded
- * Not updated months and vendor payment status are left out.
+ * - current: the previous calendar month, from the 1st, while it is not paid
+ * - previous: earlier months that are still not paid
+ * A paid month drops off. The same rule applies on the 1st of every month.
  */
 export function buildPendingBillOverview({ bills = [], entries = [], refDate = new Date() } = {}) {
     const pendingRows = buildNotUploadedBillRows({ bills, entries, refDate });

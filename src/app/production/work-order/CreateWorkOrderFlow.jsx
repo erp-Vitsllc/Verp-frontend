@@ -36,7 +36,7 @@ const STEP1_RULES = [
 
 const STEP2_RULES = [
     'Only one LPO choice can be on at a time.',
-    'Required: no LPO fields. Create sends the work order to the project coordinator. Their Create click sets the status to Created.',
+    'Required: no LPO fields. Create sends the work order to Accounts on the flowchart. Accounts gets the email, task, and notification, and adds the LPO.',
     'Not required: only a supporting document and a note are shown. Create sets the status to LPO Pending and asks the salesperson to fill both.',
     'LPO received: LPO number, date, value and attachment are required.',
     'The salesperson or project coordinator can change the LPO choice before they click Create. Only the fields for that choice are shown.',
@@ -545,7 +545,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                     : lpoMode === 'not_required'
                         ? (response.data?.emailMessage || `${assigned} is LPO Pending. ${salesperson?.name || 'The salesperson'} was asked to add the supporting document and note.`)
                         : lpoMode === 'required'
-                            ? (response.data?.emailMessage || `${assigned} was sent to the project coordinator.`)
+                            ? (response.data?.emailMessage || `${assigned} was sent to Accounts to add the LPO.`)
                             : assigned,
             });
             onSaved();
@@ -866,7 +866,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                             </div>
                             <p className="mt-4 text-sm leading-6 text-slate-500">
                                 {lpoMode === 'required'
-                                    ? 'No fields for Required. Create emails the project coordinator and adds a task. They click Create and the status becomes Created.'
+                                    ? 'No fields for Required. Create emails Accounts, adds a task and a notification. Accounts adds the LPO number, date, value and attachment.'
                                     : lpoMode === 'not_required'
                                         ? 'Only the supporting document and note are shown. Create sets the status to LPO Pending. The salesperson must fill both, then click Create to complete the work order.'
                                         : 'Enter the LPO number, date, value and attachment. LPO value comes from the quotation total.'}

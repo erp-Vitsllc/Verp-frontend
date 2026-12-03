@@ -14,7 +14,46 @@ const RIGHT = 198;
 const WIDTH = RIGHT - LEFT;
 const BOTTOM = 12;
 const ROW_H = 8;
-const MIN_ROWS = 8;
+
+const LOGO_URL = '/assets/certificate-logo-v2.png';
+const LOGO_RATIO = 287 / 423;
+
+let logoDataUrl;
+
+function loadDeliveryLogo() {
+    if (!logoDataUrl) {
+        logoDataUrl = fetch(LOGO_URL)
+            .then((response) => {
+                if (!response.ok) throw new Error('Could not load the company logo.');
+                return response.blob();
+            })
+            .then((blob) => new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(blob);
+                const image = new Image();
+                image.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = image.naturalWidth || image.width;
+                    canvas.height = image.naturalHeight || image.height;
+                    const context = canvas.getContext('2d');
+                    context.fillStyle = '#ffffff';
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(image, 0, 0);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                image.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Could not load the company logo.'));
+                };
+                image.src = url;
+            }))
+            .catch((error) => {
+                logoDataUrl = null;
+                throw error;
+            });
+    }
+    return logoDataUrl;
+}
 
 const COLS = [
     { key: 'sl', label: 'SL', width: 14 },
@@ -33,13 +72,29 @@ function fileToken(value) {
     return token || 'Draft';
 }
 
-function formatLongDate(value) {
+function parseDate(value) {
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
     const date = match
         ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
         : (value ? new Date(value) : null);
-    if (!date || Number.isNaN(date.getTime())) return '';
+    if (!date || Number.isNaN(date.getTime())) return null;
+    return date;
+}
+
+function formatLongDate(value) {
+    const date = parseDate(value);
+    if (!date) return '';
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+}
+
+function formatShortDate(value) {
+    const date = parseDate(value);
+    if (!date) return '';
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function sameName(left, right) {
+    return clean(left).toLowerCase() === clean(right).toLowerCase();
 }
 
 function quantityText(line) {
@@ -55,25 +110,39 @@ function materialText(line) {
     return name || description;
 }
 
+function signerBlock(name, date, signature) {
+    return {
+        name: clean(name),
+        date: formatShortDate(date),
+        signature: clean(signature),
+    };
+}
+
 function buildDocument(source) {
     const form = source?.form || {};
-    const lines = (form.lines || []).map((line, index) => ({
-        sl: String(index + 1).padStart(2, '0'),
-        material: materialText(line),
-        model: clean(line.modelNumber),
-        qty: quantityText(line),
-        unit: clean(line.unit),
-    }));
-    while (lines.length < MIN_ROWS) {
-        lines.push({
-            sl: String(lines.length + 1).padStart(2, '0'),
-            material: '',
-            model: '',
-            qty: '',
-            unit: '',
-            blank: true,
-        });
-    }
+    const lines = (form.lines || [])
+        .map((line) => ({
+            material: materialText(line),
+            model: clean(line.modelNumber),
+            qty: quantityText(line),
+            unit: clean(line.unit),
+        }))
+        .filter((line) => line.material || line.qty)
+        .map((line, index) => ({
+            ...line,
+            sl: String(index + 1).padStart(2, '0'),
+        }));
+    const preparedName = clean(source?.createdByName);
+    const approvedName = clean(source?.approverName);
+    const samePerson = preparedName && approvedName && sameName(preparedName, approvedName);
+    const preparedSignature = clean(source?.preparedSignature);
+    const approvedSignature = clean(source?.approvedSignature) || (samePerson ? preparedSignature : '');
+    const prepared = signerBlock(preparedName, source?.createdAt, preparedSignature);
+    const approved = signerBlock(
+        approvedName || (samePerson ? preparedName : ''),
+        source?.approvedAt || (samePerson ? source?.createdAt : ''),
+        approvedSignature,
+    );
     return {
         deliveryNo: clean(source?.deliveryNo),
         doDate: formatLongDate(form.doDate) || formatLongDate(source?.createdAt),
@@ -85,6 +154,9 @@ function buildDocument(source) {
         contactNumber: clean(form.contactNumber),
         note: clean(form.note),
         deliveredByName: clean(source?.deliveredByName),
+        prepared,
+        approved,
+        received: signerBlock(source?.customerName, '', ''),
         lines,
         fileNo: fileToken(source?.deliveryNo || 'Draft'),
     };
@@ -130,31 +202,31 @@ function drawField(pdf, x, y, width, label, lines) {
     return fieldHeight(lines);
 }
 
-function drawHeader(pdf) {
+function drawHeader(pdf, logo) {
+    const logoH = 24;
+    const logoW = logoH / LOGO_RATIO;
+    const top = 8;
+    if (logo) {
+        pdf.addImage(logo, 'PNG', LEFT, top, logoW, logoH, 'vega-logo', 'FAST');
+    } else {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(16);
+        pdf.setTextColor(...NAVY);
+        pdf.text('VEGA DIGITAL', LEFT, top + 8);
+        pdf.setFontSize(9);
+        pdf.setTextColor(...BLUE);
+        pdf.text('IT SOLUTIONS LLC', LEFT, top + 13);
+    }
+    const titleY = top + logoH / 2 - 1;
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(16);
     pdf.setTextColor(...NAVY);
-    pdf.text('VEGA DIGITAL', LEFT, 16);
-    pdf.setFontSize(9);
-    pdf.setTextColor(...BLUE);
-    pdf.text('IT SOLUTIONS LLC', LEFT, 21);
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(8);
-    pdf.setTextColor(...INK);
-    pdf.text('Al Mansoor Building, 4th Floor, Office 406', LEFT, 26);
-    pdf.text('Dubai, United Arab Emirates', LEFT, 30);
-    pdf.setTextColor(...BLUE);
-    pdf.text('www.vitsllc.com', LEFT, 34);
-
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(16);
-    pdf.setTextColor(...NAVY);
-    pdf.text('DELIVERY NOTE', RIGHT, 16, { align: 'right' });
+    pdf.text('DELIVERY NOTE', RIGHT, titleY, { align: 'right' });
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(9);
     pdf.setTextColor(...BLUE);
-    pdf.text('Original Copy', RIGHT, 21, { align: 'right' });
-    return 40;
+    pdf.text('Original Copy', RIGHT, titleY + 5, { align: 'right' });
+    return top + logoH + 4;
 }
 
 function drawDetails(pdf, y, doc) {
@@ -293,34 +365,73 @@ function drawAcknowledgement(pdf, y) {
     return y + 4 + lines.length * 3.4;
 }
 
-function drawSignatures(pdf, y) {
-    const gap = 4;
+function imageKind(dataUrl) {
+    const value = String(dataUrl || '').toLowerCase();
+    if (value.includes('image/jpeg') || value.includes('image/jpg')) return 'JPEG';
+    if (value.includes('image/webp')) return 'WEBP';
+    return 'PNG';
+}
+
+function drawSignRow(pdf, x, y, width, person, { nameOnly = false } = {}) {
+    const baseline = y + 4.2;
+    const date = nameOnly ? '' : clean(person?.date);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(6.5);
+    const dateW = date ? pdf.getTextWidth(date) + 1.2 : 0;
+    const signW = nameOnly ? 0 : 14;
+    const gap = 1.4;
+    const nameLimit = Math.max(18, width - dateW - signW - gap * (nameOnly ? 0 : 2));
+    pdf.setFontSize(7);
+    pdf.setTextColor(...LABEL);
+    pdf.text('Name:', x, baseline);
+    const labelW = pdf.getTextWidth('Name:') + 1.2;
+    const name = wrapped(pdf, person?.name, Math.max(8, nameLimit - labelW), 7).slice(0, 1)[0] || '';
+    if (name) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(7);
+        pdf.setTextColor(...INK);
+        pdf.text(name, x + labelW, baseline);
+    }
+    if (nameOnly) return;
+    const signX = x + nameLimit + gap;
+    if (person?.signature) {
+        try {
+            pdf.addImage(person.signature, imageKind(person.signature), signX, y - 0.8, signW, 6.5);
+        } catch {
+            pdf.setDrawColor(...LINE);
+            pdf.line(signX, baseline + 0.6, signX + signW, baseline + 0.6);
+        }
+    } else {
+        pdf.setDrawColor(...LINE);
+        pdf.line(signX, baseline + 0.6, signX + signW, baseline + 0.6);
+    }
+    if (date) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(6.5);
+        pdf.setTextColor(...INK);
+        pdf.text(date, x + width, baseline, { align: 'right' });
+    }
+}
+
+function drawSignatures(pdf, y, doc) {
+    const gap = 3;
     const boxW = (WIDTH - gap * 2) / 3;
-    const boxH = 38;
-    const titles = ['Prepared By', 'Approved By', 'Received By'];
-    titles.forEach((title, index) => {
+    const boxH = 16;
+    const blocks = [
+        ['Prepared By', doc.prepared, false],
+        ['Approved By', doc.approved, false],
+        ['Received By', doc.received, true],
+    ];
+    blocks.forEach(([title, person, nameOnly], index) => {
         const x = LEFT + index * (boxW + gap);
         pdf.setDrawColor(...LINE);
         pdf.setLineWidth(0.3);
         pdf.rect(x, y, boxW, boxH, 'S');
         pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(9);
-        pdf.setTextColor(...NAVY);
-        pdf.text(title, x + 3, y + 6);
-        pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(8);
-        pdf.setTextColor(...LABEL);
-        pdf.text('Name:', x + 3, y + 13);
-        pdf.text('Signature:', x + 3, y + 21);
-        pdf.text('Date:', x + 3, y + 29);
-        pdf.setDrawColor(...LINE);
-        pdf.line(x + 16, y + 13.5, x + boxW - 3, y + 13.5);
-        pdf.line(x + 20, y + 21.5, x + boxW - 3, y + 21.5);
-        pdf.line(x + 14, y + 29.5, x + boxW - 3, y + 29.5);
-        if (title === 'Received By') {
-            pdf.setFontSize(7.5);
-            pdf.text('Client Stamp', x + boxW - 3, y + boxH - 3, { align: 'right' });
-        }
+        pdf.setTextColor(...NAVY);
+        pdf.text(title, x + 2, y + 4.6);
+        drawSignRow(pdf, x + 2, y + 8, boxW - 4, person, { nameOnly });
     });
     return y + boxH;
 }
@@ -329,7 +440,8 @@ export async function downloadDeliveryOrderPdf(source, options = {}) {
     const doc = buildDocument(source);
     const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     pdf.setProperties({ title: doc.deliveryNo ? `Delivery Note ${doc.deliveryNo}` : 'Delivery Note' });
-    let y = drawHeader(pdf);
+    const logo = await loadDeliveryLogo().catch(() => '');
+    let y = drawHeader(pdf, logo);
     y = drawDetails(pdf, y, doc);
     y = bar(pdf, LEFT, y, WIDTH, 'MATERIAL DELIVERY DETAILS');
 
@@ -359,7 +471,7 @@ export async function downloadDeliveryOrderPdf(source, options = {}) {
     });
 
     y += 4;
-    const tail = 16 + 22 + 12 + 38;
+    const tail = 16 + 22 + 12 + 16;
     if (y + tail > PAGE_H - BOTTOM) {
         pdf.addPage();
         y = 16;
@@ -367,7 +479,7 @@ export async function downloadDeliveryOrderPdf(source, options = {}) {
     y = drawRemarks(pdf, y, doc);
     y = drawDeliveredBy(pdf, y, doc);
     y = drawAcknowledgement(pdf, y);
-    drawSignatures(pdf, y + 2);
+    drawSignatures(pdf, y + 2, doc);
 
     if (options.output === 'arraybuffer') return pdf.output('arraybuffer');
     if (options.output === 'blob') {

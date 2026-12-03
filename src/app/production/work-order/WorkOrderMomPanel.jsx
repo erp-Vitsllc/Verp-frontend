@@ -78,6 +78,26 @@ function momAging(completionDate, today = dubaiDateKey()) {
     return Math.max(0, Math.round((end - start) / 86400000));
 }
 
+function momWasSubmitted(status) {
+    return status === 'pending' || status === 'approved' || status === 'rejected';
+}
+
+function momSignature(rows) {
+    return JSON.stringify((rows || []).map((row) => (
+        row.kind === 'header'
+            ? { id: row.id, kind: 'header', title: row.title || '' }
+            : {
+                id: row.id,
+                taskName: row.taskName || '',
+                assigneeId: row.assigneeId || '',
+                assigneeName: row.assigneeName || '',
+                completionDate: row.completionDate || '',
+                pendingWithId: row.pendingWithId || '',
+                pendingWithName: row.pendingWithName || '',
+            }
+    )));
+}
+
 function momCompletionDue(completionDate, today = dubaiDateKey()) {
     const date = String(completionDate || '').slice(0, 10);
     return /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today;
@@ -195,6 +215,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     const dropAtRef = useRef(null);
     const rowsRef = useRef([]);
     const [rows, setRows] = useState(() => rowsFromOrder(order));
+    const [baseline, setBaseline] = useState(() => momSignature(rowsFromOrder(order)));
     rowsRef.current = rows;
     const [people, setPeople] = useState([]);
     const [portalPeople, setPortalPeople] = useState([]);
@@ -209,7 +230,10 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     const [reason, setReason] = useState('');
 
     useEffect(() => {
-        setRows(rowsFromOrder(order));
+        const next = rowsFromOrder(order);
+        rowsRef.current = next;
+        setRows(next);
+        setBaseline(momSignature(next));
     }, [order?._id, order?.momReady]);
 
     useEffect(() => {
@@ -273,23 +297,41 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
         };
     }, [menu]);
 
-    const persist = async (next) => {
+    const adopt = (workOrder) => {
+        if (!workOrder) return;
+        onSaved?.(workOrder);
+        const next = rowsFromOrder(workOrder);
+        rowsRef.current = next;
+        setRows(next);
+        setBaseline(momSignature(next));
+    };
+
+    const commit = (next) => {
+        rowsRef.current = next;
+        setRows(next);
+    };
+
+    const save = async () => {
+        setBusy(true);
         try {
-            const response = await axiosInstance.patch(`/WorkOrder/${order._id}`, { mom: next }, { skipToast: true });
-            if (response.data?.workOrder) onSaved?.(response.data.workOrder);
+            const response = await axiosInstance.patch(`/WorkOrder/${order._id}`, {
+                saveMom: true,
+                mom: rowsRef.current,
+            }, { skipToast: true });
+            adopt(response.data?.workOrder);
+            toast({
+                title: 'MOM saved',
+                description: 'Saved on this MOM. It stays off the workflow until you submit.',
+            });
         } catch (error) {
             toast({
                 title: 'Could not save MOM',
                 description: error?.response?.data?.message || 'Try again.',
                 variant: 'destructive',
             });
+        } finally {
+            setBusy(false);
         }
-    };
-
-    const commit = (next) => {
-        rowsRef.current = next;
-        setRows(next);
-        persist(next);
     };
 
     const patchRow = (id, patch) => {
@@ -389,7 +431,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                 { submitMom: true, mom: rowsRef.current },
                 { skipToast: true },
             );
-            if (response.data?.workOrder) onSaved?.(response.data.workOrder);
+            adopt(response.data?.workOrder);
             setRejecting(false);
             setReason('');
             toast({
@@ -423,7 +465,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                 },
                 { skipToast: true },
             );
-            if (response.data?.workOrder) onSaved?.(response.data.workOrder);
+            adopt(response.data?.workOrder);
             setRejecting(false);
             setReason('');
             toast({
@@ -442,11 +484,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     };
 
     const applySaved = (workOrder) => {
-        if (!workOrder) return;
-        onSaved?.(workOrder);
-        const next = savedRows(workOrder);
-        rowsRef.current = next;
-        setRows(next);
+        adopt(workOrder);
     };
 
     const completeRow = async (id) => {
@@ -484,6 +522,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
             const response = await axiosInstance.patch(`/WorkOrder/${order._id}`, {
                 decideMomRow: decision,
                 momRowId: id,
+                mom: rowsRef.current,
                 ...(decision === 'reject' ? { rejectReason: rowReason.trim() } : {}),
             }, { skipToast: true });
             applySaved(response.data?.workOrder);
@@ -515,8 +554,12 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     };
 
     const status = String(order?.momStatus || '');
+    const momSubmitted = momWasSubmitted(status);
+    const dirty = momSignature(rows) !== baseline;
     const managerName = String(order?.projectManagerName || 'the project manager').trim();
     const canDecide = Boolean(order?.viewerCanApproveMom) && status === 'pending';
+    const canCompleteRow = momSubmitted && (Boolean(order?.viewerIsProjectCoordinator) || Boolean(order?.viewerIsProjectManager));
+    const canDecideRow = Boolean(order?.viewerCanApproveMom);
 
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
@@ -620,7 +663,6 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                             return next;
                                                         });
                                                     }}
-                                                    onBlur={() => persist(rowsRef.current)}
                                                     className="min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-slate-800 outline-none"
                                                     aria-label="Header name"
                                                 />
@@ -656,7 +698,6 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                     return next;
                                                 });
                                             }}
-                                            onBlur={() => persist(rowsRef.current)}
                                             className="w-full bg-transparent px-0.5 py-1 text-[12px] text-slate-800 outline-none"
                                         />
                                     </td>
@@ -732,19 +773,21 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                     <td className={`${cell} text-center`}>
                                         <div className="flex items-center justify-center gap-1">
                                             {plusButton}
-                                            <button
-                                                type="button"
-                                                disabled={busy || !due || row.taskStatus === 'pending' || row.taskStatus === 'completed'}
-                                                title={due ? 'Send this task to the project manager' : 'Available on the completion date'}
-                                                onClick={() => completeRow(row.id)}
-                                                className={`inline-flex h-6 items-center rounded border border-[#2f6fed] bg-white px-1.5 text-[11px] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 ${FOCUS}`}
-                                            >
-                                                Complete
-                                            </button>
+                                            {canCompleteRow ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy || !due || row.taskStatus === 'pending' || row.taskStatus === 'completed'}
+                                                    title={row.taskStatus === 'completed' ? 'This task is completed' : row.taskStatus === 'pending' ? 'Waiting for the project manager' : due ? (order?.viewerIsProjectManager ? 'Mark this task completed' : 'Send this task to the project manager') : 'Available on the completion date'}
+                                                    onClick={() => completeRow(row.id)}
+                                                    className={`inline-flex h-6 items-center rounded border border-[#2f6fed] bg-white px-1.5 text-[11px] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 ${FOCUS}`}
+                                                >
+                                                    Complete
+                                                </button>
+                                            ) : null}
                                         </div>
                                     </td>
                                 </tr>
-                                {row.taskStatus === 'pending' && canDecide ? (
+                                {row.taskStatus === 'pending' && canDecideRow ? (
                                     <tr className="bg-[#f8fafc]">
                                         <td colSpan={8} className={`${cell} px-3 py-2`}>
                                             <div className="flex flex-wrap items-center gap-2">
@@ -835,6 +878,16 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                     >
                         {busy ? 'Saving…' : status === 'approved' ? 'Submit again' : 'Submit'}
                     </button>
+                    {dirty ? (
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={save}
+                            className={`inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#e8f1ff] disabled:opacity-60 ${FOCUS}`}
+                        >
+                            {busy ? 'Saving…' : 'Save'}
+                        </button>
+                    ) : null}
                     {canDecide ? (
                         <>
                             <button

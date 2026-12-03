@@ -326,3 +326,11 @@ export function resolveVehicleListPendingServiceCount(vehicle) {
     if (Number.isFinite(n) && n > 0) return n;
     return resolveVehicleListServiceStatusLabel(vehicle) === 'Pending' ? 1 : 0;
 }
+
+/** Pending service records across the fleet. One vehicle with two open services counts as 2. */
+export function sumVehicleListPendingServiceCount(vehicles) {
+    return (vehicles || []).reduce(
+        (sum, vehicle) => sum + resolveVehicleListPendingServiceCount(vehicle),
+        0,
+    );
+}

@@ -1,4 +1,5 @@
 import { calculateEmployeeProfileCompletion } from '@/utils/employeeProfileCompletion';
+import { isEmployeeLeftUser } from '@/utils/employeeWorkStatus';
 import { isEmployeeProfileLiveActive } from '@/utils/employeeActivationSections';
 import { buildEmployeePathWithFocus } from '@/utils/notificationFocusNavigation';
 import { formatEmployeeProfileIncompleteDisplay } from '@/utils/employeeProfileNotificationMessages';
@@ -64,6 +65,7 @@ export function filterMandatoryCardsNotificationsByProgress(items = [], employee
         // Without a roster match we cannot verify progress — drop (avoids empty-roster count inflation).
         const employee = resolveEmployeeForNotification(roster, item);
         if (!employee) return false;
+        if (isEmployeeLeftUser(employee)) return false;
         if (!isEmployeeProfileLiveActive(employee)) return false;
         const { percentage } = calculateEmployeeProfileCompletion(employee);
         return Number.isFinite(percentage) && percentage < 100;

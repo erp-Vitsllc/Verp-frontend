@@ -28,12 +28,19 @@ function savedTaskRows(order) {
             taskName: String(row?.taskName || ''),
             assigned: String(row?.assigneeName || ''),
             completion: dateKey(row?.completionDate),
+            taskStatus: String(row?.taskStatus || '').trim().toLowerCase(),
+            pendingWith: String(row?.pendingWithName || '').trim(),
         };
     });
 }
 
+function momWasSubmitted(status) {
+    return status === 'pending' || status === 'approved' || status === 'rejected';
+}
+
 function taskRows(order) {
-    if (order?.momReady) return savedTaskRows(order);
+    if (order?.momPublishedReady) return savedTaskRows({ mom: order.momPublished });
+    if (momWasSubmitted(order?.momStatus) && order?.momReady) return savedTaskRows(order);
     return DEFAULT_MOM_TASKS.map((taskName, index) => ({
         id: `default-${index}`,
         taskName,
@@ -52,6 +59,27 @@ function momAssigned(order) {
     return '';
 }
 
+function named(value) {
+    const text = String(value || '').trim();
+    if (!text || text.toLowerCase() === 'completed') return '';
+    return text;
+}
+
+/** Completed, or Pending on the person who still has the point. */
+export function workflowStatus(completed, pendingOn) {
+    if (completed) return { completed: true, statusLabel: 'Completed' };
+    const name = named(pendingOn);
+    return {
+        completed: false,
+        statusLabel: name ? `Pending on ${name}` : 'Pending',
+    };
+}
+
+function taskPendingOn(row) {
+    if (row.taskStatus === 'pending') return named(row.pendingWith) || named(row.assigned);
+    return named(row.assigned);
+}
+
 /**
  * Workflow points in order: WO creation, sales kick off, MOM, then the MOM tasks.
  * Days taken is the gap from the previous point's completion to this completion.
@@ -61,24 +89,32 @@ export function workflowPoints(order) {
     const kick = order?.salesKickOff || {};
     const kickEnd = kick.status === 'completed' ? dateKey(kick.completedAt) : '';
     const momEnd = order?.momStatus === 'approved' ? dateKey(order?.momDecidedAt) : '';
+    const momPendingOn = order?.momStatus === 'pending'
+        ? String(order?.projectManagerName || '')
+        : order?.momStatus === 'rejected'
+            ? String(order?.momRequestedByName || '')
+            : '';
     const fixed = [
         {
             id: 'create',
             taskName: 'WO creation',
             completion: created,
             assigned: String(order?.createdByName || ''),
+            ...workflowStatus(Boolean(created), ''),
         },
         {
             id: 'sales',
             taskName: 'Sales kick off',
             completion: kickEnd,
             assigned: String(kick.pendingWith || ''),
+            ...workflowStatus(kick.status === 'completed', kick.pendingWith),
         },
         {
             id: 'mom',
             taskName: 'MOM',
             completion: momEnd,
             assigned: momAssigned(order),
+            ...workflowStatus(order?.momStatus === 'approved', momPendingOn),
         },
     ];
 
@@ -109,6 +145,7 @@ export function workflowPoints(order) {
             completion: row.completion,
             assigned: row.assigned,
             daysTaken: daysBetween(previous, row.completion),
+            ...workflowStatus(row.taskStatus === 'completed', taskPendingOn(row)),
         });
         if (row.completion) previous = row.completion;
     }

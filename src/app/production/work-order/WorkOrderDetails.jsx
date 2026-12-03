@@ -361,7 +361,7 @@ function lpoStatusLabel(mode) {
 function lpoOverviewCopy(order, coordinatorName, mode = order?.lpoMode || 'required') {
     const status = lpoStatusLabel(mode);
     const salesperson = order?.salespersonName || 'the salesperson';
-    const coordinator = coordinatorName || order?.lpoAssigneeName || 'the project coordinator';
+    const coordinator = coordinatorName || order?.lpoAssigneeName || (order?.lpoFollowUp === 'accounts' ? 'Accounts' : 'the project coordinator');
     const note = mode === 'not_required' && (order?.lpoMode || 'required') === 'not_required'
         ? String(order?.supportingNote || '').trim()
         : '';
@@ -376,7 +376,9 @@ function lpoOverviewCopy(order, coordinatorName, mode = order?.lpoMode || 'requi
     }
     return {
         status,
-        description: `LPO is required. Waiting for ${coordinator} to fill the details.`,
+            description: order?.lpoFollowUp === 'accounts'
+                ? `LPO is required. Waiting for ${coordinator} to add the LPO.`
+                : `LPO is required. Waiting for ${coordinator} to fill the details.`,
     };
 }
 
@@ -430,7 +432,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const { toast } = useToast();
     const router = useRouter();
     const pathname = usePathname();
-    const resolvedSlug = tabSlug === 'check-list' ? 'mom' : tabSlug === 'activity' ? 'workflow' : tabSlug;
+    const resolvedSlug = tabSlug === 'check-list' ? 'mom' : tabSlug === 'activity' ? 'workflow' : tabSlug === 'boq' ? 'bills' : tabSlug;
     const tab = WORK_ORDER_TAB_SLUGS[resolvedSlug] || 'Overview';
     const quotationView = QUOTATION_VIEWS.includes(viewSlug) ? viewSlug : 'proposed';
     const leaveDetails = useCallback(() => router.push('/production/work-order'), [router]);
@@ -480,12 +482,12 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
     useEffect(() => {
         if (!id) return;
-        const slug = WORK_ORDER_TAB_SLUGS[tabSlug] ? tabSlug : 'overview';
+        const slug = WORK_ORDER_TAB_SLUGS[resolvedSlug] ? resolvedSlug : 'overview';
         const canonical = workOrderDetailsHref(id, slug, slug === 'quotation' ? viewSlug : '');
         if (hrefsEquivalent(pathname, canonical)) return;
         replaceNavigationUrl(canonical);
         router.replace(canonical, { scroll: false });
-    }, [id, pathname, router, tabSlug, viewSlug]);
+    }, [id, pathname, router, resolvedSlug, viewSlug]);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -498,7 +500,11 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             const approval = next?.lpoApproval;
             const draftMode = ['draft', 'pending', 'rejected'].includes(approval?.status) ? approval.mode : '';
             setChoice(draftMode || next?.lpoMode || 'required');
-            setFollowMode(draftMode || next?.lpoMode || 'required');
+            const accountsAddsLpo = next?.lpoFollowUp === 'accounts'
+                && next?.viewerCanCompleteLpo
+                && (next?.lpoMode || 'required') === 'required'
+                && !(Array.isArray(next?.lpos) && next.lpos.length);
+            setFollowMode(accountsAddsLpo ? 'received' : (draftMode || next?.lpoMode || 'required'));
             setSupportingNote(approval?.note || next?.supportingNote || '');
             setLpoNo(approval?.lpoNo || '');
             setLpoDate(approval?.lpoDate || '');
@@ -1016,7 +1022,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     }
 
     const savedLpoMode = order.lpoMode || 'required';
-    const coordinatorName = order.lpoAssigneeName || 'the project coordinator';
+    const coordinatorName = order.lpoAssigneeName || (order.lpoFollowUp === 'accounts' ? 'Accounts' : 'the project coordinator');
     const lpoCopy = lpoOverviewCopy(order, coordinatorName);
     const approvalPending = order.lpoApproval?.status === 'pending';
     const approvalRejected = order.lpoApproval?.status === 'rejected';
@@ -1063,7 +1069,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         : (Number(order.invoicedAmount) || 0);
     const total = Number(order.value) || 0;
     const balance = Math.max(0, total - invoiced);
-    const totalsMatch = total > 0 && Math.abs(total - invoiced) < 0.01;
     const quotationRefValue = order.quotationRef ? (
         <button
             type="button"
@@ -1214,7 +1219,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
                 <div className="space-y-4">
                     <div className="flex gap-1 overflow-x-auto rounded-2xl border border-[#e6eef6] bg-white p-1.5">
-                        {['Overview', 'LPO', 'Quotation', 'Invoices', 'BOQ', 'Budget', 'MOM', 'Material', 'Delivery', 'Workflow', 'History', 'Old documents'].map((item) => (
+                        {['Overview', 'LPO', 'Quotation', 'Invoices', 'Bills', 'Budget', 'MOM', 'Material', 'Delivery', 'Workflow', 'History', 'Old documents'].map((item) => (
                             <button
                                 key={item}
                                 type="button"
@@ -1773,36 +1778,16 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     <p className="mt-1 text-lg font-bold text-slate-900">{formatAed(balance)}</p>
                                 </div>
                             </div>
-                            {totalsMatch ? (
-                                <button
-                                    type="button"
-                                    onClick={() => selectTab('BOQ')}
-                                    className={`mt-4 inline-flex h-11 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] ${FOCUS}`}
-                                >
-                                    Create BOQ
-                                </button>
-                            ) : null}
                         </section>
                     ) : null}
                     </div>
 
-                    {tab === 'BOQ' ? (
+                    {tab === 'Bills' ? (
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
                             <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
-                                <ClipboardList size={16} className="text-[#2f6fed]" /> BOQ
+                                <FileText size={16} className="text-[#2f6fed]" /> Bills
                             </h2>
-                            {totalsMatch ? (
-                                <button
-                                    type="button"
-                                    onClick={() => selectTab('BOQ')}
-                                    className={`inline-flex h-11 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] ${FOCUS}`}
-                                >
-                                    Create BOQ
-                                </button>
-                            ) : (
-                                <p className="text-sm text-slate-500">Create BOQ appears when the invoice total matches the order value.</p>
-                            )}
-                            <p className="mt-4 text-sm text-slate-500">No BOQ lines yet.</p>
+                            <p className="text-sm text-slate-500">No bills yet.</p>
                         </section>
                     ) : null}
 
@@ -1939,8 +1924,12 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                         <div className="flex flex-col gap-2">
                             <button
                                 type="button"
-                                disabled={saving || !canUploadLpo}
-                                title={canUploadLpo ? 'Open LPO received and save the LPO' : 'Upload LPO is available only when LPO is required'}
+                                disabled={saving || !canUploadLpo || (Boolean(order.lpoFollowUp) && !canSubmitLpo)}
+                                title={!canUploadLpo
+                                    ? 'Upload LPO is available only when LPO is required'
+                                    : order.lpoFollowUp && !canSubmitLpo
+                                        ? (order.lpoFollowUp === 'accounts' ? 'Accounts adds this LPO' : 'This LPO is assigned to someone else')
+                                        : 'Open LPO received and save the LPO'}
                                 onClick={openUploadLpo}
                                 className={`flex h-11 items-center justify-center gap-2 rounded-xl bg-[#2f6fed] text-sm font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 ${FOCUS}`}
                             >

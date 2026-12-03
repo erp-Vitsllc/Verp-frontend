@@ -1077,7 +1077,7 @@ function actualBoqStage(order, purchaserGate) {
     return purchaserGate ? 'purchaser' : 'manager';
 }
 
-function ActualBoqTable({ order, onSaved, onOpenMr }) {
+function ActualBoqTable({ order, onSaved }) {
     const { toast } = useToast();
     const dragFrom = useRef(null);
     const dropAtRef = useRef(null);
@@ -1687,32 +1687,6 @@ function ActualBoqTable({ order, onSaved, onOpenMr }) {
         persistLayoutRef.current();
     };
 
-    const openMr = async () => {
-        const existing = mrBatches(order);
-        const next = nextMrCreate(order);
-        if (!existing.length && next && !next.disabled) {
-            setSaving(true);
-            try {
-                const response = await axiosInstance.patch(
-                    `/WorkOrder/${order._id}`,
-                    { createMaterialRequest: true },
-                    { skipToast: true },
-                );
-                if (response.data?.workOrder) onSaved?.(response.data.workOrder);
-                onOpenMr?.();
-            } catch (error) {
-                toast({
-                    title: 'Could not create the material request',
-                    description: error?.response?.data?.message || 'Try again.',
-                });
-            } finally {
-                setSaving(false);
-            }
-            return;
-        }
-        onOpenMr?.();
-    };
-
     const printPdf = async () => {
         if (printing || !rows.length) return;
         setPrinting(true);
@@ -1990,16 +1964,6 @@ function ActualBoqTable({ order, onSaved, onOpenMr }) {
                         <span>Total qty: <span className="font-medium tabular-nums text-slate-800">{quantityLabel(summary.quantity)}</span></span>
                         <span>Total count: <span className="font-medium tabular-nums text-slate-800">{summary.lineCount}</span></span>
                     </p>
-                    {scope === 'main' && approved ? (
-                        <button
-                            type="button"
-                            disabled={saving}
-                            onClick={openMr}
-                            className={`inline-flex h-9 items-center rounded-xl bg-[#2f6fed] px-3 text-[13px] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
-                        >
-                            {saving ? 'Saving…' : 'Create MR'}
-                        </button>
-                    ) : null}
                 </div>
                 </div>
                 );
@@ -2291,17 +2255,79 @@ function mrDocumentNo(order, index) {
     return `MR-${number}-${String(index + 1).padStart(3, '0')}`;
 }
 
+function mrActivityWhen(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('en-GB', {
+        timeZone: 'Asia/Dubai',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+function mrActivityText(entry) {
+    const who = String(entry?.byName || 'An employee').trim();
+    const item = String(entry?.item || '').trim() || 'Item';
+    const detail = String(entry?.detail || '').trim().replace(/\.$/, '');
+    if (entry?.action === 'created') return `Created this material request by ${who}.`;
+    if (entry?.action === 'added') return `Added ${item}${detail ? ` (${detail})` : ''} by ${who}.`;
+    if (entry?.action === 'removed') return `Removed ${item} by ${who}.`;
+    if (entry?.action === 'updated') return `Updated ${item}: ${detail} by ${who}.`;
+    if (entry?.action === 'submitted') return `Submitted for approval by ${who}.`;
+    if (entry?.action === 'approved') return `${detail || 'Approved this material request'} by ${who}.`;
+    if (entry?.action === 'rejected') return `Rejected${detail ? `: ${detail}` : ''} by ${who}.`;
+    if (entry?.action === 'recalled') return `Recalled this material request by ${who}. It is back before submission.`;
+    return `${detail || item} by ${who}.`;
+}
+
+function mrHistory(batch) {
+    const stored = Array.isArray(batch?.activities) ? batch.activities.filter((row) => row?.action) : [];
+    const rows = stored.length ? [...stored] : [];
+    if (!rows.length && batch?.requestedByName) {
+        rows.push({
+            at: batch.requestedAt,
+            byName: batch.requestedByName,
+            action: 'submitted',
+            item: batch.title,
+            detail: 'Submitted for approval.',
+        });
+    }
+    if (!stored.length && batch?.decidedByName && (batch.status === 'approved' || batch.status === 'rejected')) {
+        rows.push({
+            at: batch.decidedAt,
+            byName: batch.decidedByName,
+            action: batch.status === 'rejected' ? 'rejected' : 'approved',
+            item: batch.title,
+            detail: batch.status === 'rejected' ? (batch.reason || '') : 'Approved this material request.',
+        });
+    }
+    return rows.sort((left, right) => new Date(left?.at || 0) - new Date(right?.at || 0));
+}
+
+function mrBatchView(order, batch, index) {
+    return {
+        sourceKey: batch?.sourceKey || 'boq',
+        title: mrDocumentNo(order, index),
+        status: batch?.status || 'open',
+        approvalStage: batch?.approvalStage || '',
+        reason: batch?.reason || '',
+        requestedByName: batch?.requestedByName || '',
+        requestedAt: batch?.requestedAt || null,
+        decidedByName: batch?.decidedByName || '',
+        decidedAt: batch?.decidedAt || null,
+        activities: Array.isArray(batch?.activities) ? batch.activities : [],
+        viewerCanRecall: Boolean(batch?.viewerCanRecall),
+        rows: withBoqQuantity(order, Array.isArray(batch?.rows) ? batch.rows : []),
+    };
+}
+
 function mrBatches(order) {
     const stored = order?.materialRequest?.batches;
     if (Array.isArray(stored) && stored.length) {
-        return stored.map((batch, index) => ({
-            sourceKey: batch?.sourceKey || 'boq',
-            title: mrDocumentNo(order, index),
-            status: batch?.status || 'open',
-            approvalStage: batch?.approvalStage || '',
-            reason: batch?.reason || '',
-            rows: withBoqQuantity(order, Array.isArray(batch?.rows) ? batch.rows : []),
-        }));
+        return stored.map((batch, index) => mrBatchView(order, batch, index));
     }
     if (!order?.materialRequest?.built) return [];
     const rows = [];
@@ -2311,14 +2337,17 @@ function mrBatches(order) {
             rows.push(row);
         });
     });
-    return [{
+    return [mrBatchView(order, {
         sourceKey: 'boq',
-        title: mrDocumentNo(order, 0),
         status: order.materialRequest.status || 'open',
         approvalStage: order.materialRequest.approvalStage || '',
         reason: order.materialRequest.reason || '',
-        rows: withBoqQuantity(order, rows),
-    }];
+        requestedByName: order.materialRequest.requestedByName || '',
+        requestedAt: order.materialRequest.requestedAt || null,
+        decidedByName: order.materialRequest.decidedByName || '',
+        decidedAt: order.materialRequest.decidedAt || null,
+        rows,
+    }, 0)];
 }
 
 function actualBoqQtyAllZero(order) {
@@ -2377,25 +2406,18 @@ function nextMrRows(order, batches) {
 function nextMrCreate(order) {
     if (order?.actualBoq?.status !== 'approved') return null;
     const batches = mrBatches(order);
-    if (batches.length) {
-        const last = batches[batches.length - 1];
-        if (last.status !== 'pending' && last.status !== 'approved') return null;
-    }
-    const number = mrDocumentNo(order, batches.length);
-    const label = `Create ${number}`;
     const zero = actualBoqQtyAllZero(order);
     const rows = nextMrRows(order, batches);
-    if (zero || !rows.length) {
-        return {
-            label,
-            number,
-            disabled: true,
-            reason: zero
-                ? 'Create MR is unavailable because every actual BOQ quantity is 0.'
-                : 'There is no remaining approved quantity for another material request.',
-        };
-    }
-    return { label, number, disabled: false, reason: '' };
+    if (zero || !rows.length) return null;
+    const number = mrDocumentNo(order, batches.length);
+    const last = batches[batches.length - 1];
+    const blocked = Boolean(batches.length) && last.status !== 'pending' && last.status !== 'approved';
+    return {
+        label: 'Create',
+        number,
+        disabled: blocked,
+        reason: blocked ? 'Submit or approve the current material request before creating the next one.' : '',
+    };
 }
 
 function mrPendingRows(order, batches, edits) {
@@ -2437,16 +2459,34 @@ async function updateWorkOrder(id, body) {
 
 function MaterialRequest({ order, onSaved, onOpenBudget }) {
     const { toast } = useToast();
+    const preferLatest = useRef(false);
     const [edits, setEdits] = useState({});
     const [rejectNotes, setRejectNotes] = useState({});
     const [saving, setSaving] = useState(false);
     const [catalog, setCatalog] = useState([]);
+    const [vendors, setVendors] = useState([]);
+    const [activeTitle, setActiveTitle] = useState('');
+    const [mrSection, setMrSection] = useState('mr');
     const batches = useMemo(() => mrBatches(order), [order]);
+    const batchTitles = batches.map((batch) => batch.title).join('|');
+
+    useEffect(() => {
+        setActiveTitle((current) => {
+            if (preferLatest.current) {
+                preferLatest.current = false;
+                return batches.at(-1)?.title || '';
+            }
+            if (batches.some((batch) => batch.title === current)) return current;
+            return batches[0]?.title || '';
+        });
+    }, [batchTitles]);
 
     useEffect(() => {
         let ignore = false;
         loadBoqCatalog().then((result) => {
-            if (!ignore) setCatalog(result.items || []);
+            if (ignore) return;
+            setCatalog(result.items || []);
+            setVendors(result.vendors || []);
         });
         return () => {
             ignore = true;
@@ -2509,6 +2549,7 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
         setSaving(true);
         try {
             const response = await updateWorkOrder(order._id, body);
+            if (body.createMaterialRequest) preferLatest.current = true;
             onSaved?.(response.workOrder);
             toast({ title: successTitle, description: response.emailMessage || '' });
         } catch (err) {
@@ -2527,6 +2568,10 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
         { submitMaterialRequest: true, mrSourceKey: sourceKey, materialRequestRows: payloadRows(sourceKey) },
         'Submitted for approval',
     );
+    const recall = (sourceKey) => saveOrder(
+        { recallMaterialRequest: true, mrSourceKey: sourceKey },
+        'Recalled',
+    );
     const decide = (sourceKey, decision) => {
         if (decision === 'reject' && !String(rejectNotes[sourceKey] || '').trim()) {
             toast({ title: 'Description required', description: 'Add a description before rejecting.', variant: 'destructive' });
@@ -2540,27 +2585,54 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
         }, decision === 'approve' ? 'Approved' : 'Rejected');
     };
 
+    const shown = batches.find((batch) => batch.title === activeTitle) || batches[0] || null;
+    const vendorNames = useMemo(() => optionList(vendors.map((vendor) => vendor.name), ''), [vendors]);
+
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h3 className="text-base font-semibold text-slate-950">Material request</h3>
-                    <p className="mt-1 text-sm text-slate-500">
-                        Create one material request for each approved BOQ. A removed row or a lower quantity stays pending and is included on the next material request.
-                    </p>
-                </div>
-                {createNext ? (
-                    <button
-                        type="button"
-                        disabled={saving || createNext.disabled}
-                        title={createNext.reason || undefined}
-                        onClick={create}
-                        className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
-                    >
-                        {createNext.label}
-                    </button>
-                ) : null}
+            <div>
+                <h3 className="text-base font-semibold text-slate-950">Material request</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                    Each material request is its own tab. Under it, MR is the lines and Activities is that request’s history. Create appears after the tabs when approved actual BOQ quantity is still pending.
+                </p>
             </div>
+            {batches.length || createNext ? (
+                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Material requests">
+                    {batches.map((batch) => {
+                        const selected = shown?.title === batch.title;
+                        const tone = mrLpoTone(order, batch);
+                        const toneClass = tone === 'closed'
+                            ? 'border-emerald-400 bg-emerald-100 text-emerald-900'
+                            : tone === 'partial'
+                                ? 'border-amber-300 bg-amber-100 text-amber-950'
+                                : 'border-[#e5edf6] bg-white text-slate-700';
+                        return (
+                            <button
+                                key={batch.title}
+                                type="button"
+                                role="tab"
+                                aria-selected={selected}
+                                title={tone === 'closed' ? 'Vendor LPO closed' : tone === 'partial' ? 'Vendor LPO partly closed' : 'Vendor LPO open'}
+                                onClick={() => setActiveTitle(batch.title)}
+                                className={`inline-flex h-10 items-center rounded-xl border px-4 text-[14px] font-semibold ${toneClass} ${selected ? 'ring-2 ring-[#2f6fed]' : 'hover:brightness-95'} ${FOCUS}`}
+                            >
+                                {batch.title}
+                            </button>
+                        );
+                    })}
+                    {createNext ? (
+                        <button
+                            type="button"
+                            disabled={saving || createNext.disabled}
+                            title={createNext.reason || `Create ${createNext.number}`}
+                            onClick={create}
+                            className={`inline-flex h-10 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+                        >
+                            {saving ? 'Creating…' : 'Create'}
+                        </button>
+                    ) : null}
+                </div>
+            ) : null}
             {createNext?.disabled && createNext.reason ? (
                 <p className="text-sm text-slate-500">{createNext.reason}</p>
             ) : null}
@@ -2575,14 +2647,16 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                     </ul>
                 </div>
             ) : null}
-            {batches.length ? batches.map((batch) => {
+            {shown ? [shown].map((batch) => {
                 const rows = edits[batch.sourceKey] || batch.rows;
+                const summary = tableSummary(rows);
                 const canPrepare = ['open', 'draft', 'rejected'].includes(batch.status);
                 const canDecide = batch.status === 'pending' && (
                     batch.approvalStage === 'manager' ? Boolean(order.viewerCanApproveMrManager) : Boolean(order.viewerIsPurchaseOfficer)
                 );
                 const canEdit = canPrepare || canDecide;
                 const submitLabel = order.viewerSubmitsMaterialRequestToManager ? 'Submit' : 'Submit for approval';
+                const history = mrHistory(batch);
                 const statusLabel = batch.status === 'pending'
                     ? (batch.approvalStage === 'manager' ? 'Waiting for the project manager' : 'Waiting for the purchase officer')
                     : batch.status === 'approved' ? 'Approved' : batch.status === 'rejected' ? 'Rejected' : batch.status === 'draft' ? 'Draft' : 'Open';
@@ -2592,9 +2666,55 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                             <h4 className="text-sm font-semibold text-slate-900">{batch.title}</h4>
                             <span className="text-xs font-medium text-slate-500">{statusLabel}</span>
                         </div>
+                        <div className="flex flex-wrap gap-2" role="tablist" aria-label={`${batch.title} sections`}>
+                            {['mr', 'activities'].map((section) => {
+                                const selected = mrSection === section;
+                                return (
+                                    <button
+                                        key={section}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={selected}
+                                        onClick={() => setMrSection(section)}
+                                        className={selected
+                                            ? `inline-flex h-9 items-center rounded-lg border border-[#2f6fed] bg-[#e8f1ff] px-3 text-sm font-semibold text-[#2f6fed] ${FOCUS}`
+                                            : `inline-flex h-9 items-center rounded-lg border border-[#e5edf6] bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                                    >
+                                        {section === 'mr' ? 'MR' : 'Activities'}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {batch.status === 'pending' && batch.viewerCanRecall ? (
+                            <div className="flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    disabled={saving}
+                                    onClick={() => recall(batch.sourceKey)}
+                                    className={`inline-flex h-10 items-center rounded-xl border border-amber-300 bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-60 ${FOCUS}`}
+                                >
+                                    Recall
+                                </button>
+                                <p className="text-sm text-slate-500">This returns the approval to before submission.</p>
+                            </div>
+                        ) : null}
                         {batch.status === 'rejected' && batch.reason ? (
                             <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{batch.reason}</p>
                         ) : null}
+                        {mrSection === 'activities' ? (
+                            <div className="space-y-2">
+                                {history.length ? history.map((entry, index) => (
+                                    <div key={`${entry.action}-${entry.at || index}-${index}`} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                        <p className="text-xs font-medium text-slate-500">{mrActivityWhen(entry.at)}</p>
+                                        <p className="mt-1 text-sm text-slate-800">{mrActivityText(entry)}</p>
+                                    </div>
+                                )) : (
+                                    <p className="text-sm text-slate-500">No activity has been recorded for this material request yet.</p>
+                                )}
+                            </div>
+                        ) : null}
+                        {mrSection === 'mr' ? (
+                        <>
                         <div className="overflow-x-auto rounded-2xl border border-slate-200">
                             <table className="w-full min-w-[980px] border-collapse text-sm">
                                 <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -2638,7 +2758,20 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                                             </td>
                                             <td className="px-3 py-2"><input value={row.unitPrice} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { unitPrice: event.target.value })} className={`h-10 w-28 rounded-lg border border-slate-200 px-2 ${FOCUS}`} /></td>
                                             <td className="px-3 py-2 text-right tabular-nums text-slate-700">{money(row.total)}</td>
-                                            <td className="px-3 py-2"><input value={row.vendorName} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { vendorName: event.target.value })} className={`h-10 w-44 rounded-lg border border-slate-200 px-2 ${FOCUS}`} /></td>
+                                            <td className="min-w-[180px] px-3 py-2">
+                                                <CellSuggest
+                                                    value={row.vendorName || ''}
+                                                    options={optionList(vendorNames, row.vendorName)}
+                                                    readOnly={!canEdit}
+                                                    onPick={(value) => {
+                                                        const vendor = vendors.find((item) => sameName(item.name, value));
+                                                        patchRow(batch.sourceKey, index, {
+                                                            vendorName: value,
+                                                            paymentTerms: paymentTermOption(vendor?.paymentTerms) || row.paymentTerms,
+                                                        });
+                                                    }}
+                                                />
+                                            </td>
                                             <td className="px-3 py-2">
                                                 <select value={paymentTermOption(row.paymentTerms) || row.paymentTerms || ''} disabled={!canEdit} onChange={(event) => patchRow(batch.sourceKey, index, { paymentTerms: event.target.value })} className={`h-10 w-40 rounded-lg border border-slate-200 px-2 ${FOCUS}`}>
                                                     <option value="">Select</option>
@@ -2658,6 +2791,12 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                                 </tbody>
                             </table>
                         </div>
+                        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+                            <span>Cash purchase: <span className="font-semibold tabular-nums text-slate-900">{money(summary.cash)}</span></span>
+                            <span>Credit: <span className="font-semibold tabular-nums text-slate-900">{money(summary.credit)}</span></span>
+                            <span>Subtotal: <span className="font-semibold tabular-nums text-slate-900">{money(summary.cash + summary.credit)}</span></span>
+                            <span>Total: <span className="font-semibold tabular-nums text-slate-900">{money(summary.amount)}</span></span>
+                        </p>
                         {canPrepare ? (
                             <div className="flex flex-wrap gap-2">
                                 <button type="button" disabled={saving} onClick={() => saveDraft(batch.sourceKey)} className={`inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 ${FOCUS}`}>Draft</button>
@@ -2682,12 +2821,14 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                                 </div>
                             </div>
                         ) : null}
+                        </>
+                        ) : null}
                     </div>
                 );
             }) : (
                 <p className="text-sm text-slate-500">
                     {order?.actualBoq?.status === 'approved'
-                        ? 'Use Create MR to build the first request from the approved actual BOQ.'
+                        ? 'Create the first material request from the approved actual BOQ.'
                         : 'The actual BOQ has to be approved before a material request can be created.'}
                 </p>
             )}
@@ -2695,62 +2836,327 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
     );
 }
 
-function VendorLpo({ order }) {
-    const groups = useMemo(() => {
-        const rows = mrBatches(order)
-            .filter((batch) => batch.status === 'approved')
-            .flatMap((batch) => batch.rows.map((row) => ({ ...row, mrTitle: batch.title })));
-        const byVendor = new Map();
-        rows.forEach((row) => {
-            const vendor = String(row.vendorName || '').trim() || 'No vendor';
-            if (!byVendor.has(vendor)) byVendor.set(vendor, []);
-            byVendor.get(vendor).push(row);
+function mrLpoTone(order, batch) {
+    const lpos = Array.isArray(order?.vendorLpos) ? order.vendorLpos : [];
+    const lines = Array.isArray(batch?.rows) ? batch.rows : [];
+    if (!lines.length || !lpos.length) return 'none';
+    let closed = 0;
+    lines.forEach((row) => {
+        const key = vendorLineKey({ ...row, mrTitle: batch.title });
+        const lpo = lpos.find((entry) => (entry.rows || []).some((line) => vendorLineKey(line) === key));
+        if (lpo?.status === 'close') closed += 1;
+    });
+    if (closed === lines.length) return 'closed';
+    if (closed > 0) return 'partial';
+    return 'none';
+}
+
+function vendorLineKey(row) {
+    return [row?.mrTitle, row?.sourceKey, row?.description].map((part) => String(part || '').trim()).join('::');
+}
+
+function submittedVendorLines(order) {
+    const rows = [];
+    mrBatches(order).forEach((batch) => {
+        if (batch.status !== 'pending' && batch.status !== 'approved') return;
+        (batch.rows || []).forEach((row) => {
+            const vendorName = String(row?.vendorName || '').trim();
+            if (!vendorName) return;
+            rows.push({
+                sourceKey: row.sourceKey || '',
+                mrTitle: batch.title,
+                description: row.description || '',
+                quantity: row.quantity ?? '',
+                unitPrice: row.unitPrice ?? '',
+                total: row.total ?? '',
+                paymentTerms: row.paymentTerms || '',
+                vendorName,
+            });
         });
-        return [...byVendor.entries()];
-    }, [order]);
+    });
+    return rows;
+}
+
+function lpoStatusLabel(status) {
+    return status === 'close' ? 'Close' : 'Open';
+}
+
+function VendorLpo({ order, onSaved }) {
+    const { toast } = useToast();
+    const [lpos, setLpos] = useState(() => (Array.isArray(order?.vendorLpos) ? order.vendorLpos : []));
+    const [active, setActive] = useState('');
+    const [picking, setPicking] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const storedKey = JSON.stringify(Array.isArray(order?.vendorLpos) ? order.vendorLpos : []);
+    const submitted = useMemo(() => submittedVendorLines(order), [order]);
+    const vendorNames = useMemo(() => {
+        const names = [];
+        submitted.forEach((row) => {
+            if (!names.some((name) => sameName(name, row.vendorName))) names.push(row.vendorName);
+        });
+        return names;
+    }, [submitted]);
+
+    useEffect(() => {
+        const stored = JSON.parse(storedKey);
+        setLpos(stored);
+        setActive((current) => {
+            if (current === 'all' && stored.length) return current;
+            if (stored.some((entry) => sameName(entry.vendorName, current))) return current;
+            return stored[0]?.vendorName || '';
+        });
+    }, [storedKey]);
+
+    const save = async (next, title = 'Vendor LPO saved') => {
+        setSaving(true);
+        try {
+            const response = await updateWorkOrder(order._id, { saveVendorLpos: true, vendorLpos: next });
+            const saved = Array.isArray(response.workOrder?.vendorLpos) ? response.workOrder.vendorLpos : next;
+            setLpos(saved);
+            onSaved?.(response.workOrder);
+            toast({ title, description: response.emailMessage || '' });
+        } catch (err) {
+            toast({ title: 'Could not save', description: err.message, variant: 'destructive' });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const generate = (vendorName) => {
+        const fresh = submitted.filter((row) => sameName(row.vendorName, vendorName));
+        const existing = lpos.find((entry) => sameName(entry.vendorName, vendorName));
+        const removed = Array.isArray(existing?.removed) ? existing.removed : [];
+        const removedKeys = new Set(removed.map(vendorLineKey));
+        const nextEntry = {
+            vendorName,
+            lpoNo: existing?.lpoNo || '',
+            lpoDate: existing?.lpoDate || '',
+            status: existing?.status === 'close' ? 'close' : 'open',
+            rows: fresh.filter((row) => !removedKeys.has(vendorLineKey(row))),
+            removed,
+        };
+        const next = existing
+            ? lpos.map((entry) => (sameName(entry.vendorName, vendorName) ? nextEntry : entry))
+            : [...lpos, nextEntry];
+        setLpos(next);
+        setActive(vendorName);
+        setPicking(false);
+        save(next, existing ? 'Vendor LPO updated' : 'LPO generated');
+    };
+
+    const patchLpo = (vendorName, patch) => {
+        setLpos((current) => current.map((entry) => (
+            sameName(entry.vendorName, vendorName) ? { ...entry, ...patch } : entry
+        )));
+    };
+
+    const removeRow = (vendorName, key) => {
+        setLpos((current) => current.map((entry) => {
+            if (!sameName(entry.vendorName, vendorName)) return entry;
+            const row = (entry.rows || []).find((line) => vendorLineKey(line) === key);
+            if (!row) return entry;
+            return {
+                ...entry,
+                rows: entry.rows.filter((line) => vendorLineKey(line) !== key),
+                removed: [...(entry.removed || []), row],
+            };
+        }));
+    };
+
+    const selected = lpos.find((entry) => sameName(entry.vendorName, active)) || null;
+    const showAll = active === 'all' && lpos.length > 0;
+    const addedRows = lpos.flatMap((entry) => (entry.rows || []).map((row) => ({ ...row, lpo: entry })));
+    const removedRows = lpos.flatMap((entry) => (entry.removed || []).map((row) => ({ ...row, lpo: entry })));
+    const addedSummary = tableSummary(addedRows);
 
     return (
         <div className="space-y-4">
-            <div>
-                <h3 className="text-base font-semibold text-slate-950">Vendor LPO</h3>
-                <p className="mt-1 text-sm text-slate-500">Lines from the approved material requests, grouped by vendor.</p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 className="text-base font-semibold text-slate-950">Vendor LPO</h3>
+                    <p className="mt-1 text-sm text-slate-500">Generate an LPO from the vendor names on submitted material requests.</p>
+                </div>
+                <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => setPicking((open) => !open)}
+                    className={`inline-flex h-10 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}
+                >
+                    Generate LPO
+                </button>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-sm font-semibold text-slate-800">Generate LPO</p>
-                <p className="mt-1 text-sm text-slate-500">On processing. This opens after management approves the budget.</p>
-            </div>
-            {groups.length ? groups.map(([vendor, rows]) => (
-                <div key={vendor} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-                    <h4 className="text-sm font-semibold text-slate-900">{vendor}</h4>
+            {picking ? (
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-sm font-semibold text-slate-800">Submitted vendors</p>
+                    {vendorNames.length ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {vendorNames.map((name) => (
+                                <button
+                                    key={name}
+                                    type="button"
+                                    disabled={saving}
+                                    onClick={() => generate(name)}
+                                    className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-[#f4f7fb] disabled:opacity-60 ${FOCUS}`}
+                                >
+                                    {name}
+                                </button>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="mt-2 text-sm text-slate-500">No vendor name has been added on a submitted material request.</p>
+                    )}
+                </div>
+            ) : null}
+            {lpos.length ? (
+                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Vendor LPOs">
+                    {lpos.map((entry) => {
+                        const selectedTab = sameName(entry.vendorName, active);
+                        return (
+                            <button
+                                key={entry.vendorName}
+                                type="button"
+                                role="tab"
+                                aria-selected={selectedTab}
+                                onClick={() => setActive(entry.vendorName)}
+                                className={selectedTab
+                                    ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[14px] font-semibold text-[#2f6fed] ${FOCUS}`
+                                    : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[14px] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                            >
+                                {entry.vendorName}
+                            </button>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={showAll}
+                        onClick={() => setActive('all')}
+                        className={showAll
+                            ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[14px] font-semibold text-[#2f6fed] ${FOCUS}`
+                            : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[14px] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                    >
+                        LPO
+                    </button>
+                </div>
+            ) : (
+                <p className="text-sm text-slate-500">Generate an LPO to open a tab for that vendor.</p>
+            )}
+            {selected ? (
+                <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+                    <h4 className="text-sm font-semibold text-slate-900">{selected.vendorName}</h4>
                     <div className="overflow-x-auto rounded-2xl border border-slate-200">
                         <table className="w-full min-w-[980px] border-collapse text-sm">
                             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                                 <tr>
-                                    {['MR', 'Description', 'Qty', 'Unit price', 'Total price', 'Required date', 'Lead time', 'Payment terms'].map((label) => (
+                                    {['Description', 'LPO no', 'Date', 'Supplier name', 'Amount', 'Status', 'Remove'].map((label) => (
                                         <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map((row, index) => (
-                                    <tr key={`${row.sourceKey || index}`} className="border-b border-slate-100">
-                                        <td className="px-3 py-3 text-slate-700">{row.mrTitle}</td>
+                                {(selected.rows || []).length ? (selected.rows || []).map((row) => (
+                                    <tr key={vendorLineKey(row)} className="border-b border-slate-100 align-top">
                                         <td className="px-3 py-3 text-slate-800">{row.description || '—'}</td>
-                                        <td className="px-3 py-3 tabular-nums text-slate-700">{row.quantity === '' || row.quantity == null ? '—' : row.quantity}</td>
-                                        <td className="px-3 py-3 tabular-nums text-slate-700">{row.unitPrice === '' || row.unitPrice == null ? '—' : money(row.unitPrice)}</td>
+                                        <td className="px-3 py-2">
+                                            <input value={selected.lpoNo || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoNo: event.target.value })} className={`h-10 w-36 rounded-lg border border-slate-200 px-2 ${FOCUS}`} />
+                                        </td>
+                                        <td className="px-3 py-2">
+                                            <input type="date" value={selected.lpoDate || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoDate: event.target.value })} className={`h-10 rounded-lg border border-slate-200 px-2 ${FOCUS}`} />
+                                        </td>
+                                        <td className="px-3 py-3 text-slate-700">{selected.vendorName}</td>
                                         <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.requiredDate || '—'}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.leadTime || '—'}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.paymentTerms || '—'}</td>
+                                        <td className="px-3 py-2">
+                                            <select value={selected.status === 'close' ? 'close' : 'open'} onChange={(event) => patchLpo(selected.vendorName, { status: event.target.value })} className={`h-10 rounded-lg border border-slate-200 px-2 ${FOCUS}`}>
+                                                <option value="open">Open</option>
+                                                <option value="close">Close</option>
+                                            </select>
+                                        </td>
+                                        <td className="px-3 py-2">
+                                            <button type="button" onClick={() => removeRow(selected.vendorName, vendorLineKey(row))} className={`h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 ${FOCUS}`}>Remove</button>
+                                        </td>
                                     </tr>
-                                ))}
+                                )) : (
+                                    <tr>
+                                        <td colSpan={7} className="px-3 py-6 text-sm text-slate-500">Every line for this vendor has been removed from this LPO.</td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <button type="button" disabled={saving} onClick={() => save(lpos)} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
+                        {saving ? 'Saving…' : 'Save'}
+                    </button>
                 </div>
-            )) : (
-                <p className="text-sm text-slate-500">A vendor LPO appears here after a material request is approved.</p>
-            )}
+            ) : null}
+            {showAll ? (
+                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+                    <h4 className="text-sm font-semibold text-slate-900">LPO</h4>
+                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table className="w-full min-w-[980px] border-collapse text-sm">
+                            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    {['Supplier name', 'Description', 'LPO no', 'Date', 'Amount', 'Status'].map((label) => (
+                                        <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {addedRows.length ? addedRows.map((row) => (
+                                    <tr key={`${row.lpo.vendorName}-${vendorLineKey(row)}`} className="border-b border-slate-100">
+                                        <td className="px-3 py-3 text-slate-800">{row.lpo.vendorName}</td>
+                                        <td className="px-3 py-3 text-slate-700">{row.description || '—'}</td>
+                                        <td className="px-3 py-3 text-slate-700">{row.lpo.lpoNo || '—'}</td>
+                                        <td className="px-3 py-3 text-slate-700">{row.lpo.lpoDate || '—'}</td>
+                                        <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
+                                        <td className="px-3 py-3 text-slate-700">{lpoStatusLabel(row.lpo.status)}</td>
+                                    </tr>
+                                )) : (
+                                    <tr>
+                                        <td colSpan={6} className="px-3 py-6 text-sm text-slate-500">No LPO lines have been kept.</td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+                        <span>Cash purchase: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.cash)}</span></span>
+                        <span>Credit: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.credit)}</span></span>
+                        <span>Subtotal: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.cash + addedSummary.credit)}</span></span>
+                        <span>Total: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.amount)}</span></span>
+                    </p>
+                    <div>
+                        <h5 className="text-sm font-semibold text-slate-900">Removed</h5>
+                        <p className="mt-1 text-sm text-slate-500">Lines removed from a vendor LPO are listed here.</p>
+                    </div>
+                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table className="w-full min-w-[760px] border-collapse text-sm">
+                            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    {['Supplier name', 'Description', 'Amount'].map((label) => (
+                                        <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {removedRows.length ? removedRows.map((row) => (
+                                    <tr key={`removed-${row.lpo.vendorName}-${vendorLineKey(row)}`} className="border-b border-slate-100">
+                                        <td className="px-3 py-3 text-slate-800">{row.lpo.vendorName}</td>
+                                        <td className="px-3 py-3 text-slate-700">{row.description || '—'}</td>
+                                        <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
+                                    </tr>
+                                )) : (
+                                    <tr>
+                                        <td colSpan={3} className="px-3 py-6 text-sm text-slate-500">No lines have been removed.</td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="button" disabled={saving} onClick={() => save(lpos)} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
+                        {saving ? 'Saving…' : 'Save'}
+                    </button>
+                </div>
+            ) : null}
         </div>
     );
 }
@@ -2783,10 +3189,10 @@ export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, onOpen
                 ) : null}
             </div>
             {view === 'actual' ? (
-                <ActualBoqTable order={order} onSaved={onSaved} onOpenMr={() => onViewChange?.('mr')} />
+                <ActualBoqTable order={order} onSaved={onSaved} />
             ) : null}
             {view === 'mr' ? <MaterialRequest order={order} onSaved={onSaved} onOpenBudget={onOpenBudget} /> : null}
-            {view === 'vendor-lpo' ? <VendorLpo order={order} /> : null}
+            {view === 'vendor-lpo' ? <VendorLpo order={order} onSaved={onSaved} /> : null}
             {view === 'proposed' && !hasQuote ? (
                 <p className="text-sm text-slate-500">No quotation is saved on this work order.</p>
             ) : null}
