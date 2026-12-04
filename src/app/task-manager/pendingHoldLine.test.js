@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { completionApprovalStatus, pendingHold, taskWaitingText } from './pendingHoldLine.js';
+import { completionApprovalStatus, listStatus, pendingHold, taskStatusPresentation, taskWaitingText } from './pendingHoldLine.js';
 
 describe('pending hold line', () => {
     it('names the approval and the employee the task is waiting on', () => {
@@ -175,5 +175,17 @@ describe('pending hold line', () => {
         assert.equal(pendingHold({ status: 'Rejected', steps }), null);
         assert.equal(pendingHold({ status: 'Pending', steps, finished: true }), null);
         assert.equal(pendingHold({ status: 'Pending', steps: null }), null);
+    });
+
+    it('uses the same status words on the list and the details page', () => {
+        const completed = { displayStatus: 'Completed', status: 'Completed', assigneeName: 'Raseel Muhammad' };
+        assert.equal(listStatus(completed), 'Completed');
+        assert.equal(taskStatusPresentation(completed, false).text, 'Completed');
+
+        const pending = { displayStatus: 'Pending', status: 'Pending', assigneeName: 'Raseel Muhammad', holdSteps: [] };
+        assert.equal(taskStatusPresentation(pending, false).text, 'Pending with Raseel M');
+        assert.equal(listStatus({ displayStatus: 'Pending Due' }), 'Overdue');
+        assert.equal(listStatus({ displayStatus: 'In Progress' }), 'Pending');
+        assert.equal(taskStatusPresentation({ displayStatus: 'Pending Due', assigneeName: 'Raseel Muhammad', holdSteps: [] }, false).text, 'Pending with Raseel M');
     });
 });

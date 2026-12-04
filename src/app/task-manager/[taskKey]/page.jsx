@@ -29,7 +29,7 @@ import { handleNavigateFromTaskSectionClick } from '@/utils/listReturnNavigation
 import LinkedText from '@/app/task-manager/linkedText';
 import { taskNameLines } from '@/app/task-manager/taskNameLines';
 import { listedTaskNumber, taskNameWithChecklistSection } from '@/app/task-manager/workOrderTaskLabel';
-import { completionApprovalStatus, taskWaitingText } from '@/app/task-manager/pendingHoldLine';
+import { listStatus, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
 import { pinnedAssignee, taskWaitingOnRequester, viewerRequestedTask } from '@/app/task-manager/taskInbox';
 import { deletedTaskToastDescription, refreshAfterTaskDelete } from '@/app/task-manager/refreshAfterTaskDelete';
 import { isSystemSuperUser } from '@/utils/permissions';
@@ -66,11 +66,6 @@ const PRIORITY_STYLE = {
     Medium: 'bg-amber-50 text-amber-700',
     Low: 'bg-emerald-50 text-emerald-700',
 };
-
-function statusLabel(value) {
-    if (value === 'Closed' || value === 'Completed') return 'Completed';
-    return value || '';
-}
 
 function formatWhen(value) {
     if (!value) return '—';
@@ -707,7 +702,8 @@ function TaskDetailsPage() {
         || task.taskCategory === 'Work Flow Task'
         || task.taskCategory === 'System Task'
     );
-    const sourceNotice = sourceApplies
+    const taskRecordDone = ['Completed', 'Rejected', 'Cancelled'].includes(listStatus(task));
+    const sourceNotice = sourceApplies && !taskRecordDone
         ? (sourceBlock || (task.sourcePending ? {
             message: task.sourcePendingMessage,
             link: task.sourceLink || task.accessPath || '',
@@ -715,18 +711,12 @@ function TaskDetailsPage() {
         : null;
     const openSource = (event, path) => handleNavigateFromTaskSectionClick(event, router, path);
     const nameLines = taskNameLines(task, taskNameWithChecklistSection(task, task.taskName));
-    const shownStatus = statusLabel(task.displayStatus || task.status);
+    const presented = taskStatusPresentation(task, viewerRequestedTask(task, viewer));
+    const statusText = presented.text;
+    const statusTone = STATUS_STYLE[presented.tone] || 'bg-slate-100 text-slate-600';
     const generalClosed = generalTask && (task.displayStatus === 'Closed' || task.status === 'Completed');
     const taskFinished = generalClosed || task.displayStatus === 'Closed' || task.displayStatus === 'Completed' || task.status === 'Completed' || task.status === 'Cancelled' || task.status === 'Rejected' || task.closeScheduled || task.completionPending || task.reviewPending;
     const updatesLocked = generalClosed || task.displayStatus === 'Closed' || task.displayStatus === 'Completed' || task.status === 'Completed' || task.status === 'Closed';
-    const pendingWith = taskWaitingText(task);
-    const approvalStatus = completionApprovalStatus(task, viewerRequestedTask(task, viewer));
-    const statusText = approvalStatus?.text || pendingWith?.text || shownStatus;
-    const statusTone = approvalStatus?.tone === 'completed'
-        ? STATUS_STYLE.Completed
-        : approvalStatus?.tone === 'waiting'
-            ? PENDING_STYLE
-            : (STATUS_STYLE[shownStatus] || 'bg-slate-100 text-slate-600');
     const waitingForRequester = taskWaitingOnRequester(task);
     const actionLocked = generalClosed
         || task.displayStatus === 'Closed'
@@ -743,7 +733,7 @@ function TaskDetailsPage() {
     const number = task.taskNumber || taskNumber || '';
     const shownNumber = listedNumber || listedTaskNumber({ ...task, taskNumber: number }) || number;
     const projectName = String(task.projectName || '').trim();
-    const showProject = projectName && projectName.toLowerCase() !== String(nameLines[0] || '').trim().toLowerCase();
+    const showProject = projectName && !String(nameLines[0] || '').toLowerCase().includes(projectName.toLowerCase());
     const sentEmails = Array.isArray(task.emails) ? task.emails : [];
     const updateMails = sentEmails.length ? [] : [
         ...updates.filter((item) => item.emailSent).map((item) => ({ ...item, channel: 'Task updated' })),
@@ -1143,6 +1133,7 @@ function TaskDetailsPage() {
                                     updateMails={updateMails}
                                     task={task}
                                     number={number}
+                                    statusText={statusText}
                                 />
                             </div>
                         )}
@@ -1810,7 +1801,7 @@ function formatListTime(value) {
     return new Intl.DateTimeFormat('en-US', options).format(date);
 }
 
-function EmailInbox({ sentEmails, updateMails, task, number }) {
+function EmailInbox({ sentEmails, updateMails, task, number, statusText }) {
     const [openKey, setOpenKey] = useState(null);
     const rows = [
         ...sentEmails.map((item, index) => ({
@@ -1854,7 +1845,7 @@ function EmailInbox({ sentEmails, updateMails, task, number }) {
                 {open.kind === 'sent' ? (
                     <SentEmailBlock email={open.item} />
                 ) : (
-                    <EmailPreview mode={open.mode} task={task} number={number} item={open.item} />
+                    <EmailPreview mode={open.mode} task={task} number={number} item={open.item} statusText={statusText} />
                 )}
             </div>
         );
@@ -1939,7 +1930,7 @@ function SentEmailBlock({ email }) {
     );
 }
 
-function EmailPreview({ mode, task, number, item }) {
+function EmailPreview({ mode, task, number, item, statusText }) {
     const to = [task.assigneeEmail, task.requesterEmail].filter(Boolean).join(', ') || 'No company email on file';
     const nameLines = taskNameLines(task);
     const body = item?.text ? String(item.text).replace(/<[^>]+>/g, '') : 'No update has been posted yet.';
@@ -1962,7 +1953,7 @@ function EmailPreview({ mode, task, number, item }) {
                     <dt className="text-slate-400">Task Name</dt><dd>{nameLines.map((line) => <span key={line} className="block">{line}</span>)}</dd>
                     <dt className="text-slate-400">{mode === 'update' ? 'Update By' : 'Comment By'}</dt><dd>{item?.authorName || '—'}</dd>
                     <dt className="text-slate-400">{mode === 'update' ? 'Update Details' : 'Comment'}</dt><dd>{body}</dd>
-                    <dt className="text-slate-400">Current Status</dt><dd>{taskWaitingText(task)?.text || statusLabel(task.displayStatus || task.status)}</dd>
+                    <dt className="text-slate-400">Current Status</dt><dd>{statusText}</dd>
                     <dt className="text-slate-400">Updated On</dt><dd>{formatWhen(item?.createdAt || task.updatedAt)}</dd>
                 </dl>
                 <p className="mt-4 text-xs text-slate-400">This is an automated notification from the Vega Digital Task Management System.</p>

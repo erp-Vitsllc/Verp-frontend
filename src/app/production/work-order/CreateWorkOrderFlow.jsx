@@ -60,8 +60,30 @@ const LPO_OPTIONS = [
 ];
 
 const QUOTE_CUSTOMER_MISMATCH = 'Customer not matching for this quote, please verify your details.';
+const QUOTE_DRAFT = 'This quote is a draft.';
+const QUOTE_EXPIRED = 'This quote is expired.';
+const QUOTE_VOID_OR_DECLINED = 'That Zoho quotation is void or declined.';
 const QUOTE_NOT_APPROVED = 'This quote is not approved.';
+const QUOTE_STATUS_BLOCKED = 'This quote cannot be imported.';
 const QUOTE_OLDER_THAN_THREE_MONTHS = 'This quote is more than 3 months.';
+
+const IMPORTABLE_QUOTE_STATUSES = new Set([
+    'approved',
+    'sent',
+    'accepted',
+    'invoiced',
+    'partially_invoiced',
+]);
+
+function quoteStatusBlockMessage(status) {
+    const value = String(status || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    if (IMPORTABLE_QUOTE_STATUSES.has(value)) return '';
+    if (value === 'draft') return QUOTE_DRAFT;
+    if (value === 'expired') return QUOTE_EXPIRED;
+    if (value === 'void' || value === 'declined') return QUOTE_VOID_OR_DECLINED;
+    if (value === 'rejected' || value === 'pending_approval' || value === 'pending') return QUOTE_NOT_APPROVED;
+    return QUOTE_STATUS_BLOCKED;
+}
 
 function shiftCalendarMonths(dateKey, months) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ''));
@@ -94,13 +116,13 @@ function sameCustomerName(left, right) {
 
 const LPO_PDF_MAX_BYTES = 5 * 1024 * 1024;
 
-function lpoPdfError(file) {
+function lpoPdfError(file, label = 'Attachment') {
     if (!file) return '';
     const mime = String(file.type || '').toLowerCase();
     const pdfName = /\.pdf$/i.test(String(file.name || ''));
     const mimeOk = !mime || mime === 'application/pdf' || mime === 'application/x-pdf' || mime === 'application/octet-stream';
-    if (!pdfName || !mimeOk) return 'Attachment must be a PDF.';
-    if (file.size > LPO_PDF_MAX_BYTES) return 'Attachment must be 5 MB or smaller.';
+    if (!pdfName || !mimeOk) return `${label} must be a PDF.`;
+    if (file.size > LPO_PDF_MAX_BYTES) return `${label} must be 5 MB or smaller.`;
     return '';
 }
 
@@ -405,10 +427,11 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                 setQuoteMessage('No Zoho quotation found for that number.');
                 return;
             }
-            if (String(row.status || '').trim().toLowerCase() !== 'approved') {
+            const statusMessage = quoteStatusBlockMessage(row.status);
+            if (statusMessage) {
                 setQuote(null);
                 setQuoteMessageError(true);
-                setQuoteMessage(QUOTE_NOT_APPROVED);
+                setQuoteMessage(statusMessage);
                 return;
             }
             if (quoteOlderThanThreeMonths(row.date)) {
@@ -496,8 +519,8 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
             setStep(1);
             return;
         }
-        if (lpoMode === 'received' && lpoFile) {
-            const message = lpoPdfError(lpoFile);
+        if ((lpoMode === 'received' || lpoMode === 'not_required') && lpoFile) {
+            const message = lpoPdfError(lpoFile, lpoMode === 'not_required' ? 'Supporting document' : 'Attachment');
             if (message) {
                 setStepError(message);
                 return;
@@ -511,10 +534,6 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
             }
             if (!confirmationDate || !location.trim() || !description.trim()) {
                 setStepError('Confirmation date, location and description are required.');
-                return;
-            }
-            if (lpoMode !== 'received' && lpoFile && lpoFile.size > 4 * 1024 * 1024) {
-                setStepError('Attachment must be 4 MB or smaller.');
                 return;
             }
             if (lpoMode === 'received') {
@@ -900,11 +919,23 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                             <input
                                                 id="wo-support-file"
                                                 type="file"
-                                                accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.xls,.xlsx,.txt,.csv"
-                                                onChange={(event) => setLpoFile(event.target.files?.[0] || null)}
+                                                accept="application/pdf,.pdf"
+                                                onChange={(event) => {
+                                                    const file = event.target.files?.[0] || null;
+                                                    const message = lpoPdfError(file, 'Supporting document');
+                                                    if (message) {
+                                                        event.target.value = '';
+                                                        setLpoFile(null);
+                                                        setStepError(message);
+                                                        return;
+                                                    }
+                                                    setStepError('');
+                                                    setLpoFile(file);
+                                                }}
                                                 className="sr-only"
                                             />
                                         </label>
+                                        <p className="mt-1 text-[12px] text-slate-500">PDF only, maximum 5 MB</p>
                                     </div>
                                     <p className="text-sm text-slate-500">
                                         These stay optional here. The salesperson must add both before the status can become Completed.

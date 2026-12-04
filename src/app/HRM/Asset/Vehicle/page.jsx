@@ -1310,6 +1310,7 @@ function VehicleAssetPageContent() {
 
                         {accessFuelOpen ? (
                             <VehicleAccessFuelPanel
+                                initialMonthKey={String(searchParams.get('monthKey') || '').trim()}
                                 onClose={handleAccessOverlayBack}
                                 listReturnHref={vehicleListHref}
                             />

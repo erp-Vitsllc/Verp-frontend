@@ -94,24 +94,24 @@ function formatBytes(bytes) {
 
 const LPO_PDF_MAX_BYTES = 5 * 1024 * 1024;
 
-function lpoPdfError(file) {
+function lpoPdfError(file, label = 'Attachment') {
     if (!file) return '';
     const mime = String(file.type || '').toLowerCase();
     const pdfName = /\.pdf$/i.test(String(file.name || ''));
     const mimeOk = !mime || mime === 'application/pdf' || mime === 'application/x-pdf' || mime === 'application/octet-stream';
-    if (!pdfName || !mimeOk) return 'Attachment must be a PDF.';
-    if (file.size > LPO_PDF_MAX_BYTES) return 'Attachment must be 5 MB or smaller.';
+    if (!pdfName || !mimeOk) return `${label} must be a PDF.`;
+    if (file.size > LPO_PDF_MAX_BYTES) return `${label} must be 5 MB or smaller.`;
     return '';
 }
 
-function readFile(file, { pdfOnly = false } = {}) {
+function readFile(file, { pdfOnly = false, label = 'Attachment' } = {}) {
     return new Promise((resolve, reject) => {
         if (!file) {
             resolve(null);
             return;
         }
         if (pdfOnly) {
-            const message = lpoPdfError(file);
+            const message = lpoPdfError(file, label);
             if (message) {
                 reject(new Error(message));
                 return;
@@ -154,7 +154,7 @@ function AttachmentLink({ name, mime, data }) {
     );
 }
 
-function NotRequiredFields({ workOrderNo, note, onNote, noteId, fileId, fileKey, onFile, existingName, existingMime, existingData }) {
+function NotRequiredFields({ workOrderNo, note, onNote, noteId, fileId, fileKey, onFile, onInvalid, existingName, existingMime, existingData }) {
     return (
         <div className="grid grid-cols-1 gap-3">
             <InfoItem label="WO no" value={workOrderNo || '—'} />
@@ -174,10 +174,22 @@ function NotRequiredFields({ workOrderNo, note, onNote, noteId, fileId, fileKey,
                     id={fileId}
                     key={fileKey}
                     type="file"
-                    accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.xls,.xlsx,.txt,.csv"
-                    onChange={(event) => onFile(event.target.files?.[0] || null)}
+                    accept="application/pdf,.pdf"
+                    onChange={(event) => {
+                        const file = event.target.files?.[0] || null;
+                        const message = lpoPdfError(file, 'Supporting document');
+                        if (message) {
+                            event.target.value = '';
+                            onFile(null);
+                            onInvalid?.(message);
+                            return;
+                        }
+                        onInvalid?.('');
+                        onFile(file);
+                    }}
                     className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-sm file:font-semibold file:text-slate-700 ${FOCUS}`}
                 />
+                <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB</span>
             </label>
             {existingName ? <AttachmentLink name={existingName} mime={existingMime} data={existingData} /> : null}
         </div>
@@ -476,6 +488,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const [bellOpen, setBellOpen] = useState(false);
     const bellRef = useRef(null);
     const [rejectReason, setRejectReason] = useState('');
+    const [editingLpo, setEditingLpo] = useState(false);
+    const [uploadingLpo, setUploadingLpo] = useState(false);
     const [scrollToReceived, setScrollToReceived] = useState(false);
     const openedOnLpo = useRef(tab === 'LPO');
     const canResyncBudget = isSystemSuperUser();
@@ -681,15 +695,34 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         }
     };
 
+    const startLpoEdit = (nextMode = order?.lpoMode || 'required') => {
+        const row = lpoRows(order)[0];
+        setFormError('');
+        setChoice(nextMode);
+        setFollowMode(nextMode);
+        if (nextMode === 'received' && row) {
+            setLpoNo(row.lpoNo || '');
+            setLpoDate(row.lpoDate || '');
+            setLpoValue(row.lpoValue ? String(row.lpoValue) : '');
+        }
+        if (nextMode === 'not_required') {
+            setSupportingNote(String(order?.supportingNote || order?.lpoApproval?.note || '').trim());
+        }
+        setEditingLpo(true);
+    };
+
     const openUploadLpo = () => {
         if (!order) return;
         const savedMode = order.lpoMode || 'required';
-        if (savedMode !== 'required' || lpoRows(order).length > 0) return;
+        const fromNotRequired = savedMode === 'not_required';
+        if (!fromNotRequired && (savedMode !== 'required' || lpoRows(order).length > 0)) return;
         setFormError('');
-        if (order.lpoLocked && !order.viewerIsProjectManager) return;
+        if (!fromNotRequired && order.lpoLocked && !order.viewerIsProjectManager) return;
         if (order.lpoApproval?.status === 'pending') return;
         setChoice('received');
         setFollowMode('received');
+        setEditingLpo(false);
+        setUploadingLpo(fromNotRequired);
         setOpeningReceived(true);
         setScrollToReceived(true);
         selectTab('LPO');
@@ -773,14 +806,14 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                 return null;
             }
             const file = noticeFile || supportFile;
-            if (!draft && !file && !order?.lpoApproval?.attachmentData) {
+            if (!draft && !file && !order?.lpoApproval?.attachmentData && !order?.lpoApproval?.attachmentName && !order?.supportingDocument?.name) {
                 setFormError('Supporting document is required.');
                 return null;
             }
             body.supportingNote = supportingNote.trim();
             if (file) {
                 try {
-                    body.attachment = await readFile(file);
+                    body.attachment = await readFile(file, { pdfOnly: true, label: 'Supporting document' });
                 } catch (err) {
                     setFormError(err.message);
                     return null;
@@ -791,9 +824,12 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         if (mode !== 'received') return body;
         const amount = Number(lpoValue);
         const total = Number(order?.value) || 0;
+        const savedRow = (Array.isArray(order?.lpos) ? order.lpos : [])[0];
         const savedAttachment = Boolean(
             order?.lpoApproval?.attachmentData
-            || (order?.lpoApproval?.mode === 'received' && order?.lpoApproval?.attachmentName),
+            || order?.lpoApproval?.attachmentName
+            || savedRow?.attachmentData
+            || savedRow?.attachmentName
         );
         if (!draft && (!lpoNo.trim() || !lpoDate || !(amount > 0) || (!lpoFile && !savedAttachment))) {
             setFormError('LPO number, date, value and attachment are required.');
@@ -853,6 +889,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         setLpoFile(null);
         setFileKey((key) => key + 1);
         setOpeningReceived(false);
+        setEditingLpo(false);
+        setUploadingLpo(false);
         if (saved.approvalSent) {
             toast({
                 title: 'Sent for approval',
@@ -923,7 +961,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             body.supportingNote = supportingNote.trim();
             if (supportFile) {
                 try {
-                    body.attachment = await readFile(supportFile);
+                    body.attachment = await readFile(supportFile, { pdfOnly: true, label: 'Supporting document' });
                 } catch (err) {
                     setFormError(err.message);
                     return;
@@ -985,7 +1023,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         }
         let attachment = null;
         try {
-            attachment = await readFile(noticeFile);
+            attachment = await readFile(noticeFile, { pdfOnly: true, label: 'Supporting document' });
         } catch (err) {
             setFormError(err.message);
             return;
@@ -1030,16 +1068,18 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const canEditLpo = viewerIsProjectManager || (!order.lpoLocked && !approvalPending);
     const canSubmitLpo = canEditLpo && (!order.lpoFollowUp || canComplete || viewerIsProjectManager);
     const mode = order.lpoFollowUp ? followMode : (choice || savedLpoMode);
-    const displayMode = savedLpoMode === 'received' ? 'received' : mode;
-    const lpoModeOptions = savedLpoMode === 'received'
-        ? LPO_MODES.filter((item) => item.id === 'received')
-        : LPO_MODES;
+    const pmCanRevise = viewerIsProjectManager && Boolean(order.lpoLocked) && !order.lpoFollowUp && !approvalPending;
+    const displayMode = editingLpo ? mode : (savedLpoMode === 'received' ? 'received' : mode);
+    const lpoModeOptions = viewerIsProjectManager || savedLpoMode !== 'received'
+        ? LPO_MODES
+        : LPO_MODES.filter((item) => item.id === 'received');
     const showLpo = tab === 'LPO';
     const showInvoice = tab === 'Invoices';
     const stacked = tab === 'Overview';
     const invoiceError = /invoice/i.test(formError);
     const rows = lpoRows(order);
-    const canUploadLpo = savedLpoMode === 'required' && rows.length === 0;
+    const canUploadLpo = (savedLpoMode === 'required' && rows.length === 0)
+        || (savedLpoMode === 'not_required' && !approvalPending);
     const supportName = savedLpoMode === 'not_required'
         ? (order.supportingDocument?.name || order.lpoAlert?.attachmentName || '')
         : '';
@@ -1369,6 +1409,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
                                 <Paperclip size={16} className="text-[#2f6fed]" /> LPO Details
                             </h2>
+                            <div className="flex flex-wrap items-center gap-2">
                             <div role="radiogroup" aria-label="LPO option" className="inline-flex max-w-full flex-wrap gap-1 rounded-full bg-[#f4f7fb] p-1">
                                 {lpoModeOptions.map((item) => {
                                     const active = displayMode === item.id;
@@ -1380,8 +1421,12 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                             aria-checked={active}
                                             disabled={saving || !canSubmitLpo}
                                             onClick={() => {
-                                                if (!canSubmitLpo || savedLpoMode === 'received') return;
+                                                if (!canSubmitLpo || (savedLpoMode === 'received' && !viewerIsProjectManager)) return;
                                                 setFormError('');
+                                                if (pmCanRevise || (viewerIsProjectManager && savedLpoMode === 'received' && !order.lpoFollowUp)) {
+                                                    startLpoEdit(item.id);
+                                                    return;
+                                                }
                                                 if (order.lpoFollowUp) {
                                                     setFollowMode(item.id);
                                                     return;
@@ -1398,6 +1443,16 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     );
                                 })}
                             </div>
+                            {pmCanRevise && !editingLpo ? (
+                                <button
+                                    type="button"
+                                    onClick={() => startLpoEdit(savedLpoMode)}
+                                    className={`inline-flex h-8 items-center rounded-full border border-[#2f6fed] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
+                                >
+                                    Edit
+                                </button>
+                            ) : null}
+                            </div>
                             <p className="mt-3 text-[13px] leading-5 text-slate-500">
                                 {displayMode === 'required'
                                     ? `Saved status: ${lpoCopy.status}. ${lpoCopy.description} Upload LPO opens the received details. Save keeps this status. Submit stays available there after a save, once the number, date, value and attachment are complete.`
@@ -1405,7 +1460,9 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         <>
                                             Saved status: {lpoCopy.status}. Save as Draft stores this LPO without changing the status. Submit sends it after the required fields are complete.
                                             {viewerIsProjectManager
-                                                ? ' As project manager, you can update the draft, and Submit changes the status.'
+                                                ? pmCanRevise
+                                                    ? ' Edit, or choose Required, Not required, or LPO received. Submit saves that change for everyone.'
+                                                    : ' As project manager, you can update the draft, and Submit changes the status.'
                                                 : ` Submit sends it to ${order.projectManagerName || 'the project manager'}. They can update the draft, then approve. A rejection needs a reason.`}
                                         </>
                                     )}
@@ -1540,7 +1597,86 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                 )
                             ) : null}
 
-                            {displayMode === 'required' ? null : order.lpoFollowUp ? (
+                            {editingLpo && viewerIsProjectManager && !order.lpoFollowUp ? (
+                                <div className="mt-4 rounded-xl border border-[#e6eef6] bg-[#f8fbff] p-4">
+                                    {mode === 'required' ? (
+                                        <p className="text-sm leading-6 text-slate-600">Submit sets this LPO to Required. The saved LPO is replaced for everyone.</p>
+                                    ) : mode === 'not_required' ? (
+                                        <NotRequiredFields
+                                            workOrderNo={order.workOrderNo}
+                                            note={supportingNote}
+                                            onNote={setSupportingNote}
+                                            noteId="lpo-edit-note"
+                                            fileId="lpo-edit-file"
+                                            fileKey={`edit-support-${fileKey}`}
+                                            onFile={setNoticeFile}
+                                            onInvalid={setFormError}
+                                            existingName={order.supportingDocument?.name || order.lpoApproval?.attachmentName}
+                                            existingMime={order.supportingDocument?.mime || order.lpoApproval?.attachmentMime}
+                                            existingData={order.supportingDocument?.data || order.lpoApproval?.attachmentData}
+                                        />
+                                    ) : (
+                                        <div className={stacked ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 gap-3 sm:grid-cols-2'}>
+                                            <label htmlFor="lpo-edit-no">
+                                                <FieldLabel required>LPO Number</FieldLabel>
+                                                <input id="lpo-edit-no" value={lpoNo} onChange={(event) => setLpoNo(event.target.value)} className={`h-11 w-full rounded-xl border border-[#e5edf6] px-3 text-sm outline-none ${FOCUS}`} />
+                                            </label>
+                                            <label htmlFor="lpo-edit-date">
+                                                <FieldLabel required>LPO Date</FieldLabel>
+                                                <DatePicker
+                                                    value={lpoDate}
+                                                    onChange={setLpoDate}
+                                                    placeholder="dd/MM/yyyy"
+                                                    disabledDays={{ after: dubaiDayEnd() }}
+                                                    className={`h-11 w-full justify-start rounded-xl border-[#e5edf6] bg-white px-3 text-sm font-normal shadow-none hover:bg-white ${FOCUS}`}
+                                                />
+                                            </label>
+                                            <label htmlFor="lpo-edit-value">
+                                                <FieldLabel required>LPO Value</FieldLabel>
+                                                <input id="lpo-edit-value" type="number" min="0" step="0.01" value={lpoValue} onChange={(event) => setLpoValue(event.target.value)} className={`h-11 w-full rounded-xl border border-[#e5edf6] px-3 text-sm outline-none ${FOCUS}`} />
+                                            </label>
+                                            <label htmlFor="lpo-edit-file">
+                                                <FieldLabel>Attachment</FieldLabel>
+                                                <input
+                                                    id="lpo-edit-file"
+                                                    key={`lpo-edit-${fileKey}`}
+                                                    type="file"
+                                                    accept="application/pdf,.pdf"
+                                                    onChange={(event) => {
+                                                        const file = event.target.files?.[0] || null;
+                                                        const message = lpoPdfError(file);
+                                                        if (message) {
+                                                            event.target.value = '';
+                                                            setLpoFile(null);
+                                                            setFormError(message);
+                                                            return;
+                                                        }
+                                                        setFormError('');
+                                                        setLpoFile(file);
+                                                    }}
+                                                    className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f4f7fb] file:px-3 file:py-2 file:text-sm file:font-semibold ${FOCUS}`}
+                                                />
+                                                <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB. Leave this empty to keep the current file.</span>
+                                                {rows[0]?.attachmentName ? (
+                                                    <span className="mt-1 block text-[12px] text-slate-500">Current file: {rows[0].attachmentName}</span>
+                                                ) : null}
+                                            </label>
+                                        </div>
+                                    )}
+                                    <LpoDraftActions
+                                        saving={saving}
+                                        onDraft={() => saveLpoDraft(mode)}
+                                        onSubmit={() => submitLpoUpdate(mode)}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setEditingLpo(false)}
+                                        className={`mt-2 inline-flex h-10 items-center text-sm font-semibold text-slate-500 hover:text-slate-700 ${FOCUS}`}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            ) : displayMode === 'required' ? null : order.lpoFollowUp && !uploadingLpo ? (
                                 canSubmitLpo ? (
                                     <div className="mt-4 rounded-xl border border-[#e6eef6] bg-[#f8fbff] p-4">
                                         {mode === 'not_required' ? (
@@ -1552,6 +1688,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                 fileId="lpo-support-file"
                                                 fileKey={`support-${fileKey}`}
                                                 onFile={setSupportFile}
+                                                onInvalid={setFormError}
                                                 existingName={order.lpoApproval?.attachmentName || order.supportingDocument?.name}
                                                 existingMime={order.lpoApproval?.attachmentMime || order.supportingDocument?.mime}
                                                 existingData={order.lpoApproval?.attachmentData || order.supportingDocument?.data}
@@ -1641,6 +1778,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         fileId="lpo-notice-file"
                                         fileKey={`notice-${fileKey}`}
                                         onFile={setNoticeFile}
+                                        onInvalid={setFormError}
                                         existingName={order.lpoApproval?.attachmentName || supportName}
                                         existingMime={order.lpoApproval?.attachmentMime || supportMime}
                                         existingData={order.lpoApproval?.attachmentData || supportData}
@@ -1654,7 +1792,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         onSubmit={() => submitLpoUpdate('not_required')}
                                     />
                                 </div>
-                            ) : displayMode === 'received' && rows.length === 0 && canSubmitLpo ? (
+                            ) : (uploadingLpo || (displayMode === 'received' && rows.length === 0 && canSubmitLpo)) ? (
                                 <fieldset id="lpo-received" disabled={saving} className="mt-4">
                                     <div className={stacked ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 gap-3 sm:grid-cols-2'}>
                                         <label htmlFor="lpo-no">
@@ -1924,9 +2062,13 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                         <div className="flex flex-col gap-2">
                             <button
                                 type="button"
-                                disabled={saving || !canUploadLpo || (Boolean(order.lpoFollowUp) && !canSubmitLpo)}
-                                title={!canUploadLpo
-                                    ? 'Upload LPO is available only when LPO is required'
+                                disabled={saving || !canUploadLpo}
+                                title={savedLpoMode === 'not_required'
+                                    ? 'Upload an LPO. The project manager approves it, unless you are the project manager.'
+                                    : !canUploadLpo
+                                    ? (approvalPending
+                                        ? 'This LPO is waiting for the project manager'
+                                        : 'Upload LPO is available when LPO is required or not required')
                                     : order.lpoFollowUp && !canSubmitLpo
                                         ? (order.lpoFollowUp === 'accounts' ? 'Accounts adds this LPO' : 'This LPO is assigned to someone else')
                                         : 'Open LPO received and save the LPO'}

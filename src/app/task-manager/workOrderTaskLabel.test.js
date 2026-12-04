@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clusterWorkOrderTasks, visibleWorkOrderLeaves, workOrderPendingTitle } from './workOrderTaskLabel.js';
+import { clusterWorkOrderTasks, taskNameWithChecklistSection, visibleWorkOrderLeaves, workOrderPendingTitle } from './workOrderTaskLabel.js';
 
 function task(partial) {
     return {
@@ -12,6 +12,16 @@ function task(partial) {
         requestDate: partial.requestDate || '2026-11-28T10:00:00.000Z',
     };
 }
+
+test('a created work order uses the name added on the work order', () => {
+    const task = {
+        requestType: 'Work Order Project',
+        taskName: 'New work order created — Work order create',
+        projectName: 'MOTIF I',
+    };
+    assert.equal(taskNameWithChecklistSection(task, task.taskName), 'New work order created — MOTIF I');
+    assert.equal(taskNameWithChecklistSection({ requestType: 'Work Order Project', taskName: 'New work order created — Work order create' }), 'New work order created');
+});
 
 test('a work order with open tasks lists only the pending steps', () => {
     const created = task({ actionId: 'root', requestType: 'Work Order Project', status: 'Pending', taskName: 'New work order created' });
@@ -31,6 +41,16 @@ test('a submitted MOM is a pending approval under the work order', () => {
     assert.equal(workOrderPendingTitle(row, 'Raseel M'), 'Add BOQ preparation pending with Raseel M');
     const boq = task({ actionId: 'boq-title', requestType: 'Work Order Actual BOQ', status: 'Pending', taskName: 'Actual BOQ' });
     assert.equal(workOrderPendingTitle(boq, 'Raseel M'), 'Actual BOQ pending with Raseel M');
+});
+
+test('a status filter keeps the finished tasks that matched', () => {
+    const created = task({ actionId: 'root', requestType: 'Work Order Project', status: 'Pending', taskName: 'New work order created' });
+    const done = task({ actionId: 'kick', requestType: 'Work Order Checklist', status: 'Completed', taskName: 'Sales kick off' });
+    const pendingOnly = clusterWorkOrderTasks([created], [created, done], { showFinished: true });
+    assert.equal(pendingOnly[0].type, 'task');
+    assert.equal(pendingOnly[0].task.actionId, 'root');
+    const completedOnly = clusterWorkOrderTasks([done], [created, done], { showFinished: true });
+    assert.equal(completedOnly[0].task.actionId, 'kick');
 });
 
 test('a cancelled-only list still shows those finished tasks', () => {

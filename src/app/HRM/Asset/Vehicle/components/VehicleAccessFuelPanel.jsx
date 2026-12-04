@@ -47,6 +47,12 @@ function currentMonthKey() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function fuelMonthKeyOrCurrent(value) {
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(value || '').trim())
+        ? String(value).trim()
+        : currentMonthKey();
+}
+
 const TYPE_CARD =
     'group flex items-center gap-2 rounded-xl border p-2 text-left transition-colors min-h-[3.25rem]';
 const TYPE_CARD_ACTIVE = 'border-teal-500 bg-teal-50 ring-1 ring-teal-200';
@@ -134,6 +140,7 @@ function fuelSortValue(row, key) {
 export default function VehicleAccessFuelPanel({
     onClose,
     listReturnHref = VEHICLE_LIST_RETURN,
+    initialMonthKey = '',
 }) {
     const router = useRouter();
     const { toast } = useToast();
@@ -151,7 +158,7 @@ export default function VehicleAccessFuelPanel({
         totalAmount: 0,
         exceedCount: 0,
     });
-    const [monthKey, setMonthKey] = useState(currentMonthKey);
+    const [monthKey, setMonthKey] = useState(() => fuelMonthKeyOrCurrent(initialMonthKey));
     const [monthLabel, setMonthLabel] = useState('');
     const [selectedFilter, setSelectedFilter] = useState('added');
     const [formOpen, setFormOpen] = useState(false);
@@ -175,6 +182,13 @@ export default function VehicleAccessFuelPanel({
     const allowDelete = canDelete || isAdmin();
     const allowEditFuel = Boolean(canEditFuel);
     const loadSeq = useRef(0);
+
+    useEffect(() => {
+        const next = fuelMonthKeyOrCurrent(initialMonthKey);
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(String(initialMonthKey || '').trim())) {
+            setMonthKey(next);
+        }
+    }, [initialMonthKey]);
 
     const applyFuelPayload = useCallback((data) => {
         setVehicles(Array.isArray(data?.vehicles) ? data.vehicles : []);

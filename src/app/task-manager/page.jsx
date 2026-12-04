@@ -30,8 +30,8 @@ import { useToast } from '@/hooks/use-toast';
 import { formatCommandCenterNotificationMessage } from '@/utils/dashboardCommandCenterInbox';
 import { taskNameLines } from '@/app/task-manager/taskNameLines';
 import { clusterWorkOrderTasks, listedTaskNumber, paginateWorkOrderBlocks, taskNameWithChecklistSection, tasksInBlocks, workOrderDisplayNumbers, workOrderPendingTitle } from '@/app/task-manager/workOrderTaskLabel';
-import { completionApprovalStatus, taskWaitingText } from '@/app/task-manager/pendingHoldLine';
-import { finishedWorkRoles, openTaskTabs, pinnedAssignee, taskHasReassignee, taskWaitingOnRequester, viewerRequestedTask } from '@/app/task-manager/taskInbox';
+import { completionApprovalStatus, listStatus, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
+import { finishedWorkRoles, openTaskTabs, pinnedAssignee, taskHasReassignee, taskWaitingOnRequester, viewerIsCurrentHolder, viewerRequestedTask } from '@/app/task-manager/taskInbox';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { basePersonName, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from '@/app/task-manager/taskRolePeople';
 import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
@@ -125,16 +125,6 @@ function readViewer() {
     }
 }
 
-function listStatus(task) {
-    const status = task?.displayStatus || '';
-    if (status === 'Pending Due' || status === 'Overdue') return 'Overdue';
-    if (status === 'Pending' || status === 'In Progress' || status === 'On Hold') return 'Pending';
-    if (status === 'Rejected') return 'Rejected';
-    if (status === 'Dismissed') return 'Cancelled';
-    if (status === 'Closed' || status === 'Completed') return 'Completed';
-    return status || 'Pending';
-}
-
 function isOpenPending(shown) {
     return shown === 'Pending' || shown === 'Overdue' || shown === 'Open' || shown === 'Pending Review' || shown === 'Reopened';
 }
@@ -190,9 +180,9 @@ function oneOf(value, allowed, fallback) {
     return allowed.includes(value) ? value : fallback;
 }
 
-function statusValue(value) {
+function statusValue(value, fallback = 'Pending') {
     if (value === 'Overdue') return 'Overdue';
-    return STATUSES.some((item) => item.value === value) ? value : 'Pending';
+    return STATUSES.some((item) => item.value === value) ? value : fallback;
 }
 
 function readTaskListFilters(params) {
@@ -205,19 +195,24 @@ function readTaskListFilters(params) {
         : paramValue(params, 'scope', '') === 'All Task'
             ? 'all'
             : 'mine';
-    const stateFallback = board === 'completed' ? 'closed' : board === 'all' ? 'all' : 'open';
+    const typeFilter = oneOf(paramValue(params, 'type', 'All Types'), TYPE_FILTERS, 'All Types');
+    const defaultScope = typeFilter === 'Project Task' ? 'My Task' : (board === 'all' ? 'All Task' : 'My Task');
+    const defaultStatus = typeFilter === 'Project Task' ? 'All Status' : 'Pending';
+    const stateFallback = typeFilter === 'Project Task'
+        ? 'all'
+        : (board === 'completed' ? 'closed' : board === 'all' ? 'all' : 'open');
     return {
         board,
         stateFilter: oneOf(paramValue(params, 'state', stateFallback), ['open', 'closed', 'all'], stateFallback),
-        scope: oneOf(paramValue(params, 'scope', board === 'all' ? 'All Task' : 'My Task'), SCOPES, board === 'all' ? 'All Task' : 'My Task'),
-        typeFilter: oneOf(paramValue(params, 'type', 'All Types'), TYPE_FILTERS, 'All Types'),
+        scope: oneOf(paramValue(params, 'scope', defaultScope), SCOPES, defaultScope),
+        typeFilter,
         query: paramValue(params, 'q'),
         requesterQuery: personKey(paramValue(params, 'requester')),
         assigneeQuery: personKey(paramValue(params, 'assignee')),
         datePreset: oneOf(paramValue(params, 'date', 'all'), DATE_RANGES.map((item) => item.id), 'all'),
         fromDate: paramValue(params, 'from'),
         toDate: paramValue(params, 'to'),
-        status: statusValue(paramValue(params, 'status', 'Pending')),
+        status: statusValue(paramValue(params, 'status', defaultStatus), defaultStatus),
         priority: oneOf(paramValue(params, 'priority', 'All Priority'), PRIORITIES, 'All Priority'),
         projectBucket: oneOf(paramValue(params, 'project', ''), ['', 'pending', 'approval', 'completed'], ''),
         page: Number.isFinite(page) && page > 0 ? page : 1,
@@ -405,7 +400,12 @@ function taskInBoard(task, board, viewer) {
     if (board === 'requests') {
         return tabs.requests && taskIsOpenState(task) && !finishedRoles(task, viewer).includes('requester');
     }
-    if (board === 'review') return tabs.review;
+    if (board === 'review') {
+        return tabs.review || (
+            projectTaskBucket(task) === 'approval'
+            && viewerIsCurrentHolder(task, viewerIdentity(viewer))
+        );
+    }
     return false;
 }
 
@@ -669,7 +669,7 @@ function TaskNameList({ task, title }) {
     const lines = taskNameLines(task, title);
     const shown = listedTaskNameLines(task, lines);
     const projectName = String(task?.projectName || '').trim();
-    const showProject = projectName && projectName.toLowerCase() !== String(shown[0] || '').trim().toLowerCase();
+    const showProject = projectName && !String(shown[0] || '').toLowerCase().includes(projectName.toLowerCase());
     return (
         <div title={[shown[0], showProject ? projectName : '', ...shown.slice(1)].filter(Boolean).join('\n')}>
             <p className="text-[13px] font-semibold leading-5 text-slate-800 break-words">{shown[0]}</p>
@@ -712,17 +712,10 @@ function pageList(current, total) {
 
 function StatusCell({ task, viewer }) {
     const approval = completionApprovalStatus(task, requestedByViewer(task, viewer));
-    const badge = listStatus(task);
-    const waiting = taskWaitingText(task);
-    const text = approval?.text || waiting?.text || badge;
-    const tone = approval?.tone === 'completed'
-        ? STATUS_STYLE.Completed
-        : approval?.tone === 'waiting'
-            ? PENDING_STYLE
-            : (STATUS_STYLE[badge] || 'bg-slate-100 text-slate-600');
+    const presented = taskStatusPresentation(task, requestedByViewer(task, viewer));
     return (
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-left text-[12px] font-semibold leading-4 ${approval ? 'whitespace-normal' : 'whitespace-nowrap'} ${tone}`}>
-            {text}
+        <span className={`inline-flex rounded-full px-2.5 py-1 text-left text-[12px] font-semibold leading-4 ${approval ? 'whitespace-normal' : 'whitespace-nowrap'} ${STATUS_STYLE[presented.tone] || 'bg-slate-100 text-slate-600'}`}>
+            {presented.text}
         </span>
     );
 }
@@ -821,7 +814,8 @@ function taskMatchesListFilters(task, options) {
     if (typeFilter === 'Project Task') {
         if (!isProjectTask(task)) return false;
     } else if (isProjectTask(task)) {
-        return false;
+        if (!options.keepProjectApproval) return false;
+        if (typeFilter !== 'All Types' && typeFilter !== 'Project Task') return false;
     } else if (typeFilter !== 'All Types' && displayTaskType(task.taskCategory) !== typeFilter) {
         return false;
     }
@@ -859,11 +853,19 @@ function taskMatchesListFilters(task, options) {
         title,
         task.taskName,
         task.taskSubject,
+        task.projectName,
         task.requestType,
         displayTaskType(task.taskCategory),
         shown,
         task.priority,
         task.description,
+        task.requesterName,
+        task.requesterBaseName,
+        task.assigneeName,
+        task.mainAssigneeName,
+        task.originalAssigneeName,
+        task.reassignedAssigneeName,
+        workOrderPendingTitle(task, task.mainAssigneeName || task.assigneeName || ''),
     ]
         .join(' ')
         .toLowerCase()
@@ -1127,7 +1129,6 @@ function TaskManagerContent() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [tasks, setTasks] = useState([]);
-    const [seesAllProjectTasks, setSeesAllProjectTasks] = useState(false);
     const [viewer, setViewer] = useState(null);
     const [board, setBoard] = useState(filtersFromUrl.board);
     const [stateFilter, setStateFilter] = useState(filtersFromUrl.stateFilter);
@@ -1144,7 +1145,8 @@ function TaskManagerContent() {
     const [projectBucket, setProjectBucket] = useState(filtersFromUrl.projectBucket);
     const [pageSizeChoice, setPageSizeChoice] = useState(filtersFromUrl.pageSizeChoice);
     const [page, setPage] = useState(filtersFromUrl.page);
-    const [openGroups, setOpenGroups] = useState({});
+    const [allGroupsOpen, setAllGroupsOpen] = useState(false);
+    const [groupOverride, setGroupOverride] = useState({});
     const [sortKey, setSortKey] = useState('listDate');
     const [sortDirection, setSortDirection] = useState('desc');
     const [selected, setSelected] = useState(() => new Set());
@@ -1178,7 +1180,7 @@ function TaskManagerContent() {
     const listReturnParams = useMemo(() => ({
         board: board !== 'mine' ? board : '',
         state: board === 'completed' || stateFilter !== 'open' ? stateFilter : '',
-        scope: typeFilter === 'Project Task' || scope !== (board === 'all' ? 'All Task' : 'My Task') ? scope : '',
+        scope: scope !== (typeFilter === 'Project Task' ? 'My Task' : (board === 'all' ? 'All Task' : 'My Task')) ? scope : '',
         type: typeFilter !== 'All Types' ? typeFilter : '',
         q: query || '',
         employee: '',
@@ -1187,7 +1189,7 @@ function TaskManagerContent() {
         date: datePreset !== 'all' ? datePreset : '',
         from: fromDate || '',
         to: toDate || '',
-        status: status !== 'Pending' ? status : '',
+        status: status !== (typeFilter === 'Project Task' ? 'All Status' : 'Pending') ? status : '',
         priority: priority !== 'All Priority' ? priority : '',
         project: projectBucket || '',
         page: page > 1 ? page : '',
@@ -1244,7 +1246,6 @@ function TaskManagerContent() {
         try {
             const res = await axiosInstance.get('/Employee/task-manager/notifications', { skipToast: true });
             setTasks(Array.isArray(res.data?.tasks) ? res.data.tasks : []);
-            setSeesAllProjectTasks(Boolean(res.data?.seesAllProjectTasks));
         } catch (err) {
             setError(err?.response?.data?.message || 'Could not load notifications.');
         } finally {
@@ -1257,13 +1258,6 @@ function TaskManagerContent() {
         setViewer(readViewer());
         load();
     }, [load]);
-
-    useEffect(() => {
-        if (loading) return;
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('type') !== 'Project Task' || params.has('scope')) return;
-        setScope(seesAllProjectTasks ? 'All Task' : 'My Task');
-    }, [loading, seesAllProjectTasks]);
 
     useEffect(() => {
         if (!openMenu) return undefined;
@@ -1341,9 +1335,10 @@ function TaskManagerContent() {
         const otherTasks = tasks.filter((task) => !isProjectTask(task));
         const mine = otherTasks.filter((task) => taskInBoard(task, 'mine', viewer));
         const requests = otherTasks.filter((task) => taskInBoard(task, 'requests', viewer));
-        const review = otherTasks.filter((task) => taskInBoard(task, 'review', viewer));
+        const review = tasks.filter((task) => taskInBoard(task, 'review', viewer));
+        const projectScope = typeFilter === 'Project Task' ? scope : 'My Task';
         const projectTasks = tasks.filter((task) => (
-            isProjectTask(task) && (seesAllProjectTasks || taskIsMine(task, viewer))
+            isProjectTask(task) && (projectScope === 'All Task' || taskIsMine(task, viewer))
         ));
         return {
             mine: mine.length,
@@ -1361,7 +1356,7 @@ function TaskManagerContent() {
             projectApproval: projectTasks.filter((task) => projectTaskBucket(task) === 'approval').length,
             projectCompleted: projectTasks.filter((task) => projectTaskBucket(task) === 'completed').length,
         };
-    }, [tasks, viewer, seesAllProjectTasks]);
+    }, [tasks, viewer, typeFilter, scope]);
 
     const workOrderNumbers = useMemo(() => workOrderDisplayNumbers(tasks), [tasks]);
 
@@ -1381,27 +1376,36 @@ function TaskManagerContent() {
         };
         const inProjectBucket = (task) => !projectBucket || projectTaskBucket(task) === projectBucket;
         if (typeFilter === 'Project Task') {
+            const statusChosen = status !== 'All Status';
             return tasks
+                .filter((task) => isProjectTask(task) && inProjectBucket(task))
+                .map((task) => rowForViewer(task, viewer))
                 .filter((task) => (
-                    isProjectTask(task)
-                    && inProjectBucket(task)
-                    && (stateFilter === 'open' ? taskIsOpenState(task) : stateFilter === 'closed' ? taskIsClosedState(task) : true)
+                    (statusChosen
+                        ? true
+                        : stateFilter === 'open'
+                            ? taskIsOpenState(task)
+                            : stateFilter === 'closed'
+                                ? taskIsClosedState(task)
+                                : true)
                     && taskMatchesListFilters(task, {
                         ...listFilter,
-                        scope: seesAllProjectTasks ? 'All Task' : 'My Task',
                         typeFilter: 'Project Task',
-                        status: 'All Status',
-                        includeStatus: false,
+                        status,
+                        includeStatus: true,
                         workOrderNumbers,
                     })
-                ))
-                .map((task) => rowForViewer(task, viewer));
+                ));
         }
         if (board !== 'all') {
             return tasks
                 .filter((task) => (
                     taskOnBoard(task, board, viewer, stateFilter)
-                    && taskMatchesListFilters(task, { ...searchAndType, workOrderNumbers })
+                    && taskMatchesListFilters(task, {
+                        ...searchAndType,
+                        keepProjectApproval: board === 'review',
+                        workOrderNumbers,
+                    })
                 ))
                 .map((task) => rowForViewer(task, viewer));
         }
@@ -1414,13 +1418,18 @@ function TaskManagerContent() {
                 && taskMatchesListFilters(task, { ...listFilter, status: statusForList, includeStatus: true, workOrderNumbers })
             ))
             .map((task) => rowForViewer(task, viewer));
-    }, [tasks, board, viewer, seesAllProjectTasks, listFilter, titles, typeFilter, query, stateFilter, status, priority, projectBucket, workOrderNumbers]);
+    }, [tasks, board, viewer, listFilter, titles, typeFilter, query, stateFilter, status, priority, projectBucket, workOrderNumbers]);
     const sorted = useMemo(
         () => sortTaskRows(filtered, sortKey, sortDirection, titles, viewer, board),
         [filtered, sortKey, sortDirection, titles, board, viewer],
     );
 
-    const workOrderBlocks = useMemo(() => clusterWorkOrderTasks(sorted, tasks), [sorted, tasks]);
+    const projectDateFilter = typeFilter === 'Project Task' && datePreset !== 'all';
+    const workOrderBlocks = useMemo(() => {
+        if (!projectDateFilter) return clusterWorkOrderTasks(sorted, sorted, { showFinished: true });
+        const byDate = sortTaskRows(sorted, 'listDate', 'desc', titles, viewer, board);
+        return byDate.map((task) => ({ type: 'task', task }));
+    }, [projectDateFilter, sorted, titles, viewer, board]);
     const pageSize = pageSizeChoice === 'all' ? Math.max(sorted.length, 1) : Number(pageSizeChoice);
     const blockPages = useMemo(
         () => paginateWorkOrderBlocks(workOrderBlocks, pageSize),
@@ -1448,8 +1457,9 @@ function TaskManagerContent() {
     }, [loading, page, pageCount]);
 
     const showProjectTasks = (bucket = '') => {
+        const alreadyOpen = typeFilter === 'Project Task';
         setBoard('all');
-        setScope(seesAllProjectTasks ? 'All Task' : 'My Task');
+        if (!alreadyOpen) setScope('My Task');
         setStateFilter(bucket === 'completed' ? 'closed' : bucket ? 'open' : 'all');
         setTypeFilter('Project Task');
         setProjectBucket(bucket);
@@ -1464,6 +1474,10 @@ function TaskManagerContent() {
         setSortKey('listDate');
         setSortDirection('desc');
         setPage(1);
+        if (!alreadyOpen) {
+            setAllGroupsOpen(false);
+            setGroupOverride({});
+        }
     };
 
     const showMyPriority = (level) => {
@@ -1488,6 +1502,8 @@ function TaskManagerContent() {
         else if (next !== 'review') setStateFilter('open');
         setProjectBucket('');
         setTypeFilter('All Types');
+        setAllGroupsOpen(false);
+        setGroupOverride({});
         if (next !== 'all') return;
         setScope('All Task');
         setRequesterQuery('');
@@ -1499,9 +1515,10 @@ function TaskManagerContent() {
     };
 
     const resetFilters = () => {
-        setScope('All Task');
-        setStateFilter('open');
-        setTypeFilter('All Types');
+        const onProject = typeFilter === 'Project Task';
+        setScope(onProject ? 'My Task' : 'All Task');
+        setStateFilter(onProject ? 'all' : 'open');
+        if (!onProject) setTypeFilter('All Types');
         setPageSizeChoice('10');
         setQuery('');
         setRequesterQuery('');
@@ -1541,8 +1558,25 @@ function TaskManagerContent() {
         });
     };
 
+    const groupIsOpen = (workOrderNo) => (
+        Object.prototype.hasOwnProperty.call(groupOverride, workOrderNo)
+            ? Boolean(groupOverride[workOrderNo])
+            : allGroupsOpen
+    );
+
     const toggleGroup = (workOrderNo) => {
-        setOpenGroups((current) => ({ ...current, [workOrderNo]: !current[workOrderNo] }));
+        const openNow = groupIsOpen(workOrderNo);
+        setGroupOverride((current) => ({ ...current, [workOrderNo]: !openNow }));
+    };
+
+    const expandAllGroups = () => {
+        setAllGroupsOpen(true);
+        setGroupOverride({});
+    };
+
+    const collapseAllGroups = () => {
+        setAllGroupsOpen(false);
+        setGroupOverride({});
     };
 
     const renderTaskRow = (task, nested = false, tree = null) => {
@@ -1975,6 +2009,26 @@ function TaskManagerContent() {
                             >
                                 Reset
                             </button>
+                            {typeFilter === 'Project Task' ? (
+                                <div className="ml-1 flex h-9 shrink-0 overflow-hidden rounded-lg border border-slate-200" role="group" aria-label="Expand or collapse projects">
+                                    <button
+                                        type="button"
+                                        onClick={expandAllGroups}
+                                        aria-pressed={allGroupsOpen && Object.keys(groupOverride).length === 0}
+                                        className={`h-9 px-3 text-[13px] font-semibold ${allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                                    >
+                                        Expand all
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={collapseAllGroups}
+                                        aria-pressed={!allGroupsOpen && Object.keys(groupOverride).length === 0}
+                                        className={`h-9 border-l border-slate-200 px-3 text-[13px] font-semibold ${!allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                                    >
+                                        Collapse all
+                                    </button>
+                                </div>
+                            ) : null}
                         </div>
                         ) : null}
 
@@ -2028,7 +2082,7 @@ function TaskManagerContent() {
                                     {!loading &&
                                         pageBlocks.map((block) => {
                                             if (block.type !== 'tree') return renderTaskRow(block.task);
-                                            const open = openGroups[block.workOrderNo] === true;
+                                            const open = groupIsOpen(block.workOrderNo);
                                             return (
                                                 <Fragment key={`wo-${block.workOrderNo}`}>
                                                     {renderTaskRow(block.root, false, {

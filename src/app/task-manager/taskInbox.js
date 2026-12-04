@@ -91,6 +91,22 @@ function identityHit(identity, { id = '', empId = '', name = '' } = {}) {
     return Boolean(personName && names.includes(personName));
 }
 
+/** The person who has the task now. A reassignee counts. The previous assignee does not. */
+export function viewerIsCurrentHolder(task, identity = {}) {
+    if (!task) return false;
+    if (taskHasReassignee(task)) {
+        return identityHit(identity, {
+            id: task.reassignedAssigneeId,
+            name: task.reassignedAssigneeName,
+        });
+    }
+    return identityHit(identity, {
+        id: task.assigneeId || task.listedAssigneeId,
+        empId: task.assigneeEmpId || task.listedAssigneeEmpId,
+        name: task.mainAssigneeName || task.assigneeName || task.listedAssigneeName,
+    });
+}
+
 function viewerHoldsOpenTask(task, identity) {
     if (finishedTask(task) || task?.reviewAccepted) return false;
     if (personLabel(task?.reassignedAssigneeName) || String(task?.reassignedAssigneeId || '').trim()) {

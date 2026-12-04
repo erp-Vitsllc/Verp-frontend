@@ -103,6 +103,13 @@ const CHECKLIST_SECTION_BY_TYPE = {
 export function taskNameWithChecklistSection(task, title = '') {
     const name = String(title || task?.taskName || '').trim();
     const type = String(task?.requestType || '').trim();
+    if (type === 'Work Order Project') {
+        const added = String(task?.workOrderName || task?.projectName || '').replace(/\s+/g, ' ').trim();
+        const base = name.replace(/\s+[—–-]\s+work order create\s*$/i, '').trim();
+        const head = !base || /^new work order created$/i.test(base) ? 'New work order created' : base;
+        if (head === 'New work order created') return added ? `New work order created — ${added}` : head;
+        return name;
+    }
     if (type === 'Work Order Checklist') return name;
     const section = CHECKLIST_SECTION_BY_TYPE[type] || '';
     if (!section) return name;
@@ -188,7 +195,7 @@ function taskTime(task) {
  * A work order with one task stays a single row.
  * catalog is the unfiltered list, so the created task stays the root when a filter hides it.
  */
-export function clusterWorkOrderTasks(rows = [], catalog = rows) {
+export function clusterWorkOrderTasks(rows = [], catalog = rows, { showFinished = false } = {}) {
     const groups = new Map();
     const blocks = [];
     for (const row of rows) {
@@ -213,13 +220,14 @@ export function clusterWorkOrderTasks(rows = [], catalog = rows) {
         if (block.type !== 'slot') return block;
         const tasks = groups.get(block.workOrderNo) || [];
         const created = roots.get(block.workOrderNo) || null;
-        const root = tasks.find(isProjectRootTask) || created || [...tasks].sort(byCreatedOrder)[0];
-        const leaves = visibleWorkOrderLeaves(
-            tasks
-                .filter((task) => taskKey(task) !== taskKey(root))
-                .sort(byCreatedOrder),
-            tasks.some((task) => !taskIsClosed(task)),
-        );
+        const createdMatches = created && tasks.some((task) => taskKey(task) === taskKey(created));
+        const root = tasks.find(isProjectRootTask) || (createdMatches ? created : null) || [...tasks].sort(byCreatedOrder)[0];
+        const leafRows = tasks
+            .filter((task) => taskKey(task) !== taskKey(root))
+            .sort(byCreatedOrder);
+        const leaves = showFinished
+            ? leafRows
+            : visibleWorkOrderLeaves(leafRows, tasks.some((task) => !taskIsClosed(task)));
         if (!leaves.length) return { type: 'task', task: root };
         return {
             type: 'tree',

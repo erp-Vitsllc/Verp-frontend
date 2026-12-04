@@ -153,6 +153,28 @@ export function completionApprovalStatus(task, viewerIsRequester) {
     };
 }
 
+/** The status word the task list shows when it is not naming who the task is waiting on. */
+export function listStatus(task) {
+    const status = String(task?.displayStatus || '').trim();
+    if (status === 'Pending Due' || status === 'Overdue') return 'Overdue';
+    if (status === 'Pending' || status === 'In Progress' || status === 'On Hold') return 'Pending';
+    if (status === 'Rejected') return 'Rejected';
+    if (status === 'Dismissed') return 'Cancelled';
+    if (status === 'Closed' || status === 'Completed') return 'Completed';
+    return status || 'Pending';
+}
+
+/** Badge text and colour key shared by the task list and the task details page. */
+export function taskStatusPresentation(task, viewerIsRequester) {
+    const approval = completionApprovalStatus(task, viewerIsRequester);
+    const badge = listStatus(task);
+    const waiting = taskWaitingText(task);
+    return {
+        text: approval?.text || waiting?.text || badge,
+        tone: approval?.tone === 'completed' ? 'Completed' : approval?.tone === 'waiting' ? 'Pending' : badge,
+    };
+}
+
 /** Same waiting sentence for the task list and the task details. */
 export function taskWaitingText(task, steps) {
     if (!task) return null;

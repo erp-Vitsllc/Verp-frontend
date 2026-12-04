@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { finishedWorkRoles, openTaskTabs, pinnedAssignee, taskHasReassignee, taskWaitingOnRequester } from './taskInbox.js';
+import { finishedWorkRoles, openTaskTabs, pinnedAssignee, taskHasReassignee, taskWaitingOnRequester, viewerIsCurrentHolder } from './taskInbox.js';
 
 const requester = {
     requester: true,
@@ -150,6 +150,29 @@ describe('task inbox tabs', () => {
         assert.deepEqual(finishedWorkRoles(task, { ids: ['original'], names: ['raseel muhammad'] }), []);
         assert.deepEqual(finishedWorkRoles({ ...task, reviewAccepted: true }, { ids: ['original'], names: ['raseel muhammad'] }), ['assignee']);
         assert.deepEqual(finishedWorkRoles(task, { names: ['raj angadembe'] }), ['requester']);
+    });
+
+    it('treats the current assignee as the holder, not the person who handed the task on', () => {
+        const manager = { ids: ['pm'], names: ['vishnu p'] };
+        const worker = { ids: ['sales'], names: ['raseel m'] };
+        const task = {
+            assigneeId: 'pm',
+            assigneeName: 'VISHNU P',
+            originalAssigneeId: 'sales',
+            originalAssigneeName: 'Raseel M',
+        };
+        assert.equal(viewerIsCurrentHolder(task, manager), true);
+        assert.equal(viewerIsCurrentHolder(task, worker), false);
+        assert.equal(viewerIsCurrentHolder({
+            assigneeName: 'Raseel M',
+            reassignedAssigneeId: 'pm',
+            reassignedAssigneeName: 'VISHNU P',
+        }, manager), true);
+        assert.equal(viewerIsCurrentHolder({
+            assigneeName: 'Raseel M',
+            reassignedAssigneeId: 'pm',
+            reassignedAssigneeName: 'VISHNU P',
+        }, worker), false);
     });
 
     it('still lists a reassigned task under My Requests when the original assignee also requested it', () => {

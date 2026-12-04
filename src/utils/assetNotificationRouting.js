@@ -484,6 +484,10 @@ export function buildAssetNotificationPath(rawItem) {
     }
 
     if (typeRaw === 'Vehicle Access Fuel Reminder' || type.includes('vehicle access fuel')) {
+        const monthKey = String(meta?.monthKey || '').trim();
+        if (meta?.noticeKind === 'month-close' && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+            return `/HRM/Asset/Vehicle?access=fuel&monthKey=${monthKey}`;
+        }
         return '/HRM/Asset/Vehicle?access=fuel';
     }
     if (typeRaw === 'Vehicle Value Missing') return '/HRM/Asset/Vehicle';
