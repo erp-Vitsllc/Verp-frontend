@@ -771,7 +771,10 @@ function shortPendingRequestType(decision, mark) {
 }
 
 function pendingApprovalLabel(decision, mark) {
-    return `Pending - ${shortPendingRequestType(decision, mark)} - ${approverFirstName(decision?.approverName)}`;
+    const type = shortPendingRequestType(decision, mark);
+    const who = approverFirstName(decision?.approverName);
+    const rejected = String(mark?.pendingChange?.rejectReason || '').trim();
+    return `${rejected ? 'Rejected' : 'Pending'} - ${type} - ${who}`;
 }
 
 function viewKindFromMark(mark) {
