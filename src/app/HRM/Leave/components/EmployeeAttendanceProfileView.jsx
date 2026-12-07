@@ -673,7 +673,7 @@ function EventsDetailPanel({ title, events, onClose, onOpenCompOff }) {
             role="presentation"
         >
             <div
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden border border-gray-200"
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80dvh] overflow-hidden border border-gray-200"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -690,7 +690,7 @@ function EventsDetailPanel({ title, events, onClose, onOpenCompOff }) {
                         <X size={18} />
                     </button>
                 </div>
-                <div className="overflow-y-auto max-h-[calc(80vh-4.5rem)] px-5 py-3">
+                <div className="overflow-y-auto max-h-[calc(80dvh-4.5rem)] px-5 py-3">
                     {events.length === 0 ? (
                         <p className="text-sm text-gray-500 py-6 text-center">No records for this category.</p>
                     ) : (
@@ -766,7 +766,7 @@ function AnnualLeavePeriodsModal({ open, periods, loading, onClose, onSelect }) 
             role="presentation"
         >
             <div
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden border border-gray-200"
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80dvh] overflow-hidden border border-gray-200"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -785,7 +785,7 @@ function AnnualLeavePeriodsModal({ open, periods, loading, onClose, onSelect }) 
                         <X size={18} />
                     </button>
                 </div>
-                <div className="overflow-y-auto max-h-[calc(80vh-4.5rem)]">
+                <div className="overflow-y-auto max-h-[calc(80dvh-4.5rem)]">
                     {loading ? (
                         <p className="text-sm text-gray-500 py-10 text-center">Loading annual leave…</p>
                     ) : periods.length === 0 ? (
@@ -941,7 +941,7 @@ function TakenItemsModal({ open, title, hint, rows, columns, sections, onClose, 
             role="presentation"
         >
             <div
-                className={`bg-white rounded-2xl shadow-2xl w-full max-h-[80vh] overflow-hidden border border-gray-200 ${wide ? 'max-w-3xl' : 'max-w-2xl'}`}
+                className={`bg-white rounded-2xl shadow-2xl w-full max-h-[80dvh] overflow-hidden border border-gray-200 ${wide ? 'max-w-3xl' : 'max-w-2xl'}`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -960,7 +960,7 @@ function TakenItemsModal({ open, title, hint, rows, columns, sections, onClose, 
                         <X size={18} />
                     </button>
                 </div>
-                <div className="overflow-y-auto max-h-[calc(80vh-4.5rem)]">
+                <div className="overflow-y-auto max-h-[calc(80dvh-4.5rem)]">
                     {groups.map((group) => (
                         <section key={group.key || group.title || 'all'} className="border-b border-gray-100 last:border-b-0">
                             {group.title ? (

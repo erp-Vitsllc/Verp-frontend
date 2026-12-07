@@ -485,7 +485,7 @@ export default function SalaryZohoJournalModal({ open, monthKey, onClose, onPubl
 
     return createPortal(
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
-            <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+            <div className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
                 <div className="flex shrink-0 items-center justify-between border-b px-5 py-4">
                     <div className="flex items-center gap-3">
                         <h2 className="text-lg font-semibold text-gray-900">{journalTitle}</h2>

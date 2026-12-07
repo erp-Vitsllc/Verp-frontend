@@ -90,7 +90,7 @@ export default function MarkAsLiveModal({ isOpen, onClose, onConfirm, assetName 
                 </div>
 
                 {/* Body */}
-                <div className="p-6 space-y-5 overflow-y-auto max-h-[70vh]">
+                <div className="p-6 space-y-5 overflow-y-auto max-h-[70dvh]">
 
                     {/* Amount */}
                     <div className="space-y-1.5">

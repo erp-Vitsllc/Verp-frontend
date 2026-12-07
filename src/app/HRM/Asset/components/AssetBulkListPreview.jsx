@@ -98,7 +98,7 @@ export default function AssetBulkListPreview({
 
             {showFullList && (
                 <div className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden border border-slate-200">
+                    <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-md max-h-[80dvh] flex flex-col overflow-hidden border border-slate-200">
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/80">
                             <div>
                                 <h3 className="text-base font-bold text-slate-900">{title}</h3>

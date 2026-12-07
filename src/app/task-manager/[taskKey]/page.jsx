@@ -28,7 +28,7 @@ import { useRegisterErpBackHandler } from '@/contexts/ErpBackHandlerContext';
 import { handleNavigateFromTaskSectionClick } from '@/utils/listReturnNavigation';
 import LinkedText from '@/app/task-manager/linkedText';
 import { taskNameLines } from '@/app/task-manager/taskNameLines';
-import { listedTaskNumber, taskNameWithChecklistSection } from '@/app/task-manager/workOrderTaskLabel';
+import { listedTaskNumber, taskNameWithChecklistSection, workOrderPendingTitle } from '@/app/task-manager/workOrderTaskLabel';
 import { listStatus, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
 import { pinnedAssignee, taskWaitingOnRequester, viewerRequestedTask } from '@/app/task-manager/taskInbox';
 import { deletedTaskToastDescription, refreshAfterTaskDelete } from '@/app/task-manager/refreshAfterTaskDelete';
@@ -710,7 +710,8 @@ function TaskDetailsPage() {
         } : null))
         : null;
     const openSource = (event, path) => handleNavigateFromTaskSectionClick(event, router, path);
-    const nameLines = taskNameLines(task, taskNameWithChecklistSection(task, task.taskName));
+    const mrTitle = /^Work Order MR\b/i.test(String(task.requestType || '')) ? workOrderPendingTitle(task, '') : '';
+    const nameLines = taskNameLines(task, taskNameWithChecklistSection(task, mrTitle || task.taskName));
     const presented = taskStatusPresentation(task, viewerRequestedTask(task, viewer));
     const statusText = presented.text;
     const statusTone = STATUS_STYLE[presented.tone] || 'bg-slate-100 text-slate-600';

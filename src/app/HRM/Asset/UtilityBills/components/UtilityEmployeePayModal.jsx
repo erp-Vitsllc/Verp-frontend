@@ -230,7 +230,7 @@ export default function UtilityEmployeePayModal({
                     </button>
                 </div>
 
-                <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div className="p-5 space-y-4 max-h-[75dvh] overflow-y-auto">
                     <div>
                         <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
                             Pay amount <span className="text-red-500">*</span>

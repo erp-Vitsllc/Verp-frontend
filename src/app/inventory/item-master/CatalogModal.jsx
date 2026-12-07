@@ -44,7 +44,7 @@ export default function CatalogModal({ title, onClose, children, wide = false, s
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className={`flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+                className={`flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
             >
                 <div className="flex items-center justify-between gap-3 px-5 pt-5">
                     <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

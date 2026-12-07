@@ -50,13 +50,11 @@ function taskRows(order) {
 }
 
 function momAssigned(order) {
+    const manager = String(order?.projectManagerName || '').trim();
     if (order?.momStatus === 'approved') {
-        return String(order?.momDecidedByName || order?.projectManagerName || '');
+        return String(order?.momDecidedByName || manager);
     }
-    if (order?.momStatus === 'pending' || order?.momStatus === 'rejected') {
-        return String(order?.projectManagerName || '');
-    }
-    return '';
+    return manager;
 }
 
 function named(value) {

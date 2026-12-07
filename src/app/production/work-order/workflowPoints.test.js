@@ -77,6 +77,19 @@ test('the workflow keeps the submitted MOM when a later draft is saved', () => {
     assert.equal(names.includes('Unsubmitted edit'), false);
 });
 
+test('MOM completed by defaults to the project manager before it is submitted', () => {
+    const mom = workflowPoints({
+        createdOn: '2026-11-27',
+        createdByName: 'Raseel Muhammad',
+        projectManagerName: 'Raseel Muhammad',
+        salesKickOff: { status: 'completed', pendingWith: 'Raseel Muhammad', completedAt: '2026-11-27T08:00:00.000Z' },
+    }).find((point) => point.id === 'mom');
+    assert.equal(mom.assigned, 'Raseel Muhammad');
+    assert.equal(mom.completed, false);
+    assert.equal(mom.completion, '');
+    assert.equal(mom.statusLabel, 'Pending');
+});
+
 test('an open kick off and an unapproved MOM have no completion and no days taken', () => {
     const points = workflowPoints({
         createdOn: '2026-11-28',

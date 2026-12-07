@@ -561,7 +561,7 @@ export default function FineVendorCreditModal({
     return (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 bg-black/45">
             <div className="absolute inset-0" onClick={() => !saving && onClose?.()} aria-hidden />
-            <div className="relative w-full max-w-[980px] max-h-[94vh] bg-white rounded-md shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
+            <div className="relative w-full max-w-[980px] max-h-[94dvh] bg-white rounded-md shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 shrink-0">
                     <h2 className="text-[16px] font-semibold text-gray-800">New Vendor Credits</h2>
                     <button

@@ -3165,7 +3165,7 @@ function SalaryAdditionListModal({ mode, ready, pay, statement, staffType, emplo
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="salary-addition-list-title"
-                className={`flex max-h-[80vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white shadow-2xl ${mode === 'amount' ? 'max-w-2xl' : 'max-w-lg'}`}
+                className={`flex max-h-[80dvh] w-full flex-col overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white shadow-2xl ${mode === 'amount' ? 'max-w-2xl' : 'max-w-lg'}`}
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] px-5 py-4">

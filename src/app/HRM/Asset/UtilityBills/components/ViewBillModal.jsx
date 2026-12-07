@@ -157,7 +157,7 @@ export default function ViewBillModal({
     return (
         <>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40">
-            <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90dvh] overflow-hidden flex flex-col">
                 <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-gray-100">
                     <div className="min-w-0">
                         <h2 className="text-lg font-bold text-gray-800 truncate">

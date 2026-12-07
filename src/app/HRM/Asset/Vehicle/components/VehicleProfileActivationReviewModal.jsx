@@ -131,7 +131,7 @@ export default function VehicleProfileActivationReviewModal({
     return (
         <>
             <div className="fixed inset-0 z-[105] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto">
+                <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[92dvh] overflow-y-auto">
                     <div className="px-6 py-4 border-b border-gray-100">
                         <h3 className="text-xl font-bold text-gray-800">Review vehicle profile request</h3>
                         <p className="text-sm text-gray-500 mt-1">
@@ -267,7 +267,7 @@ export default function VehicleProfileActivationReviewModal({
 
             {reviewSection && (
                 <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90dvh] overflow-hidden flex flex-col">
                         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                             <div>
                                 <h3 className="text-lg font-bold text-gray-800">

@@ -12,16 +12,16 @@ export default function PrivacyPolicyPage() {
     return (
         <main className="min-h-screen bg-[#F2F6F9] text-gray-800">
             <header className="border-b border-gray-200 bg-white">
-                <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4 md:px-8">
+                <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-5 md:px-8">
                     <Image
                         src="/assets/auth/verp-logo-3.png"
                         alt="VERP"
                         width={160}
                         height={48}
                         priority
-                        className="h-10 w-auto md:h-12"
+                        className="h-8 w-auto max-w-[46%] sm:h-10 md:h-12"
                     />
-                    <span className="text-xs font-medium uppercase tracking-[0.16em] text-gray-400 md:text-sm">
+                    <span className="text-right text-[10px] font-medium uppercase tracking-[0.12em] text-gray-400 sm:text-xs sm:tracking-[0.16em] md:text-sm">
                         Employee Portal
                     </span>
                 </div>

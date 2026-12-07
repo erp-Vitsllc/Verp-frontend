@@ -650,7 +650,7 @@ export default function AttendanceFutureRequestModal({
                 onClick={handleClose}
                 disabled={submitting}
             />
-            <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200/80">
+            <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200/80">
                 <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4 border-b border-slate-100">
                     <div className="flex items-center gap-3 min-w-0">
                         {icon}

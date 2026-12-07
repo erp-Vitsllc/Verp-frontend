@@ -188,7 +188,7 @@ export default function SendToServiceModal({ isOpen, onClose, onConfirm, assetNa
                 </div>
 
                 {/* Body */}
-                <div className="p-6 space-y-5 overflow-y-auto max-h-[70vh]">
+                <div className="p-6 space-y-5 overflow-y-auto max-h-[70dvh]">
 
                     {/* Service Duration */}
                     <div className="space-y-1.5">

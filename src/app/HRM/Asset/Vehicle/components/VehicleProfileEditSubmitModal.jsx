@@ -58,7 +58,7 @@ export default function VehicleProfileEditSubmitModal({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90dvh] overflow-y-auto">
                 <div className="px-6 py-4 border-b border-gray-100">
                     <h3 className="text-xl font-bold text-gray-800">
                         {readOnly ? 'Pending profile changes' : 'Submit for HR approval'}

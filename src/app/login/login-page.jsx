@@ -274,7 +274,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen lg:h-screen flex bg-white overflow-y-auto lg:overflow-hidden relative">
+        <div className="relative flex min-h-screen overflow-y-auto bg-white lg:h-screen lg:overflow-hidden">
             {/* Left Side - Blue Diagonal Background with Icons */}
             <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-blue-300 to-slate-500 justify-center items-center overflow-hidden">
                 <svg
@@ -297,14 +297,14 @@ export default function LoginPage() {
                 <div className="relative z-10 flex flex-col justify-center items-center px-12 w-full">
                     {/* Welcome Text */}
                     <div className="text-center mb-16">
-                        <h1 className="text-5xl font-bold text-white mb-4 tracking-tight">Welcome to VERP</h1>
+                        <h1 className="mb-4 break-words text-4xl font-bold tracking-tight text-white xl:text-5xl">Welcome to VERP</h1>
                         <p className="text-base text-slate-200 font-light leading-relaxed">
                             Lorem Ipsum is simply dummy<br />
                             text of the printing
                         </p>
                     </div>
 
-                    <div className="relative w-200 h-80 flex items-center justify-center">
+                    <div className="relative flex h-80 w-full max-w-lg items-center justify-center">
                         <Image
                             src="/assets/auth/background-icons.png"
                             alt="VERP Features"
@@ -319,7 +319,7 @@ export default function LoginPage() {
             </div>
 
             {/* Right Side - Login Form */}
-            <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-5 bg-white lg:overflow-y-auto h-auto lg:h-full">
+            <div className="flex h-auto w-full flex-col items-center justify-center bg-white px-4 py-6 sm:px-6 lg:h-full lg:w-1/2 lg:overflow-y-auto">
                 <div className="w-full max-w-md">
 
                     {/* Logo */}
@@ -329,11 +329,12 @@ export default function LoginPage() {
                             alt="VIS Logo"
                             width={700}
                             height={280}
+                            className="mx-auto h-auto w-full max-w-[220px] sm:max-w-[260px]"
                             style={{ height: 'auto' }}
                         />
                     </div>
 
-                    <h2 className="text-4xl font-bold text-gray-700 mb-12 text-center">
+                    <h2 className="mb-8 text-center text-3xl font-bold text-gray-700 sm:mb-12 sm:text-4xl">
                         Member Login
                     </h2>
 
@@ -349,7 +350,7 @@ export default function LoginPage() {
                                 placeholder="Email or Username"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className={`w-full px-5 py-3.5 rounded-lg text-sm text-left transition focus:outline-none focus:ring-2 [direction:ltr] [unicode-bidi:isolate] ${errors.email
+                                className={`w-full min-h-11 rounded-lg px-5 py-3.5 text-left text-base transition focus:outline-none focus:ring-2 [direction:ltr] [unicode-bidi:isolate] ${errors.email
                                     ? "bg-red-50 ring-red-400"
                                     : "bg-gray-100 focus:ring-blue-500"
                                     }`}
@@ -368,7 +369,7 @@ export default function LoginPage() {
                                 placeholder="Password@123"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className={`w-full px-5 py-3.5 rounded-lg text-sm text-left transition focus:outline-none focus:ring-2 [direction:ltr] [unicode-bidi:isolate] ${errors.password
+                                className={`w-full min-h-11 rounded-lg px-5 py-3.5 pr-14 text-left text-base transition focus:outline-none focus:ring-2 [direction:ltr] [unicode-bidi:isolate] ${errors.password
                                     ? "bg-red-50 ring-red-400"
                                     : "bg-gray-100 focus:ring-blue-500"
                                     }`}
@@ -376,7 +377,7 @@ export default function LoginPage() {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-400 hover:text-gray-600"
                             >
                                 👁
                             </button>
@@ -398,7 +399,7 @@ export default function LoginPage() {
                                     placeholder="Enter 6-digit OTP"
                                     value={otp}
                                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                    className="w-full px-5 py-3.5 rounded-lg text-sm text-left bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 [direction:ltr] [unicode-bidi:isolate]"
+                                    className="min-h-11 w-full rounded-lg bg-gray-100 px-5 py-3.5 text-left text-base focus:outline-none focus:ring-2 focus:ring-blue-500 [direction:ltr] [unicode-bidi:isolate]"
                                 />
                                 <div className="mt-2 flex items-center justify-between gap-3">
                                     <button
@@ -432,7 +433,7 @@ export default function LoginPage() {
                                 type="checkbox"
                                 checked={agree}
                                 onChange={(e) => setAgree(e.target.checked)}
-                                className="mt-1 w-4 h-4 accent-blue-500"
+                                className="mt-1 h-5 w-5 shrink-0 accent-blue-500"
                             />
                             <label className="text-sm text-gray-600">
                                 By logging in you agree to our{" "}
@@ -451,7 +452,7 @@ export default function LoginPage() {
                             </div>
                         )}
 
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <a className="text-blue-600 text-sm hover:underline font-medium">
                                 Forgot password?
                             </a>
@@ -460,7 +461,7 @@ export default function LoginPage() {
                                 type="submit"
                                 disabled={loading}
                                 data-no-action-guard="true"
-                                className="bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 disabled:cursor-not-allowed text-white px-8 py-3 rounded-full font-semibold shadow-md transition"
+                                className="min-h-11 rounded-full bg-blue-500 px-8 py-3 font-semibold text-white shadow-md transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-blue-300"
                             >
                                 {loading ? 'Logging in...' : otpToken ? 'Verify →' : 'Login →'}
                             </button>

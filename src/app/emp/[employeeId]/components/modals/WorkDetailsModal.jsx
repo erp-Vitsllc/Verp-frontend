@@ -832,7 +832,7 @@ export default function WorkDetailsModal({
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40"></div>
-            <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[75vh] p-6 md:p-8 flex flex-col">
+            <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[75dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
                     <h3 className="text-[22px] font-semibold text-gray-800">Work Details</h3>
                     <button
@@ -845,7 +845,7 @@ export default function WorkDetailsModal({
                         </svg>
                     </button>
                 </div>
-                <div className="space-y-3 pr-2 max-h-[70vh] overflow-y-auto modal-scroll">
+                <div className="space-y-3 pr-2 max-h-[70dvh] overflow-y-auto modal-scroll">
                     <div className="space-y-3">
                         {/* Company Email ID */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
@@ -1280,7 +1280,7 @@ export default function WorkDetailsModal({
                         className="absolute inset-0 bg-black/45"
                         onClick={() => !suspendSaving && setSuspendOpen(false)}
                     />
-                    <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
+                    <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85dvh] flex flex-col">
                         <div className="px-5 py-4 border-b border-gray-100">
                             <h3 className="text-lg font-semibold text-gray-800">Set as Suspended</h3>
                             <p className="mt-1 text-sm text-gray-500">
@@ -1435,7 +1435,7 @@ export default function WorkDetailsModal({
             {isEmployeesListModalOpen && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsEmployeesListModalOpen(false)}></div>
-                    <div className="relative bg-white rounded-[22px] shadow-2xl w-full max-w-[500px] max-h-[80vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+                    <div className="relative bg-white rounded-[22px] shadow-2xl w-full max-w-[500px] max-h-[80dvh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
                         <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50">
                             <h3 className="text-xl font-bold text-gray-800">Assigned Employees</h3>
                             <button
@@ -1551,7 +1551,7 @@ export default function WorkDetailsModal({
                         className="absolute inset-0 bg-black/45"
                         onClick={closeLeftUserChecklist}
                     />
-                    <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
+                    <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85dvh] flex flex-col">
                         <div className="px-5 py-4 border-b border-gray-100">
                             <h3 className="text-lg font-semibold text-gray-800">Set as Left User</h3>
                             <p className="mt-1 text-sm text-gray-500">

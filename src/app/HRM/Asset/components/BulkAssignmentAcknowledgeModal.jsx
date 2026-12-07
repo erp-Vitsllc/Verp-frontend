@@ -207,7 +207,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
 
     return (
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden border border-slate-200">
                 <div className="flex items-center justify-between gap-3 p-5 border-b border-slate-100 bg-gradient-to-r from-sky-50/90 to-white">
                     <div className="flex items-center gap-3 min-w-0">
                         <div className="w-11 h-11 rounded-2xl bg-sky-100 flex items-center justify-center text-sky-800 border border-sky-200 shrink-0">

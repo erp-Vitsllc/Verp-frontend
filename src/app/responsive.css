@@ -1,0 +1,341 @@
+/*
+  Shared presentation rules for responsive layout and cross-browser rendering.
+  These rules do not change routes, data, or business logic.
+  Viewport units use dvh/dvw where a fixed vh/vw value clips content in Safari.
+*/
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@supports (height: 100dvh) {
+  .h-screen {
+    height: 100dvh;
+  }
+
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+
+  .max-h-screen {
+    max-height: 100dvh;
+  }
+}
+
+/* Let shells shrink so wide tables scroll inside the page. Keep explicit min-w-* utilities. */
+.flex > .flex-1:not([class*="min-w-"]),
+.inline-flex > .flex-1:not([class*="min-w-"]) {
+  min-width: 0;
+}
+
+.flex > .overflow-hidden:not([class*="min-w-"]),
+.flex > .overflow-x-hidden:not([class*="min-w-"]),
+.flex > .overflow-y-auto:not([class*="min-w-"]),
+.flex > .overflow-x-auto:not([class*="min-w-"]),
+.flex > main,
+.flex.h-screen > .flex-1:not([class*="min-w-"]),
+.flex.min-h-screen > .flex-1:not([class*="min-w-"]) {
+  min-width: 0;
+  min-height: 0;
+}
+
+.grid > *:not([class*="min-w-"]) {
+  min-width: 0;
+}
+
+/* Base layer so a utility such as max-w-* or break-normal can still win. */
+@layer base {
+  img,
+  video,
+  canvas,
+  iframe,
+  embed,
+  object {
+    max-width: 100%;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  li,
+  label,
+  td,
+  th,
+  figcaption {
+    overflow-wrap: break-word;
+  }
+}
+
+button,
+a,
+summary,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+.overflow-x-auto,
+.overflow-x-scroll,
+.overflow-y-auto,
+.modal-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@layer base {
+  .overflow-x-auto,
+  .overflow-x-scroll,
+  .overflow-y-auto,
+  .modal-scroll {
+    max-width: 100%;
+  }
+}
+
+.overflow-x-auto,
+.overflow-x-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+.overflow-x-auto::-webkit-scrollbar,
+.overflow-x-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb,
+.overflow-x-scroll::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 999px;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px. Desktop widths keep the existing scale. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="hidden"]):not([type="file"]):not([type="image"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="hidden"]):not([type="file"]):not([type="image"]),
+  select {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 1366px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="hidden"]):not([type="file"]):not([type="image"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
+input[type="number"],
+input[type="search"],
+input[type="email"],
+input[type="tel"],
+input[type="url"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"] {
+  min-height: 2.25rem;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value,
+input[type="week"]::-webkit-date-and-time-value {
+  min-height: 1.2em;
+  text-align: left;
+}
+
+/* opacity:0 native month/year selects do not receive taps in iOS Safari. */
+[data-slot="calendar"] select,
+.rdp-dropdown {
+  opacity: 0.02;
+  font-size: 16px;
+  min-height: 100%;
+  cursor: pointer;
+}
+
+.react-datepicker-popper {
+  z-index: 100000;
+  max-width: calc(100vw - 1rem);
+  max-width: calc(100dvw - 1rem);
+}
+
+.react-datepicker {
+  font-family: inherit;
+}
+
+.react-tel-input {
+  width: 100%;
+}
+
+.react-tel-input .form-control {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+.react-tel-input .country-list {
+  max-width: min(18.75rem, calc(100vw - 1.5rem));
+  max-height: min(15rem, 50dvh);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.erp-sidebar {
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.erp-sidebar nav span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 1279px) {
+  .erp-sidebar-spacer {
+    margin-left: 0 !important;
+  }
+}
+
+body.erp-nav-locked {
+  overflow: hidden;
+}
+
+.erp-navbar {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .erp-navbar {
+    padding-top: max(1rem, env(safe-area-inset-top, 0px));
+    padding-bottom: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .erp-navbar {
+    padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Dialogs stay reachable on short screens and notched devices. */
+.fixed.inset-0:not(.erp-sidebar-backdrop) {
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+}
+
+.fixed.inset-0.flex {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fixed.inset-0.flex.items-center:not(.items-end):not(.items-start):not(.items-stretch) {
+  align-items: safe center;
+  justify-content: safe center;
+}
+
+[data-slot="alert-dialog-content"] {
+  max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-slot="popover-content"],
+[data-radix-popper-content-wrapper] {
+  max-width: calc(100vw - 1rem);
+  max-width: calc(100dvw - 1rem);
+}
+
+@media (pointer: coarse) {
+  .erp-sidebar a,
+  .erp-sidebar button {
+    min-height: 44px;
+  }
+}
+
+@media print {
+  .erp-sidebar,
+  .erp-sidebar-spacer,
+  .erp-sidebar-backdrop,
+  .erp-sidebar-toggle {
+    display: none !important;
+  }
+
+  html,
+  body {
+    overflow: visible !important;
+    background: #fff !important;
+    max-width: none !important;
+    height: auto !important;
+  }
+
+  .h-screen,
+  .min-h-screen,
+  .max-h-screen {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .flex-1.overflow-y-auto,
+  .flex-1.overflow-hidden,
+  .flex-1.overflow-x-hidden {
+    overflow: visible !important;
+    height: auto !important;
+  }
+}

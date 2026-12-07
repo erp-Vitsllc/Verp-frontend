@@ -160,7 +160,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
 
     return (
         <div className="fixed inset-0 z-[190] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
                 <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
                     <div className="min-w-0">
                         <h3 className="text-base font-black text-slate-800 uppercase tracking-widest">

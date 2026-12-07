@@ -9966,7 +9966,7 @@ function CompanyProfilePageContent() {
 
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
 
-                        <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+                        <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90dvh]">
 
                             {/* Modal Header */}
 
@@ -13725,7 +13725,7 @@ function CompanyProfilePageContent() {
                                                         Select all
                                                     </label>
                                                 </div>
-                                                <div className="space-y-3 max-h-[min(62vh,560px)] overflow-y-auto pr-1">
+                                                <div className="space-y-3 max-h-[min(62dvh,560px)] overflow-y-auto pr-1">
                                                     {pendingCompanyDisplayGroups.map((group) => {
                                                         const groupFullySelected =
                                                             group.ids.length > 0 &&
@@ -13840,7 +13840,7 @@ function CompanyProfilePageContent() {
 
                 {activationReviewModalOpen && (
                     <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-                        <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[92vh] flex flex-col">
+                        <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[92dvh] flex flex-col">
                             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
                                 <div>
                                     <h3 className="text-lg font-bold text-gray-900">Activation Request Review</h3>
@@ -13954,7 +13954,7 @@ function CompanyProfilePageContent() {
                                         <p className="text-xs text-gray-500">
                                             Each card shows current versus edited values. Check every row to fully approve on OK. Unchecked rows need instructions below — the submitter sees them on hold and in email.
                                         </p>
-                                        <div className="space-y-3 max-h-[min(52vh,480px)] overflow-y-auto pr-1">
+                                        <div className="space-y-3 max-h-[min(52dvh,480px)] overflow-y-auto pr-1">
                                             {activationReviewDisplayGroups.map((group) => {
                                                 const groupFullySelected =
                                                     group.ids.length > 0 &&
@@ -14100,7 +14100,7 @@ function CompanyProfilePageContent() {
                                         Close
                                     </button>
                                 </div>
-                                <div className="px-6 py-5 max-h-[78vh] overflow-y-auto space-y-5">
+                                <div className="px-6 py-5 max-h-[78dvh] overflow-y-auto space-y-5">
                                     <div>
                                         <div className="text-sm font-semibold uppercase text-gray-600 mb-2">Current Card</div>
                                         <div className="rounded-xl border border-gray-200 overflow-hidden">

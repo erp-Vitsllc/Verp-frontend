@@ -1258,7 +1258,7 @@ export default function AddDeliveryModal({ onClose, onSaved, purchasingOfficer =
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="add-delivery-title"
-                className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-[1120px] flex-col overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_rgba(30,20,60,0.28)]"
+                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1120px] flex-col overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_rgba(30,20,60,0.28)]"
             >
                 <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
                     <div className="flex min-w-0 items-center gap-3">

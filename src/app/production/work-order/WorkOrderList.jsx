@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import axiosInstance from '@/utils/axios';
 import { formatAed } from './workOrderNumber';
+import { WORK_STATUS_CLASS, workStatusLabel } from './workStatus';
 import { workOrderDetailsHref } from './workOrderPaths';
 import WorkOrderQuotationModal from './WorkOrderQuotationModal';
 import { handleNavigateFromListClick } from '@/utils/listReturnNavigation';
@@ -16,7 +17,7 @@ const COLUMNS = [
     { label: 'Customer', key: 'customer' },
     { label: 'Quotation Ref', key: 'quote' },
     { label: 'LPO No', key: 'lpo' },
-    { label: 'Status', key: 'status' },
+    { label: 'Work Status', key: 'workStatus' },
     { label: 'Type', key: 'type' },
     { label: 'Value (AED)', key: 'value' },
     { label: 'Action', key: '' },
@@ -31,17 +32,6 @@ function orderSortValue(order, key) {
     return value === '—' ? '' : (value || '');
 }
 const PAGE_SIZES = ['10', '20', '40', '50', 'all'];
-
-const STATUS_CLASS = {
-    Draft: 'bg-slate-100 text-slate-600',
-    'Not Started': 'bg-slate-100 text-slate-600',
-    'In Progress': 'bg-blue-50 text-blue-600',
-    'Awaiting LPO': 'bg-amber-50 text-amber-600',
-    'LPO Pending': 'bg-amber-50 text-amber-600',
-    Created: 'bg-sky-50 text-sky-700',
-    'Fully Invoiced': 'bg-violet-50 text-violet-600',
-    Completed: 'bg-emerald-50 text-emerald-600',
-};
 
 const TYPE_CLASS = {
     'Main WO': 'bg-sky-50 text-sky-700',
@@ -60,6 +50,7 @@ function mapOrder(order) {
         quotationId: String(order.quotationId || ''),
         lpo: order.lpoNo || '—',
         status: order.status || 'Draft',
+        workStatus: workStatusLabel(order.status),
         type: order.type || 'Standalone',
         value: formatAed(order.value),
     };
@@ -237,7 +228,7 @@ export default function WorkOrderList() {
                                 </td>
                                 <td className="px-2 py-3 text-[13px] text-slate-600 whitespace-nowrap">{order.lpo}</td>
                                 <td className="px-2 py-3 whitespace-nowrap">
-                                    <Pill className={STATUS_CLASS[order.status] || 'bg-slate-100 text-slate-600'}>{order.status}</Pill>
+                                    <Pill className={WORK_STATUS_CLASS[order.workStatus] || WORK_STATUS_CLASS['On Progress']}>{order.workStatus}</Pill>
                                 </td>
                                 <td className="px-2 py-3 whitespace-nowrap">
                                     <Pill className={TYPE_CLASS[order.type] || 'bg-stone-100 text-stone-600'}>{order.type}</Pill>

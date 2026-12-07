@@ -97,7 +97,7 @@ export function DayLeavesModal({ dateKey, spans, onClose }) {
             role="presentation"
         >
             <div
-                className="w-full max-w-3xl max-h-[80vh] overflow-hidden rounded-2xl border border-[#E7EBF1] bg-white shadow-2xl"
+                className="w-full max-w-3xl max-h-[80dvh] overflow-hidden rounded-2xl border border-[#E7EBF1] bg-white shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-center justify-between border-b border-[#EEF2F6] px-5 py-4">
@@ -116,7 +116,7 @@ export function DayLeavesModal({ dateKey, spans, onClose }) {
                         <X size={18} />
                     </button>
                 </div>
-                <div className="max-h-[calc(80vh-4.5rem)] space-y-2 overflow-auto p-5">
+                <div className="max-h-[calc(80dvh-4.5rem)] space-y-2 overflow-auto p-5">
                     {rows.length === 0 ? (
                         <p className="py-10 text-center text-sm text-[#8792A6]">No leave on this day.</p>
                     ) : (

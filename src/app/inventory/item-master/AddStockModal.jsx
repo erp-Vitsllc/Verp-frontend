@@ -1223,7 +1223,7 @@ export default function AddStockModal({
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-3 sm:p-6">
             <form
                 onSubmit={(event) => event.preventDefault()}
-                className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
                 role="dialog"
                 aria-modal="true"
                 aria-label={viewOnly ? 'Bill' : 'Add Bill'}

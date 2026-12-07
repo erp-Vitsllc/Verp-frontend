@@ -311,7 +311,7 @@ export default function SalarySlotExpenseModal({ open, monthKey, paymentId, onCl
 
     return createPortal(
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4">
-            <form onSubmit={save} className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+            <form onSubmit={save} className="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
                 <div className="flex items-center justify-between border-b px-5 py-4">
                     <h2 className="text-lg font-semibold text-slate-900">Record Expense</h2>
                     <button type="button" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close">

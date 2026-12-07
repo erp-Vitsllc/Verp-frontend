@@ -173,7 +173,7 @@ function InlineResponsibilityReviewPanel({ resp, positionLabel, isSubmitting, on
                 )}
             </div>
 
-            <div className={`${embeddedInModal ? 'max-h-[60vh]' : 'max-h-[min(70vh,520px)]'} overflow-y-auto px-6 py-5 bg-white`}>
+            <div className={`${embeddedInModal ? 'max-h-[60dvh]' : 'max-h-[min(70dvh,520px)]'} overflow-y-auto px-6 py-5 bg-white`}>
                 {loading && (
                     <div className="flex items-center gap-2 text-slate-600 font-bold">
                         <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
@@ -1225,7 +1225,7 @@ export default function GlobalFlowChartPage() {
 
             {modalType === 'assignEmployee' && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 animate-in fade-in duration-300">
-                    <div className="bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl flex flex-col overflow-hidden max-h-[85vh] animate-in slide-in-from-bottom-8 duration-500">
+                    <div className="bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl flex flex-col overflow-hidden max-h-[85dvh] animate-in slide-in-from-bottom-8 duration-500">
                         {/* Modal Header */}
                         <div className="p-8 border-b border-slate-50 bg-slate-50/50">
                             <div className="flex justify-between items-start mb-6">
@@ -1371,7 +1371,7 @@ export default function GlobalFlowChartPage() {
                     onClick={() => setResponsibilityReviewModal(null)}
                 >
                     <div
-                        className="bg-white w-full max-w-5xl max-h-[92vh] rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+                        className="bg-white w-full max-w-5xl max-h-[92dvh] rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h2 id="responsibility-review-modal-title" className="sr-only">

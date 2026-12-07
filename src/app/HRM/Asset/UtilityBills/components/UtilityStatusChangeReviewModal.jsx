@@ -74,7 +74,7 @@ export default function UtilityStatusChangeReviewModal({
 
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/40">
-            <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90dvh] flex flex-col">
                 <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-gray-100 shrink-0">
                     <h2 className="text-lg font-bold text-gray-800">
                         Utility {label} Review

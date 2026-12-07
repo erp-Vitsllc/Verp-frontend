@@ -1915,8 +1915,8 @@ export default function AddVendorPaymentModal({
 
     const shellClass = isPage
         ? 'w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'
-        : 'w-full max-w-6xl max-h-[94vh] overflow-hidden rounded-2xl bg-white shadow-2xl';
-    const formScrollClass = isPage ? '' : 'overflow-y-auto max-h-[calc(94vh-73px)]';
+        : 'w-full max-w-6xl max-h-[94dvh] overflow-hidden rounded-2xl bg-white shadow-2xl';
+    const formScrollClass = isPage ? '' : 'overflow-y-auto max-h-[calc(94dvh-73px)]';
 
     const content = (
         <div className={shellClass}>

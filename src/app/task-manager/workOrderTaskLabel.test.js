@@ -34,6 +34,23 @@ test('a work order with open tasks lists only the pending steps', () => {
     assert.deepEqual(blocks[0].leaves.map((row) => row.actionId).sort(), ['boq', 'lpo']);
 });
 
+test('each material request approval keeps its own number', () => {
+    const first = task({
+        actionId: 'mr-1',
+        requestType: 'Work Order MR',
+        status: 'Pending',
+        taskName: 'Approve MR-WO-26-008-001 on WO-26-008',
+    });
+    const second = task({
+        actionId: 'mr-2',
+        requestType: 'Work Order MR',
+        status: 'Pending',
+        taskName: 'MR-WO-26-008-002 pending for approval',
+    });
+    assert.equal(workOrderPendingTitle(first, 'Raseel M'), 'MR-WO-26-008-001 pending for approval');
+    assert.equal(workOrderPendingTitle(second, 'Raseel M'), 'MR-WO-26-008-002 pending for approval');
+});
+
 test('a submitted MOM is a pending approval under the work order', () => {
     const mom = task({ actionId: 'mom', requestType: 'Work Order MOM', status: 'Pending', taskName: 'Approve the MOM on WO-26-006' });
     assert.equal(workOrderPendingTitle(mom, 'Raseel M'), 'MOM pending with Raseel M');

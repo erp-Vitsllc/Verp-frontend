@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "react-datepicker/dist/react-datepicker.css";
+@import "./responsive.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -134,7 +135,7 @@
   html {
     background-color: #F2F6F9;
     overflow-x: hidden;
-    max-width: 100vw;
+    max-width: 100%;
     width: 100%;
   }
 
@@ -145,8 +146,10 @@
     font-size: 16px;
     color: #6B6B6B;
     overflow-x: hidden;
-    max-width: 100vw;
+    max-width: 100%;
     width: 100%;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -166,6 +169,20 @@
 
   h3 {
     font-size: 20px;
+  }
+
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.375rem;
+    }
+
+    h3 {
+      font-size: 1.125rem;
+    }
   }
 
   p,

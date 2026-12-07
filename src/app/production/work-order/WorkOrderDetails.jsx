@@ -32,6 +32,7 @@ import {
 } from '@/utils/listReturnNavigation';
 import { DatePicker } from '@/components/ui/date-picker';
 import { dubaiDateKey, dubaiDayEnd, formatAed, formatWorkOrderDate } from './workOrderNumber';
+import { workStatusLabel } from './workStatus';
 import { QUOTATION_VIEWS, WORK_ORDER_TAB_SLUGS, workOrderDetailsHref, workOrderTabSlug } from './workOrderPaths';
 import WorkOrderBudgetPanel from './WorkOrderBudgetPanel';
 import WorkOrderQuotationModal from './WorkOrderQuotationModal';
@@ -196,7 +197,8 @@ function NotRequiredFields({ workOrderNo, note, onNote, noteId, fileId, fileKey,
     );
 }
 
-function LpoDraftActions({ saving, onDraft, onSubmit }) {
+function LpoDraftActions({ saving, onDraft, onSubmit, direct = false }) {
+    const confirm = direct ? 'OK' : 'Submit';
     return (
         <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -213,7 +215,7 @@ function LpoDraftActions({ saving, onDraft, onSubmit }) {
                 onClick={onSubmit}
                 className={`inline-flex h-11 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
             >
-                {saving ? 'Saving…' : 'Submit'}
+                {saving ? 'Saving…' : confirm}
             </button>
         </div>
     );
@@ -399,6 +401,40 @@ function workOrderDocuments(order) {
     return [...rows].sort((left, right) => String(right.replacedAt || '').localeCompare(String(left.replacedAt || '')));
 }
 
+function materialMoney(value) {
+    const amount = Number(value);
+    const safe = Number.isFinite(amount) ? amount : 0;
+    return safe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function materialLineName(row) {
+    const written = String(row?.description || '').trim();
+    if (written) return written;
+    const parts = [row?.item, row?.brand, row?.modelNo].map((part) => String(part || '').trim()).filter(Boolean);
+    return parts.join(' ') || 'Material';
+}
+
+function approvedMaterialLines(order) {
+    const batches = Array.isArray(order?.materialRequest?.batches) ? order.materialRequest.batches : [];
+    const rows = [];
+    batches.forEach((batch) => {
+        if (batch?.status !== 'approved') return;
+        (Array.isArray(batch.rows) ? batch.rows : []).forEach((row) => {
+            if (row?.kind === 'header') return;
+            rows.push(row);
+        });
+    });
+    if (!rows.length && !batches.length && order?.materialRequest?.built && order?.materialRequest?.status === 'approved') {
+        (Array.isArray(order.materialRequest.tables) ? order.materialRequest.tables : []).forEach((table) => {
+            (Array.isArray(table?.rows) ? table.rows : []).forEach((row) => {
+                if (row?.kind === 'header') return;
+                rows.push(row);
+            });
+        });
+    }
+    return rows;
+}
+
 function approvedMaterialRequest(order) {
     const batches = Array.isArray(order?.materialRequest?.batches) ? order.materialRequest.batches : [];
     if (batches.some((batch) => batch?.status === 'approved')) return true;
@@ -480,9 +516,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const [quoteSync, setQuoteSync] = useState(null);
     const [updatingQuote, setUpdatingQuote] = useState(false);
     const [budgetSaving, setBudgetSaving] = useState('');
-    const [vendors, setVendors] = useState([]);
-    const [vendorMessage, setVendorMessage] = useState('');
-    const [vendorSaving, setVendorSaving] = useState(false);
     const [openingReceived, setOpeningReceived] = useState(false);
     const [choice, setChoice] = useState('required');
     const [bellOpen, setBellOpen] = useState(false);
@@ -492,6 +525,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const [uploadingLpo, setUploadingLpo] = useState(false);
     const [scrollToReceived, setScrollToReceived] = useState(false);
     const openedOnLpo = useRef(tab === 'LPO');
+    const openedLpoApproval = useRef('');
     const canResyncBudget = isSystemSuperUser();
 
     useEffect(() => {
@@ -560,44 +594,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         }
         loadQuoteSync();
     }, [order?.quotationRef, loadQuoteSync]);
-
-    useEffect(() => {
-        if (tab !== 'Material') return undefined;
-        let cancelled = false;
-        axiosInstance.get('/WorkOrder/vendors', { skipToast: true }).then((response) => {
-            if (cancelled) return;
-            const rows = Array.isArray(response.data?.vendors) ? response.data.vendors : [];
-            setVendors(rows.filter((row) => row.id && row.name));
-            setVendorMessage(rows.length ? '' : 'No vendors have been added in Vendor Management.');
-        }).catch((err) => {
-            if (cancelled) return;
-            setVendors([]);
-            setVendorMessage(err?.response?.data?.message || 'Vendors could not be loaded.');
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [tab]);
-
-    const saveVendor = async (vendorId) => {
-        setVendorSaving(true);
-        try {
-            const response = await axiosInstance.patch(`/WorkOrder/${id}`, { vendorId }, { skipToast: true });
-            if (response.data?.workOrder) setOrder((current) => keepOrderFields(current, response.data.workOrder));
-            toast({
-                title: vendorId ? 'Vendor saved' : 'Vendor cleared',
-                description: vendorId ? 'This vendor was added in Vendor Management.' : 'The vendor was removed from this work order.',
-            });
-        } catch (err) {
-            toast({
-                title: 'Could not save the vendor',
-                description: err?.response?.data?.message || 'Select a vendor that was added in Vendor Management.',
-                variant: 'destructive',
-            });
-        } finally {
-            setVendorSaving(false);
-        }
-    };
 
     const saveBudget = async (action) => {
         setBudgetSaving(action);
@@ -696,20 +692,32 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     };
 
     const startLpoEdit = (nextMode = order?.lpoMode || 'required') => {
+        const approval = order?.lpoApproval?.status === 'pending' ? order.lpoApproval : null;
         const row = lpoRows(order)[0];
+        const receivedFromApproval = approval?.mode === 'received' ? approval : null;
         setFormError('');
         setChoice(nextMode);
         setFollowMode(nextMode);
-        if (nextMode === 'received' && row) {
-            setLpoNo(row.lpoNo || '');
-            setLpoDate(row.lpoDate || '');
-            setLpoValue(row.lpoValue ? String(row.lpoValue) : '');
+        if (nextMode === 'received') {
+            const value = receivedFromApproval?.lpoValue || row?.lpoValue;
+            setLpoNo(receivedFromApproval?.lpoNo || row?.lpoNo || '');
+            setLpoDate(receivedFromApproval?.lpoDate || row?.lpoDate || '');
+            setLpoValue(value ? String(value) : '');
         }
         if (nextMode === 'not_required') {
-            setSupportingNote(String(order?.supportingNote || order?.lpoApproval?.note || '').trim());
+            setSupportingNote(String(approval?.note || order?.supportingNote || '').trim());
         }
         setEditingLpo(true);
     };
+
+    useEffect(() => {
+        if (!order?.viewerIsProjectManager || order?.lpoFollowUp) return;
+        if (order?.lpoApproval?.status !== 'pending') return;
+        const key = `${order._id || id}:${order.lpoApproval.requestedAt || order.lpoApproval.mode || 'pending'}`;
+        if (openedLpoApproval.current === key) return;
+        openedLpoApproval.current = key;
+        startLpoEdit(order.lpoApproval.mode || order.lpoMode || 'received');
+    }, [order?._id, order?.viewerIsProjectManager, order?.lpoFollowUp, order?.lpoApproval?.status, order?.lpoApproval?.requestedAt, order?.lpoApproval?.mode, order?.lpoMode, id]);
 
     const openUploadLpo = () => {
         if (!order) return;
@@ -872,9 +880,9 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         toast({
             title: 'LPO draft saved',
             description: updatingPending
-                ? 'The approval request is updated. Approve applies it, or Submit applies it now.'
+                ? 'The approval request is updated. Approve applies it, or OK applies it now.'
                 : order?.viewerIsProjectManager
-                    ? 'The draft is updated. Submit changes the status.'
+                    ? 'The draft is updated. OK saves the LPO.'
                     : 'The status stays the same until Submit.',
         });
     };
@@ -916,6 +924,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         });
         if (!saved) return;
         setRejectReason('');
+        setEditingLpo(false);
         toast({
             title: decision === 'approve' ? 'LPO approved' : 'LPO rejected',
             description: decision === 'approve'
@@ -1068,7 +1077,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const canEditLpo = viewerIsProjectManager || (!order.lpoLocked && !approvalPending);
     const canSubmitLpo = canEditLpo && (!order.lpoFollowUp || canComplete || viewerIsProjectManager);
     const mode = order.lpoFollowUp ? followMode : (choice || savedLpoMode);
-    const pmCanRevise = viewerIsProjectManager && Boolean(order.lpoLocked) && !order.lpoFollowUp && !approvalPending;
+    const pmCanRevise = viewerIsProjectManager && !order.lpoFollowUp && (Boolean(order.lpoLocked) || approvalPending);
+    const lpoConfirm = viewerIsProjectManager ? 'OK' : 'Submit';
     const displayMode = editingLpo ? mode : (savedLpoMode === 'received' ? 'received' : mode);
     const lpoModeOptions = viewerIsProjectManager || savedLpoMode !== 'received'
         ? LPO_MODES
@@ -1096,7 +1106,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         const query = task.taskNumber ? `?no=${encodeURIComponent(task.taskNumber)}` : '';
         router.push(`/task-manager/${encodeURIComponent(task.actionId)}${query}`);
     };
-    const bellCount = (projectTask ? 1 : 0) + (missingLpoFill.length ? 1 : 0);
+    const bellTasks = pendingTasks.filter((task) => !projectTask || task.actionId !== projectTask.actionId);
+    const bellCount = (projectTask ? 1 : 0) + bellTasks.length + (missingLpoFill.length ? 1 : 0);
     const supportMime = order.supportingDocument?.name
         ? (order.supportingDocument.mime || '')
         : (order.lpoAlert?.attachmentMime || '');
@@ -1177,6 +1188,22 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         </p>
                                     </button>
                                 ) : null}
+                                {bellTasks.map((task) => (
+                                    <button
+                                        key={task.id || task.line}
+                                        type="button"
+                                        onClick={() => {
+                                            setBellOpen(false);
+                                            openPendingTask(task);
+                                        }}
+                                        className={`block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-slate-50 ${FOCUS}`}
+                                    >
+                                        <p className="text-sm font-semibold text-slate-800">{task.line}</p>
+                                        <p className="mt-1 text-[13px] text-slate-500">
+                                            {task.taskNumber || order.workOrderNo} · Pending · Project Task
+                                        </p>
+                                    </button>
+                                ))}
                                 {missingLpoFill.length ? (
                                     <button
                                         type="button"
@@ -1195,7 +1222,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         </ul>
                                     </button>
                                 ) : null}
-                                {!projectTask && !missingLpoFill.length ? (
+                                {!projectTask && !bellTasks.length && !missingLpoFill.length ? (
                                     <p className="px-4 py-6 text-sm text-slate-500">No notifications.</p>
                                 ) : null}
                             </div>
@@ -1206,7 +1233,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
                 <Summary icon={UserRound} tint="bg-violet-50 text-violet-600" label="Customer" value={order.customer || '—'} />
-                <Summary icon={ClipboardList} tint="bg-blue-50 text-[#2f6fed]" label="Status" value={order.status || '—'} />
+                <Summary icon={ClipboardList} tint="bg-blue-50 text-[#2f6fed]" label="Work Status" value={workStatusLabel(order.status)} />
                 <Summary icon={ClipboardList} tint="bg-violet-50 text-violet-600" label="Type" value={order.type || '—'} />
                 <Summary icon={FileText} tint="bg-sky-50 text-sky-600" label="Total Value" value={formatAed(total)} />
                 <Summary icon={CheckCircle2} tint="bg-emerald-50 text-emerald-600" label="Invoiced" value={formatAed(invoiced)} />
@@ -1216,7 +1243,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             {order.lpoApproval?.status === 'draft' ? (
                 <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800">
                     <p className="font-semibold">LPO draft</p>
-                    <p className="mt-1">The status stays {lpoCopy.status} until Submit. The project manager can update this draft.</p>
+                    <p className="mt-1">The status stays {lpoCopy.status} until {viewerIsProjectManager ? 'OK' : 'Submit'}. {viewerIsProjectManager ? 'OK saves this LPO.' : `Submit sends it to ${order.projectManagerName || 'the project manager'} for approval.`}</p>
                 </div>
             ) : null}
             {approvalRejected && order.lpoApproval?.reason ? (
@@ -1267,8 +1294,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     if (item !== tab) selectTab(item);
                                 }}
                                 className={tab === item
-                                    ? `rounded-xl bg-[#e8f1ff] px-4 py-2 text-sm font-semibold text-[#2f6fed] ${FOCUS}`
-                                    : `rounded-xl px-4 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 ${FOCUS}`}
+                                    ? `rounded-lg bg-[#2f6fed] px-3.5 py-1.5 text-sm font-semibold text-white ${FOCUS}`
+                                    : `rounded-lg px-3.5 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 ${FOCUS}`}
                             >
                                 {item}
                             </button>
@@ -1374,7 +1401,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         <InfoItem label="Description" value={lpoCopy.description} />
                                     )}
                                     {order.lpoApproval?.status === 'draft' ? (
-                                        <InfoItem label="Draft" value="Saved. The status changes on Submit." />
+                                        <InfoItem label="Draft" value={viewerIsProjectManager ? 'Saved. OK saves this LPO.' : 'Saved. Submit sends it to the project manager.'} />
                                     ) : null}
                                     {approvalPending ? (
                                         <InfoItem label="Approval" value={`Waiting for ${order.projectManagerName || 'the project manager'}`} />
@@ -1455,15 +1482,15 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             </div>
                             <p className="mt-3 text-[13px] leading-5 text-slate-500">
                                 {displayMode === 'required'
-                                    ? `Saved status: ${lpoCopy.status}. ${lpoCopy.description} Upload LPO opens the received details. Save keeps this status. Submit stays available there after a save, once the number, date, value and attachment are complete.`
+                                    ? `Saved status: ${lpoCopy.status}. ${lpoCopy.description} Upload LPO opens the received details. Save keeps this status. ${lpoConfirm} stays available there after a save, once the number, date, value and attachment are complete.`
                                     : (
                                         <>
-                                            Saved status: {lpoCopy.status}. Save as Draft stores this LPO without changing the status. Submit sends it after the required fields are complete.
+                                            Saved status: {lpoCopy.status}. Save as Draft stores this LPO without changing the status. {lpoConfirm} sends it after the required fields are complete.
                                             {viewerIsProjectManager
                                                 ? pmCanRevise
-                                                    ? ' Edit, or choose Required, Not required, or LPO received. Submit saves that change for everyone.'
-                                                    : ' As project manager, you can update the draft, and Submit changes the status.'
-                                                : ` Submit sends it to ${order.projectManagerName || 'the project manager'}. They can update the draft, then approve. A rejection needs a reason.`}
+                                                    ? ' Edit, or choose Required, Not required, or LPO received. OK saves that change for everyone.'
+                                                    : ' OK saves this LPO now.'
+                                                : ` Submit sends it to ${order.projectManagerName || 'the project manager'} for approval. A rejection needs a reason.`}
                                         </>
                                     )}
                             </p>
@@ -1475,7 +1502,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     <p className="text-sm font-semibold text-amber-950">
                                         {order.lpoApproval?.requestedByName || 'An employee'} asked to set this LPO to {lpoStatusLabel(order.lpoApproval?.mode)}.
                                     </p>
-                                    <p className="mt-2 text-sm text-amber-950">Change the fields below and Save as Draft, then Approve. Submit applies your changes now.</p>
+                                    <p className="mt-2 text-sm text-amber-950">Change the fields below, then Approve or OK. That saves your edit. Reject needs a reason.</p>
                                     {order.lpoApproval?.note ? <p className="mt-2 text-sm text-amber-950">Reason: {order.lpoApproval.note}</p> : null}
                                     {order.lpoApproval?.lpoNo ? (
                                         <p className="mt-2 text-sm text-amber-950">
@@ -1506,7 +1533,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         <button
                                             type="button"
                                             disabled={saving}
-                                            onClick={() => decideLpo('approve')}
+                                            onClick={() => (editingLpo ? submitLpoUpdate(mode) : decideLpo('approve'))}
                                             className={`inline-flex h-11 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
                                         >
                                             {saving ? 'Saving…' : 'Approve'}
@@ -1600,7 +1627,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             {editingLpo && viewerIsProjectManager && !order.lpoFollowUp ? (
                                 <div className="mt-4 rounded-xl border border-[#e6eef6] bg-[#f8fbff] p-4">
                                     {mode === 'required' ? (
-                                        <p className="text-sm leading-6 text-slate-600">Submit sets this LPO to Required. The saved LPO is replaced for everyone.</p>
+                                        <p className="text-sm leading-6 text-slate-600">OK sets this LPO to Required. The saved LPO is replaced for everyone.</p>
                                     ) : mode === 'not_required' ? (
                                         <NotRequiredFields
                                             workOrderNo={order.workOrderNo}
@@ -1657,14 +1684,15 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                     className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f4f7fb] file:px-3 file:py-2 file:text-sm file:font-semibold ${FOCUS}`}
                                                 />
                                                 <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB. Leave this empty to keep the current file.</span>
-                                                {rows[0]?.attachmentName ? (
-                                                    <span className="mt-1 block text-[12px] text-slate-500">Current file: {rows[0].attachmentName}</span>
+                                                {rows[0]?.attachmentName || order.lpoApproval?.attachmentName ? (
+                                                    <span className="mt-1 block text-[12px] text-slate-500">Current file: {rows[0]?.attachmentName || order.lpoApproval.attachmentName}</span>
                                                 ) : null}
                                             </label>
                                         </div>
                                     )}
                                     <LpoDraftActions
                                         saving={saving}
+                                        direct
                                         onDraft={() => saveLpoDraft(mode)}
                                         onSubmit={() => submitLpoUpdate(mode)}
                                     />
@@ -1743,6 +1771,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         ) : null}
                                         <LpoDraftActions
                                             saving={saving}
+                                            direct={viewerIsProjectManager}
                                             onDraft={() => saveLpoDraft(mode)}
                                             onSubmit={() => submitLpoUpdate(mode)}
                                         />
@@ -1784,10 +1813,11 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         existingData={order.lpoApproval?.attachmentData || supportData}
                                     />
                                     <p className="mt-2 text-[12px] text-slate-500">
-                                        Save as Draft can be incomplete. Submit needs the reason and supporting document.
+                                        Save as Draft can be incomplete. {lpoConfirm} needs the reason and supporting document.
                                     </p>
                                     <LpoDraftActions
                                         saving={saving}
+                                        direct={viewerIsProjectManager}
                                         onDraft={() => saveLpoDraft('not_required')}
                                         onSubmit={() => submitLpoUpdate('not_required')}
                                     />
@@ -1842,6 +1872,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     </div>
                                     <LpoDraftActions
                                         saving={saving}
+                                        direct={viewerIsProjectManager}
                                         onDraft={() => saveLpoDraft('received')}
                                         onSubmit={() => submitLpoUpdate('received')}
                                     />
@@ -1855,7 +1886,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             order={order}
                             onOpen={() => setQuoteOpen(true)}
                             onSaved={(next) => setOrder((current) => keepOrderFields(current, next))}
-                            onOpenBudget={() => selectTab('Budget')}
                             view={quotationView}
                             onViewChange={(next) => selectTab('Quotation', next)}
                         />
@@ -1948,28 +1978,30 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
                                 <FileText size={16} className="text-[#2f6fed]" /> Material
                             </h2>
-                            <label htmlFor="wo-vendor" className="block max-w-md">
-                                <span className="mb-1.5 block text-[12px] font-medium text-slate-500">Vendor</span>
-                                <select
-                                    id="wo-vendor"
-                                    value={order.vendorId || ''}
-                                    disabled={vendorSaving}
-                                    onChange={(event) => saveVendor(event.target.value)}
-                                    className={`h-11 w-full rounded-xl border border-[#e5edf6] bg-white px-3 text-sm text-slate-800 outline-none disabled:bg-[#f4f7fb] ${FOCUS}`}
-                                >
-                                    <option value="">Select vendor</option>
-                                    {order.vendorId && !vendors.some((row) => row.id === order.vendorId) ? (
-                                        <option value={order.vendorId}>{order.vendorName || 'Saved vendor'}</option>
-                                    ) : null}
-                                    {vendors.map((row) => (
-                                        <option key={row.id} value={row.id}>
-                                            {row.status === 'Inactive' ? `${row.name} (Inactive)` : row.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            {vendorMessage ? <p className="mt-2 text-sm text-amber-700">{vendorMessage}</p> : null}
-                            <p className="mt-4 text-sm text-slate-500">No materials yet.</p>
+                            {approvedMaterialLines(order).length ? (
+                                <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                                    <table className="w-full min-w-[520px] border-collapse text-sm">
+                                        <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                            <tr>
+                                                {['Material', 'Qty', 'Price'].map((label) => (
+                                                    <th key={label} className={`border-b border-slate-200 px-3 py-3 ${label === 'Material' ? '' : 'text-right'}`}>{label}</th>
+                                                ))}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {approvedMaterialLines(order).map((row, index) => (
+                                                <tr key={`${row.sourceKey || row.description || 'material'}-${index}`} className="border-b border-slate-100">
+                                                    <td className="px-3 py-3 text-slate-800">{materialLineName(row)}</td>
+                                                    <td className="px-3 py-3 text-right tabular-nums text-slate-700">{row.quantity ?? ''}</td>
+                                                    <td className="px-3 py-3 text-right tabular-nums text-slate-700">{materialMoney(row.unitPrice)}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-slate-500">No approved materials yet.</p>
+                            )}
                         </section>
                     ) : null}
 

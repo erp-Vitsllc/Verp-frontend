@@ -230,7 +230,7 @@ export default function PaymentInvoiceModal({ open, invoice, onClose }) {
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95dvh] flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50 print:hidden">
                     <h3 className="text-lg font-black text-gray-800 uppercase tracking-widest flex items-center gap-2">
                         <FileText className="text-blue-600" size={20} />

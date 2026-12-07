@@ -306,7 +306,7 @@ export default function AddVendorModal({ onClose, onSaved, vendor = null, approv
     return (
         <CatalogModal title={reviewing || !editing ? 'Add Vendor' : 'Edit Vendor'} onClose={onClose}>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <fieldset disabled={reviewing} className="max-h-[min(36rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
+                <fieldset disabled={reviewing} className="max-h-[min(36rem,calc(100dvh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="block">
                         <span className={labelClass}>Select vendor</span>

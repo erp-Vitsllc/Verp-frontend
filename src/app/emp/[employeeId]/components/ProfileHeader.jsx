@@ -1133,7 +1133,7 @@ function ProfileHeader({
             {/* Pending Fields Modal */}
             {showPendingModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[80dvh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
                         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
                             <div>
                                 <h3 className="text-lg font-semibold text-gray-800">Complete Your Profile</h3>
@@ -1187,7 +1187,7 @@ function ProfileHeader({
                 <ModalPortal>
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
                     <div
-                        className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-4xl animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col overflow-hidden"
+                        className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-4xl animate-in fade-in zoom-in duration-200 max-h-[90dvh] flex flex-col overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="px-8 py-5 border-b border-gray-100">
@@ -1453,7 +1453,7 @@ function ProfileHeader({
                                     Close
                                 </button>
                             </div>
-                            <div className="p-6 space-y-4 max-h-[70vh] overflow-auto">
+                            <div className="p-6 space-y-4 max-h-[70dvh] overflow-auto">
                                 <div>
                                     <div className="text-xs font-semibold text-gray-600 uppercase mb-1">Current Card</div>
                                     <div className="rounded-lg border bg-gray-50 overflow-hidden">

@@ -1914,7 +1914,7 @@ export default function AddBillModal({
 
     return (
         <div className={`fixed inset-0 ${isEditMode ? 'z-[70]' : 'z-50'} flex items-center justify-center p-3 sm:p-4 bg-black/45`}>
-            <div className="bg-white rounded-xl shadow-lg w-full max-w-[72rem] max-h-[95vh] overflow-hidden flex flex-col border border-gray-200">
+            <div className="bg-white rounded-xl shadow-lg w-full max-w-[72rem] max-h-[95dvh] overflow-hidden flex flex-col border border-gray-200">
                 <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-200 shrink-0 bg-white">
                     <div className="min-w-0 relative" ref={monthPickerRef}>
                         {isViewMode ? (

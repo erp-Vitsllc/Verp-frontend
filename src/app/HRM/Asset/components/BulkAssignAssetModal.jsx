@@ -578,7 +578,7 @@ export default function BulkAssignAssetModal({
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-5xl overflow-hidden animate-in zoom-in-95 duration-200 border border-gray-100 flex flex-col max-h-[90vh]">
+            <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-5xl overflow-hidden animate-in zoom-in-95 duration-200 border border-gray-100 flex flex-col max-h-[90dvh]">
                 {/* Header */}
                 <div className="flex items-center justify-between px-8 py-6 border-b border-gray-50 bg-gray-50/30">
                     <div className="flex items-center gap-4">

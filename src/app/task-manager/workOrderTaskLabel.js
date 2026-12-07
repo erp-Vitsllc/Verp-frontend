@@ -149,6 +149,12 @@ export function visibleWorkOrderLeaves(leaves = [], listHasOpenTask = true) {
     return openLeaves;
 }
 
+function materialRequestNumber(task) {
+    const text = [task?.taskName, task?.extra1, task?.description].filter(Boolean).join(' ');
+    const match = text.match(/\bMR-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*/);
+    return match ? match[0] : '';
+}
+
 function pendingStepLabel(task) {
     const type = String(task?.requestType || '').trim();
     if (type === 'Work Order MOM') {
@@ -157,7 +163,7 @@ function pendingStepLabel(task) {
         return 'MOM';
     }
     if (PENDING_STEP[type]) return PENDING_STEP[type];
-    if (/^Work Order MR\b/i.test(type)) return 'MR';
+    if (/^Work Order MR\b/i.test(type)) return materialRequestNumber(task) || 'MR';
     if (type === 'Work Order Checklist') {
         return String(task?.taskName || '').split(/\s+[—–]\s+/)[0].trim();
     }
@@ -176,6 +182,7 @@ export function workOrderPendingTitle(task, assigneeLabel = '') {
     if (CLOSED_TASK.has(status)) return '';
     const step = pendingStepLabel(task);
     if (!step) return '';
+    if (/^Work Order MR\b/i.test(type)) return `${step} pending for approval`;
     const who = String(assigneeLabel || '').trim();
     return who ? `${step} pending with ${who}` : `${step} pending`;
 }

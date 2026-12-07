@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/utils/axios';
 import WorkOrderQuotationModal from './WorkOrderQuotationModal';
 import { formatAed, formatWorkOrderDate, nextWorkOrderNo } from './workOrderNumber';
+import { WORK_STATUS_CLASS, workStatusLabel } from './workStatus';
 import { workOrderDetailsHref, workOrderHrefFromLegacy } from './workOrderPaths';
 import { viewerKeysFromStorage, workOrderPendingNotices } from './workOrderPendingCount';
 import { handleNavigateFromListClick, replaceRouteWithoutStackPush } from '@/utils/listReturnNavigation';
@@ -121,17 +122,6 @@ const ACTIONS = [
         primary: true,
     },
 ];
-
-const STATUS_CLASS = {
-    Draft: 'bg-slate-100 text-slate-600',
-    'Not Started': 'bg-slate-100 text-slate-600',
-    'In Progress': 'bg-blue-50 text-blue-600',
-    'Awaiting LPO': 'bg-amber-50 text-amber-600',
-    'LPO Pending': 'bg-amber-50 text-amber-600',
-    Created: 'bg-sky-50 text-sky-700',
-    'Fully Invoiced': 'bg-violet-50 text-violet-600',
-    Completed: 'bg-emerald-50 text-emerald-600',
-};
 
 const TYPE_CLASS = {
     'Main WO': 'bg-sky-50 text-sky-700',
@@ -493,7 +483,7 @@ export default function WorkOrderDashboard() {
                         <table className="w-full min-w-[860px] border-collapse text-left">
                             <thead>
                                 <tr className="border-b border-slate-100 text-[11px] font-medium text-slate-400">
-                                    {['Work Order No', 'Customer', 'Quotation Ref', 'LPO No', 'Status', 'Type', 'Value (AED)', 'Action'].map((column) => (
+                                    {['Work Order No', 'Customer', 'Quotation Ref', 'LPO No', 'Work Status', 'Type', 'Value (AED)', 'Action'].map((column) => (
                                         <th key={column} className="px-2 py-2 font-medium whitespace-nowrap">
                                             {column}
                                         </th>
@@ -535,7 +525,7 @@ export default function WorkOrderDashboard() {
                                         </td>
                                         <td className="px-2 py-3 text-[13px] text-slate-600 whitespace-nowrap">{order.lpo}</td>
                                         <td className="px-2 py-3 whitespace-nowrap">
-                                            <Pill className={STATUS_CLASS[order.status]}>{order.status}</Pill>
+                                            <Pill className={WORK_STATUS_CLASS[workStatusLabel(order.status)]}>{workStatusLabel(order.status)}</Pill>
                                         </td>
                                         <td className="px-2 py-3 whitespace-nowrap">
                                             <Pill className={TYPE_CLASS[order.type]}>{order.type}</Pill>

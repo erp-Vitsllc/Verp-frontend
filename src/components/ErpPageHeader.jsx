@@ -8,7 +8,7 @@ export default function ErpPageHeader({ title, subtitle, children, className = '
     return (
         <div className={`flex flex-col gap-3 mb-4 sm:mb-6 lg:mb-8 xl:flex-row xl:items-center xl:justify-between xl:gap-4 ${className}`}>
             <div className="min-w-0 flex-1">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2 leading-tight">
+                <h1 className="mb-1 break-words text-xl font-bold leading-tight text-gray-800 sm:mb-2 sm:text-2xl lg:text-3xl">
                     {title}
                 </h1>
                 {subtitle ? (

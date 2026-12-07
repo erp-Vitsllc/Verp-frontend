@@ -1381,7 +1381,7 @@ function EntitlementDetailsModal({ open, entitlement, cycleDays, policyLabel, on
             width="max-w-3xl"
             zClass="z-[100]"
         >
-            <div className="mt-4 max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-[70dvh] space-y-4 overflow-y-auto pr-1">
                 <div className="grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-3">
                     <DetailStat label="Date" value={prettyDate(entitlement.entitlementDate || entitlement.salaryPeriodEnd)} />
                     <DetailStat
@@ -1675,7 +1675,7 @@ function LeaveSalaryDetailsModal({
                 Click a row to open that entitlement&apos;s calculation details. Click Paid / Not paid to view the
                 payment cycle or salary slip. Use Add payment cycle to save a new payment.
             </p>
-            <div className="mt-4 max-h-[78vh] overflow-y-auto pr-1">
+            <div className="mt-4 max-h-[78dvh] overflow-y-auto pr-1">
                 <EntitlementTable
                     entitlement={entitlement}
                     paymentCycles={paymentCycles}
@@ -1827,7 +1827,7 @@ function AddHolidaysModal({
                     {checkedCount} selected · {holidays.length} in period
                 </span>
             </div>
-            <div className="mt-3 max-h-[50vh] overflow-y-auto rounded-xl border border-[#E6EAF0]">
+            <div className="mt-3 max-h-[50dvh] overflow-y-auto rounded-xl border border-[#E6EAF0]">
                 {loading ? (
                     <p className="px-3 py-8 text-center text-[13px] text-[#94A3B8]">Loading UAE holidays…</p>
                 ) : holidays.length === 0 ? (
@@ -3182,7 +3182,7 @@ function AddCycleModal({
             onClose={onClose}
             width="max-w-3xl"
         >
-            <div className="mt-4 max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-[70dvh] space-y-3 overflow-y-auto pr-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[12px] text-[#64748B]">
                         Use the Leave tab, Ticket tab, or both. Same cycle number is used when both are added.
@@ -5839,7 +5839,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                 {officeHolidays == null ? (
                     <p className="mt-4 text-[13px] text-[#64748B]">Loading holidays…</p>
                 ) : (
-                    <div className="mt-4 max-h-[70vh] overflow-auto">
+                    <div className="mt-4 max-h-[70dvh] overflow-auto">
                         <table className="w-full text-left text-[12px] text-[#0F172A]">
                             <thead className="text-[11px] uppercase tracking-wide text-[#64748B]">
                                 <tr>
@@ -5900,7 +5900,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                         } for this leave type and source.`}
                     </p>
                 </div>
-                <div className="mt-4 max-h-[70vh] overflow-y-auto pr-1">
+                <div className="mt-4 max-h-[70dvh] overflow-y-auto pr-1">
                     <LeaveTable
                         rows={leaveGroupRows}
                         emptyMessage="No leave records in this group."
@@ -6166,7 +6166,7 @@ function EligibilityDetailModal({
     return (
         <ModalShell open={open} title={title || 'Details'} onClose={onClose} width="max-w-2xl">
             {subtitle ? <p className="mt-1 text-[12px] text-[#64748B]">{subtitle}</p> : null}
-            <div className="mt-4 max-h-[60vh] overflow-auto rounded-xl border border-[#EEF2F6]">
+            <div className="mt-4 max-h-[60dvh] overflow-auto rounded-xl border border-[#EEF2F6]">
                 {list.length ? (
                     <table className="w-full text-left">
                         <thead className="sticky top-0 bg-white">

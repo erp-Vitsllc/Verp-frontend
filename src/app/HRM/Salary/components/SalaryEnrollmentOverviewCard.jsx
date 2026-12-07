@@ -65,7 +65,7 @@ function CompanyEmployeesModal({ company, mode, employees, onClose }) {
                 aria-label="Close"
                 onClick={onClose}
             />
-            <div className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-xl bg-white shadow-2xl border border-gray-100">
+            <div className="relative w-full max-w-2xl max-h-[85dvh] flex flex-col rounded-xl bg-white shadow-2xl border border-gray-100">
                 <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-gray-100">
                     <div>
                         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">

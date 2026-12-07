@@ -323,7 +323,7 @@ export default function SalarySlipMonthView({ employeeId, monthKey }) {
                         <iframe
                             title={`Salary slip ${employeeId} ${monthKey}`}
                             src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0`}
-                            className="h-[calc(100vh-220px)] min-h-[640px] w-full rounded-[12px] border border-[#E6EAF0] bg-white"
+                            className="h-[calc(100dvh-220px)] min-h-[640px] w-full rounded-[12px] border border-[#E6EAF0] bg-white"
                         />
                     ) : null}
                 </div>

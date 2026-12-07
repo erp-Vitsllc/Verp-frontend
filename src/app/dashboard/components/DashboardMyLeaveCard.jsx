@@ -262,7 +262,7 @@ function LeaveDetailModal({ open, title, period, rows, onClose, onOpenDay }) {
             role="presentation"
         >
             <div
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden border border-[#E7EBF1]"
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[80dvh] overflow-hidden border border-[#E7EBF1]"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-[#EEF2F6]">
@@ -282,7 +282,7 @@ function LeaveDetailModal({ open, title, period, rows, onClose, onOpenDay }) {
                         <X size={18} />
                     </button>
                 </div>
-                <div className="overflow-auto max-h-[calc(80vh-4.5rem)]">
+                <div className="overflow-auto max-h-[calc(80dvh-4.5rem)]">
                     {rows.length === 0 ? (
                         <p className="text-sm text-[#8792A6] py-10 text-center">No records for this category.</p>
                     ) : (

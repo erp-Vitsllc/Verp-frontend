@@ -378,7 +378,7 @@ export default function AssignAssetModal({
                     </button>
                 </div>
 
-                <div className="p-8 space-y-6 flex-1 overflow-y-auto max-h-[calc(90vh-200px)] scrollbar-hide">
+                <div className="p-8 space-y-6 flex-1 overflow-y-auto max-h-[calc(90dvh-200px)] scrollbar-hide">
                     {isFleetAssigneeReassign && (
                         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950 leading-relaxed">
                             Choose the new employee. Your request is sent to <strong>HR</strong> for approval

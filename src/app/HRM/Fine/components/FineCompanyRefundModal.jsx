@@ -871,7 +871,7 @@ export default function FineCompanyRefundModal({
                 onClick={() => !saving && onClose?.()}
                 aria-hidden
             />
-            <div className="relative w-full max-w-[560px] max-h-[92vh] bg-white rounded-md shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
+            <div className="relative w-full max-w-[560px] max-h-[92dvh] bg-white rounded-md shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200 shrink-0">
                     <h2 className="text-[16px] font-semibold text-gray-800">Expense Refund</h2>
                     <button

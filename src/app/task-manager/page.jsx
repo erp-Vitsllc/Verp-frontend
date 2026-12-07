@@ -160,7 +160,7 @@ function projectTaskBucket(task) {
     if (requestType === 'Work Order Actual BOQ' && !/\bdraft\b/.test(note)) return 'approval';
     if (requestType === 'Work Order Actual BOQ Update' && !/\bdraft\b/.test(note)) return 'approval';
     if (requestType === 'Work Order MOM') return 'approval';
-    if (/^Work Order MR(?: \d+)?$/.test(requestType) && /for your approval/.test(note)) return 'approval';
+    if (/^Work Order MR(?: \d+)?$/.test(requestType) && !/\bdraft\b/.test(note)) return 'approval';
     return 'pending';
 }
 

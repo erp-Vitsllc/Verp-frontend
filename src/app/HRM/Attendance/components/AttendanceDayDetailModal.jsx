@@ -76,7 +76,7 @@ export default function AttendanceDayDetailModal({
                     </button>
                 </div>
 
-                <div className="px-5 py-2 max-h-[70vh] overflow-y-auto">
+                <div className="px-5 py-2 max-h-[70dvh] overflow-y-auto">
                     <StatRow label="Total staff" value={dayStaff} />
                     <StatRow label="Present" value={resolved.present ?? resolved.totalPresent} />
                     <StatRow label="On leave" value={onLeave} />

@@ -92,7 +92,7 @@ export default function AttachCatalogAccessoryModal({ isOpen, onClose, accessory
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl h-[80vh] flex flex-col overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl h-[80dvh] flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-4 border-b">
                     <h3 className="text-lg font-bold text-gray-900">Attach "{accessory.name}" to Asset</h3>
                     <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-100 text-gray-500">

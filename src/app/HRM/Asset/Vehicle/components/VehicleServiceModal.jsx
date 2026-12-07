@@ -998,8 +998,8 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                     inlinePageMode
                         ? 'flex flex-col gap-6'
                         : embedMode
-                          ? 'px-4 py-4 max-h-[min(70vh,520px)]'
-                          : 'px-8 py-7 max-h-[78vh]'
+                          ? 'px-4 py-4 max-h-[min(70dvh,520px)]'
+                          : 'px-8 py-7 max-h-[78dvh]'
                 } overflow-y-auto flex flex-col gap-6 [&_label]:!text-xs [&_label]:!font-medium [&_label]:!text-slate-600 [&_label]:!normal-case [&_label]:!tracking-normal [&_textarea]:!bg-white [&_textarea]:!border-slate-200 [&_textarea]:!rounded-xl [&_select]:!bg-white [&_select]:!border-slate-200 [&_select]:!rounded-xl`}
             >
                 {!isAccidentRepair && !isCarWash && (
@@ -2115,7 +2115,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                 <img
                     src={bodyWorkLightboxSrc}
                     alt=""
-                    className="max-h-[min(90vh,900px)] max-w-full w-auto object-contain rounded-lg shadow-2xl select-none"
+                    className="max-h-[min(90dvh,900px)] max-w-full w-auto object-contain rounded-lg shadow-2xl select-none"
                     onClick={(e) => e.stopPropagation()}
                 />
             </div>
@@ -2142,7 +2142,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         <X size={18} />
                     </button>
                 </div>
-                <div className="max-h-[65vh] overflow-y-auto p-4">
+                <div className="max-h-[65dvh] overflow-y-auto p-4">
                     {loadingPreviousServices ? (
                         <p className="text-sm text-slate-500">Loading previous services...</p>
                     ) : previousServicesError ? (

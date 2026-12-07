@@ -1589,7 +1589,7 @@ export default function LeaveDashboard({
                             className="absolute inset-0 bg-black/30"
                             onClick={() => setTrackDetail(null)}
                         />
-                        <div className="relative z-[101] flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl">
+                        <div className="relative z-[101] flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl">
                             <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
                                 <h3 className="text-[15px] font-semibold text-[#111827]">{trackDetail.title}</h3>
                                 <button

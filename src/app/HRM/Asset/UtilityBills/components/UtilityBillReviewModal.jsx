@@ -1268,7 +1268,7 @@ export default function UtilityBillReviewModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[2px]">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[100rem] max-h-[95vh] overflow-hidden flex flex-col border border-slate-200">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[100rem] max-h-[95dvh] overflow-hidden flex flex-col border border-slate-200">
                 <div className="flex items-center justify-between px-5 py-4 shrink-0 bg-gradient-to-r from-teal-700 via-teal-600 to-slate-800">
                     <div>
                         <h2 className="text-xl font-bold text-white tracking-tight">

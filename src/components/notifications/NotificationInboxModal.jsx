@@ -220,7 +220,7 @@ function parseFilterDayEnd(value) {
 
 /** Shared compact inbox width — matches Company / expiry notification modal sizing across all pages. */
 export const NOTIFICATION_INBOX_MODAL_CLASS =
-    'w-full max-w-xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col';
+    'w-full max-w-xl max-h-[90dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col';
 
 export default function NotificationInboxModal({
     isOpen,
@@ -319,7 +319,7 @@ export default function NotificationInboxModal({
         [filteredItems, sortDirection],
     );
     const groupedItems = useMemo(() => groupNotificationsByDate(sortedItems), [sortedItems]);
-    const scrollMaxHeight = listMaxHeight || 'min(28rem, calc(90vh - 11rem))';
+    const scrollMaxHeight = listMaxHeight || 'min(28rem, calc(90dvh - 11rem))';
     const hasActiveDateFilter = Boolean(dateFrom || dateTo);
 
     const markRead = (key) => {

@@ -314,7 +314,7 @@ export default function BulkHolderActionModal({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden border border-gray-100">
+            <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-xl max-h-[92dvh] flex flex-col overflow-hidden border border-gray-100">
                 <div className="flex items-center justify-between p-5 border-b border-gray-100 bg-gray-50/50">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700 border border-amber-100">

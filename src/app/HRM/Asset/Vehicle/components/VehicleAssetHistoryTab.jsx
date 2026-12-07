@@ -580,7 +580,7 @@ export default function VehicleAssetHistoryTab({
                     role="presentation"
                 >
                     <div
-                        className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200 flex flex-col"
+                        className="bg-white rounded-2xl w-full max-w-lg max-h-[90dvh] overflow-hidden shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200 flex flex-col"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="history-detail-title"
@@ -733,7 +733,7 @@ export default function VehicleAssetHistoryTab({
                     role="presentation"
                 >
                     <div
-                        className="flex flex-col w-full max-w-6xl h-[min(92vh,calc(100dvh-2rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200"
+                        className="flex flex-col w-full max-w-6xl h-[min(92dvh,calc(100dvh-2rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200"
                         onClick={(e) => e.stopPropagation()}
                         role="dialog"
                         aria-modal="true"

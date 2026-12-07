@@ -48,7 +48,7 @@ export default function VehicleServiceDetailModal({
             role="presentation"
         >
             <div
-                className="bg-white rounded-[28px] shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col border border-slate-100"
+                className="bg-white rounded-[28px] shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-hidden flex flex-col border border-slate-100"
                 onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"

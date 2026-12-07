@@ -43,7 +43,7 @@ function ViewerPhoto({ photo, url, label }) {
         <img
             src={displayUrl}
             alt={`${label} photo`}
-            className="max-h-[min(70vh,720px)] max-w-full object-contain pointer-events-none"
+            className="max-h-[min(70dvh,720px)] max-w-full object-contain pointer-events-none"
             draggable={false}
             onError={resolved.retry}
         />

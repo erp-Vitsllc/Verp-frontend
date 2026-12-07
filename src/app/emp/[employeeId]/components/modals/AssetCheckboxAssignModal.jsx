@@ -101,7 +101,7 @@ export default function AssetCheckboxAssignModal({ isOpen, onClose, selectedAsse
                     </button>
                 </div>
 
-                <div className="p-7 space-y-6 max-h-[70vh] overflow-y-auto">
+                <div className="p-7 space-y-6 max-h-[70dvh] overflow-y-auto">
                     <div>
                         <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">
                             Clicked Assets

@@ -469,7 +469,7 @@ export default function ViewVendorPaymentDetail({
             ) : null}
 
             {!loading && payment && pdfUrl ? (
-                <div className="mx-auto flex h-[min(78vh,900px)] max-w-5xl flex-col overflow-hidden rounded-sm border border-slate-200 bg-white shadow-sm">
+                <div className="mx-auto flex h-[min(78dvh,900px)] max-w-5xl flex-col overflow-hidden rounded-sm border border-slate-200 bg-white shadow-sm">
                     <iframe
                         title={pdfFileName || 'Zoho Payment PDF'}
                         src={pdfViewerSrc(pdfUrl)}

@@ -341,7 +341,7 @@ export default function FlexibleOtModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+            <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
                 <h3 className="text-lg font-black text-slate-900">OT Approval</h3>
                 <div className="mt-3 space-y-1">
                     <TrailLine label="Requested by" name={requestedName} when={requestedWhen} />

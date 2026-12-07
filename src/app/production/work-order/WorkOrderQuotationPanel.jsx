@@ -21,6 +21,14 @@ function money(value) {
     return safe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function addBoqPreparationCompleted(order) {
+    const done = (row) => {
+        const name = String(row?.taskName || '').trim().toLowerCase();
+        return name === 'add boq preparation' && String(row?.taskStatus || '').trim().toLowerCase() === 'completed';
+    };
+    return [order?.mom, order?.momPublished].some((rows) => Array.isArray(rows) && rows.some(done));
+}
+
 function statusLabel(status) {
     const value = String(status || '').trim();
     if (!value) return '';
@@ -46,17 +54,19 @@ function savedQuote(order) {
     };
 }
 
-function BoqTabs({ active, onChange }) {
+function BoqTabs({ active, onChange, pendingMrCount = 0 }) {
     return (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="BOQ">
             {BOQ_TABS.map((item) => {
                 const selected = active === item.id;
+                const pending = item.id === 'mr' ? Number(pendingMrCount) || 0 : 0;
                 return (
                     <button
                         key={item.id}
                         type="button"
                         role="tab"
                         aria-selected={selected}
+                        title={pending ? `${pending} material ${pending === 1 ? 'request is' : 'requests are'} still waiting for a full vendor LPO` : undefined}
                         onClick={() => onChange(item.id)}
                         className={selected
                             ? `inline-flex h-10 items-center gap-2 rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[15px] font-semibold text-[#2f6fed] ${FOCUS}`
@@ -64,6 +74,11 @@ function BoqTabs({ active, onChange }) {
                     >
                         {item.id === 'proposed' ? <FileText size={16} /> : null}
                         {item.label}
+                        {pending ? (
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white">
+                                {pending}
+                            </span>
+                        ) : null}
                     </button>
                 );
             })}
@@ -1464,7 +1479,8 @@ function ActualBoqTable({ order, onSaved }) {
     const stage = actualBoqStage(order, purchaserGate);
     const canDecide = pending && (stage === 'purchaser' ? Boolean(order?.viewerIsPurchaseOfficer) : Boolean(order?.viewerIsProjectManager));
     const canSave = !pending && !approved;
-    const canEditUpdate = approved && updateOpen && updateMeta.status !== 'pending';
+    const boqPreparationDone = addBoqPreparationCompleted(order);
+    const canEditUpdate = approved && updateOpen && updateMeta.status !== 'pending' && !boqPreparationDone;
     const canDecideUpdate = approved && updateMeta.status === 'pending' && Boolean(order?.viewerIsPurchaseOfficer);
 
     const saveBoq = async (mode) => {
@@ -1542,6 +1558,7 @@ function ActualBoqTable({ order, onSaved }) {
     };
 
     const startUpdate = () => {
+        if (addBoqPreparationCompleted(order)) return;
         const count = approvedUpdates.length;
         setUpdateMeta({
             status: 'draft',
@@ -1697,14 +1714,34 @@ function ActualBoqTable({ order, onSaved }) {
         }
     };
 
+    const overall = tableSummary([
+        ...(approved ? rows : []),
+        ...approvedUpdates.flatMap((batch) => batch.rows),
+    ]);
+    const overallFigures = [
+        ['Total BOQ', money(overall.amount)],
+        ['Cash', money(overall.cash)],
+        ['Credit', money(overall.credit)],
+        ['Vendor count', String(overall.vendorCount)],
+        ['Item count', String(overall.lineCount)],
+    ];
+
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6eef6] bg-[#f8fbff] px-4 py-3">
+                <div className="flex min-w-0 flex-1 flex-wrap gap-x-6 gap-y-2">
+                    {overallFigures.map(([label, value]) => (
+                        <p key={label} className="text-[12px] text-slate-500">
+                            {label}
+                            <span className="mt-0.5 block text-[15px] font-semibold tabular-nums text-slate-800">{value}</span>
+                        </p>
+                    ))}
+                </div>
                 <button
                     type="button"
                     onClick={printPdf}
                     disabled={printing}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
                 >
                     <Printer size={14} />
                     {printing ? 'Preparing…' : 'Print'}
@@ -2049,7 +2086,9 @@ function ActualBoqTable({ order, onSaved }) {
                                     <button
                                         type="button"
                                         onClick={startUpdate}
-                                        className={`inline-flex h-11 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] ${FOCUS}`}
+                                        disabled={boqPreparationDone}
+                                        title={boqPreparationDone ? 'Add BOQ preparation is completed' : 'Add an actual BOQ update'}
+                                        className={`inline-flex h-11 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:hover:bg-slate-300 ${FOCUS}`}
                                     >
                                         Add
                                     </button>
@@ -2172,9 +2211,23 @@ function ActualBoqTable({ order, onSaved }) {
 }
 
 function mrDescription(row) {
+    const live = liveItemDescription(row);
+    if (live) return live;
+    const next = String(row?.descriptionNew || '').trim();
+    if (next) return next;
     const written = String(row?.description || '').trim();
-    if (written && row?.descriptionOld == null && row?.descriptionNew == null) return written;
-    return String(row?.descriptionOld || '').trim() || String(row?.descriptionNew || '').trim() || written;
+    const old = String(row?.descriptionOld || '').trim();
+    if (written && written !== old) return written;
+    return next || written;
+}
+
+function shownLineDescription(order, row) {
+    const source = boqSourceLine(order, row?.sourceKey);
+    if (source) {
+        const fromSource = liveItemDescription(source) || String(source.descriptionNew || '').trim();
+        if (fromSource) return fromSource;
+    }
+    return mrDescription(row);
 }
 
 function mrQtyNumber(value) {
@@ -2320,7 +2373,10 @@ function mrBatchView(order, batch, index) {
         decidedAt: batch?.decidedAt || null,
         activities: Array.isArray(batch?.activities) ? batch.activities : [],
         viewerCanRecall: Boolean(batch?.viewerCanRecall),
-        rows: withBoqQuantity(order, Array.isArray(batch?.rows) ? batch.rows : []),
+        rows: withBoqQuantity(order, Array.isArray(batch?.rows) ? batch.rows : []).map((row) => ({
+            ...row,
+            description: shownLineDescription(order, row),
+        })),
     };
 }
 
@@ -2381,6 +2437,25 @@ function consumedMrQty(batches, exceptSourceKey) {
         });
     });
     return totals;
+}
+
+function remainingMrRows(order, batches) {
+    const consumed = consumedMrQty(batches);
+    const quantities = boqQtyByKey(order);
+    const rows = [];
+    approvedMrGroups(order).forEach((group) => {
+        group.rows.forEach((row) => {
+            const boqQuantity = quantities.get(row.sourceKey) || 0;
+            const balance = boqQuantity - mrQtyNumber(consumed.get(row.sourceKey));
+            if (balance <= 0) return;
+            rows.push(mrLine({ ...row, quantity: balance, boqQuantity }));
+        });
+    });
+    return rows;
+}
+
+function mrRowsValue(rows) {
+    return tableSummary(rows).amount;
 }
 
 function nextMrRows(order, batches) {
@@ -2457,7 +2532,7 @@ async function updateWorkOrder(id, body) {
     }
 }
 
-function MaterialRequest({ order, onSaved, onOpenBudget }) {
+function MaterialRequest({ order, onSaved }) {
     const { toast } = useToast();
     const preferLatest = useRef(false);
     const [edits, setEdits] = useState({});
@@ -2494,6 +2569,15 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
     }, []);
     const createNext = nextMrCreate(order);
     const pendingRows = mrPendingRows(order, batches, edits);
+    const liveBatches = batches.map((batch) => ({
+        ...batch,
+        rows: edits[batch.sourceKey] || batch.rows,
+    }));
+    const mrHeader = [
+        ['Total MR value', liveBatches.filter((batch) => batch.status !== 'rejected').reduce((sum, batch) => sum + mrRowsValue(batch.rows), 0)],
+        ['MR yet to create value', mrRowsValue(remainingMrRows(order, liveBatches))],
+        ['MR pending for approval', liveBatches.filter((batch) => batch.status === 'pending').reduce((sum, batch) => sum + mrRowsValue(batch.rows), 0)],
+    ];
     const stamp = useMemo(() => JSON.stringify(batches.map((batch) => ({
         sourceKey: batch.sourceKey,
         status: batch.status,
@@ -2592,31 +2676,41 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
         <div className="space-y-4">
             <div>
                 <h3 className="text-base font-semibold text-slate-950">Material request</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-[#e6eef6] bg-[#f8fbff] px-4 py-3">
+                    {mrHeader.map(([label, value]) => (
+                        <p key={label} className="text-[12px] text-slate-500">
+                            {label}
+                            <span className="mt-0.5 block text-[15px] font-semibold tabular-nums text-slate-800">{money(value)}</span>
+                        </p>
+                    ))}
+                </div>
+                <p className="mt-2 text-sm text-slate-500">
                     Each material request is its own tab. Under it, MR is the lines and Activities is that request’s history. Create appears after the tabs when approved actual BOQ quantity is still pending.
                 </p>
             </div>
             {batches.length || createNext ? (
                 <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Material requests">
-                    {batches.map((batch) => {
+                    {liveBatches.map((batch) => {
                         const selected = shown?.title === batch.title;
                         const tone = mrLpoTone(order, batch);
-                        const toneClass = tone === 'closed'
+                        const toneClass = tone === 'full'
                             ? 'border-emerald-400 bg-emerald-100 text-emerald-900'
                             : tone === 'partial'
                                 ? 'border-amber-300 bg-amber-100 text-amber-950'
                                 : 'border-[#e5edf6] bg-white text-slate-700';
+                        const total = money(mrRowsValue(batch.rows));
                         return (
                             <button
                                 key={batch.title}
                                 type="button"
                                 role="tab"
                                 aria-selected={selected}
-                                title={tone === 'closed' ? 'Vendor LPO closed' : tone === 'partial' ? 'Vendor LPO partly closed' : 'Vendor LPO open'}
+                                title={`${total}. ${tone === 'full' ? 'Every item is on a vendor LPO' : tone === 'partial' ? 'Some items are on a vendor LPO' : 'No items are on a vendor LPO'}`}
                                 onClick={() => setActiveTitle(batch.title)}
-                                className={`inline-flex h-10 items-center rounded-xl border px-4 text-[14px] font-semibold ${toneClass} ${selected ? 'ring-2 ring-[#2f6fed]' : 'hover:brightness-95'} ${FOCUS}`}
+                                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-[14px] font-semibold ${toneClass} ${selected ? 'ring-2 ring-[#2f6fed]' : 'hover:brightness-95'} ${FOCUS}`}
                             >
-                                {batch.title}
+                                <span>{batch.title}</span>
+                                <span className="text-[12px] font-medium tabular-nums opacity-80">{total}</span>
                             </button>
                         );
                     })}
@@ -2655,7 +2749,7 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                     batch.approvalStage === 'manager' ? Boolean(order.viewerCanApproveMrManager) : Boolean(order.viewerIsPurchaseOfficer)
                 );
                 const canEdit = canPrepare || canDecide;
-                const submitLabel = order.viewerSubmitsMaterialRequestToManager ? 'Submit' : 'Submit for approval';
+                const submitLabel = 'Submit for approval';
                 const history = mrHistory(batch);
                 const statusLabel = batch.status === 'pending'
                     ? (batch.approvalStage === 'manager' ? 'Waiting for the project manager' : 'Waiting for the purchase officer')
@@ -2803,9 +2897,6 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
                                 <button type="button" disabled={saving} onClick={() => submit(batch.sourceKey)} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>{submitLabel}</button>
                             </div>
                         ) : null}
-                        {batch.status === 'approved' && onOpenBudget ? (
-                            <button type="button" onClick={onOpenBudget} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] ${FOCUS}`}>Submit for budget</button>
-                        ) : null}
                         {canDecide ? (
                             <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <textarea
@@ -2839,16 +2930,22 @@ function MaterialRequest({ order, onSaved, onOpenBudget }) {
 function mrLpoTone(order, batch) {
     const lpos = Array.isArray(order?.vendorLpos) ? order.vendorLpos : [];
     const lines = Array.isArray(batch?.rows) ? batch.rows : [];
-    if (!lines.length || !lpos.length) return 'none';
-    let closed = 0;
-    lines.forEach((row) => {
-        const key = vendorLineKey({ ...row, mrTitle: batch.title });
-        const lpo = lpos.find((entry) => (entry.rows || []).some((line) => vendorLineKey(line) === key));
-        if (lpo?.status === 'close') closed += 1;
+    if (!lines.length) return 'none';
+    const added = new Set();
+    lpos.forEach((entry) => {
+        (entry.rows || []).forEach((line) => added.add(vendorLineKey(line)));
     });
-    if (closed === lines.length) return 'closed';
-    if (closed > 0) return 'partial';
-    return 'none';
+    let covered = 0;
+    lines.forEach((row) => {
+        if (added.has(vendorLineKey({ ...row, mrTitle: batch.title }))) covered += 1;
+    });
+    if (!covered) return 'none';
+    if (covered === lines.length) return 'full';
+    return 'partial';
+}
+
+function pendingVendorLpoCount(order) {
+    return mrBatches(order).filter((batch) => mrLpoTone(order, batch) !== 'full').length;
 }
 
 function vendorLineKey(row) {
@@ -2865,7 +2962,7 @@ function submittedVendorLines(order) {
             rows.push({
                 sourceKey: row.sourceKey || '',
                 mrTitle: batch.title,
-                description: row.description || '',
+                description: shownLineDescription(order, row),
                 quantity: row.quantity ?? '',
                 unitPrice: row.unitPrice ?? '',
                 total: row.total ?? '',
@@ -2881,12 +2978,44 @@ function lpoStatusLabel(status) {
     return status === 'close' ? 'Close' : 'Open';
 }
 
+const VENDOR_LPO_COLUMNS = [
+    { key: 'drag', label: '', width: 36, min: 32, max: 72 },
+    { key: 'description', label: 'Item details', width: 340, min: 160, max: 760 },
+    { key: 'quantity', label: 'Quantity', width: 110, min: 72, max: 220 },
+    { key: 'rate', label: 'Rate', width: 120, min: 80, max: 240 },
+    { key: 'amount', label: 'Amount', width: 130, min: 90, max: 260 },
+    { key: 'actions', label: '', width: 52, min: 44, max: 96 },
+];
+
+function blankVendorLine(vendorName) {
+    return {
+        sourceKey: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        mrTitle: '',
+        description: '',
+        quantity: '1',
+        unitPrice: '',
+        total: '',
+        paymentTerms: '',
+        vendorName,
+    };
+}
+
 function VendorLpo({ order, onSaved }) {
     const { toast } = useToast();
     const [lpos, setLpos] = useState(() => (Array.isArray(order?.vendorLpos) ? order.vendorLpos : []));
     const [active, setActive] = useState('');
-    const [picking, setPicking] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [composer, setComposer] = useState(null);
+    const canGenerate = Boolean(order?.viewerCanGenerateVendorLpo);
+    const [colWidths, setColWidths] = useState({});
+    const [rowHeights, setRowHeights] = useState({});
+    const [dropAt, setDropAt] = useState(null);
+    const colWidthsRef = useRef({});
+    const rowHeightsRef = useRef({});
+    const resizeRef = useRef(null);
+    const dragFrom = useRef(null);
+    const dropAtRef = useRef(null);
+    const composerDrag = useRef(null);
     const storedKey = JSON.stringify(Array.isArray(order?.vendorLpos) ? order.vendorLpos : []);
     const submitted = useMemo(() => submittedVendorLines(order), [order]);
     const vendorNames = useMemo(() => {
@@ -2907,6 +3036,38 @@ function VendorLpo({ order, onSaved }) {
         });
     }, [storedKey]);
 
+    useEffect(() => {
+        const move = (event) => {
+            const session = resizeRef.current;
+            if (!session) return;
+            const delta = session.kind === 'col' ? event.clientX - session.startX : event.clientY - session.startY;
+            const size = Math.max(session.min, Math.min(session.max, Math.round(session.startSize + delta)));
+            if (session.kind === 'col') {
+                const next = { ...colWidthsRef.current, [session.key]: size };
+                colWidthsRef.current = next;
+                setColWidths(next);
+                return;
+            }
+            const next = { ...rowHeightsRef.current, [session.key]: size };
+            rowHeightsRef.current = next;
+            setRowHeights(next);
+        };
+        const stop = () => {
+            if (!resizeRef.current) return;
+            resizeRef.current = null;
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', stop);
+        return () => {
+            window.removeEventListener('mousemove', move);
+            window.removeEventListener('mouseup', stop);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        };
+    }, []);
+
     const save = async (next, title = 'Vendor LPO saved') => {
         setSaving(true);
         try {
@@ -2920,28 +3081,6 @@ function VendorLpo({ order, onSaved }) {
         } finally {
             setSaving(false);
         }
-    };
-
-    const generate = (vendorName) => {
-        const fresh = submitted.filter((row) => sameName(row.vendorName, vendorName));
-        const existing = lpos.find((entry) => sameName(entry.vendorName, vendorName));
-        const removed = Array.isArray(existing?.removed) ? existing.removed : [];
-        const removedKeys = new Set(removed.map(vendorLineKey));
-        const nextEntry = {
-            vendorName,
-            lpoNo: existing?.lpoNo || '',
-            lpoDate: existing?.lpoDate || '',
-            status: existing?.status === 'close' ? 'close' : 'open',
-            rows: fresh.filter((row) => !removedKeys.has(vendorLineKey(row))),
-            removed,
-        };
-        const next = existing
-            ? lpos.map((entry) => (sameName(entry.vendorName, vendorName) ? nextEntry : entry))
-            : [...lpos, nextEntry];
-        setLpos(next);
-        setActive(vendorName);
-        setPicking(false);
-        save(next, existing ? 'Vendor LPO updated' : 'LPO generated');
     };
 
     const patchLpo = (vendorName, patch) => {
@@ -2963,6 +3102,189 @@ function VendorLpo({ order, onSaved }) {
         }));
     };
 
+    const addRow = (vendorName, afterKey = '') => {
+        const line = blankVendorLine(vendorName);
+        setLpos((current) => current.map((entry) => {
+            if (!sameName(entry.vendorName, vendorName)) return entry;
+            const rows = [...(entry.rows || [])];
+            const index = afterKey ? rows.findIndex((row) => vendorLineKey(row) === afterKey) : rows.length - 1;
+            rows.splice(index + 1, 0, line);
+            return { ...entry, rows };
+        }));
+    };
+
+    const patchLine = (vendorName, key, patch) => {
+        setLpos((current) => current.map((entry) => {
+            if (!sameName(entry.vendorName, vendorName)) return entry;
+            return {
+                ...entry,
+                rows: (entry.rows || []).map((row) => (
+                    vendorLineKey(row) === key ? syncLineTotal({ ...row, ...patch }) : row
+                )),
+            };
+        }));
+    };
+
+    const moveVendorRow = (vendorName, from, to) => {
+        setLpos((current) => current.map((entry) => {
+            if (!sameName(entry.vendorName, vendorName)) return entry;
+            const rows = [...(entry.rows || [])];
+            if (from == null || to == null || from < 0 || from >= rows.length) return entry;
+            if (from === to || from + 1 === to) return entry;
+            const [item] = rows.splice(from, 1);
+            rows.splice(from < to ? to - 1 : to, 0, item);
+            return { ...entry, rows };
+        }));
+    };
+
+    const columnWidth = (key) => {
+        const column = VENDOR_LPO_COLUMNS.find((item) => item.key === key);
+        return colWidths[key] || column?.width || 80;
+    };
+
+    const beginLpoResize = (kind, key, event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const column = VENDOR_LPO_COLUMNS.find((item) => item.key === key);
+        const limit = kind === 'col'
+            ? { min: column?.min || 32, max: column?.max || 640 }
+            : { min: 36, max: 280 };
+        const measured = kind === 'col'
+            ? (event.currentTarget.parentElement?.getBoundingClientRect().width || columnWidth(key))
+            : (rowHeights[key] || event.currentTarget.parentElement?.getBoundingClientRect().height || 44);
+        resizeRef.current = {
+            kind,
+            key,
+            startX: event.clientX,
+            startY: event.clientY,
+            startSize: measured,
+            min: limit.min,
+            max: limit.max,
+        };
+        document.body.style.cursor = kind === 'col' ? 'col-resize' : 'row-resize';
+        document.body.style.userSelect = 'none';
+    };
+
+    const resetLpoSize = (kind, key, event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (kind === 'col') {
+            const next = { ...colWidthsRef.current };
+            delete next[key];
+            colWidthsRef.current = next;
+            setColWidths(next);
+            return;
+        }
+        const next = { ...rowHeightsRef.current };
+        delete next[key];
+        rowHeightsRef.current = next;
+        setRowHeights(next);
+    };
+
+    const openGenerate = () => {
+        if (!canGenerate) return;
+        setComposer({
+            step: 'pick',
+            vendorName: vendorNames[0] || '',
+            loading: false,
+            error: '',
+            draft: null,
+            rows: [],
+            date: '',
+            reference: '',
+        });
+    };
+
+    const loadVendorDraft = async () => {
+        const vendorName = String(composer?.vendorName || '').trim();
+        if (!vendorName) {
+            setComposer((current) => current && { ...current, error: 'Choose the vendor who should receive the LPO' });
+            return;
+        }
+        setComposer((current) => current && { ...current, loading: true, error: '' });
+        try {
+            const response = await axiosInstance.get(`/WorkOrder/${order._id}/vendor-lpo-draft`, {
+                params: { vendorName },
+                skipToast: true,
+            });
+            const draft = response.data?.draft || {};
+            setComposer((current) => current && {
+                ...current,
+                step: 'order',
+                loading: false,
+                draft,
+                rows: Array.isArray(draft.rows) ? draft.rows : [],
+                date: draft.date || '',
+                reference: draft.reference || '',
+            });
+        } catch (error) {
+            setComposer((current) => current && {
+                ...current,
+                loading: false,
+                error: error?.response?.data?.message || 'Could not prepare the purchase order',
+            });
+        }
+    };
+
+    const patchComposerRow = (key, patch) => {
+        setComposer((current) => {
+            if (!current) return current;
+            return {
+                ...current,
+                rows: current.rows.map((row) => (
+                    vendorLineKey(row) === key ? syncLineTotal({ ...row, ...patch }) : row
+                )),
+            };
+        });
+    };
+
+    const addComposerRow = () => {
+        setComposer((current) => {
+            if (!current?.draft) return current;
+            return { ...current, rows: [...current.rows, blankVendorLine(current.draft.vendorName)] };
+        });
+    };
+
+    const removeComposerRow = (key) => {
+        setComposer((current) => (
+            current ? { ...current, rows: current.rows.filter((row) => vendorLineKey(row) !== key) } : current
+        ));
+    };
+
+    const moveComposerRow = (from, to) => {
+        setComposer((current) => {
+            if (!current) return current;
+            const rows = [...current.rows];
+            if (from == null || to == null || from < 0 || from >= rows.length) return current;
+            if (from === to || from + 1 === to) return current;
+            const [item] = rows.splice(from, 1);
+            rows.splice(from < to ? to - 1 : to, 0, item);
+            return { ...current, rows };
+        });
+    };
+
+    const createZohoLpo = async () => {
+        if (!composer?.draft || composer.loading) return;
+        setComposer((current) => current && { ...current, loading: true, error: '' });
+        try {
+            const response = await updateWorkOrder(order._id, {
+                createVendorZohoLpo: true,
+                vendorName: composer.draft.vendorName,
+                date: composer.date,
+                reference: composer.reference,
+                rows: composer.rows,
+            });
+            const saved = Array.isArray(response.workOrder?.vendorLpos) ? response.workOrder.vendorLpos : lpos;
+            setLpos(saved);
+            setActive(composer.draft.vendorName);
+            setComposer(null);
+            onSaved?.(response.workOrder);
+            toast({ title: 'Purchase order created', description: response.emailMessage || '' });
+        } catch (error) {
+            setComposer((current) => current && { ...current, loading: false, error: error.message || 'Could not create the purchase order' });
+        }
+    };
+
     const selected = lpos.find((entry) => sameName(entry.vendorName, active)) || null;
     const showAll = active === 'all' && lpos.length > 0;
     const addedRows = lpos.flatMap((entry) => (entry.rows || []).map((row) => ({ ...row, lpo: entry })));
@@ -2978,33 +3300,175 @@ function VendorLpo({ order, onSaved }) {
                 </div>
                 <button
                     type="button"
-                    disabled={saving}
-                    onClick={() => setPicking((open) => !open)}
-                    className={`inline-flex h-10 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}
+                    disabled={!canGenerate || saving || composer?.loading}
+                    title={canGenerate ? 'Create a Zoho purchase order' : 'Only the project manager, purchase officer, or accounts can generate an LPO'}
+                    onClick={openGenerate}
+                    className={`inline-flex h-10 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
                 >
                     Generate LPO
                 </button>
             </div>
-            {picking ? (
+            {composer?.step === 'pick' ? (
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <p className="text-sm font-semibold text-slate-800">Submitted vendors</p>
+                    <p className="text-sm font-semibold text-slate-800">To whom do you want to send the LPO?</p>
                     {vendorNames.length ? (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            {vendorNames.map((name) => (
-                                <button
-                                    key={name}
-                                    type="button"
-                                    disabled={saving}
-                                    onClick={() => generate(name)}
-                                    className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-[#f4f7fb] disabled:opacity-60 ${FOCUS}`}
+                        <div className="mt-3 flex flex-wrap items-end gap-3">
+                            <label className="min-w-[260px] flex-1 text-xs font-semibold text-slate-500">
+                                Vendor
+                                <select
+                                    value={composer.vendorName}
+                                    onChange={(event) => setComposer((current) => current && { ...current, vendorName: event.target.value, error: '' })}
+                                    className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`}
                                 >
-                                    {name}
-                                </button>
-                            ))}
+                                    {vendorNames.map((name) => (
+                                        <option key={name} value={name}>{name}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <button
+                                type="button"
+                                disabled={composer.loading}
+                                onClick={loadVendorDraft}
+                                className={`inline-flex h-10 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}
+                            >
+                                {composer.loading ? 'Loading…' : 'Continue'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setComposer(null)}
+                                className={`inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}
+                            >
+                                Cancel
+                            </button>
                         </div>
                     ) : (
                         <p className="mt-2 text-sm text-slate-500">No vendor name has been added on a submitted material request.</p>
                     )}
+                    {composer.error ? <p className="mt-3 text-sm text-rose-700">{composer.error}</p> : null}
+                </div>
+            ) : null}
+            {composer?.step === 'order' && composer.draft ? (
+                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                        <h4 className="text-sm font-semibold text-slate-900">Zoho purchase order</h4>
+                        <button type="button" onClick={() => setComposer((current) => current && { ...current, step: 'pick', error: '' })} className={`text-sm font-semibold text-[#2f6fed] ${FOCUS}`}>Change vendor</button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {[
+                            ['Vendor name', composer.draft.vendorName],
+                            ['Place of supply', composer.draft.placeOfSupply],
+                            ['Location', composer.draft.locationName],
+                            ['Purchase order', composer.draft.purchaseOrderNumber],
+                            ['Payment terms', composer.draft.paymentTerms],
+                        ].map(([label, value]) => (
+                            <label key={label} className="text-xs font-semibold text-slate-500">
+                                {label}
+                                <input value={value || ''} readOnly className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm font-normal text-slate-700" />
+                            </label>
+                        ))}
+                        <label className="text-xs font-semibold text-slate-500 sm:col-span-2">
+                            Delivery address
+                            <input value={composer.draft.deliveryAddress || composer.draft.locationName || ''} readOnly className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm font-normal text-slate-700" />
+                        </label>
+                        <label className="text-xs font-semibold text-slate-500">
+                            Reference
+                            <input value={composer.reference} onChange={(event) => setComposer((current) => current && { ...current, reference: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`} />
+                        </label>
+                        <label className="text-xs font-semibold text-slate-500">
+                            Date
+                            <input type="date" value={composer.date} onChange={(event) => setComposer((current) => current && { ...current, date: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`} />
+                        </label>
+                    </div>
+                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table className="table-fixed border-collapse text-left text-sm text-slate-700" style={{ width: VENDOR_LPO_COLUMNS.reduce((sum, column) => sum + columnWidth(column.key), 0) }}>
+                            <colgroup>
+                                {VENDOR_LPO_COLUMNS.map((column) => (
+                                    <col key={column.key} style={{ width: columnWidth(column.key) }} />
+                                ))}
+                            </colgroup>
+                            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    {VENDOR_LPO_COLUMNS.map((column) => (
+                                        <th key={column.key} className={`relative border-b border-slate-200 px-2 py-3 ${column.key === 'quantity' || column.key === 'rate' || column.key === 'amount' ? 'text-right' : ''}`}>
+                                            <ResizeHandle axis="col" title="Drag to change width. Double-click to reset." onResize={(event) => beginLpoResize('col', column.key, event)} onReset={(event) => resetLpoSize('col', column.key, event)} />
+                                            {column.label}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {composer.rows.map((row, index) => {
+                                    const key = vendorLineKey(row);
+                                    const height = rowHeights[key];
+                                    return (
+                                        <tr
+                                            key={key}
+                                            className="border-b border-slate-100 align-top"
+                                            style={height ? { height } : undefined}
+                                            onDragOver={(event) => {
+                                                if (composerDrag.current == null) return;
+                                                event.preventDefault();
+                                                const rect = event.currentTarget.getBoundingClientRect();
+                                                dropAtRef.current = event.clientY > rect.top + rect.height / 2 ? index + 1 : index;
+                                                setDropAt(dropAtRef.current);
+                                            }}
+                                            onDrop={(event) => {
+                                                event.preventDefault();
+                                                moveComposerRow(composerDrag.current, dropAtRef.current);
+                                                composerDrag.current = null;
+                                                dropAtRef.current = null;
+                                                setDropAt(null);
+                                            }}
+                                        >
+                                            <td className="relative px-1 py-2 text-center">
+                                                <ResizeHandle axis="row" title="Drag to change height. Double-click to reset." onResize={(event) => beginLpoResize('row', key, event)} onReset={(event) => resetLpoSize('row', key, event)} />
+                                                <div
+                                                    draggable
+                                                    aria-label="Drag row"
+                                                    onDragStart={(event) => {
+                                                        composerDrag.current = index;
+                                                        event.dataTransfer.effectAllowed = 'move';
+                                                        event.dataTransfer.setData('text/plain', String(index));
+                                                    }}
+                                                    onDragEnd={() => {
+                                                        composerDrag.current = null;
+                                                        setDropAt(null);
+                                                    }}
+                                                    className="mx-auto flex h-8 w-6 cursor-grab items-center justify-center rounded text-slate-400 hover:bg-slate-100"
+                                                >
+                                                    <GripVertical size={16} />
+                                                </div>
+                                            </td>
+                                            <td className="px-2 py-2">
+                                                <textarea value={row.description || ''} rows={2} onChange={(event) => patchComposerRow(key, { description: event.target.value })} className={`w-full resize-y rounded-lg border border-slate-200 px-2 py-1.5 text-sm ${FOCUS}`} aria-label="Item details" />
+                                            </td>
+                                            <td className="px-2 py-2">
+                                                <input value={row.quantity ?? ''} onChange={(event) => patchComposerRow(key, { quantity: event.target.value })} className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`} aria-label="Quantity" />
+                                            </td>
+                                            <td className="px-2 py-2">
+                                                <input value={row.unitPrice ?? ''} onChange={(event) => patchComposerRow(key, { unitPrice: event.target.value })} className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`} aria-label="Rate" />
+                                            </td>
+                                            <td className="px-2 py-2 text-right tabular-nums">{money(row.total)}</td>
+                                            <td className="px-1 py-2 text-center">
+                                                <button type="button" aria-label="Delete row" onClick={() => removeComposerRow(key)} className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg font-semibold text-rose-600 hover:bg-rose-50 ${FOCUS}`}>×</button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onClick={addComposerRow} className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}>Add new row</button>
+                        <p className="text-sm text-slate-600">Total: <span className="font-semibold tabular-nums text-slate-900">{money(tableSummary(composer.rows).amount)}</span></p>
+                    </div>
+                    {composer.error ? <p className="text-sm text-rose-700">{composer.error}</p> : null}
+                    <div className="flex flex-wrap gap-2">
+                        <button type="button" disabled={composer.loading} onClick={createZohoLpo} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
+                            {composer.loading ? 'Creating…' : 'Create'}
+                        </button>
+                        <button type="button" onClick={() => setComposer(null)} className={`inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}>Cancel</button>
+                    </div>
                 </div>
             ) : null}
             {lpos.length ? (
@@ -3044,44 +3508,164 @@ function VendorLpo({ order, onSaved }) {
             {selected ? (
                 <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
                     <h4 className="text-sm font-semibold text-slate-900">{selected.vendorName}</h4>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label className="text-xs font-semibold text-slate-500">
+                            LPO no
+                            <input value={selected.lpoNo || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoNo: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`} />
+                        </label>
+                        <label className="text-xs font-semibold text-slate-500">
+                            Date
+                            <input type="date" value={selected.lpoDate || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoDate: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`} />
+                        </label>
+                        <label className="text-xs font-semibold text-slate-500">
+                            Supplier name
+                            <input value={selected.vendorName} readOnly className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm font-normal text-slate-700" />
+                        </label>
+                        <label className="text-xs font-semibold text-slate-500">
+                            Status
+                            <select value={selected.status === 'close' ? 'close' : 'open'} onChange={(event) => patchLpo(selected.vendorName, { status: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`}>
+                                <option value="open">Open</option>
+                                <option value="close">Close</option>
+                            </select>
+                        </label>
+                    </div>
                     <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                        <table className="w-full min-w-[980px] border-collapse text-sm">
+                        <table
+                            className="table-fixed border-collapse text-left text-sm text-slate-700"
+                            style={{ width: VENDOR_LPO_COLUMNS.reduce((sum, column) => sum + columnWidth(column.key), 0) }}
+                        >
+                            <colgroup>
+                                {VENDOR_LPO_COLUMNS.map((column) => (
+                                    <col key={column.key} style={{ width: columnWidth(column.key) }} />
+                                ))}
+                            </colgroup>
                             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                                 <tr>
-                                    {['Description', 'LPO no', 'Date', 'Supplier name', 'Amount', 'Status', 'Remove'].map((label) => (
-                                        <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
+                                    {VENDOR_LPO_COLUMNS.map((column) => (
+                                        <th key={column.key} className={`relative border-b border-slate-200 px-2 py-3 ${column.key === 'quantity' || column.key === 'rate' || column.key === 'amount' ? 'text-right' : ''}`}>
+                                            <ResizeHandle
+                                                axis="col"
+                                                title="Drag to change width. Double-click to reset."
+                                                onResize={(event) => beginLpoResize('col', column.key, event)}
+                                                onReset={(event) => resetLpoSize('col', column.key, event)}
+                                            />
+                                            {column.label}
+                                        </th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
-                                {(selected.rows || []).length ? (selected.rows || []).map((row) => (
-                                    <tr key={vendorLineKey(row)} className="border-b border-slate-100 align-top">
-                                        <td className="px-3 py-3 text-slate-800">{row.description || '—'}</td>
-                                        <td className="px-3 py-2">
-                                            <input value={selected.lpoNo || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoNo: event.target.value })} className={`h-10 w-36 rounded-lg border border-slate-200 px-2 ${FOCUS}`} />
-                                        </td>
-                                        <td className="px-3 py-2">
-                                            <input type="date" value={selected.lpoDate || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoDate: event.target.value })} className={`h-10 rounded-lg border border-slate-200 px-2 ${FOCUS}`} />
-                                        </td>
-                                        <td className="px-3 py-3 text-slate-700">{selected.vendorName}</td>
-                                        <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
-                                        <td className="px-3 py-2">
-                                            <select value={selected.status === 'close' ? 'close' : 'open'} onChange={(event) => patchLpo(selected.vendorName, { status: event.target.value })} className={`h-10 rounded-lg border border-slate-200 px-2 ${FOCUS}`}>
-                                                <option value="open">Open</option>
-                                                <option value="close">Close</option>
-                                            </select>
-                                        </td>
-                                        <td className="px-3 py-2">
-                                            <button type="button" onClick={() => removeRow(selected.vendorName, vendorLineKey(row))} className={`h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 ${FOCUS}`}>Remove</button>
-                                        </td>
-                                    </tr>
-                                )) : (
-                                    <tr>
-                                        <td colSpan={7} className="px-3 py-6 text-sm text-slate-500">Every line for this vendor has been removed from this LPO.</td>
-                                    </tr>
-                                )}
+                                {(selected.rows || []).map((row, index) => {
+                                    const rows = selected.rows || [];
+                                    const key = vendorLineKey(row);
+                                    const height = rowHeights[key];
+                                    const marker = dropAt === index
+                                        ? 'shadow-[inset_0_2px_0_0_#2f6fed]'
+                                        : dropAt === index + 1 && index === rows.length - 1
+                                            ? 'shadow-[inset_0_-2px_0_0_#2f6fed]'
+                                            : '';
+                                    return (
+                                        <tr
+                                            key={key}
+                                            className={`border-b border-slate-100 align-top ${marker}`}
+                                            style={height ? { height } : undefined}
+                                            onDragOver={(event) => {
+                                                if (dragFrom.current == null) return;
+                                                event.preventDefault();
+                                                const rect = event.currentTarget.getBoundingClientRect();
+                                                const next = event.clientY > rect.top + rect.height / 2 ? index + 1 : index;
+                                                dropAtRef.current = next;
+                                                setDropAt(next);
+                                            }}
+                                            onDrop={(event) => {
+                                                event.preventDefault();
+                                                moveVendorRow(selected.vendorName, dragFrom.current, dropAtRef.current);
+                                                dragFrom.current = null;
+                                                dropAtRef.current = null;
+                                                setDropAt(null);
+                                            }}
+                                        >
+                                            <td className="relative px-1 py-2 text-center">
+                                                <ResizeHandle
+                                                    axis="row"
+                                                    title="Drag to change height. Double-click to reset."
+                                                    onResize={(event) => beginLpoResize('row', key, event)}
+                                                    onReset={(event) => resetLpoSize('row', key, event)}
+                                                />
+                                                <div
+                                                    draggable
+                                                    aria-label="Drag row"
+                                                    title="Drag row"
+                                                    onDragStart={(event) => {
+                                                        dragFrom.current = index;
+                                                        dropAtRef.current = null;
+                                                        event.dataTransfer.effectAllowed = 'move';
+                                                        event.dataTransfer.setData('text/plain', String(index));
+                                                    }}
+                                                    onDragEnd={() => {
+                                                        dragFrom.current = null;
+                                                        dropAtRef.current = null;
+                                                        setDropAt(null);
+                                                    }}
+                                                    className="mx-auto flex h-8 w-6 cursor-grab items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing"
+                                                >
+                                                    <GripVertical size={16} />
+                                                </div>
+                                            </td>
+                                            <td className="relative px-2 py-2">
+                                                <textarea
+                                                    value={row.description == null ? (shownLineDescription(order, row) || '') : row.description}
+                                                    rows={2}
+                                                    onChange={(event) => patchLine(selected.vendorName, key, { description: event.target.value })}
+                                                    className={`w-full resize-y rounded-lg border border-slate-200 px-2 py-1.5 text-sm ${FOCUS}`}
+                                                    aria-label="Item details"
+                                                />
+                                            </td>
+                                            <td className="relative px-2 py-2">
+                                                <input
+                                                    value={row.quantity ?? ''}
+                                                    onChange={(event) => patchLine(selected.vendorName, key, { quantity: event.target.value })}
+                                                    className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`}
+                                                    aria-label="Quantity"
+                                                />
+                                            </td>
+                                            <td className="relative px-2 py-2">
+                                                <input
+                                                    value={row.unitPrice ?? ''}
+                                                    onChange={(event) => patchLine(selected.vendorName, key, { unitPrice: event.target.value })}
+                                                    className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`}
+                                                    aria-label="Rate"
+                                                />
+                                            </td>
+                                            <td className="relative px-2 py-2 text-right tabular-nums text-slate-800">{money(row.total)}</td>
+                                            <td className="relative px-1 py-2 text-center">
+                                                <button
+                                                    type="button"
+                                                    aria-label="Delete row"
+                                                    title="Delete row"
+                                                    onClick={() => removeRow(selected.vendorName, key)}
+                                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg font-semibold text-rose-600 hover:bg-rose-50 ${FOCUS}`}
+                                                >
+                                                    ×
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <button
+                            type="button"
+                            onClick={() => addRow(selected.vendorName)}
+                            className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
+                        >
+                            Add new row
+                        </button>
+                        <p className="text-sm text-slate-600">
+                            Total: <span className="font-semibold tabular-nums text-slate-900">{money(tableSummary(selected.rows).amount)}</span>
+                        </p>
                     </div>
                     <button type="button" disabled={saving} onClick={() => save(lpos)} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
                         {saving ? 'Saving…' : 'Save'}
@@ -3104,7 +3688,7 @@ function VendorLpo({ order, onSaved }) {
                                 {addedRows.length ? addedRows.map((row) => (
                                     <tr key={`${row.lpo.vendorName}-${vendorLineKey(row)}`} className="border-b border-slate-100">
                                         <td className="px-3 py-3 text-slate-800">{row.lpo.vendorName}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.description || '—'}</td>
+                                        <td className="px-3 py-3 text-slate-700">{shownLineDescription(order, row) || '—'}</td>
                                         <td className="px-3 py-3 text-slate-700">{row.lpo.lpoNo || '—'}</td>
                                         <td className="px-3 py-3 text-slate-700">{row.lpo.lpoDate || '—'}</td>
                                         <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
@@ -3141,7 +3725,7 @@ function VendorLpo({ order, onSaved }) {
                                 {removedRows.length ? removedRows.map((row) => (
                                     <tr key={`removed-${row.lpo.vendorName}-${vendorLineKey(row)}`} className="border-b border-slate-100">
                                         <td className="px-3 py-3 text-slate-800">{row.lpo.vendorName}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.description || '—'}</td>
+                                        <td className="px-3 py-3 text-slate-700">{shownLineDescription(order, row) || '—'}</td>
                                         <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
                                     </tr>
                                 )) : (
@@ -3161,7 +3745,7 @@ function VendorLpo({ order, onSaved }) {
     );
 }
 
-export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, onOpenBudget, view = 'proposed', onViewChange }) {
+export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, view = 'proposed', onViewChange }) {
     const quote = savedQuote(order);
     const lines = Array.isArray(quote.lines) ? quote.lines : [];
     const subTotal = Number(quote.valueExclVat) || 0;
@@ -3171,7 +3755,7 @@ export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, onOpen
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <BoqTabs active={view} onChange={(next) => onViewChange?.(next)} />
+                <BoqTabs active={view} onChange={(next) => onViewChange?.(next)} pendingMrCount={pendingVendorLpoCount(order)} />
                 {view === 'proposed' && hasQuote ? (
                     <div className="flex items-center gap-2">
                         {status ? (
@@ -3191,7 +3775,7 @@ export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, onOpen
             {view === 'actual' ? (
                 <ActualBoqTable order={order} onSaved={onSaved} />
             ) : null}
-            {view === 'mr' ? <MaterialRequest order={order} onSaved={onSaved} onOpenBudget={onOpenBudget} /> : null}
+            {view === 'mr' ? <MaterialRequest order={order} onSaved={onSaved} /> : null}
             {view === 'vendor-lpo' ? <VendorLpo order={order} onSaved={onSaved} /> : null}
             {view === 'proposed' && !hasQuote ? (
                 <p className="text-sm text-slate-500">No quotation is saved on this work order.</p>

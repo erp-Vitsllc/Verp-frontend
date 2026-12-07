@@ -403,7 +403,7 @@ function NonMovingList({ category, items, onClose }) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="non-moving-title"
-                className="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+                className="flex max-h-[80dvh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">

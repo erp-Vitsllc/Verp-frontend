@@ -146,7 +146,7 @@ export default function WorkflowProcessModal({ task, onClose }) {
                 if (event.target === event.currentTarget) onClose();
             }}
         >
-            <section className="flex max-h-[90vh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
+            <section className="flex max-h-[90dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
                 <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
                     <div>
                         <h2 className="text-[16px] font-semibold">Workflow Process</h2>

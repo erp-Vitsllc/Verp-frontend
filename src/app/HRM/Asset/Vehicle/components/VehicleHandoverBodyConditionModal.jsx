@@ -155,7 +155,7 @@ export default function VehicleHandoverBodyConditionModal({
             aria-label="Body condition report"
         >
             <div
-                className="mx-auto flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+                className="mx-auto flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4">

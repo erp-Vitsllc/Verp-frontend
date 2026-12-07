@@ -161,7 +161,7 @@ export default function VehicleHandoverReceiverAssessmentModal({
             aria-label="Add accessories"
         >
             <div
-                className="mx-auto flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+                className="mx-auto flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4">

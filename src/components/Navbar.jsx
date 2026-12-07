@@ -78,7 +78,7 @@ export default function Navbar() {
 
     return (
         <>
-            <div className="bg-white border-b border-gray-200 px-3 py-3 sm:px-5 sm:py-4 lg:px-8 lg:py-6">
+            <div className="erp-navbar border-b border-gray-200 bg-white px-3 sm:px-5 lg:px-8">
                 <div className="flex items-start gap-2 sm:gap-4">
                     <ErpBackButton className="shrink-0 mt-0.5 sm:mt-1" />
                     <div className="text-right ml-auto min-w-0">
@@ -97,7 +97,7 @@ export default function Navbar() {
                                 <span className="font-mono text-xs sm:text-sm">{countdownLabel}</span>
                             </div>
                         )}
-                        <div className="mt-2 sm:mt-3 flex items-center justify-end gap-2">
+                        <div className="mt-2 flex flex-wrap items-center justify-end gap-2 sm:mt-3">
                             {/* Fuel header button — temporarily hidden
                             {isMounted && showFuelLink ? (
                                 <Link
@@ -115,7 +115,7 @@ export default function Navbar() {
                             */}
                             <button
                                 onClick={() => setShowLogoutDialog(true)}
-                                className="px-3 py-1.5 sm:px-4 sm:py-2 bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors inline-flex items-center gap-2"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-600 sm:px-4 sm:py-2 sm:text-sm"
                             >
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>

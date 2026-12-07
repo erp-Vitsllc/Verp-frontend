@@ -346,7 +346,7 @@ export default function FineEmployeePayModal({
                     </button>
                 </div>
 
-                <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div className="p-5 space-y-4 max-h-[75dvh] overflow-y-auto">
                     {isGroupPay ? (
                         <div>
                             <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)] gap-3 mb-2">

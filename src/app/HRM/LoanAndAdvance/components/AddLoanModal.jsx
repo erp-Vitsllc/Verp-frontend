@@ -666,7 +666,7 @@ export default function AddLoanModal({
     return (
         <div className={`fixed inset-0 ${selfService ? 'z-[90]' : 'z-50'} flex items-center justify-center p-4`}>
             <div className="absolute inset-0 bg-black/40" />
-            <div className="relative bg-white rounded-[22px] shadow-xl w-full max-w-[600px] p-6 flex flex-col max-h-[90vh]">
+            <div className="relative bg-white rounded-[22px] shadow-xl w-full max-w-[600px] p-6 flex flex-col max-h-[90dvh]">
 
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">

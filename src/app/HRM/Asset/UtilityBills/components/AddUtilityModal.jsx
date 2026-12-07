@@ -258,7 +258,7 @@ export default function AddUtilityModal({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40">
             <div
-                className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-hidden flex flex-col"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="add-utility-title"

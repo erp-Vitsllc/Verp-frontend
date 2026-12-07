@@ -66,7 +66,7 @@ export default function AddCompanyModal({ isOpen, onClose, onSuccess }) {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="p-8 max-h-[70vh] overflow-y-auto">
+                <form onSubmit={handleSubmit} className="p-8 max-h-[70dvh] overflow-y-auto">
                     <div className="grid grid-cols-2 gap-6">
                         {/* Company Name */}
                         <div className="col-span-2">

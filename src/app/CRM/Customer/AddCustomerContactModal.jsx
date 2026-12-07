@@ -62,7 +62,7 @@ export default function AddCustomerContactModal({ customerId, contact, onClose, 
     return (
         <CatalogModal title={(contact?.id || contact?.action === 'update') ? 'Edit Contact' : 'Add Contact'} onClose={onClose} wide stacked={stacked}>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <fieldset disabled={Boolean(approval?.id)} className="max-h-[min(40rem,calc(100vh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
+                <fieldset disabled={Boolean(approval?.id)} className="max-h-[min(40rem,calc(100dvh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block">

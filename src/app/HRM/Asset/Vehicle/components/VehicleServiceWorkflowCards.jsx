@@ -3068,7 +3068,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                     onClick={() => !loading && setApprovalModalOpen(false)}
                 >
                     <div
-                        className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200"
+                        className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92dvh] overflow-hidden flex flex-col border border-slate-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className={`px-4 py-3 border-b-2 shrink-0 flex items-start justify-between gap-3 ${workflowBanner.barClass}`}>

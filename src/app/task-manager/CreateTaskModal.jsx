@@ -296,7 +296,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4">
             <form
                 onSubmit={handleSubmit}
-                className="flex max-h-[92vh] w-full max-w-[680px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+                className="flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
             >
                 <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
                     <h2 className="text-[16px] font-semibold">{assigning ? 'Assign Task' : initialTask ? 'Edit Task' : 'Create New Task'}</h2>

@@ -103,7 +103,7 @@ function LiveAccessoriesReferenceModal({ open, items = [], onClose }) {
 
     return createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
-            <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
                     <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-blue-700">

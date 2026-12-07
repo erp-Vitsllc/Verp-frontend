@@ -290,7 +290,7 @@ export default function VehicleActivationSubmitModal({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl max-h-[90dvh] overflow-y-auto">
                 <div className="px-6 py-4 border-b border-gray-100">
                     <h3 className="text-xl font-bold text-gray-800">{tierCopy.title}</h3>
                     <p className="text-sm text-gray-500 mt-1">{tierCopy.blurb}</p>

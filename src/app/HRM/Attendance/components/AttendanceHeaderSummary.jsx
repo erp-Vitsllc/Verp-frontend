@@ -303,7 +303,7 @@ function HeaderPeopleModal({ open, title, hint, rows, mode, onClose }) {
             role="presentation"
         >
             <div
-                className={`flex max-h-[80vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-xl ${wide ? 'max-w-3xl' : 'max-w-2xl'}`}
+                className={`flex max-h-[80dvh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-xl ${wide ? 'max-w-3xl' : 'max-w-2xl'}`}
                 onClick={(event) => event.stopPropagation()}
                 role="dialog"
                 aria-modal="true"

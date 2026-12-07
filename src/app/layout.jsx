@@ -12,6 +12,12 @@ const inter = Inter({
     display: 'swap'
 });
 
+export const viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+};
+
 export const metadata = {
     title: 'VeRP',
     description: 'VEGA Digital ERP Portal',

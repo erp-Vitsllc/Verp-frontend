@@ -244,7 +244,7 @@ export default function AttendanceTeamTreeModal({
             <div
                 role="dialog"
                 aria-modal="true"
-                className="relative w-full max-w-lg max-h-[85vh] rounded-2xl bg-white shadow-xl border border-slate-200 flex flex-col overflow-hidden"
+                className="relative w-full max-w-lg max-h-[85dvh] rounded-2xl bg-white shadow-xl border border-slate-200 flex flex-col overflow-hidden"
             >
                 <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100 shrink-0">
                     <div className="min-w-0">

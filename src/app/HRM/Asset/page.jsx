@@ -4115,7 +4115,7 @@ function AssetPageContent() {
                     open={catalogHistoryModal.isOpen}
                     onOpenChange={(open) => !open && setCatalogHistoryModal((p) => ({ ...p, isOpen: false, events: [] }))}
                 >
-                    <AlertDialogContent className="max-w-lg max-h-[85vh] flex flex-col rounded-2xl p-0 overflow-hidden border border-slate-200 shadow-2xl">
+                    <AlertDialogContent className="max-w-lg max-h-[85dvh] flex flex-col rounded-2xl p-0 overflow-hidden border border-slate-200 shadow-2xl">
                         <AlertDialogHeader className="px-6 pt-6 pb-3 border-b border-slate-100 bg-slate-50/80 shrink-0">
                             <AlertDialogTitle className="text-base font-black text-slate-800 flex items-center gap-2">
                                 <span className="w-8 h-8 rounded-xl bg-slate-200/80 flex items-center justify-center text-slate-700">

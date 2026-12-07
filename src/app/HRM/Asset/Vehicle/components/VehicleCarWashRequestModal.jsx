@@ -879,7 +879,7 @@ export default function VehicleCarWashRequestModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="car-wash-form-title"
-                className="w-full max-w-3xl max-h-[92vh] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_80px_-12px_rgba(15,23,42,0.18)] flex flex-col"
+                className="w-full max-w-3xl max-h-[92dvh] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_80px_-12px_rgba(15,23,42,0.18)] flex flex-col"
             >
                 {/* Header */}
                 <div className="shrink-0 border-b border-slate-100 bg-white px-6 py-5">

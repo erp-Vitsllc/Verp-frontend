@@ -115,7 +115,7 @@ export default function TransferAccessoryModal({ isOpen, onClose, accessory, sou
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
-            <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-xl h-[80vh] flex flex-col overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-300">
+            <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-xl h-[80dvh] flex flex-col overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-300">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-50 bg-gray-50/50">
                     <div className="flex items-center gap-3">

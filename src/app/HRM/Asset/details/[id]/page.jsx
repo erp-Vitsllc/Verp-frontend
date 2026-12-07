@@ -4189,7 +4189,7 @@ function AssetDetailsPageContent() {
                     {/* History Detail Modal - Shows Snapshot */}
                     {showHistoryDetailModal && selectedHistoryItem && (
                         <div className="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4">
-                            <div className="bg-white rounded-[40px] shadow-2xl w-full max-w-5xl flex flex-col max-h-[95vh] overflow-hidden animate-in zoom-in-95 duration-300">
+                            <div className="bg-white rounded-[40px] shadow-2xl w-full max-w-5xl flex flex-col max-h-[95dvh] overflow-hidden animate-in zoom-in-95 duration-300">
                                 <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-white">
                                     <div className="flex items-center gap-4">
                                         <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-sm">
@@ -4373,7 +4373,7 @@ function AssetDetailsPageContent() {
                     {
                         showHistoryModal && (
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                                <div className="bg-white rounded-2xl w-full max-w-2xl p-8 shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in fade-in zoom-in duration-200">
+                                <div className="bg-white rounded-2xl w-full max-w-2xl p-8 shadow-2xl overflow-hidden flex flex-col max-h-[80dvh] animate-in fade-in zoom-in duration-200">
                                     <div className="flex items-center justify-between mb-6 border-b pb-4">
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
@@ -4817,7 +4817,7 @@ function AssetDetailsPageContent() {
                     {
                         showHistoryDetailModal && selectedHistoryItem?.details && (
                             <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
-                                <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-300">
+                                <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-4xl h-[90dvh] flex flex-col overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-300">
                                     {/* Header */}
                                     <div className="flex items-center justify-between p-6 border-b border-gray-50 bg-gray-50/50">
                                         <div className="flex items-center gap-3">
@@ -5495,7 +5495,7 @@ function AssetDetailsPageContent() {
                 {/* Bulk Creation Approval Modal */}
                 {bulkCreationModalOpen && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden border border-slate-100 flex flex-col">
+                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85dvh] overflow-hidden border border-slate-100 flex flex-col">
                             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-amber-50/50">
                                 <div>
                                     <h3 className="text-lg font-black text-slate-900 tracking-tight">Bulk Asset Creation Approval</h3>
@@ -5621,7 +5621,7 @@ function AssetDetailsPageContent() {
                 {/* Bulk Leave / End of Life — checkbox review (matches inbox “Review bulk request” pattern) */}
                 {bulkTransferReviewOpen && asset && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden border border-slate-200 flex flex-col">
+                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90dvh] overflow-hidden border border-slate-200 flex flex-col">
                             <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
                                 <div className="min-w-0">
                                     <h3 className="text-lg font-black text-slate-900 tracking-tight">Review bulk request</h3>
@@ -5762,7 +5762,7 @@ function AssetDetailsPageContent() {
                 {/* Bulk return — same “Review bulk request” pattern as leave / end of life */}
                 {bulkReturnReviewOpen && asset && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden border border-slate-200 flex flex-col">
+                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90dvh] overflow-hidden border border-slate-200 flex flex-col">
                             <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
                                 <div className="min-w-0">
                                     <h3 className="text-lg font-black text-slate-900 tracking-tight">Review bulk request</h3>

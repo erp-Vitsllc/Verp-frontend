@@ -425,7 +425,7 @@ export default function FineVendorPayModal({
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
             <div className="absolute inset-0" onClick={onClose} aria-hidden />
-            <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-xl border border-gray-100 overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-xl border border-gray-100 overflow-hidden max-h-[92dvh] flex flex-col">
                 <div className="flex items-start justify-between gap-3 px-6 py-5 border-b border-gray-100 shrink-0">
                     <div>
                         <h3 className="text-lg font-semibold text-gray-800">Add Payment</h3>

@@ -479,7 +479,7 @@
     position: relative;
     z-index: 1;
     width: min(760px, 100%);
-    max-height: min(88vh, 780px);
+    max-height: min(88dvh, 780px);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -592,7 +592,7 @@
     display: flex;
     flex-direction: column;
     min-height: 220px;
-    max-height: min(42vh, 360px);
+    max-height: min(42dvh, 360px);
     overflow: auto;
 }
 
@@ -3428,7 +3428,7 @@
 
 .spcc-modal__panel.spcc-blockers {
     width: min(920px, 100%);
-    max-height: min(88vh, 760px);
+    max-height: min(88dvh, 760px);
     padding: 22px 22px 18px;
     border-radius: 18px;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
@@ -3526,7 +3526,7 @@
     border: 0;
     border-radius: 0;
     overflow: auto;
-    max-height: min(48vh, 420px);
+    max-height: min(48dvh, 420px);
     background: #fff;
 }
 

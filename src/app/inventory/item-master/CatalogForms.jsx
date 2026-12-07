@@ -84,7 +84,7 @@ function ModalForm({ onSubmit, onClose, saving, disabled, submitLabel = 'Create'
     const deciding = !viewOnly && submitLabel === 'Approve' && Boolean(onReject);
     return (
         <form onSubmit={viewOnly ? (event) => event.preventDefault() : onSubmit} className="flex min-h-0 flex-col">
-            <div className="max-h-[min(32rem,calc(100vh-11rem))] overflow-y-auto px-5 py-4">
+            <div className="max-h-[min(32rem,calc(100dvh-11rem))] overflow-y-auto px-5 py-4">
                 <fieldset disabled={viewOnly} className="min-w-0 border-0 p-0 disabled:opacity-100">
                     {children}
                 </fieldset>

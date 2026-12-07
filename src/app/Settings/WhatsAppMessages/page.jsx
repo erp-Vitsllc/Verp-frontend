@@ -314,7 +314,7 @@ export default function WhatsAppMessagesPage() {
             <div className="flex flex-1 flex-col min-w-0">
                 <Navbar />
                 <main className="flex-1 min-h-0 p-3 sm:p-4 lg:p-5">
-                    <div className="h-[calc(100vh-5.75rem)] min-h-[32rem] flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div className="h-[calc(100dvh-5.75rem)] min-h-[32rem] flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                         <aside className="w-full max-w-[22rem] shrink-0 flex flex-col border-r border-slate-200 bg-[#f0f2f5]">
                             <div className="px-4 py-3 bg-[#008069] text-white">
                                 <div className="flex items-center gap-2">

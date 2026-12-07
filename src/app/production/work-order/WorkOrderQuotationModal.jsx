@@ -118,7 +118,7 @@ export default function WorkOrderQuotationModal({ workOrderId = '', quotationRef
                 role="dialog"
                 aria-modal="true"
                 aria-label={`Quotation ${quotationRef || ''}`}
-                className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
             >
                 <div className="flex items-center justify-between gap-3 border-b border-[#e6eef6] bg-white px-4 py-3 sm:px-5">
                     <div className="flex min-w-0 items-center gap-2">
@@ -152,13 +152,13 @@ export default function WorkOrderQuotationModal({ workOrderId = '', quotationRef
                 </div>
                 <div className="min-h-0 flex-1 bg-[#f3f7fb] p-3 sm:p-4">
                     {loading ? (
-                        <div className="flex h-[70vh] items-center justify-center gap-2 text-sm text-slate-500">
+                        <div className="flex h-[70dvh] items-center justify-center gap-2 text-sm text-slate-500">
                             <Loader2 size={18} className="animate-spin" />
                             Opening quotation…
                         </div>
                     ) : null}
                     {!loading && error ? (
-                        <div className="mx-auto flex h-[40vh] max-w-lg flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-center">
+                        <div className="mx-auto flex h-[40dvh] max-w-lg flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-center">
                             <p className="text-sm font-semibold text-amber-900">Could not open this quotation</p>
                             <p className="mt-1 text-[13px] text-amber-800">{error}</p>
                             <button
@@ -174,7 +174,7 @@ export default function WorkOrderQuotationModal({ workOrderId = '', quotationRef
                         <iframe
                             title={fileName || `Quotation ${quotationRef || ''}`}
                             src={pdfViewerSrc(pdfUrl)}
-                            className="h-[min(78vh,860px)] w-full rounded-xl border border-[#e6eef6] bg-white"
+                            className="h-[min(78dvh,860px)] w-full rounded-xl border border-[#e6eef6] bg-white"
                         />
                     ) : null}
                 </div>

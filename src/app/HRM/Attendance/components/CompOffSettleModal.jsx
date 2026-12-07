@@ -110,7 +110,7 @@ export default function CompOffSettleModal({
                     </button>
                 </div>
 
-                <div className="px-5 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
+                <div className="px-5 py-4 space-y-4 max-h-[70dvh] overflow-y-auto">
                     {loading ? <p className="text-sm text-slate-500">Loading comp-off…</p> : null}
                     {error ? <p className="text-sm text-rose-600">{error}</p> : null}
                     {detail ? (

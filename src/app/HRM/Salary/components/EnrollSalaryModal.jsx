@@ -274,7 +274,7 @@ export default function EnrollSalaryModal({ open, onClose, onEnrolled, targetEmp
             />
             <div
                 className={`relative w-full rounded-xl bg-white shadow-2xl border border-gray-100 flex flex-col ${
-                    isPolicyStep ? 'max-w-4xl max-h-[92vh]' : 'max-w-lg'
+                    isPolicyStep ? 'max-w-4xl max-h-[92dvh]' : 'max-w-lg'
                 }`}
             >
                 <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-gray-100 shrink-0">

@@ -27,7 +27,7 @@ export default function AssetOtherActionsModal({ isOpen, onClose, actions = [] }
                         <X size={20} />
                     </button>
                 </div>
-                <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto">
+                <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70dvh] overflow-y-auto">
                     {visible.length === 0 ? (
                         <p className="col-span-full text-center text-sm text-slate-500 py-8">No additional actions available.</p>
                     ) : (

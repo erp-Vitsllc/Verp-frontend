@@ -5398,7 +5398,7 @@ export default function SalaryTab({
                         @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@300;400;500;600&display=swap');
                     `}</style>
 
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden">
+                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95dvh] flex flex-col overflow-hidden">
                             {/* Modal Header */}
                             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                                 <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
@@ -5521,7 +5521,7 @@ export default function SalaryTab({
                             </div>
 
                             {/* Body */}
-                            <div className="p-8 space-y-8 max-h-[70vh] overflow-y-auto">
+                            <div className="p-8 space-y-8 max-h-[70dvh] overflow-y-auto">
                                 {/* Asset Info Summary */}
                                 <div className="grid grid-cols-2 gap-6 p-6 bg-slate-50/50 rounded-[24px] border border-slate-100">
                                     <div className="space-y-2">
@@ -5672,7 +5672,7 @@ export default function SalaryTab({
             {
                 showHistoryModal && selectedHistoryAsset && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-gray-100 flex flex-col max-h-[90vh]">
+                        <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200 border border-gray-100 flex flex-col max-h-[90dvh]">
                             {/* Header */}
                             <div className="flex items-center justify-between p-6 border-b border-gray-50 bg-gray-50/30">
                                 <div className="flex items-center gap-3">

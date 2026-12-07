@@ -10735,7 +10735,7 @@ function EmployeeProfilePageContent() {
 
             {showApprovalSubmitModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col border border-gray-100 overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col border border-gray-100 overflow-hidden">
                         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
                             <div>
                                 <h3 className="text-lg font-bold text-gray-900">
@@ -10799,7 +10799,7 @@ function EmployeeProfilePageContent() {
                                             Select all
                                         </label>
                                     </div>
-                                    <div className="space-y-3 max-h-[min(62vh,560px)] overflow-y-auto pr-1">
+                                    <div className="space-y-3 max-h-[min(62dvh,560px)] overflow-y-auto pr-1">
                                         {approvalSubmitPendingDisplayGroups.map((group) => {
                                             const groupFullySelected =
                                                 group.ids.length > 0 &&
@@ -10945,7 +10945,7 @@ function EmployeeProfilePageContent() {
                                     Close
                                 </button>
                             </div>
-                            <div className="p-6 space-y-4 max-h-[70vh] overflow-auto">
+                            <div className="p-6 space-y-4 max-h-[70dvh] overflow-auto">
                                 <div>
                                     <div className="text-xs font-semibold text-gray-600 uppercase mb-1">
                                         Current Card

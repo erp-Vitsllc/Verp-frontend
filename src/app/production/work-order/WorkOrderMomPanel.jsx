@@ -46,6 +46,7 @@ function savedRows(order) {
             taskStatus: String(row?.taskStatus || ''),
             pendingWithId: String(row?.pendingWithId || ''),
             pendingWithName: String(row?.pendingWithName || ''),
+            reassignedAssigneeName: String(row?.reassignedAssigneeName || ''),
             rejectReason: String(row?.rejectReason || ''),
         };
     });
@@ -76,6 +77,12 @@ function momAging(completionDate, today = dubaiDateKey()) {
     const end = Date.parse(`${today}T00:00:00Z`);
     if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
     return Math.max(0, Math.round((end - start) / 86400000));
+}
+
+function momPendingWith(row) {
+    const reassigned = String(row?.reassignedAssigneeName || '').trim();
+    if (reassigned) return reassigned;
+    return String(row?.assigneeName || '').trim();
 }
 
 function momWasSubmitted(status) {
@@ -179,7 +186,7 @@ async function downloadMomPdf(order, rows) {
             momPrintDate(row?.completionDate),
             momStatusLabel(row?.taskStatus),
             String(momAging(row?.completionDate)),
-            String(row?.pendingWithName || '').trim(),
+            String(momPendingWith(row) || '').trim(),
         ];
         if (!cells[0] && !cells[1] && !cells[2] && !cells[5]) return;
         pdf.setFont('helvetica', 'normal');
@@ -217,7 +224,6 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     const [rows, setRows] = useState(() => rowsFromOrder(order));
     const [baseline, setBaseline] = useState(() => momSignature(rowsFromOrder(order)));
     rowsRef.current = rows;
-    const [people, setPeople] = useState([]);
     const [portalPeople, setPortalPeople] = useState([]);
     const [rowRejectId, setRowRejectId] = useState('');
     const [rowReason, setRowReason] = useState('');
@@ -235,25 +241,6 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
         setRows(next);
         setBaseline(momSignature(next));
     }, [order?._id, order?.momReady]);
-
-    useEffect(() => {
-        let ignore = false;
-        axiosInstance.get('/Employee/task-manager/assignees', { skipToast: true })
-            .then((response) => {
-                if (ignore) return;
-                const list = Array.isArray(response?.data?.employees) ? response.data.employees : [];
-                setPeople(list.map((person) => ({
-                    id: String(person.id || ''),
-                    name: String(person.name || person.employeeId || '').trim(),
-                })).filter((person) => person.id && person.name));
-            })
-            .catch(() => {
-                if (!ignore) setPeople([]);
-            });
-        return () => {
-            ignore = true;
-        };
-    }, []);
 
     useEffect(() => {
         let ignore = false;
@@ -558,8 +545,16 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     const dirty = momSignature(rows) !== baseline;
     const managerName = String(order?.projectManagerName || 'the project manager').trim();
     const canDecide = Boolean(order?.viewerCanApproveMom) && status === 'pending';
-    const canCompleteRow = momSubmitted && (Boolean(order?.viewerIsProjectCoordinator) || Boolean(order?.viewerIsProjectManager));
     const canDecideRow = Boolean(order?.viewerCanApproveMom);
+    const viewerIsLead = Boolean(order?.viewerIsProjectCoordinator) || Boolean(order?.viewerIsProjectManager);
+    const viewerId = String(order?.viewerEmployeeId || '');
+    const canCompleteThisRow = (row) => {
+        if (!momSubmitted || row?.kind === 'header') return false;
+        if (row?.taskStatus === 'completed' || row?.taskStatus === 'pending') return false;
+        if (viewerIsLead) return true;
+        const assigneeId = String(row?.assigneeId || '');
+        return Boolean(viewerId) && Boolean(assigneeId) && viewerId === assigneeId;
+    };
 
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
@@ -672,10 +667,9 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                     </tr>
                                 );
                             }
-                            const known = people.some((person) => person.id === row.assigneeId);
-                            const pendingLocked = row.taskStatus === 'pending' || row.taskStatus === 'completed';
+                            const known = portalPeople.some((person) => person.id === row.assigneeId);
                             const due = momCompletionDue(row.completionDate);
-                            const portalKnown = portalPeople.some((person) => person.id === row.pendingWithId);
+                            const showComplete = canCompleteThisRow(row);
                             return (
                                 <Fragment key={row.id}>
                                 <tr
@@ -707,7 +701,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                             aria-label="Assignee"
                                             onChange={(event) => {
                                                 const assigneeId = event.target.value;
-                                                const person = people.find((item) => item.id === assigneeId);
+                                                const person = portalPeople.find((item) => item.id === assigneeId);
                                                 patchRow(row.id, {
                                                     assigneeId,
                                                     assigneeName: person?.name || '',
@@ -719,7 +713,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                             {row.assigneeId && !known ? (
                                                 <option value={row.assigneeId}>{row.assigneeName || 'Saved assignee'}</option>
                                             ) : null}
-                                            {people.map((person) => (
+                                            {portalPeople.map((person) => (
                                                 <option key={person.id} value={person.id}>{person.name}</option>
                                             ))}
                                         </select>
@@ -744,40 +738,18 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                         <p className="px-0.5 py-1 text-right text-[12px] tabular-nums text-slate-800">{momAging(row.completionDate)}</p>
                                     </td>
                                     <td className={cell}>
-                                        {pendingLocked ? (
-                                            <p className="px-0.5 py-1 text-[12px] text-slate-800">{row.pendingWithName || '—'}</p>
-                                        ) : (
-                                            <select
-                                                value={row.pendingWithId || ''}
-                                                aria-label="Pending with"
-                                                onChange={(event) => {
-                                                    const pendingWithId = event.target.value;
-                                                    const person = portalPeople.find((item) => item.id === pendingWithId);
-                                                    patchRow(row.id, {
-                                                        pendingWithId,
-                                                        pendingWithName: person?.name || '',
-                                                    });
-                                                }}
-                                                className="w-full cursor-pointer bg-transparent px-0.5 py-1 text-[12px] text-slate-800 outline-none"
-                                            >
-                                                <option value="">Select</option>
-                                                {row.pendingWithId && !portalKnown ? (
-                                                    <option value={row.pendingWithId}>{row.pendingWithName || 'Saved employee'}</option>
-                                                ) : null}
-                                                {portalPeople.map((person) => (
-                                                    <option key={person.id} value={person.id}>{person.name}</option>
-                                                ))}
-                                            </select>
-                                        )}
+                                        <p className="px-0.5 py-1 text-[12px] text-slate-800">{momPendingWith(row) || '—'}</p>
                                     </td>
                                     <td className={`${cell} text-center`}>
                                         <div className="flex items-center justify-center gap-1">
                                             {plusButton}
-                                            {canCompleteRow ? (
+                                            {showComplete ? (
                                                 <button
                                                     type="button"
-                                                    disabled={busy || !due || row.taskStatus === 'pending' || row.taskStatus === 'completed'}
-                                                    title={row.taskStatus === 'completed' ? 'This task is completed' : row.taskStatus === 'pending' ? 'Waiting for the project manager' : due ? (order?.viewerIsProjectManager ? 'Mark this task completed' : 'Send this task to the project manager') : 'Available on the completion date'}
+                                                    disabled={busy || !due}
+                                                    title={due
+                                                        ? (order?.viewerIsProjectManager ? 'Mark this task completed' : 'Send this task to the project manager')
+                                                        : 'Available on the completion date'}
                                                     onClick={() => completeRow(row.id)}
                                                     className={`inline-flex h-6 items-center rounded border border-[#2f6fed] bg-white px-1.5 text-[11px] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 ${FOCUS}`}
                                                 >

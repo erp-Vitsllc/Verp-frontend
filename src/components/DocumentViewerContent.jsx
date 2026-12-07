@@ -385,12 +385,12 @@ export default function DocumentViewerContent({
 
             <main className={`flex-1 overflow-auto ${embedded ? 'p-2' : 'p-4'} ${hideToolbar ? 'p-0' : ''}`}>
                 {loadError ? (
-                    <div className={`flex flex-col items-center justify-center text-center p-8 ${embedded ? 'min-h-[480px]' : 'min-h-[60vh]'}`}>
+                    <div className={`flex flex-col items-center justify-center text-center p-8 ${embedded ? 'min-h-[480px]' : 'min-h-[60dvh]'}`}>
                         <h2 className="text-lg font-bold text-slate-800 mb-2">Unable to load document</h2>
                         <p className="text-slate-500 max-w-md">{loadError}</p>
                     </div>
                 ) : isLoading || !documentSrc ? (
-                    <div className={`flex items-center justify-center ${embedded ? 'min-h-[480px]' : 'min-h-[60vh]'}`}>
+                    <div className={`flex items-center justify-center ${embedded ? 'min-h-[480px]' : 'min-h-[60dvh]'}`}>
                         <div className="text-center">
                             <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-3" />
                             <p className="text-slate-600 font-medium">Loading document...</p>
@@ -415,7 +415,7 @@ export default function DocumentViewerContent({
                                 <embed
                                     src={sanitizeUrl(documentSrc)}
                                     type="application/pdf"
-                                    className={`w-full border-0 bg-white shadow-md rounded ${embedded ? 'min-h-[600px]' : 'min-h-[85vh]'}`}
+                                    className={`w-full border-0 bg-white shadow-md rounded ${embedded ? 'min-h-[600px]' : 'min-h-[85dvh]'}`}
                                     title={viewingDocument.name}
                                 />
                             )}

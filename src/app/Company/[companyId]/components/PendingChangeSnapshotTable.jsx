@@ -45,7 +45,7 @@ export default function PendingChangeSnapshotTable({ entry, kind, title, variant
         <div className="space-y-1">
             <div className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{title}</div>
             {rows.length > 0 ? (
-                <div className={`rounded-lg border overflow-hidden max-h-[36vh] overflow-y-auto ${shell}`}>
+                <div className={`rounded-lg border overflow-hidden max-h-[36dvh] overflow-y-auto ${shell}`}>
                     {rows.map((row, idx) => (
                         <div
                             key={`${kind}-${idx}`}
@@ -73,7 +73,7 @@ export default function PendingChangeSnapshotTable({ entry, kind, title, variant
                 </div>
             ) : (
                 <pre
-                    className={`rounded-lg border p-3 overflow-auto max-h-[28vh] text-xs whitespace-pre-wrap font-mono ${shell} ${valueTone}`}
+                    className={`rounded-lg border p-3 overflow-auto max-h-[28dvh] text-xs whitespace-pre-wrap font-mono ${shell} ${valueTone}`}
                 >
                     {formatSnapshotFallbackJson(Object.keys(snapshotData).length ? snapshotData : null)}
                 </pre>

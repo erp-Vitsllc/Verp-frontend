@@ -246,7 +246,7 @@ function LeaveCountModal({
                 onClick={onClose}
             />
             <div
-                className="relative z-[101] flex max-h-[80vh] w-full max-w-lg flex-col rounded-xl border border-gray-200 bg-white shadow-2xl"
+                className="relative z-[101] flex max-h-[80dvh] w-full max-w-lg flex-col rounded-xl border border-gray-200 bg-white shadow-2xl"
                 onMouseDown={(event) => event.stopPropagation()}
             >
                 <div className="border-b border-gray-100 px-5 py-4">

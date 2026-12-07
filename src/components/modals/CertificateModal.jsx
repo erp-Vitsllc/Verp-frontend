@@ -361,7 +361,7 @@ export default function CertificateModal({
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="flex max-h-[85vh] flex-col">
+                <form onSubmit={handleSubmit} className="flex max-h-[85dvh] flex-col">
                     <div className="space-y-6 overflow-y-auto p-8 modal-scroll">
                         <div className="space-y-4">
                             <div className="space-y-2">

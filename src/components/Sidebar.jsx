@@ -715,7 +715,7 @@ export default function Sidebar() {
             if (savedOpenMenu) setOpenMenu(savedOpenMenu);
             if (savedOpenSubmenu) setOpenSubmenu(savedOpenSubmenu);
 
-            const narrow = window.matchMedia('(max-width: 1023px)');
+            const narrow = window.matchMedia('(max-width: 1279px)');
             const closeOnNarrow = () => {
                 if (narrow.matches) setIsOpen(false);
             };
@@ -733,6 +733,20 @@ export default function Sidebar() {
             localStorage.setItem('sidebar_openSubmenu', openSubmenu);
         }
     }, [isOpen, openMenu, openSubmenu, mounted]);
+
+    useEffect(() => {
+        if (!mounted || typeof window === 'undefined') return undefined;
+        const narrow = window.matchMedia('(max-width: 1279px)');
+        const lockBackground = () => {
+            document.body.classList.toggle('erp-nav-locked', narrow.matches && isOpen);
+        };
+        lockBackground();
+        narrow.addEventListener('change', lockBackground);
+        return () => {
+            narrow.removeEventListener('change', lockBackground);
+            document.body.classList.remove('erp-nav-locked');
+        };
+    }, [isOpen, mounted]);
 
     // Determine which menu should be open based on current pathname
     // Robust detection for HRM, Asset, and Settings modules
@@ -1117,10 +1131,18 @@ export default function Sidebar() {
 
     return (
         <>
+            {isOpen ? (
+                <button
+                    type="button"
+                    aria-label="Close menu"
+                    className="erp-sidebar-backdrop fixed inset-0 z-30 bg-slate-950/45 xl:hidden"
+                    onClick={() => setIsOpen(false)}
+                />
+            ) : null}
             {/* Sidebar Container */}
             <div
                 ref={sidebarRef}
-                className={`fixed top-0 left-0 h-screen bg-[#141622] text-slate-100 shadow-2xl transition-all duration-300 overflow-y-auto z-40 [&_span]:text-inherit ${isOpen ? 'w-72' : 'w-0'
+                className={`erp-sidebar fixed left-0 bg-[#141622] text-slate-100 shadow-2xl transition-all duration-300 overflow-y-auto overflow-x-hidden z-40 [&_span]:text-inherit ${isOpen ? 'w-72' : 'w-0'
                     }`}
             >
                 {isOpen && (
@@ -1137,8 +1159,10 @@ export default function Sidebar() {
                                 priority
                             />
                             <button
+                                type="button"
                                 onClick={toggleSidebar}
-                                className="w-[30px] h-[30px] rounded-md flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg hover:from-blue-600 hover:to-indigo-700 transition-all"
+                                aria-label="Collapse menu"
+                                className="h-11 w-11 shrink-0 rounded-md flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg hover:from-blue-600 hover:to-indigo-700 transition-all"
                             >
                                 <ChevronRight size={18} className="transition-transform duration-300 rotate-180" />
                             </button>
@@ -1153,9 +1177,9 @@ export default function Sidebar() {
                                     userData.name ? userData.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'U'
                                 )}
                             </div>
-                            <div className="flex-1">
-                                <p className="font-semibold text-white">{userData.name}</p>
-                                <p className="text-xs text-slate-300">{userData.designation || 'Employee'}</p>
+                            <div className="min-w-0 flex-1">
+                                <p className="break-words font-semibold text-white">{userData.name}</p>
+                                <p className="break-words text-xs text-slate-300">{userData.designation || 'Employee'}</p>
                                 <p className="text-xs text-green-400 flex items-center gap-1 mt-0.5">
                                     <span className="w-2 h-2 rounded-full bg-green-400" />
                                     {userData.status}
@@ -1571,15 +1595,21 @@ export default function Sidebar() {
             {/* Toggle Button when collapsed */}
             {!isOpen && (
                 <button
+                    type="button"
                     onClick={toggleSidebar}
-                    className="fixed top-5 left-5 z-50 w-[36px] h-[36px] rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow-xl hover:from-blue-600 hover:to-indigo-700 transition-all"
+                    aria-label="Open menu"
+                    className="erp-sidebar-toggle fixed z-50 flex h-11 w-11 items-center justify-center rounded-xl text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow-xl hover:from-blue-600 hover:to-indigo-700 transition-all"
+                    style={{
+                        top: 'max(0.75rem, env(safe-area-inset-top, 0px))',
+                        left: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+                    }}
                 >
                     <ChevronRight size={18} className="transition-transform duration-300" />
                 </button>
             )}
 
-            {/* Content spacer */}
-            <div className={`transition-all duration-300 ${isOpen ? 'ml-72' : 'ml-0'}`} />
+            {/* Content spacer. On phones the open menu overlays instead of pushing the page off-screen. */}
+            <div className={`erp-sidebar-spacer shrink-0 transition-all duration-300 ${isOpen ? 'ml-72 w-0' : 'ml-0 w-16'}`} />
         </>
     );
 }

@@ -495,7 +495,7 @@ function DeletedRecordsPageContent() {
 
             {attachmentsModal && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[70vh] overflow-auto">
+                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[70dvh] overflow-auto">
                         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                             <h2 className="font-semibold text-slate-900">{attachmentsModal.title}</h2>
                             <button
@@ -544,7 +544,7 @@ function DeletedRecordsPageContent() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
                     <div
                         id={deepLinkId ? 'activation-deletedRecordDetail' : undefined}
-                        className={`bg-white rounded-xl shadow-xl w-full max-h-[85vh] overflow-auto ${
+                        className={`bg-white rounded-xl shadow-xl w-full max-h-[85dvh] overflow-auto ${
                             isEnrollmentResetItem(selectedItem) ? 'max-w-3xl' : 'max-w-lg'
                         }`}
                     >

@@ -97,7 +97,7 @@ export default function AssociateTagsModal({
                     </button>
                 </div>
 
-                <div className="max-h-[60vh] space-y-4 overflow-y-auto px-4 py-4">
+                <div className="max-h-[60dvh] space-y-4 overflow-y-auto px-4 py-4">
                     {!tagRows.length ? (
                         <p className="text-sm text-slate-500">
                             No reporting tags are configured in Zoho Books for this organization.

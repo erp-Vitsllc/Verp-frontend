@@ -301,7 +301,7 @@ export function DatePicker({
                             value={inputStr}
                             onChange={handleInputChange}
                             onBlur={handleInputBlur}
-                            className="w-full rounded border bg-[#ffffff] px-2 py-1 text-sm"
+                            className="min-h-11 w-full rounded border bg-[#ffffff] px-2 py-1 text-base"
                             style={{ backgroundColor: "#ffffff" }}
                         />
                     </div>

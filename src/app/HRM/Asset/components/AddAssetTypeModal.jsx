@@ -575,7 +575,7 @@ export default function AddAssetTypeModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-[22px] shadow-xl w-full max-w-[750px] max-h-[75vh] overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col">
+            <div className="bg-white rounded-[22px] shadow-xl w-full max-w-[750px] max-h-[75dvh] overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col">
                 <div className="flex items-center justify-between p-6 border-b border-gray-100 flex-shrink-0">
                     <h2 className="text-xl font-semibold text-gray-900">
                         {initialData ? 'Edit Asset' : mode === 'category' ? 'Add Category' : isAssetMode ? 'Add Asset' : 'Add Asset Type'}

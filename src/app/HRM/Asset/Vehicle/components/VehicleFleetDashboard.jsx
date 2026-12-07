@@ -327,7 +327,7 @@ function FleetDashboardDetailModal({ open, bucket, onClose, onRowClick }) {
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[85vh] flex flex-col">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[85dvh] flex flex-col">
                 <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
                     <div>
                         <h3 className="text-xl font-black text-gray-800 flex items-center gap-2">

@@ -756,7 +756,7 @@ function RewardContent() {
                         className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
                         onClick={() => setIsEmpModalOpen(false)}
                     ></div>
-                    <div className="relative bg-white rounded-[24px] shadow-2xl w-full max-w-[600px] max-h-[80vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+                    <div className="relative bg-white rounded-[24px] shadow-2xl w-full max-w-[600px] max-h-[80dvh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
                         {/* Header */}
                         <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
                             <div>

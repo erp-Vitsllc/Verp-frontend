@@ -384,7 +384,7 @@ export default function PayByChoiceModal({
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/45">
             <div
-                className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col border border-gray-200"
+                className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[90dvh] overflow-hidden flex flex-col border border-gray-200"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="pay-by-choice-title"

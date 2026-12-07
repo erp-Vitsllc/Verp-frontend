@@ -477,7 +477,7 @@ export default function DashboardEmployeeHrCards() {
                     role="presentation"
                 >
                     <div
-                        className="flex max-h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7EBF1] bg-white shadow-2xl"
+                        className="flex max-h-[80dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7EBF1] bg-white shadow-2xl"
                         onClick={(event) => event.stopPropagation()}
                     >
                         <ExpandedHeader

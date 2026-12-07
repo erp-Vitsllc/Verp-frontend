@@ -575,7 +575,7 @@ export default function UtilityBillLineItemsModal({
 
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/45">
-            <div className="bg-white rounded-xl shadow-lg w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col border border-gray-200">
+            <div className="bg-white rounded-xl shadow-lg w-full max-w-5xl max-h-[92dvh] overflow-hidden flex flex-col border border-gray-200">
                 <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
                     <div>
                         <h3 className="text-base font-bold text-slate-800">
