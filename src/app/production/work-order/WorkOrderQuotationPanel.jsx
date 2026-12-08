@@ -3465,7 +3465,7 @@ function VendorLpo({ order, onSaved }) {
                     {composer.error ? <p className="text-sm text-rose-700">{composer.error}</p> : null}
                     <div className="flex flex-wrap gap-2">
                         <button type="button" disabled={composer.loading} onClick={createZohoLpo} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
-                            {composer.loading ? 'Creating…' : 'Create'}
+                            {composer.loading ? 'Creating…' : 'Create in Zoho'}
                         </button>
                         <button type="button" onClick={() => setComposer(null)} className={`inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}>Cancel</button>
                     </div>
