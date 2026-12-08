@@ -82,7 +82,7 @@ export default function VehicleLocatorAddPlateModal({ isOpen, onClose, onSuccess
 
                 <div className="p-5 space-y-4">
                     <div>
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                             Plate number <span className="text-red-500">*</span>
                         </label>
                         <div className="grid grid-cols-3 gap-2 mt-2">
@@ -113,7 +113,7 @@ export default function VehicleLocatorAddPlateModal({ isOpen, onClose, onSuccess
                     </div>
 
                     <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400 mb-2">
                             Plate preview
                         </p>
                         {EMIRATE_PLATE_IMAGE[plateEmirate] ? (

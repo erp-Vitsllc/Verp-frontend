@@ -119,7 +119,7 @@ function IconCount({ icon: Icon, count, label, iconClass = 'text-gray-500', coun
     const countEl = (
         <span
             className={`${
-                large ? 'text-sm sm:text-base lg:text-lg' : 'text-[11px] sm:text-xs lg:text-sm'
+                large ? 'text-sm sm:text-base lg:text-lg' : 'text-[calc(11px*var(--erp-ui))] sm:text-xs lg:text-sm'
             } font-medium text-gray-600 tabular-nums leading-none no-underline`}
         >
             {value}
@@ -214,10 +214,10 @@ function DayCellStats({ day, today, inMonth, isFuture, stats, staffLabel = '' })
                 </div>
                 <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#9B59B6]" />
-                    <span className="text-[10px] sm:text-xs font-bold text-[#9B59B6] uppercase tracking-wider">
+                    <span className="text-[calc(10px*var(--erp-ui))] sm:text-xs font-bold text-[#9B59B6] uppercase tracking-wider">
                         Off Day
                     </span>
-                    <span className="text-[10px] text-slate-500 tabular-nums">
+                    <span className="text-[calc(10px*var(--erp-ui))] text-slate-500 tabular-nums">
                         {stats.activeEmployees || 0} staff
                     </span>
                 </div>
@@ -318,10 +318,10 @@ function DayCellDate({ day, today, inMonth, isFuture, compact = false }) {
         <div className={`flex justify-end h-full ${compact ? 'p-0.5' : 'p-1 sm:p-1.5'}`}>
             <span
                 className={`inline-flex items-center justify-center leading-none tabular-nums ${
-                    compact ? 'text-[10px] font-medium' : 'text-xs sm:text-sm font-medium'
+                    compact ? 'text-[calc(10px*var(--erp-ui))] font-medium' : 'text-xs sm:text-sm font-medium'
                 } ${
                     today
-                        ? `${compact ? 'h-4 w-4 text-[9px]' : 'h-5 w-5 sm:h-6 sm:w-6'} rounded-full bg-blue-600 text-white`
+                        ? `${compact ? 'h-4 w-4 text-[calc(9px*var(--erp-ui))]' : 'h-5 w-5 sm:h-6 sm:w-6'} rounded-full bg-blue-600 text-white`
                         : isFuture
                           ? 'text-gray-300'
                           : inMonth
@@ -388,7 +388,7 @@ function DayStatsPanel({ day, compact = false }) {
         >
             <span
                 className={`font-medium text-gray-500 mb-2 ${
-                    compact ? 'text-[10px] sm:text-xs' : 'text-base sm:text-lg'
+                    compact ? 'text-[calc(10px*var(--erp-ui))] sm:text-xs' : 'text-base sm:text-lg'
                 }`}
             >
                 {compact ? format(day, 'EEE') : format(day, 'EEEE')}
@@ -436,7 +436,7 @@ function MonthGrid({
                     <div
                         key={label}
                         className={`text-center font-semibold uppercase tracking-wide text-gray-500 border-r border-gray-200 [&:nth-child(7n)]:border-r-0 ${
-                            compact ? 'px-1 py-1 text-[10px]' : 'px-2 py-2.5 text-[11px] sm:text-xs'
+                            compact ? 'px-1 py-1 text-[calc(10px*var(--erp-ui))]' : 'px-2 py-2.5 text-[calc(11px*var(--erp-ui))] sm:text-xs'
                         }`}
                     >
                         {compact ? label.charAt(0) : label}

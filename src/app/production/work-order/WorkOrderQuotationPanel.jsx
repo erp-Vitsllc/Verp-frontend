@@ -69,13 +69,13 @@ function BoqTabs({ active, onChange, pendingMrCount = 0 }) {
                         title={pending ? `${pending} material ${pending === 1 ? 'request is' : 'requests are'} still waiting for a full vendor LPO` : undefined}
                         onClick={() => onChange(item.id)}
                         className={selected
-                            ? `inline-flex h-10 items-center gap-2 rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[15px] font-semibold text-[#2f6fed] ${FOCUS}`
-                            : `inline-flex h-10 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[15px] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                            ? `inline-flex h-10 items-center gap-2 rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[calc(15px*var(--erp-ui))] font-semibold text-[#2f6fed] ${FOCUS}`
+                            : `inline-flex h-10 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
                     >
                         {item.id === 'proposed' ? <FileText size={16} /> : null}
                         {item.label}
                         {pending ? (
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white">
+                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[calc(11px*var(--erp-ui))] font-bold text-white">
                                 {pending}
                             </span>
                         ) : null}
@@ -993,7 +993,7 @@ function CellSuggest({ value, options, onPick, readOnly = false, fill = false, l
                     <button
                         type="button"
                         onClick={() => pick(typedValue)}
-                        className="w-full px-3 py-2 text-left text-[12px] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff]"
+                        className="w-full px-3 py-2 text-left text-[calc(12px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff]"
                     >
                         Add &quot;{typedValue}&quot;
                     </button>
@@ -1005,13 +1005,13 @@ function CellSuggest({ value, options, onPick, readOnly = false, fill = false, l
                         type="button"
                         onMouseEnter={() => setActive(index)}
                         onClick={() => pick(option)}
-                        className={`w-full px-3 py-2 text-left text-[12px] ${index === active ? 'bg-blue-600 text-white' : 'text-slate-700'}`}
+                        className={`w-full px-3 py-2 text-left text-[calc(12px*var(--erp-ui))] ${index === active ? 'bg-blue-600 text-white' : 'text-slate-700'}`}
                     >
                         {option}
                     </button>
                 </li>
             )) : canAdd ? null : (
-                <li className="px-3 py-2 text-[12px] text-slate-400">No matches</li>
+                <li className="px-3 py-2 text-[calc(12px*var(--erp-ui))] text-slate-400">No matches</li>
             )}
         </ul>,
         document.body,
@@ -1064,7 +1064,7 @@ function CellSuggest({ value, options, onPick, readOnly = false, fill = false, l
                         pick(shown[Math.min(active, shown.length - 1)]);
                     }
                 }}
-                className={`w-full resize-none bg-transparent px-0.5 py-1 text-left text-[12px] leading-snug text-slate-800 outline-none placeholder:text-slate-400 ${fill ? 'h-full overflow-auto' : 'overflow-hidden'} ${readOnly ? 'cursor-default' : ''}`}
+                className={`w-full resize-none bg-transparent px-0.5 py-1 text-left text-[calc(12px*var(--erp-ui))] leading-snug text-slate-800 outline-none placeholder:text-slate-400 ${fill ? 'h-full overflow-auto' : 'overflow-hidden'} ${readOnly ? 'cursor-default' : ''}`}
             />
             {menu}
         </div>
@@ -1081,7 +1081,7 @@ function GrowText({ value, onChange, readOnly = false, fill = false, layoutKey =
             rows={1}
             aria-label={label}
             onChange={(event) => onChange?.(event.target.value)}
-            className={`w-full resize-none bg-transparent px-0.5 py-1 text-[12px] leading-snug outline-none ${align === 'right' ? 'text-right tabular-nums' : 'text-left'} ${strong ? 'font-semibold text-slate-800' : 'text-slate-700'} ${fill ? 'h-full overflow-auto' : 'overflow-hidden'} ${readOnly ? 'cursor-default' : ''}`}
+            className={`w-full resize-none bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] leading-snug outline-none ${align === 'right' ? 'text-right tabular-nums' : 'text-left'} ${strong ? 'font-semibold text-slate-800' : 'text-slate-700'} ${fill ? 'h-full overflow-auto' : 'overflow-hidden'} ${readOnly ? 'cursor-default' : ''}`}
         />
     );
 }
@@ -1731,9 +1731,9 @@ function ActualBoqTable({ order, onSaved }) {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6eef6] bg-[#f8fbff] px-4 py-3">
                 <div className="flex min-w-0 flex-1 flex-wrap gap-x-6 gap-y-2">
                     {overallFigures.map(([label, value]) => (
-                        <p key={label} className="text-[12px] text-slate-500">
+                        <p key={label} className="text-[calc(12px*var(--erp-ui))] text-slate-500">
                             {label}
-                            <span className="mt-0.5 block text-[15px] font-semibold tabular-nums text-slate-800">{value}</span>
+                            <span className="mt-0.5 block text-[calc(15px*var(--erp-ui))] font-semibold tabular-nums text-slate-800">{value}</span>
                         </p>
                     ))}
                 </div>
@@ -1741,7 +1741,7 @@ function ActualBoqTable({ order, onSaved }) {
                     type="button"
                     onClick={printPdf}
                     disabled={printing}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
                 >
                     <Printer size={14} />
                     {printing ? 'Preparing…' : 'Print'}
@@ -1755,14 +1755,14 @@ function ActualBoqTable({ order, onSaved }) {
                 <div>
                 {title ? <h3 className="mb-2 text-sm font-semibold text-slate-900">{title}</h3> : null}
                 {!locked ? (
-                    <p className="mb-2 text-[12px] leading-5 text-slate-500">
+                    <p className="mb-2 text-[calc(12px*var(--erp-ui))] leading-5 text-slate-500">
                         {scope === 'main'
                             ? 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item is saved on the item page as Pending for approval, and its stock is Out of Stock.'
                             : 'Choose an existing category and subcategory. Item, brand, and model no can be new. A new item is saved on the item page. After it is approved it stays with the other items, and its stock is Out of Stock.'}
                     </p>
                 ) : null}
                 <div className="max-w-full overflow-auto">
-                <table className={`border-collapse text-left text-[12px] leading-snug text-slate-700 table-fixed ${customColumns ? '' : 'w-full'}`} style={customColumns ? { width: tableWidth } : undefined}>
+                <table className={`border-collapse text-left text-[calc(12px*var(--erp-ui))] leading-snug text-slate-700 table-fixed ${customColumns ? '' : 'w-full'}`} style={customColumns ? { width: tableWidth } : undefined}>
                     <colgroup>
                         <col style={columnStyle('drag')} />
                         {ACTUAL_HEAD.map((column) => (
@@ -1771,7 +1771,7 @@ function ActualBoqTable({ order, onSaved }) {
                         <col style={columnStyle('actions')} />
                     </colgroup>
                     <thead>
-                        <tr className="bg-[#f4f7fb] text-[10px] uppercase tracking-wide text-slate-500">
+                        <tr className="bg-[#f4f7fb] text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-500">
                             <th className={head} aria-label="Drag row" style={columnStyle('drag')}>
                                 <ResizeHandle
                                     axis="col"
@@ -1844,7 +1844,7 @@ function ActualBoqTable({ order, onSaved }) {
                                     aria-label="Row actions"
                                     aria-expanded={menu?.id === `row:${scope}:${rowIndex}`}
                                     onClick={(event) => openMenu(event, rowIndex, scope)}
-                                    className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#2f6fed] bg-white text-[12px] font-bold leading-none text-[#2f6fed] hover:bg-[#e8f1ff]"
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#2f6fed] bg-white text-[calc(12px*var(--erp-ui))] font-bold leading-none text-[#2f6fed] hover:bg-[#e8f1ff]"
                                 >
                                     +
                                 </button>
@@ -1863,12 +1863,12 @@ function ActualBoqTable({ order, onSaved }) {
                                             {rowEdge}
                                             <div className="flex items-center gap-2">
                                                 {locked ? (
-                                                    <span className="min-w-0 flex-1 text-[13px] font-semibold text-slate-800">{line.title}</span>
+                                                    <span className="min-w-0 flex-1 text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">{line.title}</span>
                                                 ) : (
                                                     <input
                                                         value={line.title || ''}
                                                         onChange={(event) => patchRow(scope, rowIndex, { ...line, title: event.target.value })}
-                                                        className="min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-slate-800 outline-none"
+                                                        className="min-w-0 flex-1 bg-transparent text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800 outline-none"
                                                         aria-label="Header name"
                                                     />
                                                 )}
@@ -1915,7 +1915,7 @@ function ActualBoqTable({ order, onSaved }) {
                                     </td>
                                     <td className={lineCell} style={rowStyle}>
                                         {rowEdge}
-                                        <p className={`px-0.5 py-1 text-right text-[12px] font-medium tabular-nums ${stockText(line, catalog) === 'Out of Stock' ? 'text-red-600' : 'text-slate-700'}`}>
+                                        <p className={`px-0.5 py-1 text-right text-[calc(12px*var(--erp-ui))] font-medium tabular-nums ${stockText(line, catalog) === 'Out of Stock' ? 'text-red-600' : 'text-slate-700'}`}>
                                             {stockText(line, catalog)}
                                         </p>
                                     </td>
@@ -1970,7 +1970,7 @@ function ActualBoqTable({ order, onSaved }) {
                                             disabled={locked}
                                             aria-label="Payment terms"
                                             onChange={(event) => patchRow(scope, rowIndex, { ...line, paymentTerms: event.target.value })}
-                                            className="w-full cursor-pointer bg-transparent px-0.5 py-1 text-[12px] text-slate-800 outline-none disabled:cursor-default"
+                                            className="w-full cursor-pointer bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none disabled:cursor-default"
                                         >
                                             <option value="">{locked ? '' : 'Select'}</option>
                                             {paymentTermChoices(line.paymentTerms).map((option) => (
@@ -1984,9 +1984,9 @@ function ActualBoqTable({ order, onSaved }) {
                         })}
                     </tbody>
                     <tfoot>
-                        <tr className="bg-[#f8fafc] text-[12px] font-semibold text-slate-800">
+                        <tr className="bg-[#f8fafc] text-[calc(12px*var(--erp-ui))] font-semibold text-slate-800">
                             <td className={cell} />
-                            <td className={`${cell} px-1 py-1.5 text-right text-[10px] uppercase tracking-wide text-slate-500`} colSpan={totalIndex}>Total</td>
+                            <td className={`${cell} px-1 py-1.5 text-right text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-500`} colSpan={totalIndex}>Total</td>
                             <td className={`${cell} px-1 py-1.5 text-right tabular-nums`}>{money(summary.amount)}</td>
                             <td className={cell} colSpan={ACTUAL_HEAD.length - totalIndex} />
                         </tr>
@@ -1994,7 +1994,7 @@ function ActualBoqTable({ order, onSaved }) {
                 </table>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                    <p className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-600">
+                    <p className="flex flex-wrap gap-x-4 gap-y-1 text-[calc(12px*var(--erp-ui))] text-slate-600">
                         <span>Cash: <span className="font-medium tabular-nums text-slate-800">{money(summary.cash)}</span></span>
                         <span>Credit: <span className="font-medium tabular-nums text-slate-800">{money(summary.credit)}</span></span>
                         <span>Vendor count: <span className="font-medium tabular-nums text-slate-800">{summary.vendorCount}</span></span>
@@ -2172,7 +2172,7 @@ function ActualBoqTable({ order, onSaved }) {
             {menu && typeof document !== 'undefined' ? createPortal(
                 <div
                     data-boq-menu=""
-                    className="fixed z-[70] w-[156px] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-left text-[12px] text-slate-700 shadow-lg"
+                    className="fixed z-[70] w-[156px] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-left text-[calc(12px*var(--erp-ui))] text-slate-700 shadow-lg"
                     style={{ top: menu.top, left: menu.left }}
                 >
                     <button type="button" onClick={() => addRow(menu.scope || 'main', menu.rowIndex)} className="block w-full px-3 py-1.5 text-left hover:bg-[#f4f7fb]">Add row</button>
@@ -2678,9 +2678,9 @@ function MaterialRequest({ order, onSaved }) {
                 <h3 className="text-base font-semibold text-slate-950">Material request</h3>
                 <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-[#e6eef6] bg-[#f8fbff] px-4 py-3">
                     {mrHeader.map(([label, value]) => (
-                        <p key={label} className="text-[12px] text-slate-500">
+                        <p key={label} className="text-[calc(12px*var(--erp-ui))] text-slate-500">
                             {label}
-                            <span className="mt-0.5 block text-[15px] font-semibold tabular-nums text-slate-800">{money(value)}</span>
+                            <span className="mt-0.5 block text-[calc(15px*var(--erp-ui))] font-semibold tabular-nums text-slate-800">{money(value)}</span>
                         </p>
                     ))}
                 </div>
@@ -2707,10 +2707,10 @@ function MaterialRequest({ order, onSaved }) {
                                 aria-selected={selected}
                                 title={`${total}. ${tone === 'full' ? 'Every item is on a vendor LPO' : tone === 'partial' ? 'Some items are on a vendor LPO' : 'No items are on a vendor LPO'}`}
                                 onClick={() => setActiveTitle(batch.title)}
-                                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-[14px] font-semibold ${toneClass} ${selected ? 'ring-2 ring-[#2f6fed]' : 'hover:brightness-95'} ${FOCUS}`}
+                                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-[calc(14px*var(--erp-ui))] font-semibold ${toneClass} ${selected ? 'ring-2 ring-[#2f6fed]' : 'hover:brightness-95'} ${FOCUS}`}
                             >
                                 <span>{batch.title}</span>
-                                <span className="text-[12px] font-medium tabular-nums opacity-80">{total}</span>
+                                <span className="text-[calc(12px*var(--erp-ui))] font-medium tabular-nums opacity-80">{total}</span>
                             </button>
                         );
                     })}
@@ -3272,6 +3272,7 @@ function VendorLpo({ order, onSaved }) {
                 vendorName: composer.draft.vendorName,
                 date: composer.date,
                 reference: composer.reference,
+                purchaseOrderNumber: composer.draft.purchaseOrderNumber,
                 rows: composer.rows,
             });
             const saved = Array.isArray(response.workOrder?.vendorLpos) ? response.workOrder.vendorLpos : lpos;
@@ -3483,8 +3484,8 @@ function VendorLpo({ order, onSaved }) {
                                 aria-selected={selectedTab}
                                 onClick={() => setActive(entry.vendorName)}
                                 className={selectedTab
-                                    ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[14px] font-semibold text-[#2f6fed] ${FOCUS}`
-                                    : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[14px] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                                    ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-[#2f6fed] ${FOCUS}`
+                                    : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
                             >
                                 {entry.vendorName}
                             </button>
@@ -3496,8 +3497,8 @@ function VendorLpo({ order, onSaved }) {
                         aria-selected={showAll}
                         onClick={() => setActive('all')}
                         className={showAll
-                            ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[14px] font-semibold text-[#2f6fed] ${FOCUS}`
-                            : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[14px] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                            ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-[#2f6fed] ${FOCUS}`
+                            : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
                     >
                         LPO
                     </button>
@@ -3759,12 +3760,12 @@ export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, view =
                 {view === 'proposed' && hasQuote ? (
                     <div className="flex items-center gap-2">
                         {status ? (
-                            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">{status}</span>
+                            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[calc(11px*var(--erp-ui))] font-semibold text-amber-700">{status}</span>
                         ) : null}
                         <button
                             type="button"
                             onClick={onOpen}
-                            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
+                            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
                         >
                             <Paperclip size={14} />
                             PDF
@@ -3783,9 +3784,9 @@ export default function WorkOrderQuotationPanel({ order, onOpen, onSaved, view =
             {view === 'proposed' && hasQuote ? (
             <>
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-left text-[13px]">
+                <table className="w-full min-w-[720px] border-collapse text-left text-[calc(13px*var(--erp-ui))]">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-[#f4f7fb] text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        <tr className="border-b border-slate-200 bg-[#f4f7fb] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                             {COLUMNS.map((column) => (
                                 <th
                                     key={column}

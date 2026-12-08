@@ -345,7 +345,7 @@ export default function VehicleMortgageModal({
             <div className="absolute inset-0 bg-black/40" onClick={onClose} />
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[720px] max-h-[90dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">Mortgage Details</h3>
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">Mortgage Details</h3>
                     <button
                         type="button"
                         onClick={onClose}
@@ -360,7 +360,7 @@ export default function VehicleMortgageModal({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Row 1 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Bank Name</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Bank Name</label>
                             <input
                                 value={formData.bankName}
                                 onChange={(e) => setFormData((p) => ({ ...p, bankName: e.target.value }))}
@@ -369,7 +369,7 @@ export default function VehicleMortgageModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Vehicle Name</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Vehicle Name</label>
                             <input
                                 value={formData.vehicleName}
                                 readOnly
@@ -379,7 +379,7 @@ export default function VehicleMortgageModal({
 
                         {/* Row 2 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Vehicle Value</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Vehicle Value</label>
                             <input
                                 type="text"
                                 inputMode="decimal"
@@ -389,7 +389,7 @@ export default function VehicleMortgageModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Loan Amount
                             </label>
                             <input
@@ -399,14 +399,14 @@ export default function VehicleMortgageModal({
                                 onChange={handleNumericChange('loanAmount')}
                                 className={numericFieldClassName}
                             />
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">
                                 Auto: vehicle value − down payment (saved on this vehicle).
                             </p>
                         </div>
 
                         {/* Row 3 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Loan Interest (%)</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Loan Interest (%)</label>
                             <input
                                 type="text"
                                 inputMode="decimal"
@@ -416,7 +416,7 @@ export default function VehicleMortgageModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Loan Tenure (Months)</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Loan Tenure (Months)</label>
                             <input
                                 type="text"
                                 inputMode="numeric"
@@ -425,13 +425,13 @@ export default function VehicleMortgageModal({
                                 className={numericFieldClassName}
                             />
                             {Number(formData.loanTenureMonths) > 0 && (
-                                <p className="text-[10px] text-slate-500 mt-1 font-medium">Approx. {(Number(formData.loanTenureMonths) / 12).toFixed(1)} Years</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-slate-500 mt-1 font-medium">Approx. {(Number(formData.loanTenureMonths) / 12).toFixed(1)} Years</p>
                             )}
                         </div>
 
                         {/* Row 4 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Down Payment</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Down Payment</label>
                             <input 
                                 type="number" 
                                 value={formData.downPayment} 
@@ -440,7 +440,7 @@ export default function VehicleMortgageModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Total Interest</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Total Interest</label>
                             <input 
                                 type="number" 
                                 value={formData.totalInterest} 
@@ -451,7 +451,7 @@ export default function VehicleMortgageModal({
 
                         {/* Row 5 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Total Loan Payable</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Total Loan Payable</label>
                             <input 
                                 type="number" 
                                 value={formData.totalPayable} 
@@ -460,7 +460,7 @@ export default function VehicleMortgageModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Monthly EMI</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Monthly EMI</label>
                             <input 
                                 type="number" 
                                 value={formData.monthlyEMI} 
@@ -471,17 +471,17 @@ export default function VehicleMortgageModal({
 
                         {/* Row 6 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Loan Start Date</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Loan Start Date</label>
                             <DatePicker value={formData.startDate} onChange={(date) => setFormData((p) => ({ ...p, startDate: date || '' }))} placeholder="Select start date" className="w-full h-11 border-slate-200 bg-slate-50 text-slate-800" />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Loan End Date</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Loan End Date</label>
                             <DatePicker value={formData.endDate} onChange={(date) => setFormData((p) => ({ ...p, endDate: date || '' }))} placeholder="Select end date" className="w-full h-11 border-slate-200 bg-slate-50 text-slate-800" />
                         </div>
 
                         {/* Row 7 */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Process Charge</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Process Charge</label>
                             <input
                                 type="text"
                                 inputMode="decimal"
@@ -491,7 +491,7 @@ export default function VehicleMortgageModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">Balance Payable</label>
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Balance Payable</label>
                             <input 
                                 type="number" 
                                 value={formData.balancePayable} 
@@ -504,7 +504,7 @@ export default function VehicleMortgageModal({
                     <div className="space-y-4 pt-4 border-t border-slate-100">
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <h5 className="text-[13px] font-black text-slate-700 uppercase tracking-wide">Document Attachments</h5>
+                                <h5 className="text-[calc(13px*var(--erp-ui))] font-black text-slate-700 uppercase tracking-wide">Document Attachments</h5>
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -513,7 +513,7 @@ export default function VehicleMortgageModal({
                                             extraAttachments: [...p.extraAttachments, { docName: '', file: null }],
                                         }))
                                     }
-                                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all flex items-center gap-1.5"
+                                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all flex items-center gap-1.5"
                                 >
                                     <Plus size={12} /> Add
                                 </button>
@@ -575,14 +575,14 @@ export default function VehicleMortgageModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                            className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 min-w-[120px]"
+                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 min-w-[120px]"
                         >
                             {loading ? 'Saving...' : 'Save'}
                         </button>

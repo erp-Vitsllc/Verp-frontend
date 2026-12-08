@@ -503,9 +503,9 @@ function CompletionDateCell({ task }) {
         && dateKey(task.originalCompletionDate) !== dateKey(task.completionDate);
     return (
         <div>
-            <p className="text-[13px] text-slate-600">{formatDisplayDate(changed ? task.originalCompletionDate : task.completionDate) || '—'}</p>
+            <p className="text-[calc(13px*var(--erp-ui))] text-slate-600">{formatDisplayDate(changed ? task.originalCompletionDate : task.completionDate) || '—'}</p>
             {changed ? (
-                <p className="mt-0.5 text-[12px] font-medium text-blue-700">Changed {formatDisplayDate(task.completionDate)}</p>
+                <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] font-medium text-blue-700">Changed {formatDisplayDate(task.completionDate)}</p>
             ) : null}
         </div>
     );
@@ -672,12 +672,12 @@ function TaskNameList({ task, title }) {
     const showProject = projectName && !String(shown[0] || '').toLowerCase().includes(projectName.toLowerCase());
     return (
         <div title={[shown[0], showProject ? projectName : '', ...shown.slice(1)].filter(Boolean).join('\n')}>
-            <p className="text-[13px] font-semibold leading-5 text-slate-800 break-words">{shown[0]}</p>
+            <p className="text-[calc(13px*var(--erp-ui))] font-semibold leading-5 text-slate-800 break-words">{shown[0]}</p>
             {showProject ? (
-                <p className="text-[12px] leading-4 text-slate-500 break-words">{projectName}</p>
+                <p className="text-[calc(12px*var(--erp-ui))] leading-4 text-slate-500 break-words">{projectName}</p>
             ) : null}
             {shown.slice(1).map((line, index) => (
-                <p key={`${lines[index + 1]}-${index}`} className="text-[12px] leading-4 text-slate-500 break-words">{line}</p>
+                <p key={`${lines[index + 1]}-${index}`} className="text-[calc(12px*var(--erp-ui))] leading-4 text-slate-500 break-words">{line}</p>
             ))}
         </div>
     );
@@ -714,7 +714,7 @@ function StatusCell({ task, viewer }) {
     const approval = completionApprovalStatus(task, requestedByViewer(task, viewer));
     const presented = taskStatusPresentation(task, requestedByViewer(task, viewer));
     return (
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-left text-[12px] font-semibold leading-4 ${approval ? 'whitespace-normal' : 'whitespace-nowrap'} ${STATUS_STYLE[presented.tone] || 'bg-slate-100 text-slate-600'}`}>
+        <span className={`inline-flex rounded-full px-2.5 py-1 text-left text-[calc(12px*var(--erp-ui))] font-semibold leading-4 ${approval ? 'whitespace-normal' : 'whitespace-nowrap'} ${STATUS_STYLE[presented.tone] || 'bg-slate-100 text-slate-600'}`}>
             {presented.text}
         </span>
     );
@@ -747,7 +747,7 @@ function AssigneeCell({ task }) {
             <PersonCell name={mainName} photo={mainPhoto} hint={mainHint} />
             {reassignedName ? (
                 <div className="mt-1.5 ml-4 border-l border-slate-200 pl-2">
-                    <p className="text-[11px] font-medium leading-4 text-slate-400">Reassigned</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-4 text-slate-400">Reassigned</p>
                     <PersonCell name={reassignedName} photo={task.reassignedAssigneePhoto} hint={`Reassigned: ${reassignedName}`} />
                 </div>
             ) : null}
@@ -771,13 +771,13 @@ function PersonCell({ name, photo, hint }) {
                 />
             ) : (
                 <span
-                    className="h-8 w-8 rounded-full shrink-0 text-white text-[11px] font-semibold flex items-center justify-center"
+                    className="h-8 w-8 rounded-full shrink-0 text-white text-[calc(11px*var(--erp-ui))] font-semibold flex items-center justify-center"
                     style={{ backgroundColor: colorFor(full) }}
                 >
                     {initials(full)}
                 </span>
             )}
-            <span className="truncate text-[13px] font-medium text-slate-700">{label}</span>
+            <span className="truncate text-[calc(13px*var(--erp-ui))] font-medium text-slate-700">{label}</span>
         </div>
     );
 }
@@ -896,8 +896,8 @@ function ChangePill({ value, goodWhenUp }) {
     const tone = !up && !down ? 'text-slate-500' : positive ? 'text-emerald-600' : 'text-rose-600';
     const Icon = down ? ArrowDown : ArrowUp;
     return (
-        <p className={`mt-3 flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-none ${tone}`}>
-            {(up || down) && <Icon size={14} strokeWidth={2.5} />}
+        <p className={`mt-[clamp(0.35rem,3cqw,0.75rem)] flex items-center gap-1 wrap-normal text-[clamp(9px,5.4cqw,13px)] font-semibold leading-tight ${tone}`}>
+            {(up || down) && <Icon className="size-[clamp(10px,4.5cqw,14px)] shrink-0" strokeWidth={2.5} />}
             <span>{Math.abs(value)}% from last month</span>
         </p>
     );
@@ -912,17 +912,17 @@ const PRIORITY_CARDS = [
 function ProjectSummaryCard({ counts, active, activeBucket, onOpen, onSelect }) {
     const total = PROJECT_BUCKETS.reduce((sum, item) => sum + (counts[item.id] || 0), 0);
     return (
-        <div className={`flex h-full w-full flex-col rounded-2xl bg-[#EEF2FF] px-4 py-4 ring-2 ${active ? 'ring-indigo-500' : 'ring-transparent'}`}>
-            <button type="button" onClick={onOpen} className="flex items-center gap-3 text-left">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4F46E5] text-white">
-                    <Briefcase size={20} />
+        <div className={`@container flex h-full w-full min-w-0 flex-col rounded-2xl bg-[#EEF2FF] px-[clamp(0.5rem,4.5cqw,1rem)] py-[clamp(0.5rem,4cqw,1rem)] ring-2 ${active ? 'ring-indigo-500' : 'ring-transparent'}`}>
+            <button type="button" onClick={onOpen} className="flex items-center gap-[clamp(0.35rem,3cqw,0.75rem)] text-left">
+                <span className="flex size-[clamp(1.7rem,16cqw,2.75rem)] shrink-0 items-center justify-center rounded-full bg-[#4F46E5] text-white">
+                    <Briefcase className="size-[clamp(0.85rem,7cqw,1.25rem)]" />
                 </span>
                 <div className="min-w-0">
-                    <p className="text-[13px] font-medium leading-snug text-slate-500">Project Task</p>
-                    <p className="mt-0.5 text-[28px] font-bold leading-none tabular-nums text-[#4338CA]">{total}</p>
+                    <p className="wrap-normal text-[clamp(10px,6.2cqw,13px)] font-medium leading-tight text-slate-500">Project Task</p>
+                    <p className="mt-0.5 text-[clamp(1.05rem,12cqw,1.75rem)] font-bold leading-none tabular-nums text-[#4338CA]">{total}</p>
                 </div>
             </button>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
+            <div className="mt-[clamp(0.35rem,3cqw,0.75rem)] grid grid-cols-3 gap-[clamp(0.2rem,1.5cqw,0.375rem)]">
                 {PROJECT_BUCKETS.map((item) => {
                     const selected = activeBucket === item.id;
                     return (
@@ -931,10 +931,10 @@ function ProjectSummaryCard({ counts, active, activeBucket, onOpen, onSelect }) 
                             type="button"
                             onClick={() => onSelect(item.id)}
                             aria-pressed={selected}
-                            className={`rounded-lg px-1 py-1.5 text-center ring-2 ${item.wrap} ${selected ? item.ring : 'ring-transparent'}`}
+                            className={`@container min-w-0 rounded-lg px-0.5 py-1 text-center ring-2 ${item.wrap} ${selected ? item.ring : 'ring-transparent'}`}
                         >
-                            <p className="text-[10px] font-semibold leading-tight">{item.label}</p>
-                            <p className="mt-1 text-[15px] font-bold leading-none tabular-nums">{counts[item.id] || 0}</p>
+                            <p className="wrap-normal text-[clamp(7px,18cqw,11px)] font-semibold leading-tight">{item.label}</p>
+                            <p className="mt-0.5 text-[clamp(11px,28cqw,15px)] font-bold leading-none tabular-nums">{counts[item.id] || 0}</p>
                         </button>
                     );
                 })}
@@ -946,17 +946,17 @@ function ProjectSummaryCard({ counts, active, activeBucket, onOpen, onSelect }) 
 function PrioritySummaryCard({ counts, activePriority, onSelect }) {
     const total = PRIORITY_CARDS.reduce((sum, item) => sum + (counts[item.id] || 0), 0);
     return (
-        <div className={`flex h-full w-full flex-col rounded-2xl bg-[#F4F0FF] px-4 py-4 ring-2 ${activePriority ? 'ring-violet-500' : 'ring-transparent'}`}>
-            <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#7C3AED] text-white">
-                    <Flag size={20} />
+        <div className={`@container flex h-full w-full min-w-0 flex-col rounded-2xl bg-[#F4F0FF] px-[clamp(0.5rem,4.5cqw,1rem)] py-[clamp(0.5rem,4cqw,1rem)] ring-2 ${activePriority ? 'ring-violet-500' : 'ring-transparent'}`}>
+            <div className="flex items-center gap-[clamp(0.35rem,3cqw,0.75rem)]">
+                <span className="flex size-[clamp(1.7rem,16cqw,2.75rem)] shrink-0 items-center justify-center rounded-full bg-[#7C3AED] text-white">
+                    <Flag className="size-[clamp(0.85rem,7cqw,1.25rem)]" />
                 </span>
                 <div className="min-w-0">
-                    <p className="text-[13px] font-medium leading-snug text-slate-500">My Priorities</p>
-                    <p className="mt-0.5 text-[28px] font-bold leading-none tabular-nums text-[#6D28D9]">{total}</p>
+                    <p className="wrap-normal text-[clamp(10px,6.2cqw,13px)] font-medium leading-tight text-slate-500">My Priorities</p>
+                    <p className="mt-0.5 text-[clamp(1.05rem,12cqw,1.75rem)] font-bold leading-none tabular-nums text-[#6D28D9]">{total}</p>
                 </div>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
+            <div className="mt-[clamp(0.35rem,3cqw,0.75rem)] grid grid-cols-3 gap-[clamp(0.2rem,1.5cqw,0.375rem)]">
                 {PRIORITY_CARDS.map((item) => {
                     const selected = activePriority === item.id;
                     return (
@@ -965,10 +965,10 @@ function PrioritySummaryCard({ counts, activePriority, onSelect }) {
                             type="button"
                             onClick={() => onSelect(item.id)}
                             aria-pressed={selected}
-                            className={`rounded-lg px-1 py-1.5 text-center ring-2 ${item.wrap} ${selected ? item.ring : 'ring-transparent'}`}
+                            className={`@container min-w-0 rounded-lg px-0.5 py-1 text-center ring-2 ${item.wrap} ${selected ? item.ring : 'ring-transparent'}`}
                         >
-                            <p className="text-[11px] font-semibold leading-none">{item.id}</p>
-                            <p className="mt-1 text-[15px] font-bold leading-none tabular-nums">{counts[item.id] || 0}</p>
+                            <p className="wrap-normal text-[clamp(8px,24cqw,11px)] font-semibold leading-none">{item.id}</p>
+                            <p className="mt-0.5 text-[clamp(11px,28cqw,15px)] font-bold leading-none tabular-nums">{counts[item.id] || 0}</p>
                         </button>
                     );
                 })}
@@ -979,14 +979,14 @@ function PrioritySummaryCard({ counts, activePriority, onSelect }) {
 
 function StatCard({ label, value, change, goodWhenUp, icon: Icon, wrap, bubble, figure, active, onClick }) {
     return (
-        <button type="button" onClick={onClick} className={`h-full w-full rounded-2xl px-5 py-4 text-left ring-2 ${active ? 'ring-blue-500' : 'ring-transparent'} ${wrap}`}>
-            <div className="flex items-center gap-3">
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${bubble}`}>
-                    <Icon size={20} />
+        <button type="button" onClick={onClick} className={`@container flex h-full w-full min-w-0 flex-col rounded-2xl px-[clamp(0.6rem,5cqw,1.25rem)] py-[clamp(0.55rem,4.5cqw,1rem)] text-left ring-2 ${active ? 'ring-blue-500' : 'ring-transparent'} ${wrap}`}>
+            <div className="flex items-center gap-[clamp(0.35rem,3cqw,0.75rem)]">
+                <span className={`flex size-[clamp(1.7rem,16cqw,2.75rem)] shrink-0 items-center justify-center rounded-full ${bubble}`}>
+                    <Icon className="size-[clamp(0.85rem,7cqw,1.25rem)]" />
                 </span>
                 <div className="min-w-0">
-                    <p className="text-[13px] font-medium leading-snug text-slate-500">{label}</p>
-                    <p className={`mt-0.5 text-[28px] font-bold leading-none tabular-nums ${figure}`}>{value}</p>
+                    <p className="wrap-normal text-[clamp(10px,6.2cqw,13px)] font-medium leading-tight text-slate-500">{label}</p>
+                    <p className={`mt-0.5 text-[clamp(1.05rem,12cqw,1.75rem)] font-bold leading-none tabular-nums ${figure}`}>{value}</p>
                 </div>
             </div>
             <ChangePill value={change} goodWhenUp={goodWhenUp} />
@@ -1063,7 +1063,7 @@ function PersonFilter({ value, people, onChange, emptyLabel, searchPlaceholder, 
                     placeMenu();
                     setOpen(true);
                 }}
-                className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2 text-left text-[13px] text-slate-700"
+                className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2 text-left text-[calc(13px*var(--erp-ui))] text-slate-700"
             >
                 <span className={`truncate ${selectedLabel ? 'text-slate-700' : 'text-slate-400'}`}>
                     {selectedLabel || emptyLabel}
@@ -1085,7 +1085,7 @@ function PersonFilter({ value, people, onChange, emptyLabel, searchPlaceholder, 
                                 onChange={(event) => setSearch(event.target.value)}
                                 placeholder={searchPlaceholder}
                                 aria-label={searchPlaceholder}
-                                className="h-8 w-full rounded-md border border-slate-200 bg-white pl-8 pr-2 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
+                                className="h-8 w-full rounded-md border border-slate-200 bg-white pl-8 pr-2 text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
                             />
                         </div>
                     </div>
@@ -1093,7 +1093,7 @@ function PersonFilter({ value, people, onChange, emptyLabel, searchPlaceholder, 
                         <button
                             type="button"
                             onClick={() => choose('')}
-                            className={`block w-full px-3 py-1.5 text-left text-[13px] hover:bg-slate-50 ${value ? 'text-slate-600' : 'bg-slate-100 font-medium text-slate-800'}`}
+                            className={`block w-full px-3 py-1.5 text-left text-[calc(13px*var(--erp-ui))] hover:bg-slate-50 ${value ? 'text-slate-600' : 'bg-slate-100 font-medium text-slate-800'}`}
                         >
                             {emptyLabel}
                         </button>
@@ -1103,13 +1103,13 @@ function PersonFilter({ value, people, onChange, emptyLabel, searchPlaceholder, 
                                 type="button"
                                 onClick={() => choose(person.key)}
                                 title={person.name}
-                                className={`block w-full truncate px-3 py-1.5 text-left text-[13px] hover:bg-slate-50 ${person.key === value ? 'bg-slate-100 font-medium text-slate-800' : 'text-slate-700'}`}
+                                className={`block w-full truncate px-3 py-1.5 text-left text-[calc(13px*var(--erp-ui))] hover:bg-slate-50 ${person.key === value ? 'bg-slate-100 font-medium text-slate-800' : 'text-slate-700'}`}
                             >
                                 {person.name}
                             </button>
                         ))}
                         {!shown.length && (
-                            <p className="px-3 py-2 text-[13px] text-slate-400">No matches</p>
+                            <p className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-slate-400">No matches</p>
                         )}
                     </div>
                 </div>,
@@ -1623,10 +1623,10 @@ function TaskManagerContent() {
                             ) : nested ? (
                                 <span className="inline-block h-px w-3 shrink-0 bg-indigo-300" aria-hidden="true" />
                             ) : null}
-                            <p className="text-[13px] font-semibold text-slate-700">{workOrderNumbers.get(task.actionId) || listedTaskNumber(task) || '—'}</p>
+                            <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700">{workOrderNumbers.get(task.actionId) || listedTaskNumber(task) || '—'}</p>
                             {tree?.count > 0 ? (
                                 <span
-                                    className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-50 px-1.5 text-[11px] font-semibold text-indigo-700"
+                                    className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-50 px-1.5 text-[calc(11px*var(--erp-ui))] font-semibold text-indigo-700"
                                     title={`${tree.count} task${tree.count === 1 ? '' : 's'} under this work order`}
                                 >
                                     {tree.count}
@@ -1639,13 +1639,13 @@ function TaskManagerContent() {
                     </td>
                     {typeFilter === 'Project Task' ? null : (
                         <td className="px-3 py-3.5">
-                            <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${TYPE_STYLE[displayTaskType(task.taskCategory)] || TYPE_STYLE[task.taskCategory] || 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`inline-flex rounded-full px-2.5 py-1 text-[calc(12px*var(--erp-ui))] font-semibold ${TYPE_STYLE[displayTaskType(task.taskCategory)] || TYPE_STYLE[task.taskCategory] || 'bg-slate-100 text-slate-600'}`}>
                                 {displayTaskType(task.taskCategory)}
                             </span>
                         </td>
                     )}
                     <td
-                        className="px-3 py-3.5 text-[13px] text-slate-600 whitespace-nowrap"
+                        className="px-3 py-3.5 text-[calc(13px*var(--erp-ui))] text-slate-600 whitespace-nowrap"
                         title={dateColumnLabel(board)}
                     >
                         {formatDisplayDate(rowDate(task, board, viewer)) || '—'}
@@ -1660,7 +1660,7 @@ function TaskManagerContent() {
                         <CompletionDateCell task={task} />
                     </td>
                     <td className="px-3 py-3.5">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${PRIORITY_STYLE[task.priority] || ''}`}>
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-[calc(12px*var(--erp-ui))] font-semibold ${PRIORITY_STYLE[task.priority] || ''}`}>
                             {task.priority}
                         </span>
                     </td>
@@ -1681,7 +1681,7 @@ function TaskManagerContent() {
                                         setOpenMenu(null);
                                         setDeleteTask(task);
                                     }}
-                                    className="inline-flex h-8 items-center rounded-lg border border-rose-200 px-2.5 text-[12px] font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                                    className="inline-flex h-8 items-center rounded-lg border border-rose-200 px-2.5 text-[calc(12px*var(--erp-ui))] font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                 >
                                     Delete
                                 </button>
@@ -1717,7 +1717,7 @@ function TaskManagerContent() {
                 <div className="w-full max-w-full px-4 py-5 sm:px-6 lg:px-8">
                     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <h1 className="text-[26px] font-bold tracking-tight text-slate-900">Task Manager</h1>
+                            <h1 className="text-[calc(26px*var(--erp-ui))] font-bold tracking-tight text-slate-900">Task Manager</h1>
                             <p className="mt-1 text-sm text-slate-500">
                                 Manage, track and complete your tasks efficiently
                             </p>
@@ -1732,7 +1732,8 @@ function TaskManagerContent() {
                         </button>
                     </div>
 
-                    <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                    <div className="@container mb-4">
+                    <div className="grid grid-cols-1 gap-[clamp(0.5rem,1vw,1rem)] @min-[36rem]:grid-cols-2 @min-[54rem]:grid-cols-3 @min-[68rem]:grid-cols-6">
                         <StatCard
                             label="My Task"
                             value={boardSummary.mine}
@@ -1804,6 +1805,7 @@ function TaskManagerContent() {
                             onSelect={showMyPriority}
                         />
                     </div>
+                    </div>
 
                     <div className="mb-4 flex flex-wrap items-center gap-3">
                         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Task lists">
@@ -1847,7 +1849,7 @@ function TaskManagerContent() {
                                     }}
                                     placeholder="Search by task name, number..."
                                     aria-label="Search tasks"
-                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
+                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
                                 />
                             </div>
                             {board !== 'review' && board !== 'completed' ? (
@@ -1860,7 +1862,7 @@ function TaskManagerContent() {
                                         setPage(1);
                                     }}
                                     aria-label="Open or closed tasks"
-                                    className="h-9 w-[110px] shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-700"
+                                    className="h-9 w-[110px] shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
                                 >
                                     {(board === 'all' ? [{ id: 'all', label: 'All' }, ...STATE_FILTERS] : STATE_FILTERS).map((item) => (
                                         <option key={item.id} value={item.id}>{item.label}</option>
@@ -1877,7 +1879,7 @@ function TaskManagerContent() {
                                     setPage(1);
                                 }}
                                 aria-label="Task type"
-                                className="h-9 w-[158px] shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-700"
+                                className="h-9 w-[158px] shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
                             >
                                 {TYPE_FILTERS.filter((item) => item !== 'Project Task').map((item) => (
                                     <option key={item}>{item}</option>
@@ -1891,7 +1893,7 @@ function TaskManagerContent() {
                                     setPage(1);
                                 }}
                                 aria-label="Priority"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-700"
+                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
                             >
                                 {PRIORITIES.map((item) => (
                                     <option key={item}>{item}</option>
@@ -1932,7 +1934,7 @@ function TaskManagerContent() {
                                     setPage(1);
                                 }}
                                 aria-label="My task or all tasks"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-700"
+                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
                             >
                                 {SCOPES.map((item) => (
                                     <option key={item}>{item}</option>
@@ -1946,7 +1948,7 @@ function TaskManagerContent() {
                                 }}
                                 aria-label="Date range"
                                 title="Matches the request date, the original completion date, or the changed completion date"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-700"
+                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
                             >
                                 {DATE_RANGES.map((item) => (
                                     <option key={item.id} value={item.id}>{item.label}</option>
@@ -1955,7 +1957,7 @@ function TaskManagerContent() {
                             {datePreset === 'custom' ? (
                                 <>
                                     <label className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
-                                        <span className="text-[11px] font-semibold text-slate-400">Start</span>
+                                        <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400">Start</span>
                                         <input
                                             type="date"
                                             value={fromDate}
@@ -1967,11 +1969,11 @@ function TaskManagerContent() {
                                                 setPage(1);
                                             }}
                                             aria-label="Start date"
-                                            className="bg-transparent text-[13px] text-slate-700 outline-none"
+                                            className="bg-transparent text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none"
                                         />
                                     </label>
                                     <label className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
-                                        <span className="text-[11px] font-semibold text-slate-400">End</span>
+                                        <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400">End</span>
                                         <input
                                             type="date"
                                             value={toDate}
@@ -1983,7 +1985,7 @@ function TaskManagerContent() {
                                             }}
                                             aria-label="End date"
                                             title="Open tasks from the start date through this date. Completed and closed tasks stay hidden."
-                                            className="bg-transparent text-[13px] text-slate-700 outline-none"
+                                            className="bg-transparent text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none"
                                         />
                                     </label>
                                 </>
@@ -1995,7 +1997,7 @@ function TaskManagerContent() {
                                     setPage(1);
                                 }}
                                 aria-label="Status"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-600"
+                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-600"
                             >
                                 {status === 'Overdue' ? <option value="Overdue" hidden>Pending Due</option> : null}
                                 {STATUSES.map((item) => (
@@ -2005,7 +2007,7 @@ function TaskManagerContent() {
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="h-9 shrink-0 px-2 text-[13px] font-semibold text-[#2563EB]"
+                                className="h-9 shrink-0 px-2 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]"
                             >
                                 Reset
                             </button>
@@ -2015,7 +2017,7 @@ function TaskManagerContent() {
                                         type="button"
                                         onClick={expandAllGroups}
                                         aria-pressed={allGroupsOpen && Object.keys(groupOverride).length === 0}
-                                        className={`h-9 px-3 text-[13px] font-semibold ${allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                                        className={`h-9 px-3 text-[calc(13px*var(--erp-ui))] font-semibold ${allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
                                     >
                                         Expand all
                                     </button>
@@ -2023,7 +2025,7 @@ function TaskManagerContent() {
                                         type="button"
                                         onClick={collapseAllGroups}
                                         aria-pressed={!allGroupsOpen && Object.keys(groupOverride).length === 0}
-                                        className={`h-9 border-l border-slate-200 px-3 text-[13px] font-semibold ${!allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                                        className={`h-9 border-l border-slate-200 px-3 text-[calc(13px*var(--erp-ui))] font-semibold ${!allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
                                     >
                                         Collapse all
                                     </button>
@@ -2041,7 +2043,7 @@ function TaskManagerContent() {
                         <div className="overflow-x-auto">
                             <table className="min-w-[1100px] w-full text-left">
                                 <thead>
-                                    <tr className="border-b border-slate-100 text-[12px] font-semibold text-slate-400">
+                                    <tr className="border-b border-slate-100 text-[calc(12px*var(--erp-ui))] font-semibold text-slate-400">
                                         <th className="w-10 px-4 py-3">
                                             <input
                                                 type="checkbox"
@@ -2098,7 +2100,7 @@ function TaskManagerContent() {
                             </table>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px] text-slate-500">
+                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[calc(13px*var(--erp-ui))] text-slate-500">
                             <div className="flex flex-wrap items-center gap-3">
                                 <p>
                                     Showing {sorted.length === 0 ? 0 : start + 1} to {Math.min(start + pageRows.length, sorted.length)} of {sorted.length} tasks
@@ -2110,7 +2112,7 @@ function TaskManagerContent() {
                                         setPage(1);
                                     }}
                                     aria-label="Tasks per page"
-                                    className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-600"
+                                    className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-600"
                                 >
                                     {PAGE_SIZE_OPTIONS.map((item) => (
                                         <option key={item.id} value={item.id}>{item.label} / page</option>
@@ -2128,7 +2130,7 @@ function TaskManagerContent() {
                                             key={item}
                                             type="button"
                                             onClick={() => setPage(item)}
-                                            className={`h-8 min-w-8 rounded-lg px-2 text-[13px] font-semibold ${
+                                            className={`h-8 min-w-8 rounded-lg px-2 text-[calc(13px*var(--erp-ui))] font-semibold ${
                                                 item === safePage
                                                     ? 'bg-[#2563EB] text-white'
                                                     : 'text-slate-600 hover:bg-slate-100'
@@ -2207,7 +2209,7 @@ function TaskManagerContent() {
                                         openDetails(task, 'workflow');
                                     }
                                 }}
-                                className="block w-full px-3 py-2 text-left text-[13px] text-slate-700 hover:bg-slate-50"
+                                className="block w-full px-3 py-2 text-left text-[calc(13px*var(--erp-ui))] text-slate-700 hover:bg-slate-50"
                             >
                                 {item.label}
                             </button>

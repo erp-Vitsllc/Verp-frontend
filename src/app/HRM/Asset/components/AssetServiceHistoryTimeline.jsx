@@ -15,7 +15,7 @@ function ServiceDetailGrid({ details, className = '' }) {
         <div className={`grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 ${className}`}>
             {rows.map((row) => (
                 <div key={row.label} className="space-y-0.5 min-w-0">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">
+                    <span className="text-[calc(9px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest block">
                         {row.label}
                     </span>
                     <p className="text-xs font-bold text-slate-700 break-words">{row.value}</p>
@@ -43,7 +43,7 @@ function DocumentButtons({ item, onViewFile }) {
                     key={`${url}-${idx}`}
                     type="button"
                     onClick={() => onViewFile(url)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-[10px] font-bold text-slate-600 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-[calc(10px*var(--erp-ui))] font-bold text-slate-600 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm"
                 >
                     <FileText size={12} /> View document {unique.length > 1 ? idx + 1 : ''}
                 </button>
@@ -59,7 +59,7 @@ export default function AssetServiceHistoryTimeline({ assetHistory = [], onViewF
         return (
             <div className="py-24 flex flex-col items-center justify-center text-slate-300">
                 <CalendarClock size={48} strokeWidth={1} className="mb-4 opacity-20" />
-                <span className="text-[10px] font-black uppercase tracking-[0.2em]">No Service History</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em]">No Service History</span>
             </div>
         );
     }
@@ -82,14 +82,14 @@ export default function AssetServiceHistoryTimeline({ assetHistory = [], onViewF
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-100">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-100">
                                                 Service dispatched
                                             </span>
                                             <span className="text-xs font-black text-slate-800">
                                                 {formatServiceHistoryDate(session.send.date)}
                                             </span>
                                         </div>
-                                        <span className="text-[10px] text-slate-400 font-bold uppercase">
+                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase">
                                             By {session.send.performedBy?.firstName || 'Staff'} · {formatServiceHistoryDateTime(session.send.date)}
                                         </span>
                                     </div>
@@ -112,14 +112,14 @@ export default function AssetServiceHistoryTimeline({ assetHistory = [], onViewF
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-100">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-100">
                                                 Extended
                                             </span>
                                             <span className="text-xs font-black text-slate-800">
                                                 {formatServiceHistoryDate(ext.date)}
                                             </span>
                                         </div>
-                                        <span className="text-[10px] text-slate-400 font-bold uppercase">
+                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase">
                                             By {ext.performedBy?.firstName || 'Staff'}
                                         </span>
                                     </div>
@@ -141,14 +141,14 @@ export default function AssetServiceHistoryTimeline({ assetHistory = [], onViewF
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100">
                                                 {session.receive.details?.serviceEventType === 'live' ? 'Marked live' : 'Service completed'}
                                             </span>
                                             <span className="text-xs font-black text-slate-800">
                                                 {formatServiceHistoryDate(session.receive.date)}
                                             </span>
                                         </div>
-                                        <span className="text-[10px] text-slate-400 font-bold uppercase">
+                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase">
                                             By {session.receive.performedBy?.firstName || 'Staff'} · {formatServiceHistoryDateTime(session.receive.date)}
                                         </span>
                                     </div>
@@ -164,7 +164,7 @@ export default function AssetServiceHistoryTimeline({ assetHistory = [], onViewF
                         )}
 
                         {!session.receive && (
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-blue-500 text-center py-1">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-blue-500 text-center py-1">
                                 Service in progress
                             </p>
                         )}

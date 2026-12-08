@@ -179,7 +179,7 @@ const SignatureModal = ({ isOpen, onClose, onSave, employeeName, dateOfJoining =
                     </div>
                     {errors.file && <p className="text-xs text-red-500">{errors.file}</p>}
 
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center">
+                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase tracking-widest text-center">
                         JPEG only (.jpg / .jpeg), max 2 MB.
                     </p>
                 </div>

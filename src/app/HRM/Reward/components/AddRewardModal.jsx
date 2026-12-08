@@ -249,7 +249,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[85dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">{isEditing ? 'Edit Reward' : 'Add Reward'}</h3>
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">{isEditing ? 'Edit Reward' : 'Add Reward'}</h3>
                     <button
                         onClick={handleClose}
                         disabled={submitting}
@@ -262,7 +262,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-2 space-y-4 mt-4">
                     {/* Employee Selection */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Employee <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1 relative" ref={dropdownRef}>
@@ -274,7 +274,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                                 <div className="flex items-center gap-2 overflow-hidden">
                                     {selectedEmployee ? (
                                         <div className="flex items-center gap-2 truncate">
-                                            <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-bold">
+                                            <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[calc(10px*var(--erp-ui))] font-bold">
                                                 {selectedEmployee.firstName?.[0]}
                                             </div>
                                             <span className="text-sm font-medium text-gray-800 truncate">
@@ -336,7 +336,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                                                                 <span className={`text-sm font-semibold ${isSelected ? 'text-blue-700' : 'text-gray-700'}`}>
                                                                     {emp.firstName} {emp.lastName}
                                                                 </span>
-                                                                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">{emp.employeeId}</span>
+                                                                <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-bold uppercase tracking-wider">{emp.employeeId}</span>
                                                             </div>
                                                         </div>
                                                         {isSelected && <Check className="w-4 h-4 text-blue-600" />}
@@ -363,7 +363,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
 
                     {/* Reward Type Selection */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Reward Type <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -407,7 +407,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                         <div className="bg-gray-50 rounded-xl p-6 space-y-4 border border-gray-200">
                             {/* Title Field (Common for all) */}
                             <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                                <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                                     Title <span className="text-red-500">*</span>
                                 </label>
                                 <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -433,7 +433,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                             {selectedRewardType === 'Cash Reward' && (
                                 <>
                                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                                             Amount <span className="text-red-500">*</span>
                                         </label>
                                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -463,7 +463,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                             {selectedRewardType === 'Gift Reward' && (
                                 <>
                                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                                             Gift Name <span className="text-red-500">*</span>
                                         </label>
                                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -486,7 +486,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
                                         </div>
                                     </div>
                                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                                             Amount <span className="text-red-500">*</span>
                                         </label>
                                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -516,7 +516,7 @@ export default function AddRewardModal({ isOpen, onClose, onSuccess, employees =
 
                             {isResubmitting && (
                                 <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                    <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                                    <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                                         Resubmit Comment <span className="text-red-500">*</span>
                                     </label>
                                     <div className="w-full md:flex-1 flex flex-col gap-1">

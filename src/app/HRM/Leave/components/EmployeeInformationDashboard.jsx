@@ -1921,17 +1921,17 @@ function eventRowsFromRecords(records, key) {
 function TipMoney({ label, value, tone, wrap = false }) {
     return (
         <p className="min-w-0">
-            <span className="block text-[10px] font-medium uppercase tracking-wide text-[#94A3B8]">{label}</span>
-            <span className={`mt-0.5 block text-[12px] font-semibold ${wrap ? 'whitespace-normal leading-snug' : 'truncate'} ${tone || 'text-[#1B2A4A]'}`}>{value}</span>
+            <span className="block text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide text-[#94A3B8]">{label}</span>
+            <span className={`mt-0.5 block text-[calc(12px*var(--erp-ui))] font-semibold ${wrap ? 'whitespace-normal leading-snug' : 'truncate'} ${tone || 'text-[#1B2A4A]'}`}>{value}</span>
         </p>
     );
 }
 
 function TipMap({ spot }) {
-    if (!spot?.hasMap && !spot?.label) return <span className="text-[12px] font-semibold text-[#1B2A4A]">—</span>;
-    if (!spot.hasMap) return <span className="block truncate text-[12px] font-semibold text-[#1B2A4A]">{spot.label}</span>;
+    if (!spot?.hasMap && !spot?.label) return <span className="text-[calc(12px*var(--erp-ui))] font-semibold text-[#1B2A4A]">—</span>;
+    if (!spot.hasMap) return <span className="block truncate text-[calc(12px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{spot.label}</span>;
     return (
-        <a href={spot.mapHref} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 truncate text-[12px] font-semibold text-[#2563EB]">
+        <a href={spot.mapHref} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 truncate text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB]">
             <span className="truncate">{spot.label || 'Map'}</span>
             <ExternalLink size={11} className="shrink-0" />
         </a>
@@ -2000,7 +2000,7 @@ function DayTip({
             {requestLines.length ? (
                 <div className="mb-2 space-y-1 rounded-lg bg-[#FEF2F2] px-2 py-1.5">
                     {requestLines.map((line, index) => (
-                        <p key={`${line.label}-${line.requestedBy}-${line.pendingWith}-${index}`} className="text-[12px] leading-snug text-[#991B1B]">
+                        <p key={`${line.label}-${line.requestedBy}-${line.pendingWith}-${index}`} className="text-[calc(12px*var(--erp-ui))] leading-snug text-[#991B1B]">
                             <span className="font-semibold">{line.label}</span>
                             <span className="font-medium"> — requested by {line.requestedBy}</span>
                             {line.pendingWith ? (
@@ -2010,8 +2010,8 @@ function DayTip({
                     ))}
                 </div>
             ) : null}
-            <p className="text-[13px] font-bold text-[#1B2A4A]">{dateLabel}</p>
-            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] font-semibold">
+            <p className="text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">{dateLabel}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[calc(12px*var(--erp-ui))] font-semibold">
                 <span className={`h-2 w-2 rounded-full ${dotClass}`} />
                 <span className="font-medium text-[#64748B]">Status</span>
                 <span className={statusClass}>{statusText}</span>
@@ -2047,46 +2047,46 @@ function DayTip({
                     event.stopPropagation();
                     setMore((open) => !open);
                 }}
-                className="pointer-events-auto mt-2 text-[12px] font-semibold text-[#2563EB]"
+                className="pointer-events-auto mt-2 text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB]"
             >
                 {more ? 'Show less' : 'Show more'}
             </button>
             {more ? (
                 <div className="pointer-events-auto mt-2 space-y-1.5 border-t border-[#EEF2F6] pt-2">
-                    <p className="flex items-start justify-between gap-3 text-[12px]">
+                    <p className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                         <span className="shrink-0 text-[#94A3B8]">Location in</span>
                         <span className="text-right"><TipMap spot={inSpot} /></span>
                     </p>
-                    <p className="flex items-start justify-between gap-3 text-[12px]">
+                    <p className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                         <span className="shrink-0 text-[#94A3B8]">Location out</span>
                         <span className="text-right"><TipMap spot={outSpot} /></span>
                     </p>
                     {lateText ? (
-                        <p className="flex items-start justify-between gap-3 text-[12px]">
+                        <p className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                             <span className="shrink-0 text-[#94A3B8]">Late arrival</span>
                             <span className="text-right font-medium text-[#DC2626]">{lateText}</span>
                         </p>
                     ) : null}
                     {earlyText ? (
-                        <p className="flex items-start justify-between gap-3 text-[12px]">
+                        <p className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                             <span className="shrink-0 text-[#94A3B8]">Early go</span>
                             <span className="text-right font-medium text-[#DC2626]">{earlyText}</span>
                         </p>
                     ) : null}
                     {moreLines.map((line) => (
-                        <p key={line.label} className="flex items-start justify-between gap-3 text-[12px]">
+                        <p key={line.label} className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                             <span className="shrink-0 text-[#94A3B8]">{line.label}</span>
                             <span className="text-right font-medium text-[#1B2A4A]">{line.value}</span>
                         </p>
                     ))}
                     {sickReason && !moreLines.some((line) => line.label === 'Description') ? (
-                        <p className="flex items-start justify-between gap-3 text-[12px]">
+                        <p className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                             <span className="shrink-0 text-[#94A3B8]">Reason</span>
                             <span className="text-right font-medium text-[#1B2A4A]">{sickReason}</span>
                         </p>
                     ) : null}
                     {sickAttachment?.name ? (
-                        <p className="flex items-start justify-between gap-3 text-[12px]">
+                        <p className="flex items-start justify-between gap-3 text-[calc(12px*var(--erp-ui))]">
                             <span className="shrink-0 text-[#94A3B8]">Attachment</span>
                             <button
                                 type="button"
@@ -2346,17 +2346,17 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
             <div
                 onDoubleClick={openMarkPage}
                 className={`${compact
-                ? `flex w-full flex-col items-center justify-center rounded-[7px] text-[11px] font-semibold tabular-nums leading-none ${cellTag || earnedOnCell ? 'h-10' : 'h-8'}`
-                : 'flex min-h-12 w-full flex-col items-center justify-center rounded-[9px] px-0.5 py-1 text-[13px] font-semibold tabular-nums leading-none'
+                ? `flex w-full flex-col items-center justify-center rounded-[7px] text-[calc(11px*var(--erp-ui))] font-semibold tabular-nums leading-none ${cellTag || earnedOnCell ? 'h-10' : 'h-8'}`
+                : 'flex min-h-12 w-full flex-col items-center justify-center rounded-[9px] px-0.5 py-1 text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums leading-none'
             } ${DAY_STYLE[cellKind] || DAY_STYLE.empty}${requestPending ? ' attendance-request-blink' : ''}`}>
                 <span>{format(day, 'd')}</span>
                 {cellTag ? (
-                    <span className={`text-center font-bold leading-none ${compact ? 'mt-px text-[6px] tracking-tight' : 'mt-0.5 text-[8px] leading-tight'} ${adjInk(cellKind)}`}>
+                    <span className={`text-center font-bold leading-none ${compact ? 'mt-px text-[calc(6px*var(--erp-ui))] tracking-tight' : 'mt-0.5 text-[calc(8px*var(--erp-ui))] leading-tight'} ${adjInk(cellKind)}`}>
                         {cellTag}
                     </span>
                 ) : null}
                 {earnedOnCell ? (
-                    <span className={`max-w-full truncate text-center font-bold leading-none ${compact ? 'mt-px text-[6px]' : 'mt-0.5 text-[8px]'}`}>
+                    <span className={`max-w-full truncate text-center font-bold leading-none ${compact ? 'mt-px text-[calc(6px*var(--erp-ui))]' : 'mt-0.5 text-[calc(8px*var(--erp-ui))]'}`}>
                         {earnedOnCell}
                     </span>
                 ) : null}
@@ -2632,12 +2632,12 @@ function GroupEmployeeCalendar({ employee, payload, holidayRows, leavePolicy, on
             }}
         >
             <div className="mb-2 min-w-0">
-                <p className="truncate text-[14px] font-bold text-[#1B2A4A]">{employee.employeeName || 'Employee'}</p>
-                <p className="truncate text-[11px] font-medium text-[#64748B]">{employee.employeeId || 'Attendance'}</p>
+                <p className="truncate text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">{employee.employeeName || 'Employee'}</p>
+                <p className="truncate text-[calc(11px*var(--erp-ui))] font-medium text-[#64748B]">{employee.employeeId || 'Attendance'}</p>
             </div>
             <div className="mb-1 grid grid-cols-7 gap-1">
                 {WEEKDAYS.map((day) => (
-                    <div key={day} className="text-center text-[10px] font-medium text-[#94A3B8]">{day}</div>
+                    <div key={day} className="text-center text-[calc(10px*var(--erp-ui))] font-medium text-[#94A3B8]">{day}</div>
                 ))}
             </div>
             <div className="grid grid-cols-7 gap-1">
@@ -2714,13 +2714,13 @@ function GroupAttendanceBoard({ groupKey, groupLabel, monthKey, holidayRows, lea
             `}</style>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 className="text-[15px] font-bold text-[#1B2A4A]">{groupLabel} attendance</h2>
-                    <p className="text-[12px] font-medium text-[#64748B]">Three calendars per row. Click a name to open that employee. Double-click a day to mark attendance. A day blinks only while it still has a pending attendance request, such as leave, missed punch, late in, or early out. Hover that day to see the request and who sent it.</p>
+                    <h2 className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">{groupLabel} attendance</h2>
+                    <p className="text-[calc(12px*var(--erp-ui))] font-medium text-[#64748B]">Three calendars per row. Click a name to open that employee. Double-click a day to mark attendance. A day blinks only while it still has a pending attendance request, such as leave, missed punch, late in, or early out. Hover that day to see the request and who sent it.</p>
                 </div>
             </div>
             <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1.5">
                 {LEGEND.map((item) => (
-                    <span key={item.key} className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B]">
+                    <span key={item.key} className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] font-medium text-[#64748B]">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${item.swatch}`} />
                         {item.label}
                     </span>
@@ -2734,7 +2734,7 @@ function GroupAttendanceBoard({ groupKey, groupLabel, monthKey, holidayRows, lea
                 </div>
             ) : null}
             {!loading && error ? (
-                <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="text-[13px] font-semibold text-red-500">
+                <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="text-[calc(13px*var(--erp-ui))] font-semibold text-red-500">
                     {error} · Retry
                 </button>
             ) : null}
@@ -2766,8 +2766,8 @@ function Panel({ title, aside, children }) {
         <section className="relative rounded-2xl border border-[#E6EDF5] bg-white p-3">
             {title ? (
                 <div className="mb-2 flex items-center justify-between gap-2">
-                    <h2 className="text-[13px] font-bold text-[#1B2A4A]">{title}</h2>
-                    {aside ? <div className="shrink-0 text-[12px] font-medium text-[#94A3B8]">{aside}</div> : null}
+                    <h2 className="text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">{title}</h2>
+                    {aside ? <div className="shrink-0 text-[calc(12px*var(--erp-ui))] font-medium text-[#94A3B8]">{aside}</div> : null}
                 </div>
             ) : null}
             {children}
@@ -2803,13 +2803,13 @@ function tableToneClass(label) {
 }
 
 function TableTone({ label }) {
-    if (!label) return <span className="text-[13px] text-[#94A3B8]">—</span>;
-    return <span className={`whitespace-nowrap text-[13px] font-semibold ${tableToneClass(label)}`}>{label}</span>;
+    if (!label) return <span className="text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">—</span>;
+    return <span className={`whitespace-nowrap text-[calc(13px*var(--erp-ui))] font-semibold ${tableToneClass(label)}`}>{label}</span>;
 }
 
-const TH = 'whitespace-nowrap px-3 py-2.5 text-left text-[12px] font-medium text-[#94A3B8]';
-const TD = 'px-3 py-2.5 align-middle text-[13px] text-[#1B2A4A]';
-const OUTLINE_BTN = 'inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border border-[#93C5FD] bg-white px-2.5 text-[12px] font-semibold text-[#2563EB]';
+const TH = 'whitespace-nowrap px-3 py-2.5 text-left text-[calc(12px*var(--erp-ui))] font-medium text-[#94A3B8]';
+const TD = 'px-3 py-2.5 align-middle text-[calc(13px*var(--erp-ui))] text-[#1B2A4A]';
+const OUTLINE_BTN = 'inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border border-[#93C5FD] bg-white px-2.5 text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB]';
 const CARD_PAGE_SIZE = 10;
 
 function pageWindow(page, pageCount) {
@@ -2824,7 +2824,7 @@ function CardPageBar({ page, pageCount, total, onPage }) {
     const pages = pageWindow(page, pageCount);
     return (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F6] px-4 py-2.5">
-            <p className="text-[12px] text-[#64748B]">
+            <p className="text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                 {total ? `Showing ${start}–${end} of ${total}` : 'Showing 0'}
             </p>
             <div className="flex items-center gap-1">
@@ -2842,11 +2842,11 @@ function CardPageBar({ page, pageCount, total, onPage }) {
                     const gap = previous && value - previous > 1;
                     return (
                         <span key={value} className="inline-flex items-center gap-1">
-                            {gap ? <span className="px-0.5 text-[12px] text-[#94A3B8]">…</span> : null}
+                            {gap ? <span className="px-0.5 text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">…</span> : null}
                             <button
                                 type="button"
                                 onClick={() => onPage(value)}
-                                className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[12px] font-semibold ${
+                                className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[calc(12px*var(--erp-ui))] font-semibold ${
                                     value === page
                                         ? 'bg-[#2563EB] text-white'
                                         : 'border border-[#E6EDF5] text-[#64748B]'
@@ -2871,13 +2871,13 @@ function CardPageBar({ page, pageCount, total, onPage }) {
         </div>
     );
 }
-const SOLID_BTN = 'inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md bg-[#2563EB] px-2.5 text-[12px] font-semibold text-white';
+const SOLID_BTN = 'inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md bg-[#2563EB] px-2.5 text-[calc(12px*var(--erp-ui))] font-semibold text-white';
 
 function LeaveStat({ label, value, accent = false }) {
     return (
         <div className="min-w-0">
-            <p className="text-[11px] font-medium leading-none text-[#94A3B8]">{label}</p>
-            <p className={`mt-1 text-[16px] font-bold leading-none tabular-nums ${accent ? 'text-[#16A34A]' : 'text-[#1B2A4A]'}`}>{value}</p>
+            <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-none text-[#94A3B8]">{label}</p>
+            <p className={`mt-1 text-[calc(16px*var(--erp-ui))] font-bold leading-none tabular-nums ${accent ? 'text-[#16A34A]' : 'text-[#1B2A4A]'}`}>{value}</p>
         </div>
     );
 }
@@ -2889,7 +2889,7 @@ function LeaveBox({ tone, iconBg, icon: Icon, title, columns, children }) {
                 <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white ${iconBg}`}>
                     <Icon size={16} strokeWidth={2.25} />
                 </span>
-                <p className="text-[13px] font-bold text-[#1B2A4A]">{title}</p>
+                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">{title}</p>
             </div>
             <div className={`grid gap-2 ${columns}`}>{children}</div>
         </div>
@@ -2908,7 +2908,7 @@ function SummaryCard({ icon: Icon, iconClass, rounded = 'rounded-lg', title, onC
                 <Icon size={18} strokeWidth={2.25} />
             </span>
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-semibold leading-tight text-[#1B2A4A]">{title}</span>
+                <span className="block truncate text-[calc(12px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">{title}</span>
                 <span className="mt-0.5 block">{children}</span>
             </span>
         </Tag>
@@ -2920,8 +2920,8 @@ function SplitStats({ items }) {
         <div className={`grid gap-1 ${items.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {items.map((item) => (
                 <div key={item.label} className="min-w-0">
-                    <p className="text-[10px] font-medium leading-none text-[#94A3B8]">{item.label}</p>
-                    <p className="mt-0.5 text-[15px] font-bold leading-none tabular-nums text-[#1B2A4A]">{item.value}</p>
+                    <p className="text-[calc(10px*var(--erp-ui))] font-medium leading-none text-[#94A3B8]">{item.label}</p>
+                    <p className="mt-0.5 text-[calc(15px*var(--erp-ui))] font-bold leading-none tabular-nums text-[#1B2A4A]">{item.value}</p>
                 </div>
             ))}
         </div>
@@ -2942,7 +2942,7 @@ function AdditionWeekSelect({ weeks, value, onChange, id }) {
             aria-label="Salary addition week"
             value={value || ''}
             onChange={(event) => onChange(event.target.value)}
-            className="h-8 w-full rounded-lg border border-[#E6EDF5] bg-white px-2 text-[12px] font-semibold text-[#1B2A4A] outline-none"
+            className="h-8 w-full rounded-lg border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] font-semibold text-[#1B2A4A] outline-none"
         >
             {weeks.map((week) => (
                 <option key={week.id} value={week.id}>
@@ -2976,8 +2976,8 @@ function AdditionPayCount({ label, value, valueClass = 'text-[#1B2A4A]', onClick
             onClick={onClick}
             className="min-w-0 rounded-lg border border-[#E6EDF5] bg-white px-2 py-1.5 text-left hover:border-[#93C5FD] hover:bg-[#F8FAFC]"
         >
-            <span className="block text-[10px] font-medium leading-none text-[#94A3B8]">{label}</span>
-            <span className={`mt-1 block text-[13px] font-bold leading-tight tabular-nums ${wrap ? 'whitespace-normal' : 'truncate'} ${valueClass}`}>{value}</span>
+            <span className="block text-[calc(10px*var(--erp-ui))] font-medium leading-none text-[#94A3B8]">{label}</span>
+            <span className={`mt-1 block text-[calc(13px*var(--erp-ui))] font-bold leading-tight tabular-nums ${wrap ? 'whitespace-normal' : 'truncate'} ${valueClass}`}>{value}</span>
         </button>
     );
 }
@@ -2985,7 +2985,7 @@ function AdditionPayCount({ label, value, valueClass = 'text-[#1B2A4A]', onClick
 function AdditionPayCard({ title, children, columns }) {
     return (
         <div className="min-w-0 rounded-xl border border-[#E6EDF5] bg-[#F8FAFC] px-2 py-2">
-            <p className="mb-1.5 text-[12px] font-bold leading-tight text-[#1B2A4A]">{title}</p>
+            <p className="mb-1.5 text-[calc(12px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">{title}</p>
             <div className={`grid gap-1.5 ${columns}`}>{children}</div>
         </div>
     );
@@ -3050,18 +3050,18 @@ function AdditionPayBoxes({ ready, pay, statement, onOpen, formatMoney }) {
 }
 
 function PayStatementTable({ statement, formatMoney }) {
-    if (!statement) return <p className="py-6 text-center text-[13px] text-[#94A3B8]">No amount to show for this range.</p>;
+    if (!statement) return <p className="py-6 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No amount to show for this range.</p>;
     const money = (value) => (formatMoney ? formatMoney(value, 2) : `AED ${formatAedNumber(value)}`);
-    const rowClass = 'border-b border-[#F4F7FB] text-[13px] text-[#1B2A4A]';
+    const rowClass = 'border-b border-[#F4F7FB] text-[calc(13px*var(--erp-ui))] text-[#1B2A4A]';
     const section = (label) => (
         <tr key={label} className="bg-[#F8FAFC]">
-            <td colSpan={3} className="px-2 py-2 text-[12px] font-bold text-[#1B2A4A]">{label}</td>
+            <td colSpan={3} className="px-2 py-2 text-[calc(12px*var(--erp-ui))] font-bold text-[#1B2A4A]">{label}</td>
         </tr>
     );
     return (
         <table className="w-full border-collapse text-left">
             <thead>
-                <tr className="border-b border-[#E6EDF5] text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+                <tr className="border-b border-[#E6EDF5] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">
                     <th className="px-2 py-2 font-semibold">Description</th>
                     <th className="px-2 py-2 font-semibold">Calculation</th>
                     <th className="px-2 py-2 text-right font-semibold">{formatMoney ? 'Amount' : 'Amount (AED)'}</th>
@@ -3091,9 +3091,9 @@ function PayStatementTable({ statement, formatMoney }) {
                     </tr>
                 ))}
                 <tr className="border-b border-[#E6EDF5]">
-                    <td className="px-2 py-2 text-[13px] font-bold text-[#1B2A4A]">Total Salary</td>
+                    <td className="px-2 py-2 text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">Total Salary</td>
                     <td />
-                    <td className="px-2 py-2 text-right text-[13px] font-bold tabular-nums text-[#1B2A4A]">{money(statement.totalSalary)}</td>
+                    <td className="px-2 py-2 text-right text-[calc(13px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">{money(statement.totalSalary)}</td>
                 </tr>
                 {section('Loss Hours / Deductions')}
                 {statement.deductions.length ? statement.deductions.map((row) => (
@@ -3104,13 +3104,13 @@ function PayStatementTable({ statement, formatMoney }) {
                     </tr>
                 )) : (
                     <tr className={rowClass}>
-                        <td colSpan={3} className="px-2 py-2 text-[13px] text-[#94A3B8]">No deductions in this range.</td>
+                        <td colSpan={3} className="px-2 py-2 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No deductions in this range.</td>
                     </tr>
                 )}
                 <tr className="border-b border-[#E6EDF5]">
-                    <td className="px-2 py-2 text-[13px] font-bold text-[#DC2626]">Total Deduction</td>
+                    <td className="px-2 py-2 text-[calc(13px*var(--erp-ui))] font-bold text-[#DC2626]">Total Deduction</td>
                     <td />
-                    <td className="px-2 py-2 text-right text-[13px] font-bold tabular-nums text-[#DC2626]">{money(statement.totalDeduction)}</td>
+                    <td className="px-2 py-2 text-right text-[calc(13px*var(--erp-ui))] font-bold tabular-nums text-[#DC2626]">{money(statement.totalDeduction)}</td>
                 </tr>
                 {section('Final Salary')}
                 <tr className={rowClass}>
@@ -3124,9 +3124,9 @@ function PayStatementTable({ statement, formatMoney }) {
                     <td className="px-2 py-2 text-right tabular-nums">{money(statement.totalDeduction)}</td>
                 </tr>
                 <tr>
-                    <td className="px-2 py-2 text-[13px] font-bold text-[#16A34A]">Actual Salary</td>
+                    <td className="px-2 py-2 text-[calc(13px*var(--erp-ui))] font-bold text-[#16A34A]">Actual Salary</td>
                     <td />
-                    <td className="px-2 py-2 text-right text-[13px] font-bold tabular-nums text-[#16A34A]">{money(statement.actual)}</td>
+                    <td className="px-2 py-2 text-right text-[calc(13px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">{money(statement.actual)}</td>
                 </tr>
             </tbody>
         </table>
@@ -3169,7 +3169,7 @@ function SalaryAdditionListModal({ mode, ready, pay, statement, staffType, emplo
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] px-5 py-4">
-                    <h3 id="salary-addition-list-title" className="text-[15px] font-bold text-[#1B2A4A]">{spec.title}</h3>
+                    <h3 id="salary-addition-list-title" className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">{spec.title}</h3>
                     <button type="button" onClick={onClose} className="rounded-lg p-2 text-[#94A3B8] hover:bg-[#F8FAFC] hover:text-[#1B2A4A]" aria-label="Close">
                         <X size={18} />
                     </button>
@@ -3177,7 +3177,7 @@ function SalaryAdditionListModal({ mode, ready, pay, statement, staffType, emplo
                 <div className="overflow-auto px-5 py-3">
                     {mode === 'amount' ? (
                         ready ? <PayStatementTable statement={statement} formatMoney={formatMoney} /> : (
-                            <p className="py-6 text-center text-[13px] text-[#94A3B8]">No amount to show for this range.</p>
+                            <p className="py-6 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No amount to show for this range.</p>
                         )
                     ) : rows.length && ready ? (
                         <div className="divide-y divide-[#F4F7FB]">
@@ -3189,17 +3189,17 @@ function SalaryAdditionListModal({ mode, ready, pay, statement, staffType, emplo
                                     className="flex w-full items-start justify-between gap-3 py-2.5 text-left hover:bg-[#F8FAFC]"
                                 >
                                     <span className="min-w-0">
-                                        <span className="block text-[13px] font-semibold text-[#1B2A4A]">{row.text || row.label}</span>
-                                        {row.text ? <span className="mt-0.5 block text-[11px] text-[#64748B]">{row.label}</span> : null}
+                                        <span className="block text-[calc(13px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{row.text || row.label}</span>
+                                        {row.text ? <span className="mt-0.5 block text-[calc(11px*var(--erp-ui))] text-[#64748B]">{row.label}</span> : null}
                                     </span>
-                                    <span className="shrink-0 text-right text-[12px] font-semibold tabular-nums text-[#2563EB]">
+                                    <span className="shrink-0 text-right text-[calc(12px*var(--erp-ui))] font-semibold tabular-nums text-[#2563EB]">
                                         {formatHourMeasure(row.hours)}
                                     </span>
                                 </button>
                             ))}
                         </div>
                     ) : (
-                        <p className="py-6 text-center text-[13px] text-[#94A3B8]">{spec.empty}</p>
+                        <p className="py-6 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">{spec.empty}</p>
                     )}
                 </div>
             </div>
@@ -3214,11 +3214,11 @@ function FigureLine({ value, singular, plural, noteValue, noteSingular, notePlur
     return (
         <div>
             <p className="leading-none">
-                <span className="text-[15px] font-bold tabular-nums text-[#1B2A4A]">{main.text}</span>
-                <span className="ml-1 text-[12px] font-semibold text-[#1B2A4A]">{main.word}</span>
+                <span className="text-[calc(15px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">{main.text}</span>
+                <span className="ml-1 text-[calc(12px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{main.word}</span>
             </p>
             {note ? (
-                <p className="mt-0.5 text-[11px] font-medium leading-none text-[#94A3B8]">
+                <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] font-medium leading-none text-[#94A3B8]">
                     {note.text} {note.word}
                 </p>
             ) : null}
@@ -3319,7 +3319,7 @@ function EmployeeProfileSwitcher({ employeeMongoId, name }) {
                 aria-expanded={open}
                 aria-haspopup="listbox"
             >
-                <h1 className="truncate text-[16px] font-bold leading-tight text-[#1B2A4A]">{name || 'Employee'}</h1>
+                <h1 className="truncate text-[calc(16px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">{name || 'Employee'}</h1>
                 <ChevronDown size={16} className={`shrink-0 text-[#64748B] transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
             {open ? (
@@ -3331,16 +3331,16 @@ function EmployeeProfileSwitcher({ employeeMongoId, name }) {
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             placeholder="Search employee"
-                            className="w-full bg-transparent text-[13px] font-medium text-[#1B2A4A] outline-none placeholder:text-[#94A3B8]"
+                            className="w-full bg-transparent text-[calc(13px*var(--erp-ui))] font-medium text-[#1B2A4A] outline-none placeholder:text-[#94A3B8]"
                         />
                     </div>
                     <ul className="max-h-64 overflow-y-auto py-1" role="listbox">
                         {loading ? (
-                            <li className="px-3 py-3 text-[13px] text-[#94A3B8]">Loading employees...</li>
+                            <li className="px-3 py-3 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">Loading employees...</li>
                         ) : failed ? (
-                            <li className="px-3 py-3 text-[13px] text-[#94A3B8]">Could not load employees.</li>
+                            <li className="px-3 py-3 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">Could not load employees.</li>
                         ) : filtered.length === 0 ? (
-                            <li className="px-3 py-3 text-[13px] text-[#94A3B8]">No employees found.</li>
+                            <li className="px-3 py-3 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No employees found.</li>
                         ) : (
                             filtered.map((row) => {
                                 const current = row.id === String(employeeMongoId || '');
@@ -3352,8 +3352,8 @@ function EmployeeProfileSwitcher({ employeeMongoId, name }) {
                                             className={`flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#F8FAFC] ${current ? 'bg-[#EFF6FF]' : ''}`}
                                         >
                                             <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-[13px] font-semibold text-[#1B2A4A]">{row.name}</span>
-                                                <span className="block truncate text-[11px] font-medium text-[#94A3B8]">{row.code || '—'}</span>
+                                                <span className="block truncate text-[calc(13px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{row.name}</span>
+                                                <span className="block truncate text-[calc(11px*var(--erp-ui))] font-medium text-[#94A3B8]">{row.code || '—'}</span>
                                             </span>
                                             {current ? <Check size={14} className="shrink-0 text-[#2563EB]" /> : null}
                                         </button>
@@ -4661,18 +4661,18 @@ export default function EmployeeInformationDashboard({
                         {employee.profilePicture ? (
                             <img src={employee.profilePicture} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
                         ) : (
-                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#DBEAFE] text-[18px] font-bold text-[#1D4ED8]">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#DBEAFE] text-[calc(18px*var(--erp-ui))] font-bold text-[#1D4ED8]">
                                 {initials}
                             </div>
                         )}
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
                                 <EmployeeProfileSwitcher employeeMongoId={employeeMongoId} name={employee.name} />
-                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none ${attendanceSuspending ? 'bg-slate-200 text-slate-700' : isActive ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-slate-100 text-slate-500'}`}>
+                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold leading-none ${attendanceSuspending ? 'bg-slate-200 text-slate-700' : isActive ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-slate-100 text-slate-500'}`}>
                                     {profileBadge}
                                 </span>
                             </div>
-                            <p className="mt-0.5 truncate text-[12px] font-medium leading-tight text-[#64748B]">
+                            <p className="mt-0.5 truncate text-[calc(12px*var(--erp-ui))] font-medium leading-tight text-[#64748B]">
                                 {identityLine || '—'}
                             </p>
                         </div>
@@ -4687,8 +4687,8 @@ export default function EmployeeInformationDashboard({
                             <div key={item.label} className="flex items-center gap-2">
                                 <item.icon size={16} strokeWidth={1.75} className="shrink-0 text-[#94A3B8]" />
                                 <div className="min-w-0">
-                                    <p className="text-[11px] font-medium leading-tight text-[#94A3B8]">{item.label}</p>
-                                    <p className="truncate text-[13px] font-semibold leading-tight text-[#1B2A4A]">{item.value}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8]">{item.label}</p>
+                                    <p className="truncate text-[calc(13px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">{item.value}</p>
                                 </div>
                             </div>
                         ))}
@@ -4696,13 +4696,13 @@ export default function EmployeeInformationDashboard({
 
                     <div className="ml-auto flex items-start gap-4">
                         <div ref={groupMenuRef} className="relative">
-                            <p className="mb-1 text-[12px] font-medium leading-none text-[#64748B]">Group</p>
+                            <p className="mb-1 text-[calc(12px*var(--erp-ui))] font-medium leading-none text-[#64748B]">Group</p>
                             <button
                                 type="button"
                                 onClick={() => setGroupMenuOpen((open) => !open)}
                                 aria-expanded={groupMenuOpen}
                                 aria-haspopup="listbox"
-                                className="flex h-8 min-w-[10.5rem] items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-[13px] font-semibold text-[#1B2A4A]"
+                                className="flex h-8 min-w-[10.5rem] items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-[calc(13px*var(--erp-ui))] font-semibold text-[#1B2A4A]"
                             >
                                 <span className="truncate">{staffGroups.find((group) => group.key === groupKey)?.label || 'Select group'}</span>
                                 <ChevronDown size={14} className={`shrink-0 text-[#64748B] transition-transform ${groupMenuOpen ? 'rotate-180' : ''}`} />
@@ -4715,7 +4715,7 @@ export default function EmployeeInformationDashboard({
                                             selectGroup('');
                                             setGroupMenuOpen(false);
                                         }}
-                                        className={`flex w-full px-3 py-2 text-left text-[13px] font-semibold hover:bg-[#F8FAFC] ${groupKey ? 'text-[#64748B]' : 'bg-[#EFF6FF] text-[#2563EB]'}`}
+                                        className={`flex w-full px-3 py-2 text-left text-[calc(13px*var(--erp-ui))] font-semibold hover:bg-[#F8FAFC] ${groupKey ? 'text-[#64748B]' : 'bg-[#EFF6FF] text-[#2563EB]'}`}
                                     >
                                         Current profile
                                     </button>
@@ -4727,18 +4727,18 @@ export default function EmployeeInformationDashboard({
                                                 selectGroup(group.key);
                                                 setGroupMenuOpen(false);
                                             }}
-                                            className={`flex w-full px-3 py-2 text-left text-[13px] font-semibold hover:bg-[#F8FAFC] ${groupKey === group.key ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#1B2A4A]'}`}
+                                            className={`flex w-full px-3 py-2 text-left text-[calc(13px*var(--erp-ui))] font-semibold hover:bg-[#F8FAFC] ${groupKey === group.key ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#1B2A4A]'}`}
                                         >
                                             {group.label}
                                         </button>
                                     )) : (
-                                        <p className="px-3 py-2 text-[13px] text-[#94A3B8]">No groups</p>
+                                        <p className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No groups</p>
                                     )}
                                 </div>
                             ) : null}
                         </div>
                         <div>
-                            <p className="mb-1 text-[12px] font-medium leading-none text-[#64748B]">Period</p>
+                            <p className="mb-1 text-[calc(12px*var(--erp-ui))] font-medium leading-none text-[#64748B]">Period</p>
                             <div className="inline-flex rounded-lg bg-[#F1F5F9] p-0.5">
                                 {[
                                     { id: 'month', label: 'Monthly' },
@@ -4749,7 +4749,7 @@ export default function EmployeeInformationDashboard({
                                         key={item.id}
                                         type="button"
                                         onClick={() => setPeriod(item.id)}
-                                        className={`h-8 rounded-md px-3 text-[13px] font-semibold ${period === item.id ? 'bg-[#2563EB] text-white' : 'text-[#64748B]'}`}
+                                        className={`h-8 rounded-md px-3 text-[calc(13px*var(--erp-ui))] font-semibold ${period === item.id ? 'bg-[#2563EB] text-white' : 'text-[#64748B]'}`}
                                     >
                                         {item.label}
                                     </button>
@@ -4757,7 +4757,7 @@ export default function EmployeeInformationDashboard({
                             </div>
                         </div>
                         <div>
-                            <p className="mb-1 text-[12px] font-medium leading-none text-[#64748B]">Month</p>
+                            <p className="mb-1 text-[calc(12px*var(--erp-ui))] font-medium leading-none text-[#64748B]">Month</p>
                             <div className="flex items-center gap-1.5">
                                 <div className="relative">
                                     <MonthPicker
@@ -4768,7 +4768,7 @@ export default function EmployeeInformationDashboard({
                                         fromYear={Number(oldestMonth.slice(0, 4))}
                                         toYear={Number(newestMonth.slice(0, 4))}
                                         placeholder="Select month"
-                                        className="h-8 w-auto min-w-[10.5rem] gap-1.5 rounded-lg border-[#E2E8F0] bg-white px-2.5 pr-7 text-[13px] font-semibold text-[#1B2A4A] shadow-none hover:bg-white [&_svg]:mr-0 [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-[#64748B]"
+                                        className="h-8 w-auto min-w-[10.5rem] gap-1.5 rounded-lg border-[#E2E8F0] bg-white px-2.5 pr-7 text-[calc(13px*var(--erp-ui))] font-semibold text-[#1B2A4A] shadow-none hover:bg-white [&_svg]:mr-0 [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-[#64748B]"
                                     />
                                     <ChevronDown size={14} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                                 </div>
@@ -4791,19 +4791,19 @@ export default function EmployeeInformationDashboard({
                                     <ChevronRight size={15} />
                                 </button>
                             </div>
-                            <p className="mt-1 text-right text-[11px] font-medium leading-tight text-[#64748B]">{headerRange}</p>
+                            <p className="mt-1 text-right text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#64748B]">{headerRange}</p>
                             {headerNote ? (
-                                <p className="text-right text-[11px] font-medium leading-tight text-[#94A3B8]">{headerNote}</p>
+                                <p className="text-right text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8]">{headerNote}</p>
                             ) : null}
                             {period === 'all' && allTimeLoading ? (
-                                <p className="text-right text-[11px] font-medium leading-tight text-[#94A3B8]">Loading…</p>
+                                <p className="text-right text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8]">Loading…</p>
                             ) : null}
                             {allTimeNote ? (
-                                <p className="text-right text-[11px] font-medium leading-tight text-[#94A3B8]">{allTimeNote}</p>
+                                <p className="text-right text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8]">{allTimeNote}</p>
                             ) : null}
                         </div>
                         <div className="mt-4 flex items-center gap-1.5">
-                            <button type="button" onClick={onOpenSalary} className="h-8 rounded-lg border border-[#E2E8F0] px-2.5 text-[13px] font-semibold text-[#64748B]">
+                            <button type="button" onClick={onOpenSalary} className="h-8 rounded-lg border border-[#E2E8F0] px-2.5 text-[calc(13px*var(--erp-ui))] font-semibold text-[#64748B]">
                                 Salary setup
                             </button>
                             <div className="relative">
@@ -4811,7 +4811,7 @@ export default function EmployeeInformationDashboard({
                                     type="button"
                                     onClick={() => setReportMenuOpen((open) => !open)}
                                     disabled={reportBusy}
-                                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-[13px] font-semibold text-[#64748B] disabled:opacity-50"
+                                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-[calc(13px*var(--erp-ui))] font-semibold text-[#64748B] disabled:opacity-50"
                                 >
                                     {reportBusy ? 'Preparing…' : 'Download report'}
                                     <ChevronDown size={14} />
@@ -4821,7 +4821,7 @@ export default function EmployeeInformationDashboard({
                                         <button
                                             type="button"
                                             onClick={() => downloadReport('employee')}
-                                            className="block w-full px-3 py-2 text-left text-[13px] font-semibold text-[#1B2A4A] hover:bg-[#F8FAFC]"
+                                            className="block w-full px-3 py-2 text-left text-[calc(13px*var(--erp-ui))] font-semibold text-[#1B2A4A] hover:bg-[#F8FAFC]"
                                         >
                                             Selected employee
                                         </button>
@@ -4830,7 +4830,7 @@ export default function EmployeeInformationDashboard({
                                                 key={group.key}
                                                 type="button"
                                                 onClick={() => downloadReport(group.key)}
-                                                className="block w-full px-3 py-2 text-left text-[13px] font-semibold text-[#1B2A4A] hover:bg-[#F8FAFC]"
+                                                className="block w-full px-3 py-2 text-left text-[calc(13px*var(--erp-ui))] font-semibold text-[#1B2A4A] hover:bg-[#F8FAFC]"
                                             >
                                                 {group.label}
                                             </button>
@@ -4863,9 +4863,9 @@ export default function EmployeeInformationDashboard({
                                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EEF2FF] text-[#4F46E5]">
                                     <Users size={15} />
                                 </span>
-                                <h2 className="truncate text-[15px] font-bold text-[#1B2A4A]">Attendance & Leave Summary</h2>
+                                <h2 className="truncate text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">Attendance & Leave Summary</h2>
                             </div>
-                            <span className="shrink-0 text-[13px] font-semibold text-[#2563EB]">
+                            <span className="shrink-0 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">
                                 {period === 'month' ? formatMonthLabel(monthKey) : period === 'year' ? `Year ${profile?.year || ''}` : 'All time'}
                             </span>
                         </div>
@@ -4960,11 +4960,11 @@ export default function EmployeeInformationDashboard({
                                         <CalendarCheck size={18} strokeWidth={2.25} />
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block text-[12px] font-semibold leading-tight text-[#1B2A4A]">Current Attendance (Today)</span>
-                                        <span className="mt-0.5 block text-[13px] font-bold leading-tight text-[#1B2A4A]">
+                                        <span className="block text-[calc(12px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Current Attendance (Today)</span>
+                                        <span className="mt-0.5 block text-[calc(13px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">
                                             {todaySuspended ? 'Suspended account' : todayIn ? `Checked In – ${formatClock12(todayIn)}` : 'No punch yet'}
                                         </span>
-                                        <span className="mt-0.5 block truncate text-[11px] font-medium leading-tight text-[#64748B]">
+                                        <span className="mt-0.5 block truncate text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#64748B]">
                                             Working Duration: {todayIn ? formatDuration(todayWorked) : '—'} | Location: {locationText}
                                         </span>
                                     </span>
@@ -4976,11 +4976,11 @@ export default function EmployeeInformationDashboard({
                                         <CalendarCheck size={18} strokeWidth={2.25} />
                                     </span>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-[12px] font-semibold leading-tight text-[#1B2A4A]">Current Attendance (Today)</p>
-                                        <p className="mt-0.5 text-[13px] font-bold leading-tight text-[#1B2A4A]">
+                                        <p className="text-[calc(12px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Current Attendance (Today)</p>
+                                        <p className="mt-0.5 text-[calc(13px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">
                                             {todaySuspended ? 'Suspended account' : todayIn ? `Checked In – ${formatClock12(todayIn)}` : 'No punch yet'}
                                         </p>
-                                        <p className="mt-0.5 truncate text-[11px] font-medium leading-tight text-[#64748B]">
+                                        <p className="mt-0.5 truncate text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-[#64748B]">
                                             Working Duration: {todayIn ? formatDuration(todayWorked) : '—'} | Location: {locationText}
                                         </p>
                                     </div>
@@ -5003,16 +5003,16 @@ export default function EmployeeInformationDashboard({
                                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3B82F6] text-white">
                                     <Coins size={13} strokeWidth={2.4} />
                                 </span>
-                                <h2 className="truncate text-[15px] font-bold text-[#1B2A4A]">Salary & Financial Details</h2>
+                                <h2 className="truncate text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">Salary & Financial Details</h2>
                             </div>
-                            <span className="shrink-0 text-[13px] font-medium text-[#64748B]">{formatMonthLabel(monthKey)}</span>
+                            <span className="shrink-0 text-[calc(13px*var(--erp-ui))] font-medium text-[#64748B]">{formatMonthLabel(monthKey)}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <button type="button" onClick={onOpenPayroll} className="flex items-center gap-2 rounded-xl bg-[#EAF3FF] px-2.5 py-2 text-left">
                                 <Coins size={22} strokeWidth={2.1} className="shrink-0 text-[#2563EB]" />
                                 <span className="min-w-0">
-                                    <span className="block text-[11px] font-medium leading-none text-[#64748B]">Monthly Salary</span>
-                                    <span className="mt-1 block text-[18px] font-bold leading-none tabular-nums text-[#1B2A4A]">{showSlipMoney(slipMonthly, 0)}</span>
+                                    <span className="block text-[calc(11px*var(--erp-ui))] font-medium leading-none text-[#64748B]">Monthly Salary</span>
+                                    <span className="mt-1 block text-[calc(18px*var(--erp-ui))] font-bold leading-none tabular-nums text-[#1B2A4A]">{showSlipMoney(slipMonthly, 0)}</span>
                                 </span>
                             </button>
                             <div className="flex items-start gap-2 rounded-xl bg-[#F0FDF4] px-2.5 py-2">
@@ -5020,7 +5020,7 @@ export default function EmployeeInformationDashboard({
                                     <BarChart3 size={15} strokeWidth={2.4} />
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[12px] font-semibold leading-none text-[#1B2A4A]">Current Accumulated Salary</p>
+                                    <p className="text-[calc(12px*var(--erp-ui))] font-semibold leading-none text-[#1B2A4A]">Current Accumulated Salary</p>
                                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E5E7EB]">
                                         <div
                                             className="h-full rounded-full bg-[#4ADE80]"
@@ -5028,15 +5028,15 @@ export default function EmployeeInformationDashboard({
                                         />
                                     </div>
                                     <div className="mt-1 flex items-baseline justify-between gap-2">
-                                        <p className="truncate text-[12px] font-bold tabular-nums text-[#1B2A4A]">
+                                        <p className="truncate text-[calc(12px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
                                             {slipMonthly > 0 ? `${showSlipMoney(accumulated, 2)} / ${showSlipMoney(slipMonthly, 0)}` : '—'}
                                         </p>
-                                        <p className="shrink-0 text-[12px] font-medium tabular-nums text-[#64748B]">
+                                        <p className="shrink-0 text-[calc(12px*var(--erp-ui))] font-medium tabular-nums text-[#64748B]">
                                             {slipMonthly > 0 ? `${accumulatedPct.toFixed(2)}%` : '—'}
                                         </p>
                                     </div>
                                     {slipMonthly > 0 ? (
-                                        <p className="mt-1 text-[10px] leading-snug text-[#64748B]">
+                                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] leading-snug text-[#64748B]">
                                             {usingSlipPay
                                                 ? `Same as the salary slip${slipMonthClosed ? '' : ', counted through yesterday'}. Salary ${formatAed(slipMonthly, 2)} + additions ${formatAed(slipPay.extra, 2)} (overtime ${formatAed(slipPay.ot, 2)}) − deductions ${formatAed(slipPay.deduction, 2)}. Deductions remove attendance loss, fine ${formatAed(slipPay.fine, 2)}, loan ${formatAed(slipPay.loan, 2)}, salary advance ${formatAed(slipPay.salaryAdvance, 2)}, and utility excess ${formatAed(slipPay.utilityExcess, 2)}. Editing or clearing any of these on the salary slip changes this amount.`
                                                 : `Salary per day ${payMoney(salaryBasis.daily, 2)} (${payMoney(monthlySalary, 0)} / ${salaryBasis.calendarDays} days). Week offs and holidays are paid. If the employee worked one and overtime is approved, that day is still paid and the overtime is added. Hours moved to a comp off day are not overtime. Approved overtime from the 1st through yesterday is added at the hourly rate. Counted through yesterday. Each suspended day deducts 1 day's salary. Earned ${payMoney(earnedBeforeDeduction, 2)} − deductions ${payMoney(monthDeduction, 2)}.`}
@@ -5047,23 +5047,23 @@ export default function EmployeeInformationDashboard({
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-2">
                             <div className="flex flex-col rounded-xl border border-[#E7EEF6] bg-white px-2.5 py-2">
-                                <p className="flex items-center gap-1.5 text-[11px] font-semibold leading-tight text-[#1B2A4A]">
+                                <p className="flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">
                                     <BarChart3 size={12} className="text-[#2563EB]" /> Last Increment
                                 </p>
-                                <div className="mt-1.5 space-y-1 text-[10px] leading-snug">
+                                <div className="mt-1.5 space-y-1 text-[calc(10px*var(--erp-ui))] leading-snug">
                                     <p className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Previous Salary</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{increment?.fromTotal ? payMoney(increment.fromTotal, 0) : '—'}</span></p>
                                     <p className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Increment</span><span className="shrink-0 font-semibold tabular-nums text-[#16A34A]">{increment?.amount ? payMoney(increment.amount, 0) : payMoney(0, 0)}</span></p>
                                     <p className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">New Salary</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{increment?.toTotal ? payMoney(increment.toTotal, 0) : payMoney(n(salary.monthlySalary) || n(salary.totalSalary), 0)}</span></p>
                                     <p className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Effective Date</span><span className="shrink-0 font-semibold text-[#1B2A4A]">{increment?.dateLabel || '—'}</span></p>
                                 </div>
-                                <button type="button" onClick={() => onOpenFinancial?.('increment')} className="mt-auto inline-flex items-center self-end pt-1 text-[10px] font-semibold text-[#2563EB]">
+                                <button type="button" onClick={() => onOpenFinancial?.('increment')} className="mt-auto inline-flex items-center self-end pt-1 text-[calc(10px*var(--erp-ui))] font-semibold text-[#2563EB]">
                                     View History <ChevronRight size={12} />
                                 </button>
                             </div>
                             <div className="rounded-xl border border-[#E7EEF6] bg-white px-2.5 py-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <p className="text-[11px] font-semibold leading-tight text-[#1B2A4A]">Financial Obligations</p>
-                                    <button type="button" onClick={onOpenPayroll} className="inline-flex items-center text-[10px] font-semibold text-[#2563EB]">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Financial Obligations</p>
+                                    <button type="button" onClick={onOpenPayroll} className="inline-flex items-center text-[calc(10px*var(--erp-ui))] font-semibold text-[#2563EB]">
                                         View Details <ChevronRight size={12} />
                                     </button>
                                 </div>
@@ -5073,9 +5073,9 @@ export default function EmployeeInformationDashboard({
                                             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#8B5CF6] text-white">
                                                 <Wallet size={10} strokeWidth={2.3} />
                                             </span>
-                                            <span className="text-[10px] font-semibold leading-tight text-[#1B2A4A]">Salary Advance</span>
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Salary Advance</span>
                                         </span>
-                                        <span className="mt-1 space-y-0.5 text-[10px] leading-snug">
+                                        <span className="mt-1 space-y-0.5 text-[calc(10px*var(--erp-ui))] leading-snug">
                                             <span className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Total:</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAedNumber(advanceTotal)}</span></span>
                                             <span className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Paid:</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAedNumber(advancePaid)}</span></span>
                                             <span className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Pending:</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAedNumber(advanceOutstanding)}</span></span>
@@ -5086,9 +5086,9 @@ export default function EmployeeInformationDashboard({
                                             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#EF4444] text-white">
                                                 <UserRound size={10} strokeWidth={2.3} />
                                             </span>
-                                            <span className="text-[10px] font-semibold leading-tight text-[#1B2A4A]">Loan</span>
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Loan</span>
                                         </span>
-                                        <span className="mt-1 space-y-0.5 text-[10px] leading-snug">
+                                        <span className="mt-1 space-y-0.5 text-[calc(10px*var(--erp-ui))] leading-snug">
                                             <span className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Total:</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAedNumber(loanTotal)}</span></span>
                                             <span className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Recovered:</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAedNumber(loanPaid)}</span></span>
                                             <span className="flex items-baseline justify-between gap-2"><span className="text-[#64748B]">Pending:</span><span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAedNumber(loanOutstanding)}</span></span>
@@ -5099,9 +5099,9 @@ export default function EmployeeInformationDashboard({
                                             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F59E0B] text-white">
                                                 <AlertTriangle size={10} strokeWidth={2.3} />
                                             </span>
-                                            <span className="text-[10px] font-semibold leading-tight text-[#1B2A4A]">Outstanding Fines</span>
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Outstanding Fines</span>
                                         </span>
-                                        <span className="mt-1 flex items-baseline justify-between gap-2 text-[10px] leading-snug">
+                                        <span className="mt-1 flex items-baseline justify-between gap-2 text-[calc(10px*var(--erp-ui))] leading-snug">
                                             <span className="text-[#64748B]">Amount:</span>
                                             <span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAed(fineOutstanding)}</span>
                                         </span>
@@ -5111,9 +5111,9 @@ export default function EmployeeInformationDashboard({
                                             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#3B82F6] text-white">
                                                 <Zap size={10} strokeWidth={2.3} />
                                             </span>
-                                            <span className="text-[10px] font-semibold leading-tight text-[#1B2A4A]">Utility Excess</span>
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold leading-tight text-[#1B2A4A]">Utility Excess</span>
                                         </span>
-                                        <span className="mt-1 flex items-baseline justify-between gap-2 text-[10px] leading-snug">
+                                        <span className="mt-1 flex items-baseline justify-between gap-2 text-[calc(10px*var(--erp-ui))] leading-snug">
                                             <span className="text-[#64748B]">Amount:</span>
                                             <span className="shrink-0 font-semibold tabular-nums text-[#1B2A4A]">{formatAed(utilityOutstanding)}</span>
                                         </span>
@@ -5125,7 +5125,7 @@ export default function EmployeeInformationDashboard({
                             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#8B5CF6] text-white">
                                 <Gift size={13} strokeWidth={2.3} />
                             </span>
-                            <p className="text-[13px] font-bold text-[#1B2A4A]">Rewards & Overtime</p>
+                            <p className="text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">Rewards & Overtime</p>
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-2">
                             <button type="button" onClick={() => onOpenFinancial?.('rewards')} className="flex items-start gap-2 rounded-xl border border-[#E7EEF6] bg-white px-2.5 py-2 text-left">
@@ -5133,17 +5133,17 @@ export default function EmployeeInformationDashboard({
                                     <Gift size={15} strokeWidth={2.2} />
                                 </span>
                                 <span className="min-w-0">
-                                    <span className="block text-[11px] font-medium leading-none text-[#64748B]">Rewards Earned</span>
-                                    <span className="mt-1 block text-[16px] font-bold leading-none tabular-nums text-[#1B2A4A]">{formatAed(rewardAmount)}</span>
-                                    <span className="mt-1 block text-[11px] leading-tight text-[#64748B]">Date: <span className="font-medium text-[#1B2A4A]">{rewardLead?.dateLabel || '—'}</span></span>
-                                    <span className="block text-[11px] text-[#64748B]">Reason: <span className="font-medium text-[#1B2A4A]">{rewardLead?.type || (rewardAmount ? 'Reward' : `None in ${monthRewardLabel}`)}</span></span>
+                                    <span className="block text-[calc(11px*var(--erp-ui))] font-medium leading-none text-[#64748B]">Rewards Earned</span>
+                                    <span className="mt-1 block text-[calc(16px*var(--erp-ui))] font-bold leading-none tabular-nums text-[#1B2A4A]">{formatAed(rewardAmount)}</span>
+                                    <span className="mt-1 block text-[calc(11px*var(--erp-ui))] leading-tight text-[#64748B]">Date: <span className="font-medium text-[#1B2A4A]">{rewardLead?.dateLabel || '—'}</span></span>
+                                    <span className="block text-[calc(11px*var(--erp-ui))] text-[#64748B]">Reason: <span className="font-medium text-[#1B2A4A]">{rewardLead?.type || (rewardAmount ? 'Reward' : `None in ${monthRewardLabel}`)}</span></span>
                                 </span>
                             </button>
                         </div>
                         {isFlexibleWeek(scheduleWeek) ? (
                         <div className="mt-2 overflow-hidden rounded-xl border border-[#E7EEF6]">
                             <div className="px-3 pt-2.5">
-                                <p className="text-[13px] font-bold text-[#1B2A4A]">Salary Addition</p>
+                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">Salary Addition</p>
                             </div>
                             <div className="px-3 pb-2 pt-1.5">
                                 <AdditionWeekSelect
@@ -5153,7 +5153,7 @@ export default function EmployeeInformationDashboard({
                                     onChange={setAdditionWeekId}
                                 />
                                 {additionWeek && countTo && additionWeek.to > countTo ? (
-                                    <p className="mt-1 text-[11px] font-medium text-[#64748B]">
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] font-medium text-[#64748B]">
                                         {additionWeek.from > countTo ? 'Not counted yet' : `Counts through ${formatDayLabel(countTo)}`}
                                     </p>
                                 ) : null}
@@ -5169,14 +5169,14 @@ export default function EmployeeInformationDashboard({
                         ) : null}
                         <div className="mt-2 overflow-hidden rounded-xl border border-[#E7EEF6]">
                             <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                                <p className="text-[13px] font-bold text-[#1B2A4A]">Salary Deduction for {formatMonthLabel(monthKey)}</p>
+                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">Salary Deduction for {formatMonthLabel(monthKey)}</p>
                                 <button
                                     type="button"
                                     onClick={() => onOpenFinancial?.('deductions', {
                                         rows: deductionDetailRows,
                                         hint: deductionHint,
                                     })}
-                                    className="inline-flex shrink-0 items-center text-[12px] font-semibold text-[#2563EB]"
+                                    className="inline-flex shrink-0 items-center text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB]"
                                 >
                                     View Calculation Details <ChevronRight size={14} />
                                 </button>
@@ -5187,7 +5187,7 @@ export default function EmployeeInformationDashboard({
                                         <th className={`${TH} w-8`}>#</th>
                                         <th className={TH}>Deduction Type</th>
                                         <th className={TH}>Count / Days</th>
-                                        <th className="whitespace-nowrap px-2.5 py-2 text-right text-[11px] font-medium text-[#94A3B8]">Amount</th>
+                                        <th className="whitespace-nowrap px-2.5 py-2 text-right text-[calc(11px*var(--erp-ui))] font-medium text-[#94A3B8]">Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -5245,27 +5245,27 @@ export default function EmployeeInformationDashboard({
                             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#2563EB]">
                                 <CalendarDays size={16} strokeWidth={2.25} />
                             </span>
-                            <h2 className="text-[15px] font-bold text-[#1B2A4A]">Attendance Calendar</h2>
+                            <h2 className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">Attendance Calendar</h2>
                         </div>
                         {monthError ? (
-                            <button type="button" onClick={loadMonth} className="py-6 text-[12px] text-red-500">{monthError} · Retry</button>
+                            <button type="button" onClick={loadMonth} className="py-6 text-[calc(12px*var(--erp-ui))] text-red-500">{monthError} · Retry</button>
                         ) : monthLoading ? (
-                            <p className="py-6 text-center text-[12px] text-[#94A3B8]">Loading calendar…</p>
+                            <p className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">Loading calendar…</p>
                         ) : (
                             <>
                                 <div className="relative mb-2.5 flex h-9 items-center justify-center">
                                     <div className="inline-flex h-9 items-center rounded-lg border border-[#E6EDF5] bg-white">
                                         <button type="button" onClick={() => shiftMonth(-1)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B]" aria-label="Previous month"><ChevronLeft size={16} /></button>
-                                        <span className="min-w-[8rem] text-center text-[14px] font-semibold text-[#1B2A4A]">{formatMonthLabel(monthKey)}</span>
+                                        <span className="min-w-[8rem] text-center text-[calc(14px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{formatMonthLabel(monthKey)}</span>
                                         <button type="button" onClick={() => shiftMonth(1)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B]" aria-label="Next month"><ChevronRight size={16} /></button>
                                     </div>
-                                    <button type="button" onClick={() => selectMonth(currentMonth)} className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[13px] font-semibold text-[#2563EB]">Today</button>
+                                    <button type="button" onClick={() => selectMonth(currentMonth)} className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">Today</button>
                                 </div>
                                 <div className="flex items-start gap-4">
                                 <div className="min-w-0 flex-1">
                                     <div className="mb-1.5 grid grid-cols-7 gap-x-[7px]">
                                         {WEEKDAYS.map((day) => (
-                                            <div key={day} className="text-center text-[11px] font-medium text-[#94A3B8]">{day}</div>
+                                            <div key={day} className="text-center text-[calc(11px*var(--erp-ui))] font-medium text-[#94A3B8]">{day}</div>
                                         ))}
                                     </div>
                                     <div className="grid grid-cols-7 gap-x-[7px] gap-y-[7px]">
@@ -5285,9 +5285,9 @@ export default function EmployeeInformationDashboard({
                                     </div>
                                 </div>
                                 <div className="w-[9.5rem] shrink-0 space-y-1.5 pt-1">
-                                    <p className="text-[13px] font-semibold text-[#64748B]">Legend</p>
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-[#64748B]">Legend</p>
                                     {LEGEND.map((item) => (
-                                        <span key={item.key} className="flex items-center gap-1.5 text-[11px] leading-tight text-[#64748B]">
+                                        <span key={item.key} className="flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] leading-tight text-[#64748B]">
                                             <span className={`h-2 w-2 shrink-0 rounded-full ${item.swatch}`} />
                                             {item.label}
                                         </span>
@@ -5301,10 +5301,10 @@ export default function EmployeeInformationDashboard({
 
                     <section className="rounded-2xl border border-[#E6EDF5] bg-white p-3">
                         <div className="mb-2 flex items-center justify-between gap-3">
-                            <h2 className="text-[14px] font-bold text-[#1B2A4A]">
+                            <h2 className="text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">
                                 Leave Details ({period === 'month' ? formatMonthLabel(monthKey) : period === 'year' ? profile?.year || '' : 'All time'})
                             </h2>
-                            <button type="button" onClick={onOpenLeaveList} className="inline-flex shrink-0 items-center text-[12px] font-semibold text-[#2563EB]">
+                            <button type="button" onClick={onOpenLeaveList} className="inline-flex shrink-0 items-center text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB]">
                                 View Leave History <ChevronRight size={14} />
                             </button>
                         </div>
@@ -5337,17 +5337,17 @@ export default function EmployeeInformationDashboard({
 
                     <section className="overflow-hidden rounded-2xl border border-[#FECACA] bg-white">
                         <div className="flex flex-wrap items-center gap-x-8 gap-y-1 bg-[#FEF2F2] px-4 py-3">
-                            <p className="flex items-center gap-2 text-[14px] font-bold text-[#991B1B]">
+                            <p className="flex items-center gap-2 text-[calc(14px*var(--erp-ui))] font-bold text-[#991B1B]">
                                 <AlertTriangle size={16} strokeWidth={2.4} className="shrink-0 text-[#EF4444]" />
                                 Salary Preparation Status
                             </p>
                             {pending.length ? (
-                                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#EF4444]">
+                                <p className="flex items-center gap-1.5 text-[calc(13px*var(--erp-ui))] font-semibold text-[#EF4444]">
                                     <AlertTriangle size={14} strokeWidth={2.4} className="shrink-0" />
                                     Salary Processing Blocked — {pending.length} Pending Item{pending.length === 1 ? '' : 's'}
                                 </p>
                             ) : (
-                                <p className="text-[13px] font-semibold text-[#16A34A]">Clear</p>
+                                <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-[#16A34A]">Clear</p>
                             )}
                         </div>
                         <div className="overflow-x-auto">
@@ -5394,7 +5394,7 @@ export default function EmployeeInformationDashboard({
                                             </tr>
                                         );
                                     }) : (
-                                        <tr><td colSpan={7} className="px-3 py-3 text-[13px] text-[#94A3B8]">No pending items.</td></tr>
+                                        <tr><td colSpan={7} className="px-3 py-3 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No pending items.</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -5409,8 +5409,8 @@ export default function EmployeeInformationDashboard({
 
                     <section className="overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white">
                         <div className="flex items-center justify-between gap-3 border-b border-[#EEF2F6] px-4 py-3">
-                            <p className="text-[14px] font-bold text-[#1B2A4A]">Pending Tasks</p>
-                            <Link href={employeeTaskListHref(employee.name)} className="inline-flex shrink-0 items-center text-[13px] font-semibold text-[#2563EB]">
+                            <p className="text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">Pending Tasks</p>
+                            <Link href={employeeTaskListHref(employee.name)} className="inline-flex shrink-0 items-center text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">
                                 View All Tasks <ChevronRight size={16} />
                             </Link>
                         </div>
@@ -5434,7 +5434,7 @@ export default function EmployeeInformationDashboard({
                                             <tr key={task.actionId || task.taskNumber} className="border-b border-[#F4F7FB] last:border-0">
                                                 <td className={`${TD} whitespace-nowrap font-medium`}>{task.taskNumber || '—'}</td>
                                                 <td className={TD}>
-                                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold ${employeeTaskTypeClass(task.taskType)}`}>
+                                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[calc(12px*var(--erp-ui))] font-semibold ${employeeTaskTypeClass(task.taskType)}`}>
                                                         {task.taskType || '—'}
                                                     </span>
                                                 </td>
@@ -5442,7 +5442,7 @@ export default function EmployeeInformationDashboard({
                                                 <td className={`${TD} whitespace-nowrap`}>{task.requestedDate || '—'}</td>
                                                 <td className={`${TD} whitespace-nowrap`}>{task.dueDate || '—'}</td>
                                                 <td className={TD}>
-                                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold ${employeeTaskStatusClass(task.status)}`}>
+                                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[calc(12px*var(--erp-ui))] font-semibold ${employeeTaskStatusClass(task.status)}`}>
                                                         {task.status || 'Pending'}
                                                     </span>
                                                 </td>
@@ -5461,13 +5461,13 @@ export default function EmployeeInformationDashboard({
                                                             Open
                                                         </Link>
                                                     ) : (
-                                                        <span className="text-[13px] text-[#94A3B8]">—</span>
+                                                        <span className="text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">—</span>
                                                     )}
                                                 </td>
                                             </tr>
                                         );
                                     }) : (
-                                        <tr><td colSpan={7} className="px-3 py-3 text-[13px] text-[#94A3B8]">No pending tasks for this employee.</td></tr>
+                                        <tr><td colSpan={7} className="px-3 py-3 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No pending tasks for this employee.</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -5484,11 +5484,11 @@ export default function EmployeeInformationDashboard({
                         <div className="flex min-w-0 items-center gap-3">
                             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]"><CalendarDays size={18} strokeWidth={2.25} /></span>
                             <div className="min-w-0">
-                                <p className="text-[14px] font-bold leading-tight text-[#1B2A4A]">Annual Attendance Calendar</p>
-                                <p className="mt-0.5 truncate text-[12px] leading-tight text-[#94A3B8]">View full year attendance with monthly breakdown and summary statistics.</p>
+                                <p className="text-[calc(14px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">Annual Attendance Calendar</p>
+                                <p className="mt-0.5 truncate text-[calc(12px*var(--erp-ui))] leading-tight text-[#94A3B8]">View full year attendance with monthly breakdown and summary statistics.</p>
                             </div>
                         </div>
-                        <Link href={annualCalendarHref || '/HRM/Leave/annual-leave'} className="inline-flex h-9 shrink-0 items-center rounded-lg bg-[#2563EB] px-3.5 text-[13px] font-semibold text-white">
+                        <Link href={annualCalendarHref || '/HRM/Leave/annual-leave'} className="inline-flex h-9 shrink-0 items-center rounded-lg bg-[#2563EB] px-3.5 text-[calc(13px*var(--erp-ui))] font-semibold text-white">
                             View Annual Calendar
                         </Link>
                     </div>
@@ -5496,18 +5496,18 @@ export default function EmployeeInformationDashboard({
                     <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white">
                         <div className="flex items-start justify-between gap-4 border-b border-[#EEF2F6] px-4 py-3">
                             <div className="min-w-0">
-                                <p className="text-[14px] font-bold text-[#1B2A4A]">OT reference</p>
-                                <p className="mt-0.5 text-[12px] text-[#94A3B8]">
+                                <p className="text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">OT reference</p>
+                                <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">
                                     Approved overtime in {formatMonthLabel(monthKey)}. When it covers a leave, the date is that leave day.
                                 </p>
                             </div>
                             <div className="shrink-0 text-right">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT hours</p>
-                                <p className="text-[14px] font-bold tabular-nums text-[#1B2A4A]">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT hours</p>
+                                <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
                                     {monthLoading ? '…' : formatHourMeasure(approvedOtTotal)}
                                 </p>
-                                <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT amount</p>
-                                <p className="text-[14px] font-bold tabular-nums text-[#16A34A]">
+                                <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT amount</p>
+                                <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">
                                     {monthLoading ? '…' : showSlipMoney(approvedOtAmount, 2)}
                                 </p>
                             </div>
@@ -5527,7 +5527,7 @@ export default function EmployeeInformationDashboard({
                                 <tbody>
                                     {monthLoading ? (
                                         <tr>
-                                            <td colSpan={6} className="px-3 py-6 text-center text-[13px] text-[#94A3B8]">
+                                            <td colSpan={6} className="px-3 py-6 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
                                                 Loading overtime…
                                             </td>
                                         </tr>
@@ -5552,7 +5552,7 @@ export default function EmployeeInformationDashboard({
                                         </tr>
                                     )) : (
                                         <tr>
-                                            <td colSpan={6} className="px-3 py-6 text-[13px] text-[#94A3B8]">
+                                            <td colSpan={6} className="px-3 py-6 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
                                                 No approved overtime in {formatMonthLabel(monthKey)}.
                                             </td>
                                         </tr>
@@ -5570,10 +5570,10 @@ export default function EmployeeInformationDashboard({
 
                     <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white">
                         <div className="border-b border-[#EEF2F6] px-4 py-3">
-                            <p className="text-[14px] font-bold text-[#1B2A4A]">
+                            <p className="text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">
                                 Comp off reference ({monthLoading ? '…' : dayCountLabel(compOffRows.length)})
                             </p>
-                            <p className="mt-0.5 text-[12px] text-[#94A3B8]">
+                            <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">
                                 Comp off days in {formatMonthLabel(monthKey)}.
                             </p>
                         </div>
@@ -5592,7 +5592,7 @@ export default function EmployeeInformationDashboard({
                                 <tbody>
                                     {monthLoading ? (
                                         <tr>
-                                            <td colSpan={6} className="px-3 py-6 text-center text-[13px] text-[#94A3B8]">
+                                            <td colSpan={6} className="px-3 py-6 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
                                                 Loading comp off…
                                             </td>
                                         </tr>
@@ -5617,7 +5617,7 @@ export default function EmployeeInformationDashboard({
                                         </tr>
                                     )) : (
                                         <tr>
-                                            <td colSpan={6} className="px-3 py-6 text-[13px] text-[#94A3B8]">
+                                            <td colSpan={6} className="px-3 py-6 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
                                                 No comp off in {formatMonthLabel(monthKey)}.
                                             </td>
                                         </tr>
@@ -5646,14 +5646,14 @@ export default function EmployeeInformationDashboard({
                     >
                         <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] px-5 py-4">
                             <div>
-                                <h3 id="ot-approved-description-title" className="text-[15px] font-bold text-[#1B2A4A]">
+                                <h3 id="ot-approved-description-title" className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">
                                     OT approved
                                 </h3>
-                                <p className="mt-0.5 text-[12px] text-[#64748B]">
+                                <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                     {otView.dateLabel} · {otView.approvedLabel}
                                 </p>
                                 {otView.workDate && otView.workDate !== otView.date ? (
-                                    <p className="mt-1 text-[12px] text-[#64748B]">
+                                    <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                         Leave taken on this date. Overtime was worked on {formatDayLabel(otView.workDate)}.
                                     </p>
                                 ) : null}
@@ -5663,12 +5663,12 @@ export default function EmployeeInformationDashboard({
                             </button>
                         </div>
                         <div className="px-5 py-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">Description</p>
-                            <p className="mt-1.5 text-[13px] font-medium leading-snug text-[#1B2A4A]">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Description</p>
+                            <p className="mt-1.5 text-[calc(13px*var(--erp-ui))] font-medium leading-snug text-[#1B2A4A]">
                                 {otView.description || 'No description was saved for this approval.'}
                             </p>
                             {otView.placedOn ? (
-                                <p className="mt-3 text-[12px] text-[#64748B]">
+                                <p className="mt-3 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                     Present from this overtime was placed on {formatDayLabel(otView.placedOn)}.
                                 </p>
                             ) : null}
@@ -5688,10 +5688,10 @@ export default function EmployeeInformationDashboard({
                     >
                         <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] px-5 py-4">
                             <div>
-                                <h3 id="comp-off-description-title" className="text-[15px] font-bold text-[#1B2A4A]">
+                                <h3 id="comp-off-description-title" className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">
                                     Comp off
                                 </h3>
-                                <p className="mt-0.5 text-[12px] text-[#64748B]">
+                                <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                     {compOffView.dateLabel}
                                     {compOffView.otApprovedLabel && compOffView.otApprovedLabel !== '—'
                                         ? ` · OT approved ${compOffView.otApprovedLabel}`
@@ -5703,8 +5703,8 @@ export default function EmployeeInformationDashboard({
                             </button>
                         </div>
                         <div className="px-5 py-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">Description</p>
-                            <p className="mt-1.5 text-[13px] font-medium leading-snug text-[#1B2A4A]">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Description</p>
+                            <p className="mt-1.5 text-[calc(13px*var(--erp-ui))] font-medium leading-snug text-[#1B2A4A]">
                                 {compOffView.description || 'No description was saved for this comp off.'}
                             </p>
                         </div>
@@ -5890,27 +5890,27 @@ export function AttendanceProfileCalendar({ forEmployeeId = '', className = '' }
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#2563EB]">
                     <CalendarDays size={16} strokeWidth={2.25} />
                 </span>
-                <h2 className="text-[15px] font-bold text-[#1B2A4A]">Attendance Calendar</h2>
+                <h2 className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">Attendance Calendar</h2>
             </div>
             {error ? (
-                <button type="button" onClick={loadMonth} className="py-6 text-[12px] text-red-500">{error} · Retry</button>
+                <button type="button" onClick={loadMonth} className="py-6 text-[calc(12px*var(--erp-ui))] text-red-500">{error} · Retry</button>
             ) : loading ? (
-                <p className="py-6 text-center text-[12px] text-[#94A3B8]">Loading calendar…</p>
+                <p className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">Loading calendar…</p>
             ) : (
                 <>
                     <div className="relative mb-2.5 flex h-9 items-center justify-center">
                         <div className="inline-flex h-9 items-center rounded-lg border border-[#E6EDF5] bg-white">
                             <button type="button" onClick={() => shiftMonth(-1)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B]" aria-label="Previous month"><ChevronLeft size={16} /></button>
-                            <span className="min-w-[8rem] text-center text-[14px] font-semibold text-[#1B2A4A]">{formatMonthLabel(monthKey)}</span>
+                            <span className="min-w-[8rem] text-center text-[calc(14px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{formatMonthLabel(monthKey)}</span>
                             <button type="button" onClick={() => shiftMonth(1)} disabled={monthKey >= currentMonth} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B] disabled:opacity-30" aria-label="Next month"><ChevronRight size={16} /></button>
                         </div>
-                        <button type="button" onClick={() => setMonthKey(currentMonth)} className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[13px] font-semibold text-[#2563EB]">Today</button>
+                        <button type="button" onClick={() => setMonthKey(currentMonth)} className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">Today</button>
                     </div>
                     <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-4">
                         <div className="min-w-0 flex-1">
                             <div className="mb-1.5 grid grid-cols-7 gap-x-[7px]">
                                 {WEEKDAYS.map((day) => (
-                                    <div key={day} className="text-center text-[11px] font-medium text-[#94A3B8]">{day}</div>
+                                    <div key={day} className="text-center text-[calc(11px*var(--erp-ui))] font-medium text-[#94A3B8]">{day}</div>
                                 ))}
                             </div>
                             <div className="grid grid-cols-7 gap-x-[7px] gap-y-[7px]">
@@ -5930,9 +5930,9 @@ export function AttendanceProfileCalendar({ forEmployeeId = '', className = '' }
                             </div>
                         </div>
                         <div className="w-full shrink-0 space-y-1.5 pt-1 sm:w-[9.5rem]">
-                            <p className="text-[13px] font-semibold text-[#64748B]">Legend</p>
+                            <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-[#64748B]">Legend</p>
                             {LEGEND.map((item) => (
-                                <span key={item.key} className="flex items-center gap-1.5 text-[11px] leading-tight text-[#64748B]">
+                                <span key={item.key} className="flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] leading-tight text-[#64748B]">
                                     <span className={`h-2 w-2 shrink-0 rounded-full ${item.swatch}`} />
                                     {item.label}
                                 </span>

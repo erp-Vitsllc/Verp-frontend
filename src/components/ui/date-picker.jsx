@@ -52,7 +52,7 @@ function ShadedDayButton({ className, modifiers, ...props }) {
                 className,
                 tone,
                 tone &&
-                    "disabled:!opacity-100 !size-auto !h-full !w-full !min-h-0 !min-w-0 !rounded-md !border-2 !border-transparent !bg-clip-padding !p-0 !text-[11px]",
+                    "disabled:!opacity-100 !size-auto !h-full !w-full !min-h-0 !min-w-0 !rounded-md !border-2 !border-transparent !bg-clip-padding !p-0 !text-[calc(11px*var(--erp-ui))]",
                 tone && modifiers?.selected && "!ring-2 !ring-inset !ring-blue-500/75",
             )}
             {...props}

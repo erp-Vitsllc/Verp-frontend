@@ -191,7 +191,7 @@ function renderLoanAdvanceScheduleChips(loan, allPayments = []) {
             <span
                 key={box.key}
                 title={hover}
-                className={`relative overflow-hidden inline-flex flex-col items-center justify-center min-w-[3.25rem] px-1.5 py-1 text-[9px] font-black uppercase tracking-tighter rounded border ${baseClass}`}
+                className={`relative overflow-hidden inline-flex flex-col items-center justify-center min-w-[3.25rem] px-1.5 py-1 text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-tighter rounded border ${baseClass}`}
             >
                 {box.isPartial ? (
                     <span
@@ -2836,7 +2836,7 @@ export default function SalaryTab({
                         {selectedSalaryAction === 'Fine' && (
                             <div className="flex flex-wrap items-end gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Start Month</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">Start Month</label>
                                     <MonthYearPicker
                                         value={fineFilterStartMonth ? `${fineFilterStartMonth}-01` : undefined}
                                         onChange={(d) => d && setFineFilterStartMonth(d.slice(0, 7))}
@@ -2845,7 +2845,7 @@ export default function SalaryTab({
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500">End Month</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">End Month</label>
                                     <MonthYearPicker
                                         value={fineFilterEndMonth ? `${fineFilterEndMonth}-01` : undefined}
                                         onChange={(d) => d && setFineFilterEndMonth(d.slice(0, 7))}
@@ -3070,7 +3070,7 @@ export default function SalaryTab({
                                 type="button"
                                 onClick={handleDownloadAssetList}
                                 disabled={downloadingAssetList || assetsForActiveTabDownload.length === 0}
-                                className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                                 <Download size={14} />
                                 {downloadingAssetList ? 'Generating…' : 'Download Asset List'}
@@ -3078,7 +3078,7 @@ export default function SalaryTab({
                         )}
                         {selectedSalaryAction === 'Tools Asset' && isAssetController && assetSubTab === 'On Leave' && selectedOnLeaveAssets.length > 0 && (
                             <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-300">
-                                <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                     {selectedOnLeaveAssets.length} Selected
                                 </div>
                                 <button
@@ -3107,7 +3107,7 @@ export default function SalaryTab({
                                             action: 'ReturnBulk',
                                         });
                                     }}
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                 >
                                     <Undo2 size={14} />
                                     {selectedOnLeaveAssets.length === 1 ? 'RETURN' : 'BULK RETURN'}
@@ -3124,7 +3124,7 @@ export default function SalaryTab({
                                             action: 'OnDutyBulk',
                                         })
                                     }
-                                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                 >
                                     <CheckCircle2 size={14} />
                                     ON DUTY
@@ -3133,7 +3133,7 @@ export default function SalaryTab({
                         )}
                         {selectedSalaryAction === 'Tools Asset' && canManageParkingTab && assetSubTab === 'On Service' && selectedOnServiceAssets.length > 0 && (
                             <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-300">
-                                <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                     {selectedOnServiceAssets.length} Selected
                                 </div>
                                 <button
@@ -3147,7 +3147,7 @@ export default function SalaryTab({
                                             action: 'OnServiceExtendBulk'
                                         });
                                     }}
-                                    className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                    className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                 >
                                     <Clock size={14} />
                                     BULK EXTEND
@@ -3161,7 +3161,7 @@ export default function SalaryTab({
                                             action: 'OnServiceReturnBulk'
                                         })
                                     }
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                 >
                                     <Undo2 size={14} />
                                     BULK RETURN
@@ -3175,7 +3175,7 @@ export default function SalaryTab({
                                             action: 'OnServiceLiveBulk'
                                         })
                                     }
-                                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                 >
                                     <CheckCircle2 size={14} />
                                     BULK LIVE
@@ -3200,7 +3200,7 @@ export default function SalaryTab({
                             assetSubTab === 'Your Assets' &&
                             selectedYourAssets.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200">
-                                    <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                    <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                         {selectedYourAssets.length} Selected
                                     </div>
                                     {showYourAssetsAssignedReturnActions ? (
@@ -3208,7 +3208,7 @@ export default function SalaryTab({
                                             <button
                                                 type="button"
                                                 onClick={() => setShowYourAssetsReturnChoice(true)}
-                                                className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[10px] font-black hover:bg-amber-600 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                                className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                             >
                                                 <Undo2 size={14} />
                                                 RETURN
@@ -3222,7 +3222,7 @@ export default function SalaryTab({
                                                         ? ZERO_ASSET_VALUE_TRANSFER_MESSAGE
                                                         : undefined
                                                 }
-                                                className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 <ArrowRightLeft size={14} />
                                                 TRANSFER ASSET
@@ -3233,7 +3233,7 @@ export default function SalaryTab({
                                                         type="button"
                                                         disabled={yourAssetsOnDutyBusy || (!!yourAssetsOnDutyPendingId && !yourAssetsOnDutyCanApprove)}
                                                         onClick={() => void requestYourAssetsOnDuty()}
-                                                        className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-60"
+                                                        className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-60"
                                                         title="Request Asset Controller to return this asset from leave"
                                                     >
                                                         <CheckCircle2 size={14} />
@@ -3250,7 +3250,7 @@ export default function SalaryTab({
                                                             type="button"
                                                             disabled={yourAssetsOnDutyBusy}
                                                             onClick={() => void acceptYourAssetsOnDuty()}
-                                                            className="px-4 py-2 bg-sky-600 text-white rounded-xl text-[10px] font-black hover:bg-sky-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-60"
+                                                            className="px-4 py-2 bg-sky-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-sky-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-60"
                                                         >
                                                             <CheckCircle2 size={14} />
                                                             ACCEPT ON DUTY
@@ -3272,7 +3272,7 @@ export default function SalaryTab({
                                                         mode: 'selected',
                                                     })
                                                 }
-                                                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50"
+                                                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50"
                                             >
                                                 <CheckCircle2 size={14} />
                                                 ACCEPT ({selectedPendingYourAssets.length})
@@ -3287,7 +3287,7 @@ export default function SalaryTab({
                                                         mode: 'selected',
                                                     })
                                                 }
-                                                className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[10px] font-black hover:bg-rose-600 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50"
+                                                className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-rose-600 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50"
                                             >
                                                 <XCircle size={14} />
                                                 REJECT ({selectedPendingYourAssets.length})
@@ -3296,7 +3296,7 @@ export default function SalaryTab({
                                     ) : null}
                                     {!showYourAssetsAssignedReturnActions &&
                                         !showYourAssetsPendingRespondActions ? (
-                                        <p className="text-[10px] font-semibold text-slate-500">
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-slate-500">
                                             Select Assigned assets for Return, or Pending approvals for Accept/Reject.
                                         </p>
                                     ) : null}
@@ -3307,13 +3307,13 @@ export default function SalaryTab({
                             canAccessCompanyAssets &&
                             selectedCompanyAssets.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200">
-                                    <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                    <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                         {selectedCompanyAssets.length} Selected
                                     </div>
                                     <button
                                         type="button"
                                         onClick={openProfileReturnModal}
-                                        className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[10px] font-black hover:bg-rose-600 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                        className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-rose-600 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                     >
                                         <Undo2 size={14} />
                                         BULK RETURN
@@ -3327,7 +3327,7 @@ export default function SalaryTab({
                                                 ? ZERO_ASSET_VALUE_TRANSFER_MESSAGE
                                                 : undefined
                                         }
-                                        className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <ArrowRightLeft size={14} />
                                         TRANSFER ASSET
@@ -3335,7 +3335,7 @@ export default function SalaryTab({
                                     <button
                                         type="button"
                                         onClick={openProfileLeaveModal}
-                                        className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[10px] font-black hover:bg-amber-600 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                        className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                     >
                                         <ArrowRightLeft size={14} />
                                         BULK TRANSFER
@@ -3343,7 +3343,7 @@ export default function SalaryTab({
                                     <button
                                         type="button"
                                         onClick={openProfileEosModal}
-                                        className="px-4 py-2 bg-slate-700 text-white rounded-xl text-[10px] font-black hover:bg-slate-800 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                        className="px-4 py-2 bg-slate-700 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-slate-800 transition-all shadow-md flex items-center gap-2 active:scale-95"
                                     >
                                         <PackageX size={14} />
                                         BULK END OF SERVICES
@@ -3355,11 +3355,11 @@ export default function SalaryTab({
                             isAccountsUser && (
                                 <div className="flex flex-wrap items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200">
                                     {isFineMonthFilterActive && !fineMonthFilterInvalid && (
-                                        <div className="flex items-center gap-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                        <div className="flex items-center gap-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                             Period Total · AED {filteredFinesPeriodTotalBalance.toFixed(2)}
                                         </div>
                                     )}
-                                    <div className="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 border border-emerald-100 rounded-lg text-emerald-700 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                    <div className="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 border border-emerald-100 rounded-lg text-emerald-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                         {selectedPayableFines.length} Selected · AED {selectedFinesTotalBalance.toFixed(2)}
                                     </div>
                                     <button
@@ -4023,14 +4023,14 @@ export default function SalaryTab({
                                                             <div className="flex items-center gap-2">
                                                                 {fine.fineId || '—'}
                                                                 {pendingFinePayments.length > 0 ? (
-                                                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tight ${getPaymentStatusBadgeClass('Processing')}`}>
+                                                                    <span className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-tight ${getPaymentStatusBadgeClass('Processing')}`}>
                                                                         {pendingFinePayments.length} Pending
                                                                     </span>
                                                                 ) : null}
                                                             </div>
                                                         </td>
                                                         <td className="py-3 px-4 text-sm">
-                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tight ${isGroup ? 'bg-purple-100 text-purple-700' : 'bg-indigo-100 text-indigo-700'}`}>
+                                                            <span className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-tight ${isGroup ? 'bg-purple-100 text-purple-700' : 'bg-indigo-100 text-indigo-700'}`}>
                                                                 {isGroup ? 'Group' : 'Individual'}
                                                             </span>
                                                         </td>
@@ -4091,7 +4091,7 @@ export default function SalaryTab({
                                                                         return (
                                                                             <span
                                                                                 key={idx}
-                                                                                className={`px-1.5 py-0.5 text-[9px] font-black uppercase tracking-tighter rounded border ${!inFilterRange
+                                                                                className={`px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-tighter rounded border ${!inFilterRange
                                                                                     ? 'bg-gray-50 text-gray-400 border-gray-200 opacity-60'
                                                                                     : isPaid
                                                                                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -4123,7 +4123,7 @@ export default function SalaryTab({
                                                                 <button
                                                                     type="button"
                                                                     onClick={(e) => openFinePayRefund(fine, e)}
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-wider shadow-sm active:scale-95 transition-all"
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm active:scale-95 transition-all"
                                                                     title="Pay — Expense Refund, Vendor Credit, or Employee Pay"
                                                                 >
                                                                     <Wallet size={14} />
@@ -4243,7 +4243,7 @@ export default function SalaryTab({
                                                                         );
                                                                         router.push('/Accounts/Payments?addRewardPay=1');
                                                                     }}
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide hover:bg-emerald-700"
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide hover:bg-emerald-700"
                                                                 >
                                                                     <Wallet size={12} />
                                                                     Pay
@@ -4355,7 +4355,7 @@ export default function SalaryTab({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => openLoanPayChoice(loan)}
-                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide hover:bg-emerald-700"
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide hover:bg-emerald-700"
                                                                         title="Collect loan repayment — Expense Refund or Employee Pay"
                                                                     >
                                                                         <Wallet size={12} />
@@ -4488,7 +4488,7 @@ export default function SalaryTab({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => openLoanPayChoice(advance)}
-                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide hover:bg-emerald-700"
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide hover:bg-emerald-700"
                                                                         title="Collect advance repayment — Expense Refund or Employee Pay"
                                                                     >
                                                                         <Wallet size={12} />
@@ -4685,7 +4685,7 @@ export default function SalaryTab({
                                                     </td>
                                                     <td className="py-3 px-4 text-sm">
                                                         <span
-                                                            className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${getAssetStatusBadgeClass(asset.status)}`}
+                                                            className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${getAssetStatusBadgeClass(asset.status)}`}
                                                         >
                                                             {(() => {
                                                                 const statusStr = String(asset.status || '');
@@ -4763,7 +4763,7 @@ export default function SalaryTab({
                                                                     type="button"
                                                                     {...navHrefProps(resolveAssetProfileHref(asset, 'authAction=true'))}
                                                                     onClick={() => openAssetDetailFromProfile(asset, 'authAction=true')}
-                                                                    className="px-3 py-1 bg-amber-500 text-white rounded-lg text-[10px] font-black hover:bg-amber-600 transition-all shadow-sm flex items-center gap-1"
+                                                                    className="px-3 py-1 bg-amber-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-sm flex items-center gap-1"
                                                                 >
                                                                     <CheckCircle2 size={12} />
                                                                     APPROVE
@@ -4824,7 +4824,7 @@ export default function SalaryTab({
                                                         AED {asset.assetValue ? Number(asset.assetValue).toFixed(2) : '0.00'}
                                                     </td>
                                                     <td className="py-3 px-4 text-sm">
-                                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${asset.status === 'Returned' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                                        <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${asset.status === 'Returned' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}`}>
                                                             {asset.status || 'Unassigned'}
                                                         </span>
                                                     </td>
@@ -4914,7 +4914,7 @@ export default function SalaryTab({
                                                         AED {asset.assetValue ? Number(asset.assetValue).toFixed(2) : '0.00'}
                                                     </td>
                                                     <td className="py-3 px-4 text-sm">
-                                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${getAssetStatusBadgeClass(asset.status, asset)}`}>
+                                                        <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${getAssetStatusBadgeClass(asset.status, asset)}`}>
                                                             {formatAssetAssignmentStatusLine(asset, '')}
                                                         </span>
                                                     </td>
@@ -5044,7 +5044,7 @@ export default function SalaryTab({
                                                                                 <span className="text-emerald-600 font-black text-xs uppercase tracking-tight">{diffDays} Days Left</span>
                                                                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                                                             </div>
-                                                                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-tight mt-0.5">End: {formatDate(end)}</span>
+                                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-bold uppercase tracking-tight mt-0.5">End: {formatDate(end)}</span>
                                                                         </div>
                                                                     );
                                                                 }
@@ -5055,7 +5055,7 @@ export default function SalaryTab({
                                                                                 Expires Today
                                                                                 <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                                                                             </span>
-                                                                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-tight mt-0.5">{formatDate(end)}</span>
+                                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-bold uppercase tracking-tight mt-0.5">{formatDate(end)}</span>
                                                                         </div>
                                                                     );
                                                                 }
@@ -5065,7 +5065,7 @@ export default function SalaryTab({
                                                                             <span className="text-rose-600 font-black text-xs uppercase tracking-tight">{Math.abs(diffDays)} Days Overdue</span>
                                                                             <AlertTriangle size={10} className="text-rose-500" />
                                                                         </div>
-                                                                        <span className="text-[10px] text-rose-400 font-bold uppercase tracking-tight mt-0.5">Expired: {formatDate(end)}</span>
+                                                                        <span className="text-[calc(10px*var(--erp-ui))] text-rose-400 font-bold uppercase tracking-tight mt-0.5">Expired: {formatDate(end)}</span>
                                                                     </div>
                                                                 );
                                                             })()}
@@ -5078,7 +5078,7 @@ export default function SalaryTab({
                                                                         setOnLeaveActionDialog({ isOpen: true, asset, action: 'Return' });
                                                                     }}
                                                                     disabled={!canManageThisParkingAsset || processingOnLeaveAction === asset._id}
-                                                                    className="px-3 py-1.5 bg-blue-500 text-white rounded-lg text-[10px] font-black hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    className="px-3 py-1.5 bg-blue-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                                     title="Return Asset (Status: Unassigned)"
                                                                 >
                                                                     <Undo2 size={12} />
@@ -5093,7 +5093,7 @@ export default function SalaryTab({
                                                                         })
                                                                     }
                                                                     disabled={!canManageThisParkingAsset || processingOnLeaveAction === asset._id}
-                                                                    className="px-3 py-1.5 bg-emerald-500 text-white rounded-lg text-[10px] font-black hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    className="px-3 py-1.5 bg-emerald-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                                     title={
                                                                         parkingAssetNeedsOwnerOnDutyApproval(asset)
                                                                             ? 'On Duty — assignee confirmation required'
@@ -5106,7 +5106,7 @@ export default function SalaryTab({
                                                                 <button
                                                                     onClick={() => handleReportDamage(asset)}
                                                                     disabled={!canManageThisParkingAsset || processingOnLeaveAction === asset._id}
-                                                                    className="px-3 py-1.5 bg-rose-500 text-white rounded-lg text-[10px] font-black hover:bg-rose-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    className="px-3 py-1.5 bg-rose-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-rose-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                                     title="Report Loss & Damage"
                                                                 >
                                                                     <X size={12} />
@@ -5208,7 +5208,7 @@ export default function SalaryTab({
                                                                         setOnLeaveActionDialog({ isOpen: true, asset, action: 'OnServiceReturn' });
                                                                     }}
                                                                     disabled={!canManageThisServiceAsset || processingOnLeaveAction === asset._id}
-                                                                    className="px-3 py-1.5 bg-blue-500 text-white rounded-lg text-[10px] font-black hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    className="px-3 py-1.5 bg-blue-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                                 >
                                                                     <Undo2 size={12} />
                                                                     Return
@@ -5220,7 +5220,7 @@ export default function SalaryTab({
                                                                         setOnLeaveActionDialog({ isOpen: true, asset, action: 'OnServiceExtend' });
                                                                     }}
                                                                     disabled={!canManageThisServiceAsset || processingOnLeaveAction === asset._id}
-                                                                    className="px-3 py-1.5 bg-indigo-500 text-white rounded-lg text-[10px] font-black hover:bg-indigo-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    className="px-3 py-1.5 bg-indigo-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                                 >
                                                                     <Clock size={12} />
                                                                     Extend
@@ -5230,7 +5230,7 @@ export default function SalaryTab({
                                                                         setOnLeaveActionDialog({ isOpen: true, asset, action: 'OnServiceLive' });
                                                                     }}
                                                                     disabled={!canManageThisServiceAsset || processingOnLeaveAction === asset._id}
-                                                                    className="px-3 py-1.5 bg-emerald-500 text-white rounded-lg text-[10px] font-black hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    className="px-3 py-1.5 bg-emerald-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                                 >
                                                                     <CheckCircle2 size={12} />
                                                                     Live
@@ -5322,7 +5322,7 @@ export default function SalaryTab({
                                                             {asset.purchaseDate ? formatDate(asset.purchaseDate) : '—'}
                                                         </td>
                                                         <td className="py-3 px-4 text-sm">
-                                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${asset.status === 'Assigned' ? 'bg-indigo-100 text-indigo-700' :
+                                                            <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${asset.status === 'Assigned' ? 'bg-indigo-100 text-indigo-700' :
                                                                 asset.status === 'Pending' ? 'bg-amber-100 text-amber-700' :
                                                                     'bg-emerald-100 text-emerald-700'
                                                                 }`}>
@@ -5367,7 +5367,7 @@ export default function SalaryTab({
                                                                         <button
                                                                             {...navHrefProps(resolveAssetProfileHref(asset, 'authAction=true'))}
                                                                             onClick={() => openAssetDetailFromProfile(asset, 'authAction=true')}
-                                                                            className="px-3 py-1 bg-amber-500 text-white rounded-lg text-[10px] font-black hover:bg-amber-600 transition-all shadow-sm flex items-center gap-1"
+                                                                            className="px-3 py-1 bg-amber-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-sm flex items-center gap-1"
                                                                         >
                                                                             <CheckCircle2 size={12} />
                                                                             REVIEW APPROVAL
@@ -5510,7 +5510,7 @@ export default function SalaryTab({
                                     </div>
                                     <div>
                                         <h2 className="text-xl font-black text-slate-900 uppercase tracking-widest">Return Asset</h2>
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                                             Asset: {selectedReturnAsset.assetId} - {selectedReturnAsset.name}
                                         </p>
                                     </div>
@@ -5525,13 +5525,13 @@ export default function SalaryTab({
                                 {/* Asset Info Summary */}
                                 <div className="grid grid-cols-2 gap-6 p-6 bg-slate-50/50 rounded-[24px] border border-slate-100">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block pl-1">Asset Type</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest block pl-1">Asset Type</label>
                                         <div className="px-5 py-3 bg-white border border-slate-200 rounded-xl text-sm font-black text-slate-700 uppercase tracking-tight shadow-sm min-h-[48px] flex items-center">
                                             {selectedReturnAsset.typeId?.name || selectedReturnAsset.typeId || '-'}
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block pl-1">Category</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest block pl-1">Category</label>
                                         <div className="px-5 py-3 bg-white border border-slate-200 rounded-xl text-sm font-black text-slate-700 uppercase tracking-tight shadow-sm min-h-[48px] flex items-center">
                                             {selectedReturnAsset.categoryId?.name || selectedReturnAsset.categoryId || '-'}
                                         </div>
@@ -5540,7 +5540,7 @@ export default function SalaryTab({
 
                                 {/* Return Action Info */}
                                 <div className="bg-blue-50 border border-blue-100 rounded-[24px] p-6 space-y-2">
-                                    <label className="text-[10px] font-black text-blue-500 uppercase tracking-widest block pl-1">
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-blue-500 uppercase tracking-widest block pl-1">
                                         Returning To
                                     </label>
                                     <div className="flex items-center gap-4">
@@ -5555,7 +5555,7 @@ export default function SalaryTab({
                                                         ? `${selectedReturnAsset.assignedBy.firstName} ${selectedReturnAsset.assignedBy.lastName} (Original Issuer)`
                                                         : "Asset Store / Admin")}
                                             </p>
-                                            <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-medium mt-0.5">
                                                 {handoverTarget
                                                     ? "Asset will be handed over to the designated successor."
                                                     : "Asset will be returned to the store or original issuer."}
@@ -5569,14 +5569,14 @@ export default function SalaryTab({
                             <div className="p-8 bg-slate-50/50 border-t border-slate-100 flex gap-4">
                                 <button
                                     onClick={() => setShowReturnModal(false)}
-                                    className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-white hover:border-slate-300 transition-all active:scale-95"
+                                    className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-white hover:border-slate-300 transition-all active:scale-95"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={submitReturnAsset}
                                     disabled={isReturning}
-                                    className="flex-[2] px-6 py-4 bg-amber-500 text-white rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-amber-200 hover:bg-amber-600 transition-all disabled:opacity-50 flex items-center justify-center gap-3 active:scale-95"
+                                    className="flex-[2] px-6 py-4 bg-amber-500 text-white rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-[0.2em] shadow-xl shadow-amber-200 hover:bg-amber-600 transition-all disabled:opacity-50 flex items-center justify-center gap-3 active:scale-95"
                                 >
                                     {isReturning ? (
                                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
@@ -5681,7 +5681,7 @@ export default function SalaryTab({
                                     </div>
                                     <div>
                                         <h2 className="text-xl font-black text-slate-900 uppercase tracking-widest">Asset History</h2>
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                                             ID: {selectedHistoryAsset.assetId} - {selectedHistoryAsset.name}
                                         </p>
                                     </div>
@@ -5731,10 +5731,10 @@ export default function SalaryTab({
                                                 {/* Content Card */}
                                                 <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-blue-200 transition-all">
                                                     <div className="flex items-center justify-between mb-2">
-                                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                                                             {formatDate(entry.createdAt)}
                                                         </span>
-                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest ${entry.action?.toLowerCase().includes('assign') ? 'bg-indigo-50 text-indigo-600' :
+                                                        <span className={`px-2 py-0.5 rounded text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest ${entry.action?.toLowerCase().includes('assign') ? 'bg-indigo-50 text-indigo-600' :
                                                             entry.action?.toLowerCase().includes('accept') ? 'bg-emerald-50 text-emerald-600' :
                                                                 entry.action?.toLowerCase().includes('return') ? 'bg-amber-50 text-amber-600' :
                                                                     entry.action?.toLowerCase().includes('reject') ? 'bg-rose-50 text-rose-600' :
@@ -5747,7 +5747,7 @@ export default function SalaryTab({
                                                         {entry.message}
                                                     </h4>
                                                     {entry.performedBy && (
-                                                        <p className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-medium flex items-center gap-1.5">
                                                             <User size={12} className="text-slate-400" />
                                                             By: <span className="text-slate-700 font-bold">{entry.performedBy.firstName} {entry.performedBy.lastName}</span>
                                                         </p>
@@ -5768,7 +5768,7 @@ export default function SalaryTab({
                             <div className="p-6 bg-slate-50/50 border-t border-slate-100 flex justify-end">
                                 <button
                                     onClick={() => setShowHistoryModal(false)}
-                                    className="px-8 py-3 bg-white border border-slate-200 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95"
+                                    className="px-8 py-3 bg-white border border-slate-200 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95"
                                 >
                                     Close
                                 </button>
@@ -5851,7 +5851,7 @@ export default function SalaryTab({
                                         </p>
                                         <div className="flex items-center gap-3 p-4 bg-amber-50 border border-amber-100 rounded-2xl">
                                             <div className="flex-1">
-                                                <label className="text-[10px] font-black text-amber-700 uppercase tracking-widest block mb-2">
+                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-amber-700 uppercase tracking-widest block mb-2">
                                                     Parking duration (days, 1–30)
                                                 </label>
                                                 <input
@@ -5876,7 +5876,7 @@ export default function SalaryTab({
                                                 {bulkParkingTransferDuration ? `${bulkParkingTransferDuration}d` : '—'}
                                             </div>
                                         </div>
-                                        <p className="text-[10px] text-gray-500 italic">
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-500 italic">
                                             Asset Controller requests are processed like a normal transfer; duration must be between 1 and 30
                                             days.
                                         </p>
@@ -5896,7 +5896,7 @@ export default function SalaryTab({
                                         </p>
                                         <div className="flex items-center gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl">
                                             <div className="flex-1">
-                                                <label className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-2">Extension Days (1-30)</label>
+                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-400 uppercase tracking-widest block mb-2">Extension Days (1-30)</label>
                                                 <input
                                                     type="number"
                                                     min="1"
@@ -5914,7 +5914,7 @@ export default function SalaryTab({
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-2">Reason (required)</label>
+                                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-400 uppercase tracking-widest block mb-2">Reason (required)</label>
                                             <textarea
                                                 value={extensionReason}
                                                 onChange={(e) => setExtensionReason(e.target.value)}
@@ -5931,7 +5931,7 @@ export default function SalaryTab({
                                         </p>
                                         <div className="flex items-center gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl">
                                             <div className="flex-1">
-                                                <label className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-2">Extension Days (Max 10)</label>
+                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-400 uppercase tracking-widest block mb-2">Extension Days (Max 10)</label>
                                                 <input
                                                     type="number"
                                                     min="1"
@@ -5948,11 +5948,11 @@ export default function SalaryTab({
                                                 +{extensionDays}d
                                             </div>
                                         </div>
-                                        <p className="text-[10px] text-gray-500 italic">
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-500 italic">
                                             The asset&apos;s end date will be extended by {extensionDays} days from its current end date.
                                         </p>
                                         <div>
-                                            <label className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-2">Reason (required)</label>
+                                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-400 uppercase tracking-widest block mb-2">Reason (required)</label>
                                             <textarea
                                                 value={extensionReason}
                                                 onChange={(e) => setExtensionReason(e.target.value)}

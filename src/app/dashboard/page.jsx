@@ -945,7 +945,7 @@ function DashboardContent() {
 
                                 <p className="text-sm font-bold text-slate-700 group-hover:text-blue-600 transition-colors">{node.firstName} {node.lastName}</p>
 
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{node.designation || 'Employee'}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">{node.designation || 'Employee'}</p>
 
                             </div>
 
@@ -1269,7 +1269,7 @@ function DashboardContent() {
 
                                                     </span>
 
-                                                    <span className="text-[10px] font-bold uppercase tracking-widest opacity-90">
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest opacity-90">
 
                                                         {f.label}
 
@@ -1354,13 +1354,13 @@ function DashboardContent() {
 
                                                                         <tr className="border-b border-slate-50 bg-slate-50/30">
 
-                                                                            <th className="text-left py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Requested By</th>
+                                                                            <th className="text-left py-3 px-4 text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">Requested By</th>
 
-                                                                            <th className="text-left py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Requested Date</th>
+                                                                            <th className="text-left py-3 px-4 text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">Requested Date</th>
 
-                                                                            <th className="text-left py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</th>
+                                                                            <th className="text-left py-3 px-4 text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">Status</th>
 
-                                                                            <th className="text-left py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Actioned Date</th>
+                                                                            <th className="text-left py-3 px-4 text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">Actioned Date</th>
 
                                                                         </tr>
 
@@ -1394,7 +1394,7 @@ function DashboardContent() {
 
                                                                                         <div className="flex items-center gap-2">
 
-                                                                                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${isMe ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
+                                                                                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[calc(10px*var(--erp-ui))] font-bold ${isMe ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
 
                                                                                                 {(item.employeeName || item.requestedBy || (isMe ? userName : 'U')).charAt(0)}
 
@@ -1413,18 +1413,18 @@ function DashboardContent() {
                                                                                                     </span>
 
                                                                                                     {notice.chip ? (
-                                                                                                        <span className="text-[9px] font-bold tracking-wide px-1.5 py-0.5 rounded border bg-slate-50 text-slate-500 border-slate-100">
+                                                                                                        <span className="text-[calc(9px*var(--erp-ui))] font-bold tracking-wide px-1.5 py-0.5 rounded border bg-slate-50 text-slate-500 border-slate-100">
                                                                                                             {notice.chip}
                                                                                                         </span>
                                                                                                     ) : null}
 
                                                                                                 </div>
 
-                                                                                                <span className="text-[11px] text-slate-700 font-semibold tracking-tight line-clamp-1">
+                                                                                                <span className="text-[calc(11px*var(--erp-ui))] text-slate-700 font-semibold tracking-tight line-clamp-1">
                                                                                                     {notice.title}
                                                                                                 </span>
                                                                                                 {notice.detail ? (
-                                                                                                    <span className="text-[10px] text-slate-400 font-bold tracking-tight line-clamp-1">
+                                                                                                    <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold tracking-tight line-clamp-1">
                                                                                                         {notice.detail}
                                                                                                     </span>
                                                                                                 ) : null}
@@ -1447,7 +1447,7 @@ function DashboardContent() {
 
                                                                                         <span className={`
 
-                                                                                            inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold capitalize tracking-wide
+                                                                                            inline-flex items-center px-2 py-0.5 rounded text-[calc(10px*var(--erp-ui))] font-bold capitalize tracking-wide
 
                                                                                             ${item.status === 'Approved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
 
@@ -1620,9 +1620,9 @@ function DashboardContent() {
 
                                         <div className="w-full mb-2 sm:mb-4">
 
-                                            <h3 className="text-[10px] sm:text-xs lg:text-sm font-black text-slate-800 uppercase tracking-wider group-hover:text-blue-600 transition-colors">Request Activity</h3>
+                                            <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-black text-slate-800 uppercase tracking-wider group-hover:text-blue-600 transition-colors">Request Activity</h3>
 
-                                            <p className="text-slate-400 text-[10px] sm:text-xs mt-1 sm:mt-2 leading-relaxed">
+                                            <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] sm:text-xs mt-1 sm:mt-2 leading-relaxed">
                                                 {activityPieMode === 'Overdue' ? 'Overdue by type' : 'Pending by type'}
                                             </p>
 
@@ -1642,7 +1642,7 @@ function DashboardContent() {
 
                                         </div>
 
-                                        <div className="pointer-events-none absolute bottom-2 left-0 right-0 text-[9px] sm:text-[10px] font-bold text-center text-slate-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div className="pointer-events-none absolute bottom-2 left-0 right-0 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-center text-slate-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
 
                                             Click to view requests
 

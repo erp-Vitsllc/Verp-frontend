@@ -353,7 +353,7 @@ export default function VehicleAssetHistoryTab({
                 <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                     <div className="px-6 sm:px-8 py-8 sm:py-10">
                         <div className="text-center space-y-1 mb-10">
-                            <p className="text-[11px] font-black uppercase tracking-[0.35em] text-slate-400">{eyebrow}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-[0.35em] text-slate-400">{eyebrow}</p>
                             <h3 className="text-lg font-black text-slate-900 tracking-tight">Asset lifecycle &amp; history</h3>
                         </div>
                         <div className="bg-slate-50/80 rounded-2xl border border-dashed border-slate-200 py-16 flex flex-col items-center justify-center text-center px-6">
@@ -361,7 +361,7 @@ export default function VehicleAssetHistoryTab({
                                 <History size={32} />
                             </div>
                             <h5 className="text-sm font-black text-slate-400 uppercase tracking-[.25em] mb-2">No lifecycle history yet</h5>
-                            <p className="text-[11px] text-slate-400 font-medium max-w-sm leading-relaxed">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 font-medium max-w-sm leading-relaxed">
                                 Assignments, acceptances, service updates, and other events will appear here as a clear timeline.
                             </p>
                         </div>
@@ -376,7 +376,7 @@ export default function VehicleAssetHistoryTab({
             <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <div className="px-6 sm:px-8 py-6 sm:py-8 space-y-6">
                     <div className="text-center space-y-1">
-                        <p className="text-[11px] font-black uppercase tracking-[0.35em] text-slate-400">{eyebrow}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-[0.35em] text-slate-400">{eyebrow}</p>
                         <h3 className="text-lg font-black text-slate-900 tracking-tight">Asset lifecycle &amp; history</h3>
                         <p className="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed pt-1">
                             Each card is one event. Expand a card to see what happened and any reply or notes left on that step.
@@ -421,17 +421,17 @@ export default function VehicleAssetHistoryTab({
                                             <p className="text-sm font-bold text-slate-900 leading-snug">
                                                 {title}
                                                 {sid ? (
-                                                    <span className="ml-2 text-[10px] font-mono text-slate-400 font-normal">
+                                                    <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-mono text-slate-400 font-normal">
                                                         #{sid}
                                                     </span>
                                                 ) : null}
                                             </p>
                                             {targetLine ? (
-                                                <p className="text-[11px] font-bold uppercase tracking-wide text-blue-600">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-blue-600">
                                                     Target: {targetLine}
                                                 </p>
                                             ) : null}
-                                            <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 flex items-center gap-1.5">
                                                 <Clock size={12} className="shrink-0 text-slate-400" />
                                                 <span>
                                                     Initiated:{' '}
@@ -455,7 +455,7 @@ export default function VehicleAssetHistoryTab({
                                                 </button>
                                             )}
                                             <span
-                                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${badge.className}`}
+                                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide ${badge.className}`}
                                             >
                                                 {badge.label === 'COMPLETED' && (
                                                     <CheckCircle2 size={12} className="text-emerald-600" />
@@ -480,7 +480,7 @@ export default function VehicleAssetHistoryTab({
                                     {expandedNow && (
                                         <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
                                             <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-4 space-y-2">
-                                                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+                                                <div className="flex items-center gap-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-500">
                                                     <MessageSquare size={14} className="text-emerald-600" />
                                                     What this step means
                                                 </div>
@@ -498,7 +498,7 @@ export default function VehicleAssetHistoryTab({
                                             </div>
 
                                             <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-2">
-                                                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-800">
+                                                <div className="flex items-center gap-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-emerald-800">
                                                     <Reply size={14} />
                                                     Reply &amp; attachments
                                                 </div>
@@ -515,7 +515,7 @@ export default function VehicleAssetHistoryTab({
                                                     <button
                                                         type="button"
                                                         onClick={() => onViewFile?.(attachmentUrl)}
-                                                        className="inline-flex items-center gap-2 mt-2 px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-[11px] font-bold uppercase tracking-wide hover:bg-emerald-50 transition-colors"
+                                                        className="inline-flex items-center gap-2 mt-2 px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-emerald-50 transition-colors"
                                                     >
                                                         <Eye size={14} />
                                                         {invoiceAttachment ? 'View invoice' : 'View attachment'}
@@ -525,7 +525,7 @@ export default function VehicleAssetHistoryTab({
 
                                             {showHandoverDoc && (
                                                 <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
-                                                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+                                                    <div className="flex items-center gap-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-500">
                                                         <FileText size={14} className="text-emerald-600" />
                                                         Document at this time
                                                     </div>
@@ -536,7 +536,7 @@ export default function VehicleAssetHistoryTab({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleHandoverDocument(entry)}
-                                                            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wide hover:bg-emerald-700 transition-colors"
+                                                            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-600 text-white text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-emerald-700 transition-colors"
                                                         >
                                                             <FileText size={14} />
                                                             View document
@@ -545,7 +545,7 @@ export default function VehicleAssetHistoryTab({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => onHandoverPdfDownload(String(entry._id))}
-                                                                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-800 text-[11px] font-bold uppercase tracking-wide hover:bg-slate-50 transition-colors"
+                                                                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-800 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-slate-50 transition-colors"
                                                             >
                                                                 <Printer size={14} />
                                                                 Download PDF
@@ -611,7 +611,7 @@ export default function VehicleAssetHistoryTab({
 
                             <div className="space-y-5 text-sm text-slate-700 leading-relaxed">
                                 <div>
-                                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
+                                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
                                         Description
                                     </h3>
                                     <p>
@@ -630,7 +630,7 @@ export default function VehicleAssetHistoryTab({
                                 {(detailEntry.assignedToType === 'Company' && detailEntry.assignedCompany) ||
                                 detailEntry.assignedTo ? (
                                     <div className="rounded-xl bg-blue-50/60 border border-blue-100 px-4 py-3">
-                                        <p className="text-[10px] font-black uppercase tracking-wide text-blue-700 mb-1">
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide text-blue-700 mb-1">
                                             Target
                                         </p>
                                         <p className="text-sm font-semibold text-blue-900">
@@ -651,7 +651,7 @@ export default function VehicleAssetHistoryTab({
                                 </div>
 
                                 <div>
-                                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                                         <Reply size={14} />
                                         Reply or notes
                                     </h3>
@@ -681,7 +681,7 @@ export default function VehicleAssetHistoryTab({
 
                                 {historyHasSnapshotDocument(detailEntry) && (
                                     <div className="pt-4 space-y-2">
-                                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                                        <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                                             <FileText size={14} />
                                             Document at this time
                                         </h3>
@@ -742,7 +742,7 @@ export default function VehicleAssetHistoryTab({
                         <div className="h-1 w-full bg-emerald-500 shrink-0" />
                         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/80 shrink-0">
                             <div className="min-w-0">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                                     Handover document
                                 </p>
                                 <h2
@@ -759,7 +759,7 @@ export default function VehicleAssetHistoryTab({
                                     onClick={() => {
                                         window.open(handoverFrame.url, '_blank', 'noopener,noreferrer');
                                     }}
-                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold text-blue-600 hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-colors"
+                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold text-blue-600 hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-colors"
                                 >
                                     <ExternalLink size={14} />
                                     New tab

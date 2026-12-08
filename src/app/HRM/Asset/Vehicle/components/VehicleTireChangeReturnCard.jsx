@@ -113,7 +113,7 @@ function UploadField({ label, fileName, existingUrl, disabled, onFile }) {
                     />
                 </label>
             ) : null}
-            {fileName ? <span className="text-[10px] text-gray-500 truncate max-w-full">{fileName}</span> : null}
+            {fileName ? <span className="text-[calc(10px*var(--erp-ui))] text-gray-500 truncate max-w-full">{fileName}</span> : null}
         </div>
     );
 }
@@ -341,20 +341,20 @@ export default function VehicleTireChangeReturnCard({
                                     <button
                                         type="button"
                                         onClick={() => removeOtherDocRow(row.id)}
-                                        className="absolute right-1.5 top-1.5 rounded px-1 text-[11px] font-bold leading-none text-red-500 hover:bg-red-50"
+                                        className="absolute right-1.5 top-1.5 rounded px-1 text-[calc(11px*var(--erp-ui))] font-bold leading-none text-red-500 hover:bg-red-50"
                                         title="Remove"
                                     >
                                         {'\u00d7'}
                                     </button>
                                 ) : null}
                                 {fieldsDisabled ? (
-                                    <span className="pr-4 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                    <span className="pr-4 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                         {row.docType || `Other Document ${index + 1}`}
                                     </span>
                                 ) : (
                                     <input
                                         type="text"
-                                        className="w-full border-0 bg-transparent p-0 pr-4 text-[10px] font-semibold uppercase tracking-wide text-gray-600 placeholder:text-gray-400 focus:outline-none focus:ring-0"
+                                        className="w-full border-0 bg-transparent p-0 pr-4 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-600 placeholder:text-gray-400 focus:outline-none focus:ring-0"
                                         value={row.docType || ''}
                                         onChange={(e) => updateOtherDocRow(row.id, { docType: e.target.value })}
                                         placeholder="File name"
@@ -434,7 +434,7 @@ export default function VehicleTireChangeReturnCard({
                     </div>
 
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                             Description (optional)
                         </span>
                         <textarea

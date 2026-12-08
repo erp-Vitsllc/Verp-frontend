@@ -763,7 +763,7 @@ export default function VehicleAccidentRepairQuoteApprovalCard({
                 )}
 
                 <div className="mb-4 space-y-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                         Quotations
                     </span>
                     {quoteRows.length === 0 ? (
@@ -953,7 +953,7 @@ export default function VehicleAccidentRepairQuoteApprovalCard({
                 ) : null}
 
                 <div className="mt-4 border-t border-gray-100 pt-4">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                         Description (optional)
                     </span>
                     <textarea

@@ -71,7 +71,7 @@ function mapTaxes(taxes) {
 function Field({ label, required, children }) {
     return (
         <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[160px_minmax(0,420px)] sm:gap-4">
-            <span className="text-[13px] text-slate-700">
+            <span className="text-[calc(13px*var(--erp-ui))] text-slate-700">
                 {label}{required ? <span className="ml-0.5 text-red-500">*</span> : null}
             </span>
             <div className="min-w-0">{children}</div>
@@ -390,7 +390,7 @@ export default function SalarySlotExpenseModal({ open, monthKey, paymentId, onCl
 
                         <div className="overflow-x-auto rounded-lg border">
                             <table className="min-w-full text-sm">
-                                <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-red-600">
+                                <thead className="bg-slate-50 text-left text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-red-600">
                                     <tr>
                                         <th className="px-3 py-2">Expense account</th>
                                         <th className="px-3 py-2">Notes</th>

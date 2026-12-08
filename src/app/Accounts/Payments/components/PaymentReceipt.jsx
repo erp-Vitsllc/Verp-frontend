@@ -299,18 +299,18 @@ const PaymentReceipt = ({ payment }) => {
                 </div>
                 <div className="text-right">
                     <h2 className="text-2xl font-black text-gray-800 tracking-tighter">VERP</h2>
-                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">Digital Payment Confirmation</p>
+                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-bold uppercase tracking-widest mt-1">Digital Payment Confirmation</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 gap-12 mb-10">
                 <div>
-                    <h3 className="text-[10px] font-black text-gray-300 uppercase tracking-widest mb-3">BILL TO</h3>
+                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black text-gray-300 uppercase tracking-widest mb-3">BILL TO</h3>
                     <p className="text-lg font-bold text-gray-900">{empName}</p>
                     <p className="text-sm text-gray-500 mt-1">Employee ID: <span className="font-semibold text-gray-700">{payment.paidBy?.employeeId || 'N/A'}</span></p>
                 </div>
                 <div className="text-right">
-                    <h3 className="text-[10px] font-black text-gray-300 uppercase tracking-widest mb-3">DETAILS</h3>
+                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black text-gray-300 uppercase tracking-widest mb-3">DETAILS</h3>
                     <p className="text-sm text-gray-600">Date: <span className="font-bold text-gray-900">{new Date(payment.paymentDate || new Date()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span></p>
                     <p className="text-sm text-gray-600 mt-1">Ref Type: <span className="font-bold text-blue-600">{payment.paymentType || payment.relatedEntityType}</span></p>
                     <p className="text-sm text-gray-600 mt-1">Ref ID: <span className="font-bold text-gray-900">{payment.referenceId || 'N/A'}</span></p>
@@ -340,7 +340,7 @@ const PaymentReceipt = ({ payment }) => {
             <div className="bg-gray-50/50 rounded-xl overflow-hidden border border-gray-100 mb-8">
                 <table className="w-full">
                     <thead>
-                        <tr className="bg-gray-50 text-gray-400 text-[10px] font-black uppercase tracking-widest">
+                        <tr className="bg-gray-50 text-gray-400 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest">
                             <th className="px-6 py-3 text-left">Item Description</th>
                             <th className="px-6 py-3 text-right">Details</th>
                         </tr>
@@ -362,7 +362,7 @@ const PaymentReceipt = ({ payment }) => {
 
             {monthBoxes.length > 0 && (
                 <div className="mb-10">
-                    <h3 className="text-[10px] font-black text-gray-300 uppercase tracking-widest mb-4">Payment Schedule Status</h3>
+                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black text-gray-300 uppercase tracking-widest mb-4">Payment Schedule Status</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
                         {monthBoxes.map((box, i) => (
                             <div 
@@ -373,9 +373,9 @@ const PaymentReceipt = ({ payment }) => {
                                         : 'bg-red-50 border-red-500/50 text-red-700'
                                 }`}
                             >
-                                <span className="text-[10px] font-black uppercase tracking-tight mb-1">{box.month}</span>
+                                <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-tight mb-1">{box.month}</span>
                                 <span className="text-xs font-bold">{box.isPaid ? 'PAID' : `${box.paidAmount.toFixed(0)} / ${box.monthlyAmount.toFixed(0)}`}</span>
-                                {box.isPaid && <div className="mt-1 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center text-[8px] text-white">✓</div>}
+                                {box.isPaid && <div className="mt-1 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center text-[calc(8px*var(--erp-ui))] text-white">✓</div>}
                             </div>
                         ))}
                     </div>
@@ -413,7 +413,7 @@ const PaymentReceipt = ({ payment }) => {
 
             {totalRemainingAll > balanceNow && (
                 <div className="mt-8 p-6 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
-                    <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Total Financial Snapshot</h4>
+                    <h4 className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest mb-4">Total Financial Snapshot</h4>
                     <div className="flex justify-between items-baseline mb-4">
                         <span className="text-sm font-bold text-gray-500">Global Outstanding Balance:</span>
                         <span className="text-xl font-black text-red-500">{totalRemainingAll.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</span>
@@ -421,7 +421,7 @@ const PaymentReceipt = ({ payment }) => {
                     {otherDebts.length > 0 && (
                         <div className="grid grid-cols-2 gap-y-2 gap-x-8 pt-3 border-t border-gray-200/50">
                             {otherDebts.map((d, i) => (
-                                <div key={i} className="flex justify-between text-[11px] font-medium text-gray-500">
+                                <div key={i} className="flex justify-between text-[calc(11px*var(--erp-ui))] font-medium text-gray-500">
                                     <span>• {d.type} ({d.id})</span>
                                     <span className="font-bold text-gray-700">{d.balance.toLocaleString()} AED</span>
                                 </div>
@@ -432,7 +432,7 @@ const PaymentReceipt = ({ payment }) => {
             )}
 
             <div className="mt-12 pt-6 border-t border-gray-100 text-center">
-                <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Generated by VeRP System • Automated Information Only</p>
+                <p className="text-[calc(10px*var(--erp-ui))] font-black text-gray-300 uppercase tracking-widest">Generated by VeRP System • Automated Information Only</p>
             </div>
         </div>
     );

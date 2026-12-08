@@ -58,7 +58,7 @@ export default function RewardPaymentTab({ reward, onPaymentSuccess }) {
                 onPaymentSuccess={onPaymentSuccess}
             />
             <p
-                className={`text-[11px] font-semibold px-1 ${
+                className={`text-[calc(11px*var(--erp-ui))] font-semibold px-1 ${
                     zohoSynced ? 'text-emerald-700' : 'text-rose-700'
                 }`}
             >

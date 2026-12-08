@@ -35,7 +35,7 @@ export default function ImageUploadModal({
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <div>
                         <h2 className="text-xl font-black text-slate-800 uppercase tracking-widest">Adjust Vehicle Photo</h2>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Crop and scale the image for the profile</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider mt-1">Crop and scale the image for the profile</p>
                     </div>
                     <button
                         onClick={onClose}
@@ -104,7 +104,7 @@ export default function ImageUploadModal({
 
                             {/* Status & Errors */}
                             {error && (
-                                <div className="w-full bg-rose-50 border border-rose-100 text-rose-600 px-4 py-3 rounded-xl text-[11px] font-bold uppercase tracking-wider flex items-center gap-3">
+                                <div className="w-full bg-rose-50 border border-rose-100 text-rose-600 px-4 py-3 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider flex items-center gap-3">
                                     <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center flex-shrink-0">!</div>
                                     {error}
                                 </div>
@@ -123,14 +123,14 @@ export default function ImageUploadModal({
                                         }
                                     }}
                                     disabled={uploading}
-                                    className="flex-1 h-14 border border-slate-200 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
+                                    className="flex-1 h-14 border border-slate-200 text-slate-600 rounded-2xl font-black text-[calc(10px*var(--erp-ui))] uppercase tracking-[0.2em] hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
                                 >
                                     <Upload size={16} /> Change Image
                                 </button>
                                 <button
                                     onClick={onUpload}
                                     disabled={uploading || !selectedImage}
-                                    className="flex-[1.5] h-14 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+                                    className="flex-[1.5] h-14 bg-blue-600 text-white rounded-2xl font-black text-[calc(10px*var(--erp-ui))] uppercase tracking-[0.2em] hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
                                 >
                                     {uploading ? (
                                         <>
@@ -151,7 +151,7 @@ export default function ImageUploadModal({
                                 <Camera size={32} />
                             </div>
                             <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-2">No Image Selected</h3>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-8">Please select a photo to begin cropping</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider mb-8">Please select a photo to begin cropping</p>
                             <button
                                 onClick={() => {
                                     const input = document.createElement('input');
@@ -160,7 +160,7 @@ export default function ImageUploadModal({
                                     input.onchange = onFileSelect;
                                     input.click();
                                 }}
-                                className="px-8 py-4 bg-white border border-slate-200 text-blue-600 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white hover:shadow-xl hover:shadow-blue-100 transition-all"
+                                className="px-8 py-4 bg-white border border-slate-200 text-blue-600 rounded-2xl font-black text-[calc(10px*var(--erp-ui))] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white hover:shadow-xl hover:shadow-blue-100 transition-all"
                             >
                                 Browse Files
                             </button>

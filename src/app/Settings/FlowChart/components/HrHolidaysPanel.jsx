@@ -122,7 +122,7 @@ function HolidayMonthBlocks({ years, yearHint, emptyText, renderRow, headerExtra
                                     <h4 className="text-sm font-black text-slate-800">
                                         {label} {year}
                                     </h4>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">
                                         {items.length} holiday{items.length === 1 ? '' : 's'}
                                     </span>
                                 </div>
@@ -132,13 +132,13 @@ function HolidayMonthBlocks({ years, yearHint, emptyText, renderRow, headerExtra
                                 <table className="w-full min-w-[560px] text-xs sm:text-sm">
                                     <thead>
                                         <tr className="text-left border-b border-slate-50">
-                                            <th className="px-4 sm:px-5 py-2.5 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]">
+                                            <th className="px-4 sm:px-5 py-2.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.15em]">
                                                 Date
                                             </th>
-                                            <th className="px-4 sm:px-5 py-2.5 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]">
+                                            <th className="px-4 sm:px-5 py-2.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.15em]">
                                                 Holiday
                                             </th>
-                                            <th className="px-4 sm:px-5 py-2.5 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] text-right">
+                                            <th className="px-4 sm:px-5 py-2.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.15em] text-right">
                                                 Action
                                             </th>
                                         </tr>
@@ -420,7 +420,7 @@ export default function HrHolidaysPanel() {
                     <span className="inline-flex items-center gap-2">
                         {h.date}
                         {h.isCustomDate ? (
-                            <span className="text-[9px] font-black uppercase tracking-wider text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
+                            <span className="text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wider text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
                                 Custom
                             </span>
                         ) : null}
@@ -434,14 +434,14 @@ export default function HrHolidaysPanel() {
                 </td>
                 <td className="px-4 sm:px-5 py-3 text-right">
                     <div className="inline-flex items-center gap-2 justify-end">
-                        <span className="text-[11px] font-black text-emerald-600 uppercase tracking-wider">
+                        <span className="text-[calc(11px*var(--erp-ui))] font-black text-emerald-600 uppercase tracking-wider">
                             Added
                         </span>
                         <button
                             type="button"
                             disabled={deletingDate === deleteKey}
                             onClick={() => handleDeleteHoliday(h.date, appliesTo)}
-                            className="text-[11px] font-bold text-red-500 hover:text-red-600 disabled:opacity-50"
+                            className="text-[calc(11px*var(--erp-ui))] font-bold text-red-500 hover:text-red-600 disabled:opacity-50"
                         >
                             {deletingDate === deleteKey ? '…' : 'Remove'}
                         </button>
@@ -460,10 +460,10 @@ export default function HrHolidaysPanel() {
                     <h3 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900">
                         Holidays
                     </h3>
-                    <p className="text-slate-400 text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1 italic">
+                    <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1 italic">
                         {MONTH_NAMES[fromMonth - 1]} {thisYear} through December {nextYear}
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-2">
+                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-2">
                         Add a holiday to one work location or all of them ({locationNames || 'Office, Site'}).
                         Employees in that location get it on their attendance calendar.
                     </p>
@@ -474,7 +474,7 @@ export default function HrHolidaysPanel() {
                             key={tab.id}
                             type="button"
                             onClick={() => setInnerTab(tab.id)}
-                            className={`px-3 sm:px-4 py-2 rounded-lg text-[11px] sm:text-xs font-black transition-all whitespace-nowrap ${
+                            className={`px-3 sm:px-4 py-2 rounded-lg text-[calc(11px*var(--erp-ui))] sm:text-xs font-black transition-all whitespace-nowrap ${
                                 innerTab === tab.id
                                     ? 'bg-blue-600 text-white shadow-sm'
                                     : 'text-slate-500 hover:text-blue-600 hover:bg-white'
@@ -493,7 +493,7 @@ export default function HrHolidaysPanel() {
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] gap-3 items-end">
                     <label className="block min-w-0">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                             From date — To date
                         </span>
                         <DateRangePicker
@@ -506,7 +506,7 @@ export default function HrHolidaysPanel() {
                         />
                     </label>
                     <label className="block min-w-0">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                             Title
                         </span>
                         <input
@@ -518,7 +518,7 @@ export default function HrHolidaysPanel() {
                         />
                     </label>
                     <label className="block min-w-0">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                             Work location
                         </span>
                         <WorkLocationSelect
@@ -537,7 +537,7 @@ export default function HrHolidaysPanel() {
                         {saving ? 'Updating…' : 'Update'}
                     </button>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-3">
+                <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-3">
                     {customDayCount || 0} {customDayCount === 1 ? 'day' : 'days'} selected.
                     {customAppliesTo === 'all'
                         ? ' Update adds this holiday for every work location group.'
@@ -559,7 +559,7 @@ export default function HrHolidaysPanel() {
                                 type="button"
                                 disabled={allSaved || saving}
                                 onClick={() => handleAddAllInMonth(items)}
-                                className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black disabled:opacity-40 whitespace-nowrap"
+                                className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[calc(11px*var(--erp-ui))] font-black disabled:opacity-40 whitespace-nowrap"
                             >
                                 {allSaved ? 'All added' : 'Add all'}
                             </button>
@@ -589,7 +589,7 @@ export default function HrHolidaysPanel() {
                                                     return (
                                                         <span
                                                             key={loc.key}
-                                                            className={`inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${locationBadgeClass(loc.key)}`}
+                                                            className={`inline-flex items-center gap-1 text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${locationBadgeClass(loc.key)}`}
                                                         >
                                                             <LocationIcon locationKey={loc.key} />
                                                             {loc.label}
@@ -603,7 +603,7 @@ export default function HrHolidaysPanel() {
                                 </td>
                                 <td className="px-4 sm:px-5 py-3 text-right">
                                     {flags.allAdded ? (
-                                        <span className="text-[11px] font-black text-emerald-600 uppercase tracking-wider">
+                                        <span className="text-[calc(11px*var(--erp-ui))] font-black text-emerald-600 uppercase tracking-wider">
                                             Added
                                         </span>
                                     ) : (
@@ -640,7 +640,7 @@ export default function HrHolidaysPanel() {
                     >
                         <div className="flex items-start justify-between gap-3 mb-4">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                                     Add holiday
                                 </p>
                                 <h4 className="text-lg font-black text-slate-900 mt-1">{addTarget.name}</h4>
@@ -672,7 +672,7 @@ export default function HrHolidaysPanel() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
                             <label className="block">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                                     From date
                                 </span>
                                 <input
@@ -688,7 +688,7 @@ export default function HrHolidaysPanel() {
                                 />
                             </label>
                             <label className="block">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                                     To date
                                 </span>
                                 <input
@@ -701,14 +701,14 @@ export default function HrHolidaysPanel() {
                                 />
                             </label>
                         </div>
-                        <p className="text-[11px] text-slate-400 mb-5">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mb-5">
                             {customDate
                                 ? `Every day in this range is marked on attendance (${dayCountInclusive(addFromDate, addToDate) || 0} day${dayCountInclusive(addFromDate, addToDate) === 1 ? '' : 's'}).`
                                 : 'Official date. Turn on Custom date to change it or cover 2+ days.'}
                         </p>
 
                         <label className="block mb-3">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                                 Work location
                             </span>
                             <WorkLocationSelect
@@ -727,7 +727,7 @@ export default function HrHolidaysPanel() {
                         >
                             {saving ? 'Updating…' : 'Update'}
                         </button>
-                        <p className="text-[11px] text-slate-400 mt-3">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-3">
                             {modalAppliesTo === 'all'
                                 ? 'Update adds this holiday for every work location group.'
                                 : `Update adds this holiday for ${locationLabel(modalAppliesTo)} staff only. Other groups stay as working days unless they already have this date.`}

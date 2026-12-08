@@ -210,7 +210,7 @@ export function MonthYearPicker({
                             <ChevronRight className="h-4 w-4" />
                         </Button>
                     </div>
-                    <p className="text-[10px] text-slate-400 text-center font-semibold uppercase tracking-[0.2em]">
+                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 text-center font-semibold uppercase tracking-[0.2em]">
                         Select month
                     </p>
                 </div>
@@ -262,7 +262,7 @@ export function MonthYearPicker({
                             variant="ghost"
                             disabled={previousMonthDisabled}
                             className={cn(
-                                "w-full text-[11px] font-bold uppercase tracking-wider h-9",
+                                "w-full text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider h-9",
                                 previousMonthDisabled
                                     ? "text-slate-300 cursor-not-allowed hover:bg-transparent"
                                     : "text-blue-600 hover:bg-blue-50",
@@ -276,7 +276,7 @@ export function MonthYearPicker({
                             variant="ghost"
                             disabled={currentMonthDisabled}
                             className={cn(
-                                "w-full text-[11px] font-bold uppercase tracking-wider h-9",
+                                "w-full text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider h-9",
                                 currentMonthDisabled
                                     ? "text-slate-300 cursor-not-allowed hover:bg-transparent"
                                     : "text-blue-600 hover:bg-blue-50",

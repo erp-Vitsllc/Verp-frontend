@@ -323,7 +323,7 @@ function FineTable({
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[1280px]">
-                <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                <thead className="bg-slate-50 border-b border-slate-100 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                     <tr>
                         {FINE_COLUMNS.map((column) => (
                             <VehicleServiceRequestSortHeader
@@ -419,7 +419,7 @@ function FineTable({
                                         const workflowLabel = fineWorkflowStatusLabel(fine);
                                         return (
                                             <span
-                                                className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${fineWorkflowBadgeClass(workflowLabel)}`}
+                                                className={`px-3 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${fineWorkflowBadgeClass(workflowLabel)}`}
                                             >
                                                 {workflowLabel}
                                             </span>
@@ -431,7 +431,7 @@ function FineTable({
                                         const payLabel = employeePaymentStatusLabel(fine);
                                         return (
                                             <span
-                                                className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${employeePaymentBadgeClass(payLabel)}`}
+                                                className={`px-3 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${employeePaymentBadgeClass(payLabel)}`}
                                             >
                                                 {payLabel}
                                             </span>
@@ -443,7 +443,7 @@ function FineTable({
                                         const vendorLabel = formatFineVendorBillPaymentLabel(fine);
                                         return (
                                             <span
-                                                className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${vendorBillBadgeClass(vendorLabel)}`}
+                                                className={`px-3 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${vendorBillBadgeClass(vendorLabel)}`}
                                             >
                                                 {vendorLabel}
                                             </span>
@@ -473,7 +473,7 @@ function FineTable({
                     <tr>
                         <td
                             colSpan={5}
-                            className="px-6 py-3 text-[10px] font-black uppercase tracking-widest text-rose-700"
+                            className="px-6 py-3 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-700"
                         >
                             Total unpaid fines
                         </td>
@@ -661,7 +661,7 @@ export default function VehicleAccessFinePanel({
                         </h2>
                         {!loading && visibleUnpaidTotal > 0 ? (
                             <span
-                                className="inline-flex items-center justify-center rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-black text-rose-700 tabular-nums"
+                                className="inline-flex items-center justify-center rounded-full bg-rose-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-rose-700 tabular-nums"
                                 title="Employee share still to pay, including partial balances"
                             >
                                 {formatAed(visibleUnpaidTotal)} employee unpaid
@@ -705,7 +705,7 @@ export default function VehicleAccessFinePanel({
 
             <div className="p-3 sm:p-4 space-y-3">
                 <div>
-                    <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">
+                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 mb-2">
                         Fine types
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
@@ -732,7 +732,7 @@ export default function VehicleAccessFinePanel({
                                     <span className="min-w-0">
                                         <span className="flex items-center gap-1">
                                             <span
-                                                className={`block text-[10px] font-black uppercase tracking-wide leading-tight ${
+                                                className={`block text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide leading-tight ${
                                                     isActive
                                                         ? 'text-teal-900'
                                                         : 'text-slate-800 group-hover:text-teal-800'
@@ -741,12 +741,12 @@ export default function VehicleAccessFinePanel({
                                                 {row.label}
                                             </span>
                                             {!loading && count > 0 ? (
-                                                <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-teal-100 px-1.5 py-0.5 text-[9px] font-black text-teal-700 tabular-nums">
+                                                <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-teal-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-teal-700 tabular-nums">
                                                     {count}
                                                 </span>
                                             ) : null}
                                         </span>
-                                        <span className="block text-[10px] text-slate-500 mt-0.5 tabular-nums leading-tight">
+                                        <span className="block text-[calc(10px*var(--erp-ui))] text-slate-500 mt-0.5 tabular-nums leading-tight">
                                             {loading
                                                 ? 'Loading…'
                                                 : count > 0
@@ -780,7 +780,7 @@ export default function VehicleAccessFinePanel({
                                     <span className="min-w-0">
                                         <span className="flex items-center gap-1">
                                             <span
-                                                className={`block text-[10px] font-black uppercase tracking-wide leading-tight ${
+                                                className={`block text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide leading-tight ${
                                                     isActive
                                                         ? 'text-teal-900'
                                                         : 'text-slate-800 group-hover:text-teal-800'
@@ -790,7 +790,7 @@ export default function VehicleAccessFinePanel({
                                             </span>
                                             {!loading && count > 0 ? (
                                                 <span
-                                                    className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-black tabular-nums ${
+                                                    className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black tabular-nums ${
                                                         row.key === 'unpaid'
                                                             ? 'bg-red-100 text-red-600'
                                                             : 'bg-emerald-100 text-emerald-700'
@@ -800,7 +800,7 @@ export default function VehicleAccessFinePanel({
                                                 </span>
                                             ) : null}
                                         </span>
-                                        <span className="block text-[10px] text-slate-500 mt-0.5 tabular-nums leading-tight">
+                                        <span className="block text-[calc(10px*var(--erp-ui))] text-slate-500 mt-0.5 tabular-nums leading-tight">
                                             {loading
                                                 ? 'Loading…'
                                                 : count > 0
@@ -843,7 +843,7 @@ export default function VehicleAccessFinePanel({
                     />
                 </div>
                 {!loading && vehicleNumberOptions.length > 0 ? (
-                    <span className="text-[11px] text-slate-400 tabular-nums">
+                    <span className="text-[calc(11px*var(--erp-ui))] text-slate-400 tabular-nums">
                         {vehicleNumberOptions.length} vehicle{vehicleNumberOptions.length === 1 ? '' : 's'} with fines
                     </span>
                 ) : null}
@@ -863,7 +863,7 @@ export default function VehicleAccessFinePanel({
                     </h3>
                     {!loading ? (
                         <span
-                            className="text-[11px] font-black uppercase tracking-widest text-rose-700 tabular-nums whitespace-nowrap"
+                            className="text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-700 tabular-nums whitespace-nowrap"
                             title="Employee share still to pay, including partial balances"
                         >
                             Employee unpaid {formatAed(visibleUnpaidTotal)}

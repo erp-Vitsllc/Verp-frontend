@@ -48,7 +48,7 @@ function ScheduleBox({ box }) {
             ) : null}
             <div className="relative z-[1]">
                 <div
-                    className={`text-[11px] font-bold uppercase tracking-wider mb-2 flex items-center justify-between ${labelClass}`}
+                    className={`text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider mb-2 flex items-center justify-between ${labelClass}`}
                 >
                     <span>{box.label}</span>
                     {box.isPaid ? (
@@ -74,7 +74,7 @@ function ScheduleBox({ box }) {
                 </div>
                 {!box.isPaid ? (
                     <div
-                        className={`text-[10px] font-medium mt-2 ${
+                        className={`text-[calc(10px*var(--erp-ui))] font-medium mt-2 ${
                             box.isPartial ? 'text-amber-800/90' : 'text-red-600/80'
                         }`}
                     >
@@ -111,7 +111,7 @@ export default function EntityPaymentScheduleBoxes({ boxes = [], eosBoxes = [] }
             {eosOnly.length > 0 ? (
                 <div className={salaryBoxes.length > 0 ? 'mt-4' : ''}>
                     {salaryBoxes.length > 0 ? (
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-2">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-amber-700 mb-2">
                             End of Service (separate payment)
                         </p>
                     ) : null}

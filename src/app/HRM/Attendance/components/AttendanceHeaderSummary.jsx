@@ -333,7 +333,7 @@ function HeaderPeopleModal({ open, title, hint, rows, mode, onClose }) {
                         <p className="px-5 py-10 text-center text-sm text-slate-400">No records in this list.</p>
                     ) : mode === 'ot' ? (
                         <table className="w-full text-left">
-                            <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <thead className="sticky top-0 bg-slate-50 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                 <tr>
                                     <th className="px-5 py-2 font-semibold">Employee name</th>
                                     <th className="px-2 py-2 font-semibold">Total hr</th>
@@ -363,7 +363,7 @@ function HeaderPeopleModal({ open, title, hint, rows, mode, onClose }) {
                         </table>
                     ) : mode === 'absence' ? (
                         <table className="w-full text-left">
-                            <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <thead className="sticky top-0 bg-slate-50 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                 <tr>
                                     <th className="px-5 py-2 font-semibold">Name</th>
                                     <th className="px-2 py-2 font-semibold">Auth leave</th>
@@ -407,7 +407,7 @@ function HeaderPeopleModal({ open, title, hint, rows, mode, onClose }) {
                         </table>
                     ) : (
                         <table className="w-full text-left">
-                            <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <thead className="sticky top-0 bg-slate-50 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                 <tr>
                                     <th className="px-5 py-2 font-semibold">Employee name</th>
                                     <th className="px-2 py-2 font-semibold">Count</th>
@@ -458,7 +458,7 @@ function SummaryRow({ icon: Icon, iconClass, rowClass, label, hint, value, value
             </span>
             <span className="min-w-0 flex-1">
                 <span className="block text-xs font-semibold text-slate-800 leading-tight">{label}</span>
-                <span className="block text-[10px] text-slate-500 leading-tight">{hint}</span>
+                <span className="block text-[calc(10px*var(--erp-ui))] text-slate-500 leading-tight">{hint}</span>
             </span>
             <span className={`text-lg font-bold tabular-nums ${valueClass}`}>{value}</span>
             <ChevronRight size={14} className="shrink-0 text-slate-300" />
@@ -538,7 +538,7 @@ function PeopleCard({ title, hint, icon: Icon, totals, phrase, rangeLabel, onOpe
                 </span>
                 <h3 className="text-sm font-bold text-slate-900">{title}</h3>
                 {rangeLabel ? (
-                    <span className="ml-auto pl-2 text-right text-[11px] font-semibold leading-tight text-slate-500 tabular-nums">
+                    <span className="ml-auto pl-2 text-right text-[calc(11px*var(--erp-ui))] font-semibold leading-tight text-slate-500 tabular-nums">
                         {rangeLabel}
                     </span>
                 ) : null}

@@ -200,7 +200,7 @@ export default function OwnerOnDutyReviewModal({
                                             </label>
                                             {!isChecked && (
                                                 <div className="mt-3 pl-7">
-                                                    <label className="text-[10px] font-black uppercase tracking-wider text-amber-700 block mb-1">
+                                                    <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-amber-700 block mb-1">
                                                         Reason (required if not on duty)
                                                     </label>
                                                     <textarea

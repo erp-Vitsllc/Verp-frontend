@@ -59,7 +59,7 @@ export default function PendingChangeSnapshotTable({
 
     return (
         <div className="space-y-1.5">
-            <div className={`text-[10px] font-bold uppercase tracking-wide ${titleTone}`}>{title}</div>
+            <div className={`text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${titleTone}`}>{title}</div>
             {rows.length > 0 ? (
                 <div className={`rounded-lg border overflow-hidden ${shell}`}>
                     {rows.map((row, idx) => (
@@ -78,7 +78,7 @@ export default function PendingChangeSnapshotTable({
                                                 name: row.label,
                                             })
                                         }
-                                        className="shrink-0 text-[10px] font-semibold text-blue-700 hover:underline"
+                                        className="shrink-0 text-[calc(10px*var(--erp-ui))] font-semibold text-blue-700 hover:underline"
                                     >
                                         View
                                     </button>

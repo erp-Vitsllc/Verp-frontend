@@ -386,7 +386,7 @@ export default function VehicleAssetProfileHeader({
                 <div className="w-full max-w-[140px] sm:w-[150px] lg:w-[168px] mt-1.5 flex flex-col items-center gap-0.5 px-0.5">
                     {fleetAssetId ? (
                         <p
-                            className="w-full truncate text-center text-[10px] sm:text-[11px] lg:text-[12px] font-black text-red-500 tracking-[0.12em] uppercase leading-tight"
+                            className="w-full truncate text-center text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] lg:text-[calc(12px*var(--erp-ui))] font-black text-red-500 tracking-[0.12em] uppercase leading-tight"
                             title={fleetAssetId}
                         >
                             {fleetAssetId}
@@ -412,7 +412,7 @@ export default function VehicleAssetProfileHeader({
                                         employee={asset.assignedTo}
                                         name={assigneeName}
                                         variant="inherit"
-                                        className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-700"
+                                        className="truncate text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-700"
                                         title={
                                             assignmentDuration
                                                 ? `${assigneeName} — ${assignmentDuration}`
@@ -421,7 +421,7 @@ export default function VehicleAssetProfileHeader({
                                     />
                                 ) : (
                                     <span
-                                        className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-700"
+                                        className="truncate text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-700"
                                         title={
                                             assignmentDuration
                                                 ? `${assigneeName} — ${assignmentDuration}`
@@ -435,7 +435,7 @@ export default function VehicleAssetProfileHeader({
                         ) : (
                             <>
                                 <UserX size={12} className="text-slate-400 shrink-0" aria-hidden />
-                                <span className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                <span className="truncate text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                                     Unassigned
                                 </span>
                             </>
@@ -449,7 +449,7 @@ export default function VehicleAssetProfileHeader({
                                     onProfileEditSubmit();
                                 }
                             }}
-                            className="mt-1.5 w-full inline-flex items-center justify-center rounded-lg bg-violet-600 px-2 py-1.5 text-[9px] sm:text-[10px] font-bold text-white shadow-sm shadow-violet-600/20 hover:bg-violet-700 transition-colors"
+                            className="mt-1.5 w-full inline-flex items-center justify-center rounded-lg bg-violet-600 px-2 py-1.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-white shadow-sm shadow-violet-600/20 hover:bg-violet-700 transition-colors"
                         >
                             Submit for HR approval
                         </button>
@@ -461,7 +461,7 @@ export default function VehicleAssetProfileHeader({
                     <div className="flex items-start justify-between gap-2 sm:gap-3 mb-1">
                         <div className="min-w-0 flex flex-col gap-0.5 sm:gap-1">
                             <h2 className="text-sm sm:text-base lg:text-lg font-black text-black tracking-tight leading-snug break-words uppercase">{name}</h2>
-                            {subtitle ? <p className="text-[10px] sm:text-xs font-bold text-black leading-snug uppercase">{subtitle}</p> : null}
+                            {subtitle ? <p className="text-[calc(10px*var(--erp-ui))] sm:text-xs font-bold text-black leading-snug uppercase">{subtitle}</p> : null}
                         </div>
                         
                         <div className="shrink-0 pt-0.5 flex flex-col items-end gap-0.5 min-w-0">
@@ -472,12 +472,12 @@ export default function VehicleAssetProfileHeader({
                                     size="compact"
                                 />
                             ) : (
-                                <div className="h-8 w-[100px] rounded-md border border-dashed border-gray-200 bg-gray-50 text-[9px] font-semibold text-gray-400 flex items-center justify-center">
+                                <div className="h-8 w-[100px] rounded-md border border-dashed border-gray-200 bg-gray-50 text-[calc(9px*var(--erp-ui))] font-semibold text-gray-400 flex items-center justify-center">
                                     No plate
                                 </div>
                             )}
                             <p
-                                className="max-w-[108px] text-right text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-slate-600 leading-tight"
+                                className="max-w-[108px] text-right text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-600 leading-tight"
                                 title={plateAssignmentDurationLabel}
                             >
                                 {plateAssignmentDurationLabel}
@@ -489,14 +489,14 @@ export default function VehicleAssetProfileHeader({
                         {rows.map((row) => (
                             <div key={row.label} className="flex items-baseline gap-1.5 min-w-0">
                                 <span
-                                    className={`text-[10px] sm:text-[11px] lg:text-xs font-black uppercase whitespace-nowrap shrink-0 ${
+                                    className={`text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] lg:text-xs font-black uppercase whitespace-nowrap shrink-0 ${
                                         row.expired ? 'text-rose-700' : 'text-black'
                                     }`}
                                 >
                                     {row.label} :
                                 </span>
                                 <span
-                                    className={`text-[10px] sm:text-[11px] lg:text-xs font-bold leading-snug break-words min-w-0 ${
+                                    className={`text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] lg:text-xs font-bold leading-snug break-words min-w-0 ${
                                         row.expired ? 'text-rose-700' : 'text-black'
                                     }`}
                                 >
@@ -508,7 +508,7 @@ export default function VehicleAssetProfileHeader({
                             {isDisposedFleet ? (
                                 <>
                                     <span
-                                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-black uppercase tracking-wide ring-1 ${
+                                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide ring-1 ${
                                             isSoldDisposition
                                                 ? 'bg-amber-50 text-amber-950 ring-amber-300/90'
                                                 : 'bg-slate-200 text-slate-900 ring-slate-400/80'
@@ -523,7 +523,7 @@ export default function VehicleAssetProfileHeader({
                                     </span>
                                     {vehicleActPhase === 'active' ? (
                                         <span
-                                            className="inline-flex items-center rounded-full bg-emerald-50/80 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-900 ring-1 ring-emerald-200/70"
+                                            className="inline-flex items-center rounded-full bg-emerald-50/80 px-2 py-0.5 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-900 ring-1 ring-emerald-200/70"
                                             title="Profile activation was completed before this disposition."
                                         >
                                             Profile completed
@@ -532,13 +532,13 @@ export default function VehicleAssetProfileHeader({
                                 </>
                             ) : vehicleActPhase === 'active' ? (
                                 <span
-                                    className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-emerald-900 ring-1 ring-emerald-200/90"
+                                    className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-900 ring-1 ring-emerald-200/90"
                                     title="Fleet profile activation is complete for this vehicle"
                                 >
                                     Profile activated
                                 </span>
                             ) : vehicleActPhase === 'inactive' || vehicleActPhase === 'none' ? (
-                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-slate-700 ring-1 ring-slate-200">
+                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-700 ring-1 ring-slate-200">
                                     Inactive
                                 </span>
                             ) : null}
@@ -555,7 +555,7 @@ export default function VehicleAssetProfileHeader({
 
             <div className="px-2.5 sm:px-3 lg:px-4 pb-2.5 sm:pb-3 pt-1.5 sm:pt-2 mt-auto shrink-0">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 text-[10px] sm:text-[11px] font-medium text-slate-700">
+                    <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-medium text-slate-700">
                         <span>{isDisposedFleet ? 'Fleet disposition' : 'Profile Status'}</span>
                         <span
                             className={`font-bold shrink-0 ${
@@ -587,7 +587,7 @@ export default function VehicleAssetProfileHeader({
                                     });
                                 }
                             }}
-                            className="inline-flex items-center justify-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 transition-colors shrink-0"
+                            className="inline-flex items-center justify-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 transition-colors shrink-0"
                         >
                             <CheckCircle2 size={12} strokeWidth={2.5} className="shrink-0" />
                             {vehicleActPhase === 'on_hold'
@@ -662,7 +662,7 @@ export default function VehicleAssetProfileHeader({
                             <div className="flex flex-col gap-2 mb-1">
                                 {pendingChecks.map((item) => (
                                     <div key={item.label} className="flex flex-col">
-                                        <span className="font-medium text-gray-600 text-[11px] uppercase tracking-wide">Required:</span>
+                                        <span className="font-medium text-gray-600 text-[calc(11px*var(--erp-ui))] uppercase tracking-wide">Required:</span>
                                         <span className="text-gray-500 pl-1 border-l-2 border-gray-200">{item.label}</span>
                                     </div>
                                 ))}

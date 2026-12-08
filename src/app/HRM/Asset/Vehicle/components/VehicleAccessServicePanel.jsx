@@ -49,7 +49,7 @@ function CountBellBadge({ count, tone = 'pending', title }) {
             title={title || `${n}`}
         >
             <Bell size={10} strokeWidth={2.5} />
-            <span className="text-[9px] font-black tabular-nums">{n}</span>
+            <span className="text-[calc(9px*var(--erp-ui))] font-black tabular-nums">{n}</span>
         </span>
     );
 }
@@ -490,7 +490,7 @@ export default function VehicleAccessServicePanel({
                                     key={tab.key}
                                     type="button"
                                     onClick={() => handleStatusSelect(tab.key)}
-                                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                                    className={`px-2.5 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide transition-colors ${
                                         isActive
                                             ? 'bg-teal-600 text-white'
                                             : 'text-slate-600 hover:bg-slate-50'
@@ -504,7 +504,7 @@ export default function VehicleAccessServicePanel({
                 </div>
                 <div className="px-4 sm:px-6 py-3 border-b border-slate-100 flex flex-wrap items-end gap-3">
                     <label className="block min-w-[11rem] flex-1 sm:flex-none sm:w-56">
-                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                             Vehicle
                         </span>
                         <select
@@ -522,7 +522,7 @@ export default function VehicleAccessServicePanel({
                         </select>
                     </label>
                     <label className="block min-w-[11rem] flex-1 sm:flex-none sm:w-56">
-                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                             Service
                         </span>
                         <select
@@ -540,7 +540,7 @@ export default function VehicleAccessServicePanel({
                         </select>
                     </label>
                     <label className="block min-w-[11rem] flex-1 sm:flex-none sm:w-48">
-                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                             Date
                         </span>
                         <select
@@ -559,7 +559,7 @@ export default function VehicleAccessServicePanel({
                     {dateRange === 'custom' ? (
                         <>
                             <label className="block min-w-[10rem] flex-1 sm:flex-none sm:w-40">
-                                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                                     From
                                 </span>
                                 <input
@@ -575,7 +575,7 @@ export default function VehicleAccessServicePanel({
                                 />
                             </label>
                             <label className="block min-w-[10rem] flex-1 sm:flex-none sm:w-40">
-                                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                                     To
                                 </span>
                                 <input

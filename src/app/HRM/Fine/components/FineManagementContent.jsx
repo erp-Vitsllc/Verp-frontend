@@ -119,7 +119,7 @@ function listStatusPillClass(label) {
 function FineListStatusPill({ label, compact = false }) {
     return (
         <span
-            className={`${compact ? 'px-2 py-0.5 text-[9px]' : 'px-3 py-1 text-[10px]'} rounded-full font-bold uppercase tracking-wide border ${listStatusPillClass(label)}`}
+            className={`${compact ? 'px-2 py-0.5 text-[calc(9px*var(--erp-ui))]' : 'px-3 py-1 text-[calc(10px*var(--erp-ui))]'} rounded-full font-bold uppercase tracking-wide border ${listStatusPillClass(label)}`}
         >
             {label}
         </span>
@@ -673,7 +673,7 @@ function FineManagementContent({
                                 >
                                     <Bell size={20} />
                                     {pendingInboxCount > 0 ? (
-                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                             {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                         </span>
                                     ) : null}
@@ -741,7 +741,7 @@ function FineManagementContent({
                                             onClick={() => item.filter !== undefined && setSelectedFineType(item.filter)}
                                             className="bg-gray-50 px-1 py-1 sm:px-1.5 sm:py-1.5 rounded-lg flex flex-col items-center justify-center text-center group hover:bg-white hover:shadow-md transition-all cursor-pointer border border-transparent hover:border-gray-200 min-h-0"
                                         >
-                                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.12em] mb-0.5 break-words text-center leading-tight">{item.label}</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-[0.12em] mb-0.5 break-words text-center leading-tight">{item.label}</span>
                                             <div
                                                 className="flex items-baseline justify-center font-black group-hover:scale-105 transition-transform text-sm sm:text-base lg:text-lg leading-none"
                                                 style={{ color: '#dc2626' }}
@@ -797,7 +797,7 @@ function FineManagementContent({
                                                     {finerUserData.map((entry, index) => (
                                                         <Cell key={`cell-${index}`} fill="url(#fineBarGradient)" />
                                                     ))}
-                                                    <LabelList dataKey="value" position="top" style={{ fill: '#DC2626', fontSize: '11px', fontWeight: '800' }} />
+                                                    <LabelList dataKey="value" position="top" style={{ fill: '#DC2626', fontSize: 'calc(11px * var(--erp-ui))', fontWeight: '800' }} />
                                                 </Bar>
                                             </BarChart>
                                         </RechartsBox>
@@ -871,7 +871,7 @@ function FineManagementContent({
                                         <circle cx="12" cy="7" r="4"></circle>
                                     </svg>
                                     Individual Fine
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'individual' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
+                                    <span className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] ${activeTab === 'individual' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
                                         {fines.filter(f => !f.isGroup).length}
                                     </span>
                                 </div>
@@ -897,7 +897,7 @@ function FineManagementContent({
                                         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                                     </svg>
                                     Group Fine
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'group' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
+                                    <span className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] ${activeTab === 'group' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
                                         {fines.filter(f => f.isGroup).length}
                                     </span>
                                 </div>
@@ -1030,7 +1030,7 @@ function FineManagementContent({
                                             />
                                             <th
                                                 colSpan={2}
-                                                className="px-2 sm:px-4 py-2 text-center text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider border-b border-gray-200"
+                                                className="px-2 sm:px-4 py-2 text-center text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider border-b border-gray-200"
                                             >
                                                 Payment Status
                                             </th>
@@ -1052,7 +1052,7 @@ function FineManagementContent({
                                             />
                                             <th
                                                 rowSpan={2}
-                                                className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider align-middle"
+                                                className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider align-middle"
                                             >
                                                 Actions
                                             </th>
@@ -1158,7 +1158,7 @@ function FineManagementContent({
                                                                     {fine.fineId}
                                                                 </div>
                                                             </td>
-                                                            <td className={`px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-gray-700 ${isGroupRow && fine.hasCompanyShare ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm'}`}>
+                                                            <td className={`px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-gray-700 ${isGroupRow && fine.hasCompanyShare ? 'text-[calc(10px*var(--erp-ui))] sm:text-xs' : 'text-xs sm:text-sm'}`}>
                                                                 <div className="relative z-10 pointer-events-none">
                                                                     {isGroupRow ? (
                                                                         <span className="text-gray-500 font-bold uppercase tracking-wide italic">
@@ -1178,11 +1178,11 @@ function FineManagementContent({
                                                                 <div className="relative z-10 pointer-events-none">
                                                                     {fine.fineType}
                                                                     {fine.accessoryName ? (
-                                                                        <div className="text-[10px] text-gray-400 mt-0.5">
+                                                                        <div className="text-[calc(10px*var(--erp-ui))] text-gray-400 mt-0.5">
                                                                             <span className="font-semibold text-gray-500">Accessory:</span> {fine.accessoryName}
                                                                         </div>
                                                                     ) : fine.assetName ? (
-                                                                        <div className="text-[10px] text-gray-400 mt-0.5"><span className="font-semibold text-gray-500">Asset:</span> {fine.assetName}</div>
+                                                                        <div className="text-[calc(10px*var(--erp-ui))] text-gray-400 mt-0.5"><span className="font-semibold text-gray-500">Asset:</span> {fine.assetName}</div>
                                                                     ) : null}
                                                                 </div>
                                                             </td>
@@ -1271,26 +1271,26 @@ function FineManagementContent({
                                                             <tr
                                                                 className={`bg-gray-50/50 hover:bg-blue-50/30 border-l-4 border-blue-400 transition-colors ${canOpenMember ? 'cursor-pointer' : 'cursor-default'}`}
                                                             >
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs text-gray-300 tabular-nums">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs text-gray-300 tabular-nums">
                                                                     —
                                                                 </td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs font-mono text-gray-400 pl-8 sm:pl-12 italic">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs font-mono text-gray-400 pl-8 sm:pl-12 italic">
                                                                     ↳ {member.fineId}
                                                                 </td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs text-gray-600">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs text-gray-600">
                                                                     {member.isCompany ? (
                                                                         <span className="text-blue-600 font-semibold italic">
                                                                             Company
                                                                         </span>
                                                                     ) : formatFineListEmpName(member.employeeName)}
                                                                 </td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs text-gray-500">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs text-gray-500">
                                                                     {formatFineListCompanyName(fine)}
                                                                 </td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs text-gray-500">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs text-gray-500">
                                                                     {fine.fineType}
                                                                 </td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs text-red-500 font-bold">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs text-red-500 font-bold">
                                                                     {Number(member.fineAmount || 0).toLocaleString()} AED
                                                                 </td>
                                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap">
@@ -1335,7 +1335,7 @@ function FineManagementContent({
                                                                         })}
                                                                     />
                                                                 </td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[10px] sm:text-xs font-semibold tabular-nums text-gray-600">
+                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold tabular-nums text-gray-600">
                                                                     {formatFineListZohoNo({
                                                                         ...fine,
                                                                         ...member,
@@ -1485,7 +1485,7 @@ function FineManagementContent({
                                         </div>
                                     </div>
                                     <div className="flex flex-col items-end gap-1.5">
-                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${fine.fineStatus === 'Active' || fine.fineStatus === 'Approved' || fine.fineStatus === 'Completed'
+                                        <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider ${fine.fineStatus === 'Active' || fine.fineStatus === 'Approved' || fine.fineStatus === 'Completed'
                                             ? 'bg-green-100 text-green-700'
                                             : fine.fineStatus === 'Pending'
                                                 ? 'bg-yellow-100 text-yellow-700'
@@ -1555,7 +1555,7 @@ function FineManagementContent({
                                         </div>
                                     </div>
                                     <div className="flex flex-col items-end gap-1.5">
-                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${fine.fineStatus === 'Active' || fine.fineStatus === 'Approved' || fine.fineStatus === 'Completed'
+                                        <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider ${fine.fineStatus === 'Active' || fine.fineStatus === 'Approved' || fine.fineStatus === 'Completed'
                                             ? 'bg-green-100 text-green-700'
                                             : fine.fineStatus === 'Pending'
                                                 ? 'bg-yellow-100 text-yellow-700'

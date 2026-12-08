@@ -117,7 +117,7 @@ export default function VehicleDispositionReviewModal({
             <div className="absolute inset-0 bg-black/40" onClick={busy ? undefined : onClose} />
             <div className="relative bg-white rounded-[22px] shadow-xl w-full max-w-[560px] max-h-[90dvh] flex flex-col p-6 md:p-8">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[20px] font-semibold text-gray-800">{title}</h3>
+                    <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">{title}</h3>
                     <button
                         type="button"
                         onClick={onClose}
@@ -139,7 +139,7 @@ export default function VehicleDispositionReviewModal({
                     </div>
                     {mode === 'hr' && (
                         <div className="space-y-1.5">
-                            <label className="text-[12px] font-bold text-slate-500 uppercase">Comment (optional)</label>
+                            <label className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-500 uppercase">Comment (optional)</label>
                             <textarea
                                 value={comment}
                                 onChange={(e) => setComment(e.target.value)}

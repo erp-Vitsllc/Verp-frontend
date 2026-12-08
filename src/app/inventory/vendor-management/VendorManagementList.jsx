@@ -220,7 +220,7 @@ const VENDOR_COLUMNS = [
 ];
 const LIST_LIMIT = 2;
 const clipCell = 'max-w-0 overflow-hidden px-2 py-2 align-middle';
-const cellText = 'text-[13px] font-normal leading-5 text-slate-600';
+const cellText = 'text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600';
 const numCell = 'whitespace-nowrap px-2 py-2 text-right align-middle tabular-nums';
 
 function listItems(values) {
@@ -609,7 +609,7 @@ export default function VendorManagementList() {
             {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
 
             <div className="mt-4 min-w-0">
-                <table className="w-full table-fixed text-left text-[13px] font-normal text-slate-600">
+                <table className="w-full table-fixed text-left text-[calc(13px*var(--erp-ui))] font-normal text-slate-600">
                     <colgroup>
                         {(showActions
                             ? ['8%', '13%', '11%', '9%', '12%', '12%', '12%', '6%', '5%', '7%', '5%']
@@ -617,7 +617,7 @@ export default function VendorManagementList() {
                         ).map((width, index) => <col key={index} style={{ width }} />)}
                     </colgroup>
                     <thead>
-                        <tr className="bg-[#F8FAFC] text-[10px] uppercase leading-tight tracking-wide text-slate-400">
+                        <tr className="bg-[#F8FAFC] text-[calc(10px*var(--erp-ui))] uppercase leading-tight tracking-wide text-slate-400">
                             {[
                                 ...VENDOR_COLUMNS,
                                 ...(showActions ? [{ label: 'Actions', key: '' }] : []),
@@ -686,7 +686,7 @@ export default function VendorManagementList() {
                                 <td className={numCell}>{Number(vendor.pendingBills) || 0}</td>
                                 <td className={numCell}>{Number(vendor.openLpos) || 0}</td>
                                 <td className="whitespace-nowrap px-2 py-2 align-middle">
-                                    <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${statusClass(vendor.status)}`}>
+                                    <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold ${statusClass(vendor.status)}`}>
                                         <span className={`h-1.5 w-1.5 rounded-full ${statusDot(vendor.status)}`} />
                                         {vendor.status}
                                     </span>

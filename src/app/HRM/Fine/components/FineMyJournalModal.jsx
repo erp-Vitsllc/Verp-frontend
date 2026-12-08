@@ -327,7 +327,7 @@ export default function FineMyJournalModal({ isOpen, fine, onClose, onSuccess })
 
                         <div className="overflow-x-auto rounded-lg border">
                             <table className="min-w-full text-sm">
-                                <thead className="bg-gray-50 text-left text-[11px] uppercase tracking-wide text-gray-500">
+                                <thead className="bg-gray-50 text-left text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-gray-500">
                                     <tr>
                                         <th className="px-3 py-2">Account</th>
                                         <th className="px-3 py-2">Description</th>

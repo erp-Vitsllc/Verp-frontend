@@ -342,7 +342,7 @@ export default function NotificationInboxModal({
                                 <Bell size={18} strokeWidth={2.1} />
                             </div>
                             {items.length > 0 && (
-                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-white">
                                     {items.length > 99 ? '99+' : items.length}
                                 </span>
                             )}
@@ -367,7 +367,7 @@ export default function NotificationInboxModal({
                             <button
                                 type="button"
                                 onClick={() => setSortDirection('newest')}
-                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide transition-colors ${
                                     sortDirection === 'newest'
                                         ? 'bg-white text-sky-700 shadow-sm'
                                         : 'text-slate-500 hover:text-slate-700'
@@ -380,7 +380,7 @@ export default function NotificationInboxModal({
                             <button
                                 type="button"
                                 onClick={() => setSortDirection('oldest')}
-                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide transition-colors ${
                                     sortDirection === 'oldest'
                                         ? 'bg-white text-sky-700 shadow-sm'
                                         : 'text-slate-500 hover:text-slate-700'
@@ -417,25 +417,25 @@ export default function NotificationInboxModal({
 
                 {showDateFilter ? (
                     <div className="px-5 py-2.5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center gap-2 shrink-0">
-                        <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 font-medium">
+                        <label className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-slate-600 font-medium">
                             <CalendarDays size={13} className="text-sky-600" />
                             <span className="sr-only">From</span>
                             <input
                                 type="date"
                                 value={dateFrom}
                                 onChange={(e) => setDateFrom(e.target.value)}
-                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700"
+                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[calc(11px*var(--erp-ui))] text-slate-700"
                             />
                         </label>
-                        <span className="text-[11px] text-slate-400">to</span>
-                        <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 font-medium">
+                        <span className="text-[calc(11px*var(--erp-ui))] text-slate-400">to</span>
+                        <label className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-slate-600 font-medium">
                             <CalendarDays size={13} className="text-rose-500" />
                             <span className="sr-only">To</span>
                             <input
                                 type="date"
                                 value={dateTo}
                                 onChange={(e) => setDateTo(e.target.value)}
-                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700"
+                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[calc(11px*var(--erp-ui))] text-slate-700"
                             />
                         </label>
                         {hasActiveDateFilter ? (
@@ -445,7 +445,7 @@ export default function NotificationInboxModal({
                                     setDateFrom('');
                                     setDateTo('');
                                 }}
-                                className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline-offset-2 hover:underline"
+                                className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 hover:text-slate-800 underline-offset-2 hover:underline"
                             >
                                 Clear
                             </button>
@@ -474,7 +474,7 @@ export default function NotificationInboxModal({
                         <div className="py-2">
                             {groupedItems.map((group) => (
                                 <div key={group.label}>
-                                    <div className="px-5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                                    <div className="px-5 py-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                                         {group.label}
                                     </div>
                                     <ul className="divide-y divide-slate-100">
@@ -551,7 +551,7 @@ export default function NotificationInboxModal({
                                                                         </p>
                                                                     )}
                                                                     <span
-                                                                        className={`shrink-0 px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wide ${notificationStatusClass(row.status)}`}
+                                                                        className={`shrink-0 px-2 py-0.5 rounded-md border text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${notificationStatusClass(row.status)}`}
                                                                     >
                                                                         {row.status || 'Pending'}
                                                                     </span>
@@ -564,7 +564,7 @@ export default function NotificationInboxModal({
                                                                         <>
                                                                             {' '}
                                                                             · Exp{' '}
-                                                                            <span className="font-semibold text-[11px] text-red-600">
+                                                                            <span className="font-semibold text-[calc(11px*var(--erp-ui))] text-red-600">
                                                                                 {row.highlight}
                                                                             </span>
                                                                         </>
@@ -572,7 +572,7 @@ export default function NotificationInboxModal({
                                                                 </p>
                                                                 ) : null}
                                                                 {row.openTaskLabel ? (
-                                                                    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700">
+                                                                    <span className="mt-2 inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-sky-700">
                                                                         {row.openTaskLabel}
                                                                         <ChevronRight size={12} />
                                                                     </span>
@@ -586,7 +586,7 @@ export default function NotificationInboxModal({
                                                                                 </span>
                                                                             ) : null}
                                                                             {row.entityId ? (
-                                                                                <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                                                                                <span className="font-mono text-[calc(11px*var(--erp-ui))] text-slate-500 shrink-0">
                                                                                     {row.entityId}
                                                                                 </span>
                                                                             ) : null}
@@ -594,7 +594,7 @@ export default function NotificationInboxModal({
                                                                     </div>
                                                                 )}
                                                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mt-2">
-                                                                    <div className="inline-flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                                                                    <div className="inline-flex flex-wrap items-center gap-2 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                                                         {receivedLabel ? (
                                                                             <span
                                                                                 className="inline-flex items-center gap-1"
@@ -623,7 +623,7 @@ export default function NotificationInboxModal({
                                                                             </span>
                                                                         ) : null}
                                                                     </div>
-                                                                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                                                                    <span className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-slate-400">
                                                                         {pendingSince ? (
                                                                             <span className="text-slate-500">{pendingSince}</span>
                                                                         ) : null}

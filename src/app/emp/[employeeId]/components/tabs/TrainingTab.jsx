@@ -54,7 +54,7 @@ export default function TrainingTab({
                                         <td className="py-3 px-4">
                                             <div className="flex flex-col">
                                                 <span className="text-sm font-bold text-gray-800">{training.trainingName || '—'}</span>
-                                                {training.isSystem && <span className="text-[10px] text-teal-600 font-bold uppercase tracking-tighter">System/External</span>}
+                                                {training.isSystem && <span className="text-[calc(10px*var(--erp-ui))] text-teal-600 font-bold uppercase tracking-tighter">System/External</span>}
                                             </div>
                                         </td>
                                         <td className="py-3 px-4 text-sm text-gray-600">
@@ -113,7 +113,7 @@ export default function TrainingTab({
                                                         )}
                                                     </>
                                                 ) : (
-                                                    <span className="text-[10px] text-gray-400 italic font-medium px-2 py-1 bg-gray-50 rounded">System Record</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 italic font-medium px-2 py-1 bg-gray-50 rounded">System Record</span>
                                                 )}
                                             </div>
                                         </td>

@@ -1051,7 +1051,7 @@ function EntitlementAllocationTable({
     });
     if (!visibleRows.length) {
         return (
-            <p className="rounded-[10px] border border-[#E6EAF0] px-3 py-4 text-center text-[12px] text-[#94A3B8]">
+            <p className="rounded-[10px] border border-[#E6EAF0] px-3 py-4 text-center text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">
                 No unpaid {title.toLowerCase()} rows.
             </p>
         );
@@ -1060,7 +1060,7 @@ function EntitlementAllocationTable({
         <div className="overflow-x-auto rounded-[10px] border border-[#E6EAF0]">
             <table className="w-full min-w-[560px] text-left">
                 <thead>
-                    <tr className="border-b border-[#EEF2F6] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <tr className="border-b border-[#EEF2F6] text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         <th className="px-3 py-2 font-semibold">{title}</th>
                         <th className="px-3 py-2 font-semibold">Date</th>
                         <th className="px-3 py-2 font-semibold">Total</th>
@@ -1092,15 +1092,15 @@ function EntitlementAllocationTable({
                                     onSelectRow?.(row);
                                 }}
                             >
-                                <td className="px-3 py-2 text-[13px] font-medium text-[#0F172A]">
+                                <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] font-medium text-[#0F172A]">
                                     {title} {row.entitlementNo || '—'}
                                 </td>
-                                <td className="px-3 py-2 text-[13px] text-[#334155]">{prettyDate(row.date)}</td>
-                                <td className="px-3 py-2 text-[13px] tabular-nums text-[#334155]">{showMoney(row.total)}</td>
-                                <td className="px-3 py-2 text-[13px] font-semibold tabular-nums text-[#0F172A]">
+                                <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">{prettyDate(row.date)}</td>
+                                <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">{showMoney(row.total)}</td>
+                                <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">
                                     {showMoney(row.paid)}
                                 </td>
-                                <td className="px-3 py-2 text-[13px] tabular-nums text-[#334155]">{showMoney(row.balance)}</td>
+                                <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">{showMoney(row.balance)}</td>
                                 <td className="px-3 py-2">
                                     <EntitlementStatusBadge status={row.status} clickable={selectable} />
                                 </td>
@@ -1110,7 +1110,7 @@ function EntitlementAllocationTable({
                 </tbody>
             </table>
             {leftover > 0 ? (
-                <p className="border-t border-[#EEF2F6] px-3 py-2 text-[12px] text-amber-700">
+                <p className="border-t border-[#EEF2F6] px-3 py-2 text-[calc(12px*var(--erp-ui))] text-amber-700">
                     Amount above unpaid total {showMoney(leftover)}
                 </p>
             ) : null}
@@ -1175,21 +1175,21 @@ function PaymentKindCard({
     return (
         <div className="min-w-0 rounded-[10px] border border-[#E6EAF0] bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] px-3 py-2.5">
-                <h4 className="text-[13px] font-semibold text-[#0F172A]">{title}</h4>
+                <h4 className="text-[calc(13px*var(--erp-ui))] font-semibold text-[#0F172A]">{title}</h4>
                 <div className="flex min-w-0 items-start gap-3">
                     {eligibleValue ? (
                         <div className="min-w-0 text-right">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                                 {eligibleLabel}
                             </p>
-                            <p className="mt-0.5 text-[13px] font-semibold tabular-nums text-[#0F172A]">{eligibleValue}</p>
+                            <p className="mt-0.5 text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">{eligibleValue}</p>
                         </div>
                     ) : null}
                     {canManage ? (
                         <button
                             type="button"
                             onClick={() => onAdd?.()}
-                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#D6DEE8] px-2.5 text-[12px] font-semibold text-[#2563EB] hover:bg-[#F8FAFC]"
+                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#D6DEE8] px-2.5 text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB] hover:bg-[#F8FAFC]"
                         >
                             <Plus size={14} /> Add
                         </button>
@@ -1200,7 +1200,7 @@ function PaymentKindCard({
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[480px] text-left">
                         <thead>
-                            <tr className="border-b border-[#EEF2F6] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                            <tr className="border-b border-[#EEF2F6] text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                                 <th className="px-3 py-2 font-semibold">SL No</th>
                                 <th className="px-3 py-2 font-semibold">Payment Date</th>
                                 <th className="px-3 py-2 font-semibold">Paid Amount</th>
@@ -1218,11 +1218,11 @@ function PaymentKindCard({
                                         row.fromSalarySlip ? 'bg-amber-50' : ''
                                     }`}
                                 >
-                                    <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">{row.slNo}</td>
-                                    <td className="px-3 py-2.5 text-[13px] text-[#334155]">
+                                    <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">{row.slNo}</td>
+                                    <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#334155]">
                                         {prettyDate(row.paymentDate)}
                                     </td>
-                                    <td className="px-3 py-2.5 text-[13px] font-semibold tabular-nums text-[#0F172A]">
+                                    <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">
                                         {formatAmount ? formatAmount(row.amount) : aed(row.amount, row.currency)}
                                     </td>
                                     <td className="px-3 py-2.5">
@@ -1234,7 +1234,7 @@ function PaymentKindCard({
                                                     ? 'Open salary slip'
                                                     : 'View payment invoice'
                                             }
-                                            className="rounded-md text-[13px] font-semibold text-[#2563EB] hover:underline"
+                                            className="rounded-md text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB] hover:underline"
                                         >
                                             {row.mode || (row.fromSalarySlip ? 'Payroll' : 'Manual')}
                                         </button>
@@ -1248,7 +1248,7 @@ function PaymentKindCard({
                                                     event.stopPropagation();
                                                     onOpen?.(row.cycleIndex, row.cycle);
                                                 }}
-                                                className="rounded-md px-1.5 py-1 text-[12px] font-semibold text-[#2563EB] hover:bg-slate-50 hover:underline"
+                                                className="rounded-md px-1.5 py-1 text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB] hover:bg-slate-50 hover:underline"
                                             >
                                                 Open
                                             </button>
@@ -1290,11 +1290,11 @@ function PaymentKindCard({
                     </table>
                 </div>
             ) : (
-                <p className="px-3 py-8 text-center text-[13px] text-[#94A3B8]">{emptyMessage}</p>
+                <p className="px-3 py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">{emptyMessage}</p>
             )}
             <div className="flex items-center justify-between border-t border-[#EEF2F6] px-3 py-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">Total Payment</p>
-                <p className="text-[13px] font-semibold tabular-nums text-[#0F172A]">{aedMoney(totalPayment)}</p>
+                <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">Total Payment</p>
+                <p className="text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">{aedMoney(totalPayment)}</p>
             </div>
         </div>
     );
@@ -1359,7 +1359,7 @@ function EntitlementStatusBadge({ status, clickable = false }) {
               : 'bg-slate-100 text-slate-600';
     return (
         <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] ${tone} ${
+            className={`inline-flex rounded-full px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.06em] ${tone} ${
                 clickable ? 'cursor-pointer underline-offset-2 hover:underline' : ''
             }`}
         >
@@ -1382,7 +1382,7 @@ function EntitlementDetailsModal({ open, entitlement, cycleDays, policyLabel, on
             zClass="z-[100]"
         >
             <div className="mt-4 max-h-[70dvh] space-y-4 overflow-y-auto pr-1">
-                <div className="grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2 text-[calc(12px*var(--erp-ui))] sm:grid-cols-3">
                     <DetailStat label="Date" value={prettyDate(entitlement.entitlementDate || entitlement.salaryPeriodEnd)} />
                     <DetailStat
                         label="Eligible working days"
@@ -1398,7 +1398,7 @@ function EntitlementDetailsModal({ open, entitlement, cycleDays, policyLabel, on
                 <div className="overflow-x-auto rounded-[10px] border border-[#E6EAF0]">
                     <table className="w-full min-w-[640px] text-left">
                         <thead>
-                            <tr className="border-b border-[#EEF2F6] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                            <tr className="border-b border-[#EEF2F6] text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                                 <th className="px-3 py-2 font-semibold">Month</th>
                                 <th className="px-3 py-2 font-semibold">Basic salary</th>
                                 <th className="px-3 py-2 font-semibold">Applicable days</th>
@@ -1414,18 +1414,18 @@ function EntitlementDetailsModal({ open, entitlement, cycleDays, policyLabel, on
                                         <Fragment key={row.month}>
                                             {segments.map((segment, index) => (
                                                 <tr key={`${row.month}-${segment.from}-${index}`} className="border-b border-[#F1F5F9]">
-                                                    <td className="px-3 py-2 text-[13px] text-[#334155]">
+                                                    <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">
                                                         {index === 0 ? prettyMonth(row.month) : ''}
-                                                        <span className="mt-0.5 block text-[11px] text-[#94A3B8]">
+                                                        <span className="mt-0.5 block text-[calc(11px*var(--erp-ui))] text-[#94A3B8]">
                                                             {prettyDate(segment.from)} — {prettyDate(segment.to)}
                                                         </span>
                                                     </td>
-                                                    <td className="px-3 py-2 text-[13px] tabular-nums text-[#334155]">
+                                                    <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                                         {leaveMoney(segment.basicSalary)}
                                                     </td>
-                                                    <td className="px-3 py-2 text-[13px] text-[#334155]">{segment.days} days</td>
-                                                    <td className="px-3 py-2 text-[12px] text-[#64748B]">{segment.calculation}</td>
-                                                    <td className="px-3 py-2 text-right text-[13px] font-semibold tabular-nums text-[#0F172A]">
+                                                    <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">{segment.days} days</td>
+                                                    <td className="px-3 py-2 text-[calc(12px*var(--erp-ui))] text-[#64748B]">{segment.calculation}</td>
+                                                    <td className="px-3 py-2 text-right text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">
                                                         {leaveMoney(segment.accrual)}
                                                     </td>
                                                 </tr>
@@ -1435,13 +1435,13 @@ function EntitlementDetailsModal({ open, entitlement, cycleDays, policyLabel, on
                                 }
                                 return (
                                     <tr key={row.month} className="border-b border-[#F1F5F9]">
-                                        <td className="px-3 py-2 text-[13px] text-[#334155]">{prettyMonth(row.month)}</td>
-                                        <td className="px-3 py-2 text-[13px] tabular-nums text-[#334155]">
+                                        <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">{prettyMonth(row.month)}</td>
+                                        <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                             {row.basicSalary == null ? '—' : leaveMoney(row.basicSalary)}
                                         </td>
-                                        <td className="px-3 py-2 text-[13px] text-[#334155]">{row.applicableDays || '—'}</td>
-                                        <td className="px-3 py-2 text-[12px] text-[#64748B]">{row.calculation || '—'}</td>
-                                        <td className="px-3 py-2 text-right text-[13px] font-semibold tabular-nums text-[#0F172A]">
+                                        <td className="px-3 py-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">{row.applicableDays || '—'}</td>
+                                        <td className="px-3 py-2 text-[calc(12px*var(--erp-ui))] text-[#64748B]">{row.calculation || '—'}</td>
+                                        <td className="px-3 py-2 text-right text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">
                                             {leaveMoney(row.leaveSalaryAccrual)}
                                         </td>
                                     </tr>
@@ -1450,7 +1450,7 @@ function EntitlementDetailsModal({ open, entitlement, cycleDays, policyLabel, on
                         </tbody>
                     </table>
                 </div>
-                <p className="text-right text-[13px] font-semibold text-[#0F172A]">
+                <p className="text-right text-[calc(13px*var(--erp-ui))] font-semibold text-[#0F172A]">
                     Total: {leaveMoney(entitlement.leaveSalary)}
                 </p>
             </div>
@@ -1472,13 +1472,13 @@ function DetailStat({ label, value, tone = 'default' }) {
             }`}
         >
             <p
-                className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                className={`text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] ${
                     danger ? 'text-red-500' : 'text-[#94A3B8]'
                 }`}
             >
                 {label}
             </p>
-            <p className={`mt-0.5 text-[13px] font-medium ${danger ? 'text-red-600' : 'text-[#0F172A]'}`}>
+            <p className={`mt-0.5 text-[calc(13px*var(--erp-ui))] font-medium ${danger ? 'text-red-600' : 'text-[#0F172A]'}`}>
                 {value || '—'}
             </p>
         </div>
@@ -1494,7 +1494,7 @@ function SplitKindStat({ label, leaveValue, ticketValue, tone = 'default' }) {
             }`}
         >
             <p
-                className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                className={`text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] ${
                     danger ? 'text-red-500' : 'text-[#94A3B8]'
                 }`}
             >
@@ -1502,18 +1502,18 @@ function SplitKindStat({ label, leaveValue, ticketValue, tone = 'default' }) {
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-white/80 bg-white px-2 py-1.5">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <p className="text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         Leave salary
                     </p>
-                    <p className={`mt-0.5 text-[13px] font-medium tabular-nums ${danger ? 'text-red-600' : 'text-[#0F172A]'}`}>
+                    <p className={`mt-0.5 text-[calc(13px*var(--erp-ui))] font-medium tabular-nums ${danger ? 'text-red-600' : 'text-[#0F172A]'}`}>
                         {leaveValue}
                     </p>
                 </div>
                 <div className="rounded-lg border border-white/80 bg-white px-2 py-1.5">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <p className="text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         Ticket
                     </p>
-                    <p className={`mt-0.5 text-[13px] font-medium tabular-nums ${danger ? 'text-red-600' : 'text-[#0F172A]'}`}>
+                    <p className={`mt-0.5 text-[calc(13px*var(--erp-ui))] font-medium tabular-nums ${danger ? 'text-red-600' : 'text-[#0F172A]'}`}>
                         {ticketValue}
                     </p>
                 </div>
@@ -1532,7 +1532,7 @@ function EntitlementTable({ entitlement, paymentCycles = [], onSeeDetails, onPay
     const showNext = next && Number(next.accumulatedDays) > 0;
     if (!rows.length && !showNext) {
         return (
-            <p className="rounded-[10px] border border-[#E6EAF0] px-3 py-8 text-center text-[13px] text-[#94A3B8]">
+            <p className="rounded-[10px] border border-[#E6EAF0] px-3 py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
                 No leave salary entitlements yet. Eligible working days must reach the policy leave working days.
             </p>
         );
@@ -1541,7 +1541,7 @@ function EntitlementTable({ entitlement, paymentCycles = [], onSeeDetails, onPay
         <div className="overflow-x-auto rounded-[10px] border border-[#E6EAF0]">
             <table className="w-full min-w-[980px] text-left">
                 <thead>
-                    <tr className="border-b border-[#EEF2F6] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <tr className="border-b border-[#EEF2F6] text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         <th className="px-3 py-2 font-semibold">#</th>
                         <th className="px-3 py-2 font-semibold">Entitlement</th>
                         <th className="px-3 py-2 font-semibold">Date</th>
@@ -1572,27 +1572,27 @@ function EntitlementTable({ entitlement, paymentCycles = [], onSeeDetails, onPay
                             className="cursor-pointer border-b border-[#F1F5F9] hover:bg-slate-50"
                             onClick={() => onSeeDetails?.(row)}
                         >
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">{row.entitlementNo}</td>
-                            <td className="px-3 py-2.5 text-[13px] font-medium text-[#0F172A]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">{row.entitlementNo}</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] font-medium text-[#0F172A]">
                                 Leave Salary {row.entitlementNo}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#334155]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#334155]">
                                 {prettyDate(row.entitlementDate || row.salaryPeriodEnd)}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">{row.eligibleDays}</td>
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">{row.eligibleDays}</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                 {row.leaveTaken?.days || '—'}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                 {aedMoney(leaveAmt)}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                 {aedMoney(ticketAmt)}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#334155]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                 {aedMoney(totalAmt)}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] font-bold tabular-nums text-[#0F172A]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] font-bold tabular-nums text-[#0F172A]">
                                 {aedMoney(balanceAmt)}
                             </td>
                             <td className="px-3 py-2.5">
@@ -1624,7 +1624,7 @@ function EntitlementTable({ entitlement, paymentCycles = [], onSeeDetails, onPay
                                         event.stopPropagation();
                                         onSeeDetails?.(row);
                                     }}
-                                    className="text-[12px] font-semibold text-[#2563EB] hover:underline"
+                                    className="text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB] hover:underline"
                                 >
                                     See Details
                                 </button>
@@ -1634,21 +1634,21 @@ function EntitlementTable({ entitlement, paymentCycles = [], onSeeDetails, onPay
                     })}
                     {showNext ? (
                         <tr className="bg-[#F8FAFC]">
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#94A3B8]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#94A3B8]">
                                 {rows.length + 1}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] font-medium text-[#64748B]">Next entitlement</td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#64748B]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] font-medium text-[#64748B]">Next entitlement</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                                 {prettyDate(next.entitlementDate || next.endDate)}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] tabular-nums text-[#64748B]">
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#64748B]">
                                 {next.accumulatedDays} / {next.requiredDays}
                             </td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#94A3B8]">—</td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#94A3B8]">Not eligible</td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#94A3B8]">—</td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#94A3B8]">—</td>
-                            <td className="px-3 py-2.5 text-[13px] text-[#94A3B8]">—</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">—</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">Not eligible</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">—</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">—</td>
+                            <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">—</td>
                             <td className="px-3 py-2.5">
                                 <EntitlementStatusBadge status="Not paid" />
                             </td>
@@ -1671,7 +1671,7 @@ function LeaveSalaryDetailsModal({
 }) {
     return (
         <ModalShell open={open} title="Leave salary details" onClose={onClose} width="max-w-[96vw] xl:max-w-7xl">
-            <p className="mt-1 text-[12px] text-[#64748B]">
+            <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                 Click a row to open that entitlement&apos;s calculation details. Click Paid / Not paid to view the
                 payment cycle or salary slip. Use Add payment cycle to save a new payment.
             </p>
@@ -1723,7 +1723,7 @@ function LeaveTypeFilter({ value, onChange, rows }) {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => onChange(selected && option.key ? '' : option.key)}
-                        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[calc(11px*var(--erp-ui))] font-semibold transition-colors ${
                             selected
                                 ? 'border-slate-800 bg-slate-800 text-white'
                                 : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-slate-300 hover:bg-slate-50'
@@ -1809,29 +1809,29 @@ function AddHolidaysModal({
 
     return (
         <ModalShell open={open} title="Add the holidays" onClose={onClose} width="max-w-lg" zClass="z-[100]">
-            <p className="mt-1 text-[12px] text-[#64748B]">
+            <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                 Check the holidays to save. Only checked days are listed in Historical Leave History, and each row
                 reduces 1 day from the eligible day total.
             </p>
-            {error ? <p className="mt-2 text-[12px] text-red-600">{error}</p> : null}
+            {error ? <p className="mt-2 text-[calc(12px*var(--erp-ui))] text-red-600">{error}</p> : null}
             <div className="mt-3 flex items-center justify-between">
                 <button
                     type="button"
                     disabled={locked || !holidays.length}
                     onClick={toggleAll}
-                    className="text-[12px] font-semibold text-[#2563EB] hover:underline disabled:opacity-50"
+                    className="text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB] hover:underline disabled:opacity-50"
                 >
                     {allChecked ? 'Clear all' : 'Select all'}
                 </button>
-                <span className="text-[12px] text-[#64748B]">
+                <span className="text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                     {checkedCount} selected · {holidays.length} in period
                 </span>
             </div>
             <div className="mt-3 max-h-[50dvh] overflow-y-auto rounded-xl border border-[#E6EAF0]">
                 {loading ? (
-                    <p className="px-3 py-8 text-center text-[13px] text-[#94A3B8]">Loading UAE holidays…</p>
+                    <p className="px-3 py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">Loading UAE holidays…</p>
                 ) : holidays.length === 0 ? (
-                    <p className="px-3 py-8 text-center text-[13px] text-[#94A3B8]">
+                    <p className="px-3 py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
                         No UAE holidays fall between the contract joining date and salary processing start.
                     </p>
                 ) : (
@@ -1847,8 +1847,8 @@ function AddHolidaysModal({
                                         onChange={() => toggle(row.date)}
                                     />
                                     <span>
-                                        <span className="block text-[13px] font-medium text-[#0F172A]">{row.name}</span>
-                                        <span className="block text-[12px] text-[#64748B]">{prettyDate(row.date)}</span>
+                                        <span className="block text-[calc(13px*var(--erp-ui))] font-medium text-[#0F172A]">{row.name}</span>
+                                        <span className="block text-[calc(12px*var(--erp-ui))] text-[#64748B]">{prettyDate(row.date)}</span>
                                     </span>
                                 </label>
                             </li>
@@ -1904,7 +1904,7 @@ function prettyMonth(monthKey) {
 
 function FieldLabel({ children, required }) {
     return (
-        <span className="mb-1.5 block text-[12px] font-medium text-[#64748B]">
+        <span className="mb-1.5 block text-[calc(12px*var(--erp-ui))] font-medium text-[#64748B]">
             {children}
             {required ? <span className="ml-0.5 text-red-500">*</span> : null}
         </span>
@@ -1943,7 +1943,7 @@ function ReadinessRing({ value }) {
                 />
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-[14px] font-bold tabular-nums text-[#16A34A]">{pct}%</span>
+                <span className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">{pct}%</span>
             </div>
         </div>
     );
@@ -1968,13 +1968,13 @@ function CardIcon({ children, tone = 'blue' }) {
 function CompleteBadge({ complete }) {
     if (complete) {
         return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#F0FDF4] px-2 py-0.5 text-[10px] font-medium text-[#15803D]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#F0FDF4] px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-medium text-[#15803D]">
                 <Check size={11} strokeWidth={2.6} /> Complete
             </span>
         );
     }
     return (
-        <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-medium text-[#D97706]">
+        <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-medium text-[#D97706]">
             Incomplete
         </span>
     );
@@ -1985,7 +1985,7 @@ function GhostButton({ children, ...props }) {
         <button
             type="button"
             {...props}
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 text-[13px] font-semibold text-[#2563EB] hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB] hover:bg-slate-50 disabled:opacity-50"
         >
             {children}
         </button>
@@ -2519,7 +2519,7 @@ function AddLeaveModal({
                             </option>
                         ))}
                     </select>
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                         Deduction follows this employee&apos;s work location / group salary policy.
                     </p>
                 </label>
@@ -2569,7 +2569,7 @@ function AddLeaveModal({
                         placeholder="Days"
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:bg-[#F8FAFC]"
                     />
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                         {datesRequired
                             ? `Start and end dates are required. The count fills in from those dates and cannot be more than that period.${
                                   isAnnual
@@ -2596,7 +2596,7 @@ function AddLeaveModal({
                     Supporting document
                     <input type="file" className="mt-1 block w-full text-xs" onChange={(e) => setFile(e.target.files?.[0] || null)} />
                     {!file && existingAttachmentName ? (
-                        <p className="mt-1 text-[11px] text-slate-400">Current file: {existingAttachmentName}</p>
+                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-400">Current file: {existingAttachmentName}</p>
                     ) : null}
                 </label>
             </div>
@@ -2706,7 +2706,7 @@ function PaymentTypeFields({
             <div>
                 <FieldLabel>Payment type</FieldLabel>
                 <div className="mt-1 flex flex-wrap gap-4">
-                    <label className="inline-flex items-center gap-2 text-[13px] text-[#334155]">
+                    <label className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">
                         <input
                             type="checkbox"
                             checked={includeLeave}
@@ -2714,7 +2714,7 @@ function PaymentTypeFields({
                         />
                         Leave
                     </label>
-                    <label className="inline-flex items-center gap-2 text-[13px] text-[#334155]">
+                    <label className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] text-[#334155]">
                         <input
                             type="checkbox"
                             checked={includeTicket}
@@ -2746,11 +2746,11 @@ function PaymentTypeFields({
                                     className="h-11 w-full rounded-xl border px-3 text-sm"
                                 />
                                 {options.length ? (
-                                    <p className="mt-1 text-[11px] text-slate-500">
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                         Filled from the selected date. You can change it.
                                     </p>
                                 ) : defaultLeaveSalary ? (
-                                    <p className="mt-1 text-[11px] text-slate-500">
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                         Auto-filled from this employee&apos;s leave salary. You can change it.
                                     </p>
                                 ) : null}
@@ -2776,7 +2776,7 @@ function PaymentTypeFields({
                                     className="h-11 w-full rounded-xl border px-3 text-sm"
                                 />
                                 {options.length ? (
-                                    <p className="mt-1 text-[11px] text-slate-500">
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                         Filled from the selected date. You can change it.
                                     </p>
                                 ) : null}
@@ -2786,7 +2786,7 @@ function PaymentTypeFields({
                 </div>
             ) : null}
             {showReduce ? (
-            <label className={`inline-flex items-start gap-2 text-[13px] ${reduceLocked ? 'text-[#94A3B8]' : 'text-[#334155]'}`}>
+            <label className={`inline-flex items-start gap-2 text-[calc(13px*var(--erp-ui))] ${reduceLocked ? 'text-[#94A3B8]' : 'text-[#334155]'}`}>
                 <input
                     type="checkbox"
                     className="mt-0.5"
@@ -2797,7 +2797,7 @@ function PaymentTypeFields({
                 <span>
                     Reduce the historical working day ( {cycleDays})
                     {reduceLocked ? (
-                        <span className="mt-0.5 block text-[11px] font-normal text-[#64748B]">
+                        <span className="mt-0.5 block text-[calc(11px*var(--erp-ui))] font-normal text-[#64748B]">
                             Already reduced once for this annual leave. It stays applied and cannot be reduced again.
                         </span>
                     ) : null}                              
@@ -2979,7 +2979,7 @@ function PaymentCycleKindFields({
                         onChange={(e) => onAmountChange(clampMoneyInput(e.target.value, pending))}
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm tabular-nums disabled:bg-slate-50"
                     />
-                    <p className="mt-1 text-[11px] text-slate-500">{pendingHint}</p>
+                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">{pendingHint}</p>
                 </label>
             </div>
         </div>
@@ -3184,10 +3184,10 @@ function AddCycleModal({
         >
             <div className="mt-4 max-h-[70dvh] space-y-3 overflow-y-auto pr-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[12px] text-[#64748B]">
+                    <p className="text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                         Use the Leave tab, Ticket tab, or both. Same cycle number is used when both are added.
                     </p>
-                    <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-[#2563EB]">
+                    <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[calc(12px*var(--erp-ui))] font-semibold tabular-nums text-[#2563EB]">
                         {cycleSl}
                     </span>
                 </div>
@@ -3216,7 +3216,7 @@ function AddCycleModal({
                             >
                                 {tab.label}
                                 {filled ? (
-                                    <span className="ml-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-emerald-600">
+                                    <span className="ml-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.06em] text-emerald-600">
                                         Added
                                     </span>
                                 ) : null}
@@ -3275,10 +3275,10 @@ function AddCycleModal({
                     />
                 )}
                 <div className="flex items-center justify-between rounded-[10px] border border-[#E6EAF0] bg-[#F8FAFC] px-3 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         Total (leave salary + ticket)
                     </p>
-                    <p className="text-[14px] font-semibold tabular-nums text-[#0F172A]">
+                    <p className="text-[calc(14px*var(--erp-ui))] font-semibold tabular-nums text-[#0F172A]">
                         {formatLeave ? `${formatLeave(saveLeave ? leaveAmt : 0)} + ${aedMoney(saveTicket ? ticketAmt : 0)}` : aedMoney(combinedTotal)}
                     </p>
                 </div>
@@ -3295,9 +3295,9 @@ function AddCycleModal({
                         className="mt-1 block w-full text-xs"
                         onChange={(e) => setFile(e.target.files?.[0] || null)}
                     />
-                    <p className="mt-1 text-[11px] text-slate-500">Optional supporting document.</p>
+                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">Optional supporting document.</p>
                     {!file && existingAttachmentName ? (
-                        <p className="mt-1 text-[11px] text-slate-400">Current file: {existingAttachmentName}</p>
+                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-400">Current file: {existingAttachmentName}</p>
                     ) : null}
                 </label>
                 </fieldset>
@@ -4422,22 +4422,22 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                     <h2 className="text-base sm:text-lg font-bold text-[#1B2A4A]">
                                         Historical Salary Setup
                                     </h2>
-                                    <p className="mt-0.5 max-w-2xl text-[11px] sm:text-xs text-slate-500">
+                                    <p className="mt-0.5 max-w-2xl text-[calc(11px*var(--erp-ui))] sm:text-xs text-slate-500">
                                         Complete and verify the employee&apos;s historical data before processing
                                         salary in VERP.
                                     </p>
                                 </div>
                             ) : (
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                         Employee Salary Profile
                                     </p>
                                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[calc(28px*var(--erp-ui))]">
                                             Historical Salary Setup
                                         </h1>
                                         <span
-                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${enrollTone}`}
+                                            className={`rounded-full px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${enrollTone}`}
                                         >
                                             {enrollStatus}
                                         </span>
@@ -4649,17 +4649,17 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
                                         <div className="flex min-w-0 flex-[1.4] items-center gap-3 lg:pr-4">
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-[#D7E8FF] text-[15px] font-bold tracking-wide text-[#2B6CB0]">
+                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-[#D7E8FF] text-[calc(15px*var(--erp-ui))] font-bold tracking-wide text-[#2B6CB0]">
                                                 {initials}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                                     Selected employee
                                                 </p>
                                                 <div className="mt-0.5 flex flex-wrap items-center gap-2">
                                                     <h2 className="text-sm font-bold text-slate-900">{displayName}</h2>
                                                     <span
-                                                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${enrollTone}`}
+                                                        className={`rounded-full px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold ${enrollTone}`}
                                                     >
                                                         {enrollStatus}
                                                     </span>
@@ -4671,7 +4671,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                             : '----'}
                                                     </span>
                                                 </div>
-                                                <p className="truncate text-[12px] text-slate-400">
+                                                <p className="truncate text-[calc(12px*var(--erp-ui))] text-slate-400">
                                                     {[emp?.employeeId, emp?.designation, emp?.workLocationLabel]
                                                         .filter(Boolean)
                                                         .join(' · ')}
@@ -4681,7 +4681,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
 
                                         <div className="hidden h-12 w-px shrink-0 bg-slate-200 lg:block" />
                                         <div className="min-w-[150px] flex-1 lg:px-5">
-                                            <p className="text-[11px] font-medium text-slate-400">Department</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">Department</p>
                                             <p className="mt-0.5 text-sm font-bold text-slate-800">
                                                 {emp?.department || '—'}
                                             </p>
@@ -4689,7 +4689,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
 
                                         <div className="hidden h-12 w-px shrink-0 bg-slate-200 lg:block" />
                                         <div className="min-w-[150px] flex-1 lg:px-5">
-                                            <p className="text-[11px] font-medium text-slate-400">Reports to</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">Reports to</p>
                                             <p className="mt-0.5 text-sm font-bold text-slate-800">
                                                 {toTitleName(emp?.reportsTo) || '—'}
                                             </p>
@@ -4699,7 +4699,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                         <div className="flex w-[220px] shrink-0 items-center gap-3 lg:pl-5">
                                             <ReadinessRing value={progressionPercent} />
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                                     Progression
                                                 </p>
                                                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
@@ -4727,15 +4727,15 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div className="min-w-0">
-                                                                <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                                                                <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                                                     Employment & VERP Migration
                                                                 </h3>
-                                                                <p className="mt-0.5 text-[12px] text-[#64748B]">
+                                                                <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                                                     Defines the historical period used for salary calculations.
                                                                 </p>
                                                             </div>
                                                             {attendanceOpenDate(verpStartDate, joiningDate) ? (
-                                                                <p className="max-w-[340px] text-right text-[12px] leading-5 text-[#475569]">
+                                                                <p className="max-w-[340px] text-right text-[calc(12px*var(--erp-ui))] leading-5 text-[#475569]">
                                                                     Attendance starts at{' '}
                                                                     <span className="font-semibold text-[#0F172A]">
                                                                         {prettyDate(verpStartDate)}
@@ -4790,7 +4790,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                         )}
                                                     </div>
                                                     {joiningDateReason ? (
-                                                        <p className="mt-1.5 text-[12px] leading-5 text-[#475569]">
+                                                        <p className="mt-1.5 text-[calc(12px*var(--erp-ui))] leading-5 text-[#475569]">
                                                             Reason: {joiningDateReason}
                                                         </p>
                                                     ) : null}
@@ -4906,7 +4906,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                             {salarySlip ? 'Checked' : 'Unchecked'}
                                                         </span>
                                                     </button>
-                                                    <p className="mt-1.5 text-[11px] leading-4 text-[#64748B]">
+                                                    <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] leading-4 text-[#64748B]">
                                                         If checked, this employee gets a salary slip PDF after Management
                                                         approves that month. It goes to their company email, or to WhatsApp
                                                         when they have no company email. Unchecked employees get the
@@ -4917,7 +4917,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                             type="button"
                                                             onClick={openSalarySlipPdf}
                                                             disabled={openingSalarySlip || saving}
-                                                            className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#2563EB] hover:underline disabled:opacity-60"
+                                                            className="mt-2 inline-flex items-center gap-1.5 text-[calc(12px*var(--erp-ui))] font-medium text-[#2563EB] hover:underline disabled:opacity-60"
                                                         >
                                                             {openingSalarySlip ? (
                                                                 <Loader2 size={13} className="animate-spin" />
@@ -4933,10 +4933,10 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                 <div className="flex items-start gap-2">
                                                     <Info size={14} className="mt-0.5 shrink-0 text-[#2563EB]" />
                                                     <div>
-                                                        <p className="text-[12px] font-medium text-[#1E3A8A]">
+                                                        <p className="text-[calc(12px*var(--erp-ui))] font-medium text-[#1E3A8A]">
                                                             {calc.workingDays} historical working days calculated
                                                         </p>
-                                                        <p className="mt-0.5 text-[11px] text-[#64748B]">
+                                                        <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#64748B]">
                                                             Weekly offs have been excluded automatically.
                                                         </p>
                                                     </div>
@@ -4944,7 +4944,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                 <button
                                                     type="button"
                                                     onClick={openHistoricalWorkingDaysDetail}
-                                                    className="shrink-0 text-[11px] font-medium text-[#2563EB] hover:underline"
+                                                    className="shrink-0 text-[calc(11px*var(--erp-ui))] font-medium text-[#2563EB] hover:underline"
                                                 >
                                                     View breakdown
                                                 </button>
@@ -4958,7 +4958,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                         <CardIcon tone="red">
                                                             <Calendar size={16} />
                                                         </CardIcon>
-                                                        <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                                                        <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                                             Historical Leave History
                                                         </h3>
                                                     </div>
@@ -5013,7 +5013,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                 }}
                                             />
                                             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                                                <label className="inline-flex items-center gap-2 text-[13px] text-[#64748B]">
+                                                <label className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                                                     <input
                                                         type="checkbox"
                                                         checked={leaveComplete}
@@ -5030,15 +5030,15 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                     />
                                                     Mark leave history complete
                                                 </label>
-                                                <p className="inline-flex flex-wrap items-center gap-2 text-[12px] text-[#64748B]">
+                                                <p className="inline-flex flex-wrap items-center gap-2 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                                     Total leave deduction
-                                                    <span className="rounded-md border border-[#E6EAF0] bg-[#F1F5F9] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#334155]">
+                                                    <span className="rounded-md border border-[#E6EAF0] bg-[#F1F5F9] px-2 py-0.5 text-[calc(12px*var(--erp-ui))] font-medium tabular-nums text-[#334155]">
                                                         {Math.max(0, Number(historicalCalc.totalLeaveDeduction) || 0)} days
                                                     </span>
                                                     {Number(historicalCalc.holidayDays) > 0 ? (
                                                         <>
                                                             Holiday
-                                                            <span className="rounded-md border border-[#E6EAF0] bg-[#F1F5F9] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#334155]">
+                                                            <span className="rounded-md border border-[#E6EAF0] bg-[#F1F5F9] px-2 py-0.5 text-[calc(12px*var(--erp-ui))] font-medium tabular-nums text-[#334155]">
                                                                 {Math.max(0, Number(historicalCalc.holidayDays) || 0)} days
                                                             </span>
                                                         </>
@@ -5055,10 +5055,10 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                             <Calendar size={16} />
                                                         </CardIcon>
                                                         <div className="min-w-0">
-                                                            <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                                                            <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                                                 System Leave History
                                                             </h3>
-                                                            <p className="mt-0.5 text-[12px] text-[#64748B]">
+                                                            <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                                                 Each attendance leave after the processing date
                                                                 {(data?.liveAttendance?.from ||
                                                                     attendanceOpenDate(verpStartDate, joiningDate)) &&
@@ -5089,9 +5089,9 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                 }
                                             />
                                             <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
-                                                <p className="inline-flex flex-wrap items-center gap-2 text-[12px] text-[#64748B]">
+                                                <p className="inline-flex flex-wrap items-center gap-2 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                                     Total leave deduction
-                                                    <span className="rounded-md border border-[#E6EAF0] bg-[#F1F5F9] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#334155]">
+                                                    <span className="rounded-md border border-[#E6EAF0] bg-[#F1F5F9] px-2 py-0.5 text-[calc(12px*var(--erp-ui))] font-medium tabular-nums text-[#334155]">
                                                         {Math.max(0, Number(attendanceLeaveDeduction) || 0)} days
                                                     </span>
                                                 </p>
@@ -5114,10 +5114,10 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                         <Wallet size={16} />
                                                     </CardIcon>
                                                     <div>
-                                                        <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                                                        <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                                             Leave Salary & Ticket Payments
                                                         </h3>
-                                                        <p className="mt-0.5 text-[12px] text-[#64748B]">
+                                                        <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                                                             When counted days reach the salary-policy leave days (
                                                             {cycleDays}), a leave salary row is added and {cycleDays}{' '}
                                                             days come off the remaining balance. Holiday and leave
@@ -5252,22 +5252,22 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                             className="relative w-full min-w-0 overflow-hidden rounded-[13px] border border-[#E3E8EF] bg-white shadow-none xl:min-w-[350px] xl:max-w-[374px]"
                                             style={{ minHeight: 512 }}
                                         >
-                                            <span className="absolute right-[22px] top-5 inline-flex h-[25px] items-center gap-[5px] rounded-full bg-[#ECFAF5] px-[9px] text-[9px] font-semibold text-[#168B67]">
+                                            <span className="absolute right-[22px] top-5 inline-flex h-[25px] items-center gap-[5px] rounded-full bg-[#ECFAF5] px-[9px] text-[calc(9px*var(--erp-ui))] font-semibold text-[#168B67]">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-[#20AE82]" />
                                                 Updated
                                             </span>
 
                                             <div className="pl-4 pr-[22px] pt-[22px]">
-                                                <p className="text-[9px] font-bold uppercase leading-3 tracking-[1.4px] text-[#7B8797]">
+                                                <p className="text-[calc(9px*var(--erp-ui))] font-bold uppercase leading-3 tracking-[1.4px] text-[#7B8797]">
                                                     Live calculation
                                                 </p>
-                                                <h3 className="mt-[7px] text-[15px] font-medium leading-5 text-[#1D2A3E]">
+                                                <h3 className="mt-[7px] text-[calc(15px*var(--erp-ui))] font-medium leading-5 text-[#1D2A3E]">
                                                     Eligibility Summary
                                                 </h3>
                                             </div>
 
                                             <div className="mt-9">
-                                                <p className="px-4 pb-1 text-[9px] font-bold uppercase leading-3 tracking-[0.8px] text-[#7B8797]">
+                                                <p className="px-4 pb-1 text-[calc(9px*var(--erp-ui))] font-bold uppercase leading-3 tracking-[0.8px] text-[#7B8797]">
                                                     Historical
                                                 </p>
                                                 <EligibilityCalcRow
@@ -5308,14 +5308,14 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                     padding: '31px 22px 18px 16px',
                                                 }}
                                             >
-                                                <p className="text-[9px] font-bold uppercase leading-3 tracking-[0.8px] text-white/[0.82]">
+                                                <p className="text-[calc(9px*var(--erp-ui))] font-bold uppercase leading-3 tracking-[0.8px] text-white/[0.82]">
                                                     Toward next entitlement
                                                 </p>
                                                 <div className="mt-2.5 flex items-baseline">
-                                                    <span className="text-[46px] font-bold leading-[48px] tracking-[-1px] text-white">
+                                                    <span className="text-[calc(46px*var(--erp-ui))] font-bold leading-[calc(48px*var(--erp-ui))] tracking-[-1px] text-white">
                                                         {formatSignedDays(leaveSalaryEntitlement.remainingDays)}
                                                     </span>
-                                                    <span className="ml-1.5 text-[13px] font-bold leading-4 text-white">
+                                                    <span className="ml-1.5 text-[calc(13px*var(--erp-ui))] font-bold leading-4 text-white">
                                                         / {leaveSalaryEntitlement.requiredDaysPerEntitlement} days
                                                     </span>
                                                 </div>
@@ -5332,7 +5332,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                         }}
                                                     />
                                                 </div>
-                                                <div className="mt-[7px] flex items-center justify-between text-[11px] font-normal leading-[15px] text-white/80">
+                                                <div className="mt-[7px] flex items-center justify-between text-[calc(11px*var(--erp-ui))] font-normal leading-[calc(15px*var(--erp-ui))] text-white/80">
                                                     <span>
                                                         {completedOverTotal(
                                                             leaveSalaryEntitlement.leaveSalaryCount,
@@ -5351,12 +5351,12 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
 
                                             {liveAttendanceEnabled ? (
                                                 <div className="border-t border-[#E8ECF1] bg-[#F8FAFC]">
-                                                    <p className="px-4 pt-3 text-[9px] font-bold uppercase leading-3 tracking-[0.8px] text-[#7B8797]">
+                                                    <p className="px-4 pt-3 text-[calc(9px*var(--erp-ui))] font-bold uppercase leading-3 tracking-[0.8px] text-[#7B8797]">
                                                         Processing date to yesterday
                                                     </p>
                                                     {(data?.liveAttendance?.from || attendanceOpenDate(verpStartDate, joiningDate)) &&
                                                     data?.liveAttendance?.to ? (
-                                                        <p className="px-4 pt-1 text-[10px] font-medium leading-4 text-[#94A3B8]">
+                                                        <p className="px-4 pt-1 text-[calc(10px*var(--erp-ui))] font-medium leading-4 text-[#94A3B8]">
                                                             {prettyDate(
                                                                 data.liveAttendance.from ||
                                                                     attendanceOpenDate(verpStartDate, joiningDate),
@@ -5423,7 +5423,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                     strokeWidth={2}
                                                     className="mt-0.5 shrink-0 text-[#2A69D8]"
                                                 />
-                                                <p className="text-[9px] font-normal leading-[18px] text-[#6F7C8F]">
+                                                <p className="text-[calc(9px*var(--erp-ui))] font-normal leading-[calc(18px*var(--erp-ui))] text-[#6F7C8F]">
                                                     {data?.liveAttendance?.enabled
                                                         ? `Counted from the processing date through yesterday. Today is not included. Click a count to see its days. Total working days are the days this group has to work. Days marked present are those working days with a present mark. Holiday and weekly off work is not included there. If that day has a marked comp off next day, it shows as one comp off day. If it has approved overtime and no marked next day, it shows in overtime. Total worked days = total worked days − leave taken + comp off work days. Every 10 overtime hours count as 1 day, so 10 hours is 1 day, 20 hours is 2 days, and 27 hours is 2 days. Overall worked = total worked days + those overtime days. That overall figure, from the processing date through yesterday, is what this live period adds toward the next entitlement. Each time counted days reach ${calc.cycleDays}, a leave salary row is reserved and the remainder restarts toward the next ${calc.cycleDays}.`
                                                         : `Earned eligible balance uses historical working days minus leave deductions. Historical overtime is already in those working days. After the VERP processing date is reached, this card shows required working days, approved comp off and overtime, leave taken, holidays and weekly off, and actual worked days.`}
@@ -5433,10 +5433,10 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
 
                                         <section className={CARD}>
                                             <div className="mb-3 flex items-center justify-between">
-                                                <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                                                <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                                     Progression
                                                 </h3>
-                                                <span className="rounded-full bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-bold text-[#15803D]">
+                                                <span className="rounded-full bg-[#F0FDF4] px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-bold text-[#15803D]">
                                                     {readinessDoneCount}/{readinessGroups.length}
                                                 </span>
                                             </div>
@@ -5452,7 +5452,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                             <Check size={12} strokeWidth={2.8} />
                                                         </span>
                                                         <span
-                                                            className={`text-[13px] leading-5 ${item.done
+                                                            className={`text-[calc(13px*var(--erp-ui))] leading-5 ${item.done
                                                                     ? 'font-medium text-[#334155]'
                                                                     : 'text-[#94A3B8]'
                                                                 }`}
@@ -5463,15 +5463,15 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                 ))}
                                             </ul>
                                             <div className="mt-4 border-t border-[#EEF2F6] pt-3">
-                                                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94A3B8]">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.14em] text-[#94A3B8]">
                                                     Verified by
                                                 </p>
-                                                <p className="mt-1 text-[13px] font-medium text-[#0F172A]">
+                                                <p className="mt-1 text-[calc(13px*var(--erp-ui))] font-medium text-[#0F172A]">
                                                     {data?.verifiedBy
                                                         ? `${data.verifiedBy}${data.verifiedByDepartment ? ` - ${data.verifiedByDepartment}` : ''}`
                                                         : '—'}
                                                 </p>
-                                                <p className="mt-0.5 text-[11px] text-[#94A3B8]">
+                                                <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#94A3B8]">
                                                     {prettyDateTime(data?.verifiedAt) || '—'}
                                                 </p>
                                             </div>
@@ -5482,10 +5482,10 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                 <div className="flex items-start gap-2">
                                                     <Lock size={13} className="mt-0.5 shrink-0 text-[#D97706]" />
                                                     <div>
-                                                        <p className="text-[12px] font-semibold text-[#92400E]">
+                                                        <p className="text-[calc(12px*var(--erp-ui))] font-semibold text-[#92400E]">
                                                             Protected historical record
                                                         </p>
-                                                        <p className="mt-1 text-[11px] leading-4 text-[#B45309]">
+                                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] leading-4 text-[#B45309]">
                                                             After profile creation, only authorized HR users can reopen
                                                             this setup. Every change is added to the audit log.
                                                         </p>
@@ -5833,15 +5833,15 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                 width="max-w-xl"
                 zClass="z-[80]"
             >
-                <p className="mt-1 text-[12px] text-[#64748B]">
+                <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                     UAE public holidays and holidays added on the office calendar, from the contract joining date through the historical period.
                 </p>
                 {officeHolidays == null ? (
-                    <p className="mt-4 text-[13px] text-[#64748B]">Loading holidays…</p>
+                    <p className="mt-4 text-[calc(13px*var(--erp-ui))] text-[#64748B]">Loading holidays…</p>
                 ) : (
                     <div className="mt-4 max-h-[70dvh] overflow-auto">
-                        <table className="w-full text-left text-[12px] text-[#0F172A]">
-                            <thead className="text-[11px] uppercase tracking-wide text-[#64748B]">
+                        <table className="w-full text-left text-[calc(12px*var(--erp-ui))] text-[#0F172A]">
+                            <thead className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-[#64748B]">
                                 <tr>
                                     <th className="px-2 py-2">Date</th>
                                     <th className="px-2 py-2">Reason</th>
@@ -5872,7 +5872,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                     <button
                         type="button"
                         onClick={() => setOfficeHolidayOpen(false)}
-                        className="rounded-lg border border-[#E6EAF0] px-3 py-2 text-[12px] font-semibold text-[#334155]"
+                        className="rounded-lg border border-[#E6EAF0] px-3 py-2 text-[calc(12px*var(--erp-ui))] font-semibold text-[#334155]"
                     >
                         Close
                     </button>
@@ -5894,7 +5894,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                 zClass="z-[80]"
             >
                 <div className="mt-1">
-                    <p className="text-[12px] text-[#64748B]">
+                    <p className="text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                         {`${leaveGroupRows.length} ${
                             leaveGroupRows.length === 1 ? 'record' : 'records'
                         } for this leave type and source.`}
@@ -6165,12 +6165,12 @@ function EligibilityDetailModal({
     const signed = list.some((row) => Number(row.count) < 0);
     return (
         <ModalShell open={open} title={title || 'Details'} onClose={onClose} width="max-w-2xl">
-            {subtitle ? <p className="mt-1 text-[12px] text-[#64748B]">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-[#64748B]">{subtitle}</p> : null}
             <div className="mt-4 max-h-[60dvh] overflow-auto rounded-xl border border-[#EEF2F6]">
                 {list.length ? (
                     <table className="w-full text-left">
                         <thead className="sticky top-0 bg-white">
-                            <tr className="border-b border-[#EEF2F6] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                            <tr className="border-b border-[#EEF2F6] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                                 <th className="px-3 py-2.5 font-semibold">Date</th>
                                 <th className="px-3 py-2.5 font-semibold">Type</th>
                                 <th className="px-3 py-2.5 text-right font-semibold">Count</th>
@@ -6179,12 +6179,12 @@ function EligibilityDetailModal({
                         <tbody>
                             {list.map((row) => (
                                 <tr key={row.key} className="border-b border-[#F1F5F9] last:border-0">
-                                    <td className="px-3 py-2.5 text-[13px] text-[#334155]">{row.date || '—'}</td>
-                                    <td className="px-3 py-2.5 text-[13px] font-medium text-[#0F172A]">
+                                    <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#334155]">{row.date || '—'}</td>
+                                    <td className="px-3 py-2.5 text-[calc(13px*var(--erp-ui))] font-medium text-[#0F172A]">
                                         {row.type || '—'}
                                     </td>
                                     <td
-                                        className={`px-3 py-2.5 text-right text-[13px] font-semibold tabular-nums ${
+                                        className={`px-3 py-2.5 text-right text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums ${
                                             signed && Number(row.count) < 0 ? 'text-[#DC5A64]' : 'text-[#0F172A]'
                                         }`}
                                     >
@@ -6195,10 +6195,10 @@ function EligibilityDetailModal({
                         </tbody>
                     </table>
                 ) : (
-                    <p className="py-8 text-center text-[13px] text-[#94A3B8]">No records for this count.</p>
+                    <p className="py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">No records for this count.</p>
                 )}
             </div>
-            <div className="mt-3 flex items-center justify-between text-[13px] text-[#64748B]">
+            <div className="mt-3 flex items-center justify-between text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                 <span>
                     {totalLabel}{' '}
                     <strong className="tabular-nums text-[#0F172A]">
@@ -6227,18 +6227,18 @@ function EligibilityCalcRow({ label, hint, value, danger, strong, onClick }) {
     const inner = (
         <>
             <span
-                className={`text-[11px] leading-4 ${strong ? 'font-bold text-[#1D2A3E]' : 'font-normal text-[#6F7C8F]'
+                className={`text-[calc(11px*var(--erp-ui))] leading-4 ${strong ? 'font-bold text-[#1D2A3E]' : 'font-normal text-[#6F7C8F]'
                     }`}
             >
                 {label}
                 {hint ? (
-                    <span className="mt-0.5 block text-[9px] font-normal leading-3 text-[#94A3B8]">
+                    <span className="mt-0.5 block text-[calc(9px*var(--erp-ui))] font-normal leading-3 text-[#94A3B8]">
                         {hint}
                     </span>
                 ) : null}
             </span>
             <span
-                className={`text-right text-[11px] leading-4 tabular-nums ${
+                className={`text-right text-[calc(11px*var(--erp-ui))] leading-4 tabular-nums ${
                     onClick
                         ? danger
                             ? 'font-medium text-[#DC5A64] underline decoration-[#DC5A64]/30 underline-offset-2'
@@ -6267,11 +6267,11 @@ function EligibilityCalcRow({ label, hint, value, danger, strong, onClick }) {
 function Row({ label, value, danger, strong }) {
     return (
         <div className="flex items-center justify-between gap-3 py-[9px]">
-            <span className={`text-[13px] ${strong ? 'font-semibold text-[#172B4D]' : 'text-[#6B778C]'}`}>
+            <span className={`text-[calc(13px*var(--erp-ui))] ${strong ? 'font-semibold text-[#172B4D]' : 'text-[#6B778C]'}`}>
                 {label}
             </span>
             <span
-                className={`text-[13px] tabular-nums ${danger
+                className={`text-[calc(13px*var(--erp-ui))] tabular-nums ${danger
                         ? 'font-semibold text-[#DE350B]'
                         : 'font-semibold text-[#172B4D]'
                     }`}
@@ -6288,13 +6288,13 @@ function LeaveHistorySummaryTable({
     emptyMessage = 'No leave records yet.',
 }) {
     if (!groups.length) {
-        return <p className="py-8 text-center text-[13px] text-[#94A3B8]">{emptyMessage}</p>;
+        return <p className="py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">{emptyMessage}</p>;
     }
     return (
         <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr className="border-b border-[#EEF2F6] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <tr className="border-b border-[#EEF2F6] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         <th className="px-2 py-2.5 font-semibold">Leave type</th>
                         <th className="px-2 py-2.5 font-semibold">Source</th>
                         <th className="px-2 py-2.5 font-semibold">Records</th>
@@ -6313,7 +6313,7 @@ function LeaveHistorySummaryTable({
                             onClick={() => onOpen?.(group)}
                         >
                             <td className="px-2 py-3">
-                                <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#0F172A]">
+                                <span className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                     <span
                                         className="h-2 w-2 rounded-full"
                                         style={{ backgroundColor: group.color }}
@@ -6323,7 +6323,7 @@ function LeaveHistorySummaryTable({
                             </td>
                             <td className="px-2 py-3">
                                 <span
-                                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                    className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                         group.source === 'system'
                                             ? 'bg-[#EEF2FF] text-[#4338CA]'
                                             : 'bg-[#F1F5F9] text-[#475569]'
@@ -6332,20 +6332,20 @@ function LeaveHistorySummaryTable({
                                     {group.sourceLabel}
                                 </span>
                             </td>
-                            <td className="px-2 py-3 text-[13px] tabular-nums text-[#334155]">
+                            <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                 {group.count}
                             </td>
-                            <td className="px-2 py-3 text-[13px] tabular-nums text-[#334155]">
+                            <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                 {group.actualDays} days
                             </td>
-                            <td className="px-2 py-3 text-[13px] text-[#64748B]">
+                            <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                                 {group.rule === 'Mixed' ? 'Mixed' : `x ${group.rule}`}
                             </td>
-                            <td className="px-2 py-3 text-[13px] font-bold tabular-nums text-[#0F172A]">
+                            <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] font-bold tabular-nums text-[#0F172A]">
                                 {group.deductionDays} days
                             </td>
                             <td className="px-2 py-3 text-right">
-                                <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#2563EB]">
+                                <span className="inline-flex items-center gap-0.5 text-[calc(12px*var(--erp-ui))] font-semibold text-[#2563EB]">
                                     View
                                     <ChevronRight size={14} />
                                 </span>
@@ -6369,13 +6369,13 @@ function LeaveTable({
     emptyMessage = 'No leave records yet.',
 }) {
     if (!rows.length) {
-        return <p className="py-8 text-center text-[13px] text-[#94A3B8]">{emptyMessage}</p>;
+        return <p className="py-8 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">{emptyMessage}</p>;
     }
     return (
         <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">
                 <thead>
-                    <tr className="border-b border-[#EEF2F6] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    <tr className="border-b border-[#EEF2F6] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                         <th className="px-2 py-2.5 font-semibold">Leave type</th>
                         <th className="px-2 py-2.5 font-semibold">Leave period</th>
                         <th className="px-2 py-2.5 font-semibold">Actual days</th>
@@ -6414,7 +6414,7 @@ function LeaveTable({
                                 }}
                             >
                                 <td className="px-2 py-3">
-                                    <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#0F172A]">
+                                    <span className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                         <span
                                             className="h-2 w-2 rounded-full"
                                             style={{ backgroundColor: meta.color }}
@@ -6422,7 +6422,7 @@ function LeaveTable({
                                         {meta.label}
                                     </span>
                                 </td>
-                                <td className="px-2 py-3 text-[13px] text-[#334155]">
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] text-[#334155]">
                                     {isCountOnlyLeaveType(row.leaveType) || !(row.fromDate || row.toDate)
                                         ? '—'
                                         : (
@@ -6431,27 +6431,27 @@ function LeaveTable({
                                                     {prettyDate(row.fromDate)} — {prettyDate(row.toDate)}
                                                 </span>
                                                 {row.remarks ? (
-                                                    <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                                                    <span className="mt-0.5 block text-[calc(11px*var(--erp-ui))] text-[#64748B]">
                                                         {row.remarks}
                                                     </span>
                                                 ) : null}
                                             </>
                                         )}
                                 </td>
-                                <td className="px-2 py-3 text-[13px] tabular-nums text-[#334155]">
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] tabular-nums text-[#334155]">
                                     {actual} days
                                     {row.split ? ' (splitted)' : ''}
                                 </td>
-                                <td className="px-2 py-3 text-[13px] text-[#64748B]">
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                                     x {formatLeaveMultiplier(row.multiplier ?? row.rule)}
                                     {row.split ? ' (splitted)' : ''}
                                 </td>
-                                <td className="px-2 py-3 text-[13px] font-bold tabular-nums text-[#0F172A]">
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] font-bold tabular-nums text-[#0F172A]">
                                     {deduction} days
                                 </td>
                                 <td className="px-2 py-3">
                                     <span
-                                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                        className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                             source === 'system'
                                                 ? 'bg-[#EEF2FF] text-[#4338CA]'
                                                 : 'bg-[#F1F5F9] text-[#475569]'

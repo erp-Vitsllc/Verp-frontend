@@ -277,7 +277,7 @@ export default function PurchaseApprovalBell({
             >
                 <Bell size={18} />
                 {items.length ? (
-                    <span className="absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    <span className="absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[calc(10px*var(--erp-ui))] font-bold text-white ring-2 ring-white">
                         {items.length > 99 ? '99+' : items.length}
                     </span>
                 ) : null}

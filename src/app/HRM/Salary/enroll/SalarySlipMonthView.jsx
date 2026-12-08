@@ -33,11 +33,11 @@ function slipHeaderAmounts(slip) {
 }
 
 const GHOST_BTN =
-    'inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] font-semibold text-[#334155] no-underline disabled:opacity-50';
+    'inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#334155] no-underline disabled:opacity-50';
 const PRIMARY_BTN =
-    'inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-2 text-[13px] font-semibold text-white disabled:opacity-50';
+    'inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-2 text-[calc(13px*var(--erp-ui))] font-semibold text-white disabled:opacity-50';
 const PAIR_BTN =
-    'inline-flex h-10 min-w-0 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 text-center text-[12px] font-semibold leading-tight text-[#334155] no-underline disabled:opacity-50';
+    'inline-flex h-10 min-w-0 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 text-center text-[calc(12px*var(--erp-ui))] font-semibold leading-tight text-[#334155] no-underline disabled:opacity-50';
 
 export default function SalarySlipMonthView({ employeeId, monthKey }) {
     const { toast } = useToast();
@@ -212,7 +212,7 @@ export default function SalarySlipMonthView({ employeeId, monthKey }) {
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(14rem,0.9fr)] lg:gap-0">
                     <div className="min-w-0 lg:pr-6">
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[calc(28px*var(--erp-ui))]">
                                 {displayName}
                             </h1>
                             <span className="text-sm font-medium text-slate-500">
@@ -223,7 +223,7 @@ export default function SalarySlipMonthView({ employeeId, monthKey }) {
                     </div>
 
                     <div className="min-w-0 lg:border-l lg:border-gray-100 lg:px-6">
-                        <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-[22px]">
+                        <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-[calc(22px*var(--erp-ui))]">
                             Salary slip
                         </h2>
                         <p className="mb-3 mt-1 text-sm font-medium leading-snug text-slate-600">

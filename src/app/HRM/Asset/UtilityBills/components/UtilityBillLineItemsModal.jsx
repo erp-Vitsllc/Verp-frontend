@@ -612,14 +612,14 @@ export default function UtilityBillLineItemsModal({
                         <div className="overflow-x-auto">
                             <table className="min-w-[860px] w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 text-left text-[11px] uppercase tracking-wide text-slate-500 bg-slate-50">
+                                    <tr className="border-b border-slate-200 text-left text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-500 bg-slate-50">
                                         <th className="px-3 py-2.5">Items</th>
                                         <th className="px-3 py-2.5">Account</th>
                                         <th className="px-3 py-2.5 w-24">Qty</th>
                                         <th className="px-3 py-2.5 w-36">Amount</th>
                                         <th className="px-3 py-2.5 min-w-[13rem]">
                                             Payable to
-                                            <span className="block text-[10px] font-normal text-slate-400 normal-case">
+                                            <span className="block text-[calc(10px*var(--erp-ui))] font-normal text-slate-400 normal-case">
                                                 Company or Employee
                                             </span>
                                         </th>
@@ -655,7 +655,7 @@ export default function UtilityBillLineItemsModal({
                                                         className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:bg-slate-50 disabled:text-slate-700"
                                                     />
                                                     {index === 0 && fullyEditable ? (
-                                                        <p className="mt-1 text-[10px] text-slate-400">
+                                                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] text-slate-400">
                                                             1st row amount defaults to contract
                                                         </p>
                                                     ) : null}

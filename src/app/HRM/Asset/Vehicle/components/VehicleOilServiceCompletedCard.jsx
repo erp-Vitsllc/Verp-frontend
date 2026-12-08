@@ -101,7 +101,7 @@ export default function VehicleOilServiceCompletedCard({
                 >
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-500">
                                 Start Date
                             </span>
                             <div className="mt-1.5">
@@ -115,7 +115,7 @@ export default function VehicleOilServiceCompletedCard({
                             </div>
                         </div>
                         <div>
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-500">
                                 End Date
                             </span>
                             <div className="mt-1.5">

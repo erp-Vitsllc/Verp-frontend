@@ -202,7 +202,7 @@ export default function AssetItemsPage() {
                                                             On Service
                                                         </span>
                                                     ) : item.status === 'Draft' ? (
-                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-100 text-amber-600 border border-amber-200">
+                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest bg-amber-100 text-amber-600 border border-amber-200">
                                                             Draft (Pending)
                                                         </span>
                                                     ) : !item.assignedTo ? (

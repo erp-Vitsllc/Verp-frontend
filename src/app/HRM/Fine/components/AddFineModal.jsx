@@ -83,11 +83,11 @@ function SearchableEmployeeSelect({ employees, value, onChange, disabled, hasErr
                                     emp.employeeId === value ? 'bg-blue-50 font-semibold text-blue-700' : 'text-gray-700'
                                 }`}
                             >
-                                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center shrink-0">
+                                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center shrink-0">
                                     {(emp.firstName || 'E').charAt(0)}
                                 </span>
                                 <span>{emp.firstName} {emp.lastName}</span>
-                                <span className="ml-auto text-[10px] text-gray-400 font-mono">{emp.employeeId}</span>
+                                <span className="ml-auto text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">{emp.employeeId}</span>
                             </li>
                         ))}
                     </ul>
@@ -511,7 +511,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[90dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         {isResubmitting ? 'Resubmit Fine' : (initialData?._id || initialData?.fineId ? (scheduleOnlyEdit ? 'Edit Deduction Schedule' : 'Edit Fine') : 'Add Fine')}
                     </h3>
                     <button
@@ -528,7 +528,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Employee Selection */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Employee <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -548,7 +548,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Fine Type */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Fine Type <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -575,7 +575,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Fine Amount */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Employee Fine Amount <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -596,7 +596,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Responsible For */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Responsible For
                         </label>
                         <div className="w-full md:flex-1">
@@ -647,7 +647,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Service Charge */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Service Charge (Optional)
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -664,7 +664,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Discount */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Discount
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -687,7 +687,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Fine Issued Date */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Fine Issued Date
                         </label>
                         <div className="w-full md:flex-1">
@@ -705,7 +705,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
                         <p className="text-xs text-red-500 px-1">{errors.deductionSchedule}</p>
                     ) : null}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white" data-schedule-field>
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Monthly Deduction Duration
                         </label>
                         <div className="w-full md:flex-1">
@@ -730,7 +730,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Month Start */}
                     <div className="flex flex-col md:flex-row md:items-center gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white" data-schedule-field>
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3">
                             Payable From
                         </label>
                         <div className="w-full md:flex-1">
@@ -756,7 +756,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Fine Source */}
                     <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 pt-2">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 pt-2">
                             Fine Source
                         </label>
                         <div className="w-full md:flex-1">
@@ -771,7 +771,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Description */}
                     <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 pt-2">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 pt-2">
                             Description <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -791,7 +791,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
 
                     {/* Attachment */}
                     <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                        <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 pt-2">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 pt-2">
                             Attachment <span className="text-red-500">*</span>
                         </label>
                         <div className="w-full md:flex-1 flex flex-col gap-2">
@@ -815,7 +815,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
                     {/* Resubmit Highlights */}
                     {isResubmitting && (
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 pt-2">
                                 Resubmit Comment <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1">
@@ -837,7 +837,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
                     {/* Total Summary */}
                     <div className="flex items-center justify-between p-4 bg-blue-50/50 rounded-2xl border border-blue-100 shadow-sm mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-blue-500 mb-0.5">Summary</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-blue-500 mb-0.5">Summary</span>
                             <span className="text-xs text-blue-600 font-medium italic">
                                 Total payable amount (Fine − Discount)
                             </span>
@@ -846,7 +846,7 @@ export default function AddFineModal({ isOpen, onClose, onSuccess, employees = [
                             <span className="text-2xl font-black text-blue-900">
                                 {applyFineDiscount(formData.fineAmount, formData.discount).toLocaleString()}
                             </span>
-                            <span className="text-[11px] font-bold text-blue-700 uppercase">AED</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 uppercase">AED</span>
                         </div>
                     </div>
                     </ApprovedFineScheduleEditShell>

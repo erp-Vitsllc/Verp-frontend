@@ -207,7 +207,7 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                             onChange={(e) => setFormData({ ...formData, documentType: e.target.value })}
                             className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500/10 outline-none transition-all ${errors.documentType ? 'border-red-300' : 'border-gray-200'}`}
                         />
-                        {errors.documentType && <p className="text-[10px] text-red-500 font-medium">{errors.documentType}</p>}
+                        {errors.documentType && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.documentType}</p>}
                     </div>
 
                     <div className="space-y-1.5">
@@ -219,7 +219,7 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                             onChange={(e) => setFormData({ ...formData, issueAuthority: e.target.value })}
                             className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500/10 outline-none transition-all ${errors.issueAuthority ? 'border-red-300' : 'border-gray-200'}`}
                         />
-                        {errors.issueAuthority && <p className="text-[10px] text-red-500 font-medium">{errors.issueAuthority}</p>}
+                        {errors.issueAuthority && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.issueAuthority}</p>}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -233,7 +233,7 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                                 onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })}
                                 className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500/10 outline-none transition-all ${errors.issueDate ? 'border-red-300' : 'border-gray-200'}`}
                             />
-                            {errors.issueDate && <p className="text-[10px] text-red-500 font-medium">{errors.issueDate}</p>}
+                            {errors.issueDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.issueDate}</p>}
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-xs font-semibold text-gray-500 flex items-center gap-1.5">
@@ -245,7 +245,7 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                                 onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
                                 className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500/10 outline-none transition-all ${errors.expiryDate ? 'border-red-300' : 'border-gray-200'}`}
                             />
-                            {errors.expiryDate && <p className="text-[10px] text-red-500 font-medium">{errors.expiryDate}</p>}
+                            {errors.expiryDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.expiryDate}</p>}
                         </div>
                     </div>
 
@@ -274,7 +274,7 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                                     <div className="flex flex-col items-center gap-1">
                                         <FileText className="text-blue-600" size={24} />
                                         <p className="text-xs font-medium text-gray-700 max-w-[200px] truncate">{formData.fileName}</p>
-                                        <p className="text-[10px] text-gray-400">Click to change</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-400">Click to change</p>
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center gap-1">
@@ -282,12 +282,12 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                                             <FileText size={20} />
                                         </div>
                                         <p className="text-xs font-medium text-gray-600">Click to upload document</p>
-                                        <p className="text-[10px] text-gray-400">PDF (max 5 MB) or JPEG (max 2 MB)</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-400">PDF (max 5 MB) or JPEG (max 2 MB)</p>
                                     </div>
                                 )}
                             </div>
                         </div>
-                        {errors.file && <p className="text-[10px] text-red-500 font-medium">{errors.file}</p>}
+                        {errors.file && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.file}</p>}
                     </div>
 
                     <div className="flex items-center justify-end gap-3 pt-4">

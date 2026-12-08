@@ -89,12 +89,12 @@ function TeamNode({ node, level = 0, selectedId, checkedIds, onToggle, onSelect 
                     >
                         {displayName(node)}
                         {level === 0 ? (
-                            <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                            <span className="ml-1.5 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                 You
                             </span>
                         ) : null}
                     </p>
-                    <p className="text-[11px] text-slate-400 truncate">
+                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 truncate">
                         {[node.employeeId, node.designation].filter(Boolean).join(' · ') || '—'}
                     </p>
                 </button>

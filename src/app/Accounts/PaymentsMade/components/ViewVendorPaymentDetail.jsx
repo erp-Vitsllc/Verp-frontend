@@ -424,7 +424,7 @@ export default function ViewVendorPaymentDetail({
                         {paymentNumber !== '—' ? paymentNumber : '…'}
                     </p>
                     {location ? (
-                        <p className="mt-0.5 text-[11px] text-slate-500">
+                        <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-slate-500">
                             Location: {location}
                         </p>
                     ) : null}

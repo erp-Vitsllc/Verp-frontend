@@ -23,7 +23,7 @@ const compactSelectStyles = {
         boxShadow: state.isFocused ? '0 0 0 2px rgba(99, 102, 241, 0.2)' : 'none',
         backgroundColor: state.isDisabled ? '#f9fafb' : '#fff',
         cursor: state.isDisabled ? 'not-allowed' : 'text',
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
         '&:hover': {
             borderColor: state.isDisabled ? '#e5e7eb' : '#a5b4fc',
         },
@@ -37,17 +37,17 @@ const compactSelectStyles = {
         ...base,
         margin: 0,
         padding: 0,
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
     }),
     placeholder: (base) => ({
         ...base,
         color: '#94a3b8',
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
         whiteSpace: 'nowrap',
     }),
     singleValue: (base) => ({
         ...base,
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
         fontWeight: 600,
         color: '#1f2937',
         maxWidth: '100%',
@@ -69,7 +69,7 @@ const compactSelectStyles = {
         zIndex: 9999,
         borderRadius: '0.5rem',
         overflow: 'hidden',
-        fontSize: '11px',
+        fontSize: 'calc(11px * var(--erp-ui))',
         minWidth: 260,
         width: 300,
     }),
@@ -85,7 +85,7 @@ const compactSelectStyles = {
     }),
     option: (base, state) => ({
         ...base,
-        fontSize: '11px',
+        fontSize: 'calc(11px * var(--erp-ui))',
         padding: '6px 10px',
         whiteSpace: 'normal',
         wordBreak: 'break-word',
@@ -525,8 +525,8 @@ export default function FineFormCardGroupParties({
     })();
 
     const thClass =
-        'bg-white text-left text-[9px] font-bold text-gray-500 uppercase tracking-wider px-1.5 py-1.5 rounded-md shadow-[0_0_0_1px_rgba(0,0,0,0.04)]';
-    const tdClass = 'px-1 py-1.5 text-[10px] text-gray-800 align-middle';
+        'bg-white text-left text-[calc(9px*var(--erp-ui))] font-bold text-gray-500 uppercase tracking-wider px-1.5 py-1.5 rounded-md shadow-[0_0_0_1px_rgba(0,0,0,0.04)]';
+    const tdClass = 'px-1 py-1.5 text-[calc(10px*var(--erp-ui))] text-gray-800 align-middle';
 
     return (
         <FineFormCard
@@ -544,13 +544,13 @@ export default function FineFormCardGroupParties({
                 <tbody>
                     <tr>
                         <td className="py-2 pr-4 w-1/2 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Fine Type</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">Fine Type</span>
                             <span className="text-xs font-semibold text-gray-800">
                                 {isSingleParty ? 'Single Fine' : 'Group Fine'}
                             </span>
                         </td>
                         <td className="py-2 pl-4 w-1/2 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Parties</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">Parties</span>
                             <span className="text-xs font-semibold text-gray-800">
                                 {empCount} Employee{empCount !== 1 ? 's' : ''}
                                 {hasCompany ? ' + Company' : ''}
@@ -559,23 +559,23 @@ export default function FineFormCardGroupParties({
                     </tr>
                     <tr>
                         <td className="py-2 pr-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Vendor</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">Vendor</span>
                             <span className="text-xs font-semibold text-gray-800">{localVendor || '—'}</span>
                         </td>
                         <td className="py-2 pl-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Fine Issued Date</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">Fine Issued Date</span>
                             <span className="text-xs font-semibold text-gray-800">{issueDate}</span>
                         </td>
                     </tr>
                     <tr>
                         <td className="py-2 pr-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 {isSingleParty ? 'Total Payable' : 'Total Group Payable'}
                             </span>
                             <span className="text-xl font-bold text-red-600 leading-tight">{formatMoney(total)} AED</span>
                         </td>
                         <td className="py-2 pl-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Payable Status</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">Payable Status</span>
                             <span className={`text-xs font-semibold ${payableStatus.className}`}>
                                 {payableStatus.label}
                             </span>
@@ -585,14 +585,14 @@ export default function FineFormCardGroupParties({
             </table>
 
             {dropdownsEnabled ? (
-                <p className="mb-3 text-[10px] text-indigo-700 bg-indigo-50/80 rounded-lg px-3 py-2">
+                <p className="mb-3 text-[calc(10px*var(--erp-ui))] text-indigo-700 bg-indigo-50/80 rounded-lg px-3 py-2">
                     {isSingleParty
                         ? 'Fill Vendor and Payable. When both are set, status is Ready for Zoho — then Enter in Zoho can proceed.'
                         : 'Fill Vendor and Payable for each row. When both are set, status is Ready for Zoho — then Enter in Zoho can proceed.'}
                 </p>
             ) : null}
 
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest mb-2">
                 Party Breakdown
             </p>
 
@@ -744,7 +744,7 @@ export default function FineFormCardGroupParties({
                                             />
                                         </div>
                                     </td>
-                                    <td className={`${tdClass} text-[9px] font-medium text-gray-700 truncate`} title={partyName}>
+                                    <td className={`${tdClass} text-[calc(9px*var(--erp-ui))] font-medium text-gray-700 truncate`} title={partyName}>
                                         {partyName}
                                     </td>
                                 </tr>

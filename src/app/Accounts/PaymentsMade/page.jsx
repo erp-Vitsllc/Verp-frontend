@@ -217,7 +217,7 @@ function PurchasesPaymentsMadeContent() {
                                             <h1 className="text-sm font-bold text-slate-800">
                                                 All Payments
                                             </h1>
-                                            <p className="truncate text-[11px] text-slate-400">
+                                            <p className="truncate text-[calc(11px*var(--erp-ui))] text-slate-400">
                                                 {totalCount} record
                                                 {totalCount === 1 ? '' : 's'}
                                             </p>
@@ -225,7 +225,7 @@ function PurchasesPaymentsMadeContent() {
                                         <button
                                             type="button"
                                             onClick={closeDetail}
-                                            className="rounded-md border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                                            className="rounded-md border border-slate-200 px-2.5 py-1.5 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-600 hover:bg-slate-50"
                                         >
                                             Full list
                                         </button>
@@ -274,14 +274,14 @@ function PurchasesPaymentsMadeContent() {
                                                             </p>
                                                         </div>
                                                         <div className="mt-0.5 flex items-center justify-between gap-2">
-                                                            <p className="truncate text-[11px] text-slate-500">
+                                                            <p className="truncate text-[calc(11px*var(--erp-ui))] text-slate-500">
                                                                 {row.date}
                                                                 {row.mode && row.mode !== '—'
                                                                     ? ` • ${row.mode}`
                                                                     : ''}
                                                             </p>
                                                             <span
-                                                                className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${statusBadgeClass(row.status)}`}
+                                                                className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold tracking-wide ${statusBadgeClass(row.status)}`}
                                                             >
                                                                 {displayStatus(row.status)}
                                                             </span>
@@ -432,7 +432,7 @@ function PurchasesPaymentsMadeContent() {
                                                 {COLUMNS.map((column) => (
                                                     <th
                                                         key={column.key}
-                                                        className={`px-3 sm:px-4 py-2 sm:py-3 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap ${
+                                                        className={`px-3 sm:px-4 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap ${
                                                             column.align === 'right'
                                                                 ? 'text-right'
                                                                 : ''
@@ -543,7 +543,7 @@ function PurchasesPaymentsMadeContent() {
                                                           </td>
                                                           <td className="px-3 sm:px-4 py-2 sm:py-3">
                                                               <span
-                                                                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${statusBadgeClass(row.status)}`}
+                                                                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold whitespace-nowrap ${statusBadgeClass(row.status)}`}
                                                               >
                                                                   {displayStatus(row.status)}
                                                               </span>

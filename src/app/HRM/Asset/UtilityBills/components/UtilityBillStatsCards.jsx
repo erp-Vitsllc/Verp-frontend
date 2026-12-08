@@ -49,19 +49,19 @@ export default function UtilityBillStatsCards({ bills = [], emptyLabel = 'No bil
                     key={box.key}
                     className="rounded-lg border border-gray-100 bg-gray-50 p-2 sm:p-3 flex flex-col items-center justify-center text-center min-h-[56px] sm:min-h-[64px]"
                 >
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 leading-tight">
+                    <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest mb-1 leading-tight">
                         {box.label}
                     </span>
                     <span className="text-xl sm:text-2xl font-black tabular-nums text-red-600 leading-none">
                         {box.count}
                     </span>
-                    <span className="text-[10px] sm:text-xs font-semibold tabular-nums text-gray-600 mt-1">
+                    <span className="text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold tabular-nums text-gray-600 mt-1">
                         {formatBillMoney(box.amount)} AED
                     </span>
                 </div>
             ))}
             <div className="col-span-2 sm:col-span-4 rounded-lg border border-teal-100 bg-teal-50/50 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-teal-700">
+                <span className="text-[calc(10px*var(--erp-ui))] sm:text-xs font-bold uppercase tracking-widest text-teal-700">
                     Bills total
                 </span>
                 <span className="text-xs sm:text-sm font-bold tabular-nums text-teal-900">

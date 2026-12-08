@@ -258,7 +258,7 @@ export default function PersonalTab({
                                                         <td className="py-3 px-4 text-sm">
                                                             <div className="flex items-center gap-2">
                                                                 {education.__queued && (
-                                                                    <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
+                                                                    <span className="text-[calc(10px*var(--erp-ui))] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
                                                                         Pending Approval
                                                                     </span>
                                                                 )}
@@ -380,7 +380,7 @@ export default function PersonalTab({
                                                         <td className="py-3 px-4 text-sm">
                                                             <div className="flex items-center gap-2">
                                                                 {experience.__queued && (
-                                                                    <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
+                                                                    <span className="text-[calc(10px*var(--erp-ui))] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
                                                                         Pending Approval
                                                                     </span>
                                                                 )}

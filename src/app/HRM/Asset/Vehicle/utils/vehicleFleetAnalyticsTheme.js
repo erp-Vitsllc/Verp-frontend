@@ -48,7 +48,7 @@ export const floralTooltipStyle = {
     border: `1px solid ${FLORAL.border}`,
     background: FLORAL.panel,
     boxShadow: '0 8px 24px rgba(92, 79, 85, 0.1)',
-    fontSize: '12px',
+    fontSize: 'calc(12px * var(--erp-ui))',
     color: FLORAL.text,
 };
 

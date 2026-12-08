@@ -100,7 +100,7 @@ const EmployeeRow = memo(({ employee, serialNo, canViewProfile }) => {
                             </span>
                         )}
                         {incomplete ? (
-                            <span className="ml-2 text-[10px] sm:text-xs text-amber-600 font-semibold">Incomplete</span>
+                            <span className="ml-2 text-[calc(10px*var(--erp-ui))] sm:text-xs text-amber-600 font-semibold">Incomplete</span>
                         ) : null}
                     </div>
                 </div>
@@ -115,12 +115,12 @@ const EmployeeRow = memo(({ employee, serialNo, canViewProfile }) => {
             </td>
             <td className={`${td} text-gray-900`}>{contractExpiry?.formatted || '—'}</td>
             <td className={td}>
-                <span className={`px-2 py-1 rounded-full text-[10px] sm:text-xs font-medium ${statusClass}`}>
+                <span className={`px-2 py-1 rounded-full text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium ${statusClass}`}>
                     {employee.status || 'Probation'}
                 </span>
             </td>
             <td className={td}>
-                <span className={`px-2 py-1 rounded-full text-[10px] sm:text-xs font-medium border ${profileStatusClass}`}>
+                <span className={`px-2 py-1 rounded-full text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium border ${profileStatusClass}`}>
                     {profileStatusLabel}
                 </span>
             </td>
@@ -145,31 +145,31 @@ export default memo(function EmployeeTable({ employees, canViewProfile, startInd
                 <table className="min-w-[720px] sm:min-w-[900px] lg:min-w-full w-full divide-y divide-gray-200 text-xs sm:text-sm">
                     <thead className="bg-gray-50">
                         <tr>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider w-10 sm:w-14">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider w-10 sm:w-14">
                                 Sl
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Employee Name
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 EMP ID
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Gender
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Nationality
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Company
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Contract Expiry
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Job Status
                             </th>
-                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Profile Status
                             </th>
                         </tr>

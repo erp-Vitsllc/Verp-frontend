@@ -82,7 +82,7 @@ function PaymentByToggle({ value, onChange, disabled }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`flex-1 rounded-md px-1 py-1.5 text-[10px] font-bold transition-all ${
+                    className={`flex-1 rounded-md px-1 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold transition-all ${
                         value === opt.id
                             ? 'bg-white text-blue-600 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'
@@ -886,7 +886,7 @@ export default function VehicleMechanicalWorkDetailForm({
                     </div>
 
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                             Rectification Area Photos (optional)
                         </span>
                         <div className="mt-2 flex flex-wrap gap-2 items-center">
@@ -965,7 +965,7 @@ export default function VehicleMechanicalWorkDetailForm({
                     </div>
 
                     <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                             Payment Details
                         </span>
                         <div className={`grid grid-cols-1 sm:grid-cols-2 ${gapClass}`}>

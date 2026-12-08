@@ -23,7 +23,7 @@ export default function VehicleListServiceStatusCell({ vehicle }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide whitespace-nowrap ${isPending
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${isPending
                     ? 'bg-rose-100 text-rose-800 ring-1 ring-rose-200'
                     : 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200'
                 }`}
@@ -32,7 +32,7 @@ export default function VehicleListServiceStatusCell({ vehicle }) {
             {label}
             {pendingCount > 0 ? (
                 <span
-                    className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-red-500 px-0.5 text-[9px] font-black leading-none text-white tabular-nums border-2 border-white shadow-sm"
+                    className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-red-500 px-0.5 text-[calc(9px*var(--erp-ui))] font-black leading-none text-white tabular-nums border-2 border-white shadow-sm"
                     aria-label={`${pendingCount} pending services`}
                 >
                     {pendingCount}

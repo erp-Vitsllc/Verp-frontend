@@ -1279,7 +1279,7 @@ export default function UtilityBillReviewModal({
                                 <p className="text-xs font-medium text-teal-50">{batch.utilityType}</p>
                             ) : null}
                             {batch?.statusLabel ? (
-                                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-white/15 text-white border border-white/25">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-white/15 text-white border border-white/25">
                                     {batch.statusLabel}
                                 </span>
                             ) : null}
@@ -1347,7 +1347,7 @@ export default function UtilityBillReviewModal({
                                 <div className="rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
                                     <table className="min-w-[80rem] w-full text-sm">
                                         <thead className="sticky top-0 z-10 bg-slate-800 shadow-sm">
-                                            <tr className="text-[10px] uppercase tracking-wider text-slate-100 [&_th]:bg-slate-800">
+                                            <tr className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wider text-slate-100 [&_th]:bg-slate-800">
                                                 {singleBillMode ? null : (
                                                 <th className="w-12 px-3 py-3 text-center font-bold">
                                                     <input
@@ -1374,7 +1374,7 @@ export default function UtilityBillReviewModal({
                                                 </th>
                                                 <th className="px-2 py-3 text-center font-bold whitespace-nowrap min-w-[10rem]">
                                                     Account <span className="text-red-500">*</span>
-                                                    <span className="block text-[10px] font-normal text-slate-300 normal-case">
+                                                    <span className="block text-[calc(10px*var(--erp-ui))] font-normal text-slate-300 normal-case">
                                                         to vendor
                                                     </span>
                                                 </th>
@@ -1766,7 +1766,7 @@ export default function UtilityBillReviewModal({
                                                                                         toast,
                                                                                     )
                                                                                 }
-                                                                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                                                                                className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-blue-600 hover:text-blue-700"
                                                                                 title={
                                                                                     resolved.name
                                                                                 }
@@ -1788,7 +1788,7 @@ export default function UtilityBillReviewModal({
                                                                             toast,
                                                                         )
                                                                     }
-                                                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                                                                    className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-blue-600 hover:text-blue-700"
                                                                     title={
                                                                         resolved?.name ||
                                                                         row.attachment?.name
@@ -1815,13 +1815,13 @@ export default function UtilityBillReviewModal({
                                                             >
                                                                 <div className="ml-6 sm:ml-10 rounded-lg border border-slate-200 bg-white overflow-hidden">
                                                                     <div className="px-3 py-1.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-500">
                                                                             Bills under this
                                                                             account (Add more) —
                                                                             each line Debits its
                                                                             Account in Zoho
                                                                         </p>
-                                                                        <span className="text-[10px] text-slate-400 tabular-nums">
+                                                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 tabular-nums">
                                                                             {associatedBills.length}{' '}
                                                                             Zoho bill
                                                                             {associatedBills.length ===
@@ -1832,7 +1832,7 @@ export default function UtilityBillReviewModal({
                                                                     </div>
                                                                     <table className="w-full text-xs">
                                                                         <thead>
-                                                                            <tr className="text-[10px] uppercase tracking-wide text-slate-400 border-b border-slate-100">
+                                                                            <tr className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-400 border-b border-slate-100">
                                                                                 <th className="px-3 py-1.5 text-left font-semibold">
                                                                                     Zoho No.
                                                                                 </th>
@@ -1901,7 +1901,7 @@ export default function UtilityBillReviewModal({
                                                                                         <td className="px-3 py-1.5 text-slate-600">
                                                                                             {child.zohoBillId ? (
                                                                                                 <span
-                                                                                                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700"
+                                                                                                    className="inline-flex items-center gap-1 text-[calc(10px*var(--erp-ui))] font-semibold text-emerald-700"
                                                                                                     title={
                                                                                                         child.zohoBillId
                                                                                                     }
@@ -1909,7 +1909,7 @@ export default function UtilityBillReviewModal({
                                                                                                     Synced
                                                                                                 </span>
                                                                                             ) : (
-                                                                                                <span className="text-[10px] text-amber-700 font-medium">
+                                                                                                <span className="text-[calc(10px*var(--erp-ui))] text-amber-700 font-medium">
                                                                                                     Not in Zoho yet
                                                                                                 </span>
                                                                                             )}

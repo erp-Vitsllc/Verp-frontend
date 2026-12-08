@@ -493,7 +493,7 @@ export default function CustomerManagementList() {
             {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
 
             <div className="mt-5 overflow-x-auto">
-                <table className="min-w-full text-left text-[13px] font-normal text-slate-600">
+                <table className="min-w-full text-left text-[calc(13px*var(--erp-ui))] font-normal text-slate-600">
                     <thead>
                         <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
                             {[

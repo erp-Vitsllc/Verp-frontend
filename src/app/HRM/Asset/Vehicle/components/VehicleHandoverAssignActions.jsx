@@ -266,7 +266,7 @@ export default function VehicleHandoverAssignActions({
                                 title={acceptBlockedReason || undefined}
                                 className={`${ACTION_BOX} border-green-100 bg-green-50 text-green-700 hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-50`}
                             >
-                                <span className="text-[10px] font-bold uppercase tracking-wide">Approve</span>
+                                <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide">Approve</span>
                                 {actionLoading ? (
                                     <Loader2 size={16} className="shrink-0 animate-spin" />
                                 ) : (
@@ -279,7 +279,7 @@ export default function VehicleHandoverAssignActions({
                                 disabled={actionLoading}
                                 className={`${ACTION_BOX} border-red-100 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50`}
                             >
-                                <span className="text-[10px] font-bold uppercase tracking-wide">Reject</span>
+                                <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide">Reject</span>
                                 <X size={16} className="shrink-0" />
                             </button>
                         </>
@@ -291,13 +291,13 @@ export default function VehicleHandoverAssignActions({
                     )}
 
                     {acceptBlockedReason ? (
-                        <div className="col-span-2 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                        <div className="col-span-2 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[calc(11px*var(--erp-ui))] font-medium text-amber-800">
                             <p>{acceptBlockedReason}</p>
                             {onScrollToAssessment ? (
                                 <button
                                     type="button"
                                     onClick={onScrollToAssessment}
-                                    className="mt-2 text-[11px] font-bold text-amber-900 underline"
+                                    className="mt-2 text-[calc(11px*var(--erp-ui))] font-bold text-amber-900 underline"
                                 >
                                     Go to assessment sections
                                 </button>

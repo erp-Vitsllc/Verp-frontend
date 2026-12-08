@@ -232,7 +232,7 @@ export default function OnDutyFromLeaveControl({
                 </button>
             </div>
             {pendingAcRequestId ? (
-                <p className={`text-[10px] font-bold uppercase tracking-wide text-center ${heroShell ? 'text-white/85' : 'text-sky-700'}`}>
+                <p className={`text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-center ${heroShell ? 'text-white/85' : 'text-sky-700'}`}>
                     Pending controller
                 </p>
             ) : null}
@@ -242,7 +242,7 @@ export default function OnDutyFromLeaveControl({
                         type="button"
                         disabled={busy}
                         onClick={() => void respondAsAc(true)}
-                        className="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[9px] font-black uppercase tracking-wider"
+                        className="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wider"
                     >
                         Accept
                     </button>
@@ -250,7 +250,7 @@ export default function OnDutyFromLeaveControl({
                         type="button"
                         disabled={busy}
                         onClick={() => void respondAsAc(false)}
-                        className="px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[9px] font-black uppercase tracking-wider"
+                        className="px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wider"
                     >
                         Reject
                     </button>

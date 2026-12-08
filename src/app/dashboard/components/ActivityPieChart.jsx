@@ -95,10 +95,10 @@ function SliceHoverTooltip({ hovered, mode, total, reduceMotion }) {
                         </span>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3">
-                        <span className="px-2 py-1 rounded-full bg-white/10 text-[11px] font-black tabular-nums tracking-wide">
+                        <span className="px-2 py-1 rounded-full bg-white/10 text-[calc(11px*var(--erp-ui))] font-black tabular-nums tracking-wide">
                             {percent}% of {mode.toLowerCase()}
                         </span>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                             Click to open
                         </span>
                     </div>
@@ -259,7 +259,7 @@ const ActivityPieChart = memo(function ActivityPieChart({
                     <span className="text-xl sm:text-2xl md:text-3xl font-black text-slate-800 leading-none tracking-tight tabular-nums">
                         {hovered ? hovered.count : displayTotal}
                     </span>
-                    <span className="text-[8px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 sm:mt-1 max-w-[4.5rem] text-center leading-tight">
+                    <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest mt-0.5 sm:mt-1 max-w-[4.5rem] text-center leading-tight">
                         {hovered ? hovered.label : isOverdueMode ? 'Overdue' : 'Pending'}
                     </span>
                 </button>
@@ -273,7 +273,7 @@ const ActivityPieChart = memo(function ActivityPieChart({
                     }`}
                 >
                     <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 shrink-0"></div>
-                    <span className="text-[8px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-slate-500 uppercase tracking-widest">
                         Pending {pendingTotal}
                     </span>
                 </button>
@@ -285,7 +285,7 @@ const ActivityPieChart = memo(function ActivityPieChart({
                     }`}
                 >
                     <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-500 shrink-0"></div>
-                    <span className="text-[8px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-slate-500 uppercase tracking-widest">
                         Overdue {overdueTotal}
                     </span>
                 </button>
@@ -306,7 +306,7 @@ const ActivityPieChart = memo(function ActivityPieChart({
                                 className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0"
                                 style={{ backgroundColor: segment.color }}
                             />
-                            <span className="text-[8px] sm:text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                            <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(9px*var(--erp-ui))] font-bold text-slate-500 uppercase tracking-wider">
                                 {segment.label}
                             </span>
                         </button>

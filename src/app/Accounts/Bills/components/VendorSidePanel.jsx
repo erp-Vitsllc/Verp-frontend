@@ -46,18 +46,18 @@ function DetailRow({ label, value, hint }) {
     if (!value && value !== 0) return null;
     return (
         <div className="grid grid-cols-[1fr_1.15fr] gap-3 py-2.5 border-b border-slate-100 last:border-0">
-            <dt className="text-[13px] text-slate-500 flex items-center gap-1">
+            <dt className="text-[calc(13px*var(--erp-ui))] text-slate-500 flex items-center gap-1">
                 {label}
                 {hint ? (
                     <span
-                        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-slate-300 text-[9px] text-slate-400"
+                        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-slate-300 text-[calc(9px*var(--erp-ui))] text-slate-400"
                         title={hint}
                     >
                         i
                     </span>
                 ) : null}
             </dt>
-            <dd className="text-[13px] font-medium text-slate-800 text-right break-words">
+            <dd className="text-[calc(13px*var(--erp-ui))] font-medium text-slate-800 text-right break-words">
                 {value}
             </dd>
         </div>
@@ -342,7 +342,7 @@ export default function VendorSidePanel({
                                             <p className="text-sm font-semibold text-slate-800 leading-snug">
                                                 {activityTitle(item)}
                                             </p>
-                                            <p className="mt-1 text-[11px] text-slate-500">
+                                            <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                                 {[
                                                     item.commentedBy,
                                                     item.dateDescription || item.date,
@@ -361,7 +361,7 @@ export default function VendorSidePanel({
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-3 shadow-sm">
                                     <div className="mb-2 flex items-start justify-between gap-2">
-                                        <p className="text-[11px] font-medium leading-snug text-slate-500">
+                                        <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-snug text-slate-500">
                                             Outstanding Payables
                                         </p>
                                         <AlertTriangle
@@ -378,7 +378,7 @@ export default function VendorSidePanel({
                                 </div>
                                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-3 shadow-sm">
                                     <div className="mb-2 flex items-start justify-between gap-2">
-                                        <p className="text-[11px] font-medium leading-snug text-slate-500">
+                                        <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-snug text-slate-500">
                                             Unused Credits
                                         </p>
                                         <Crosshair

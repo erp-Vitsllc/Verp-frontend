@@ -23,7 +23,7 @@ const compactSelectStyles = {
         boxShadow: state.isFocused ? '0 0 0 2px rgba(99, 102, 241, 0.2)' : 'none',
         backgroundColor: state.isDisabled ? '#f9fafb' : '#fff',
         cursor: state.isDisabled ? 'not-allowed' : 'text',
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
         '&:hover': {
             borderColor: state.isDisabled ? '#e5e7eb' : '#a5b4fc',
         },
@@ -37,17 +37,17 @@ const compactSelectStyles = {
         ...base,
         margin: 0,
         padding: 0,
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
     }),
     placeholder: (base) => ({
         ...base,
         color: '#94a3b8',
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
         whiteSpace: 'nowrap',
     }),
     singleValue: (base) => ({
         ...base,
-        fontSize: '10px',
+        fontSize: 'calc(10px * var(--erp-ui))',
         fontWeight: 600,
         color: '#1f2937',
         maxWidth: '100%',
@@ -69,7 +69,7 @@ const compactSelectStyles = {
         zIndex: 9999,
         borderRadius: '0.5rem',
         overflow: 'hidden',
-        fontSize: '11px',
+        fontSize: 'calc(11px * var(--erp-ui))',
         minWidth: 260,
         width: 300,
     }),
@@ -85,7 +85,7 @@ const compactSelectStyles = {
     }),
     option: (base, state) => ({
         ...base,
-        fontSize: '11px',
+        fontSize: 'calc(11px * var(--erp-ui))',
         padding: '6px 10px',
         whiteSpace: 'normal',
         wordBreak: 'break-word',
@@ -628,8 +628,8 @@ export default function RewardFormCardParties({
           ? `Loading ${brandLabel} Add Expense accounts…`
           : `Search ${brandLabel} accounts…`;
     const thClass =
-        'bg-white text-left text-[9px] font-bold text-gray-500 uppercase tracking-wider px-1.5 py-1.5 rounded-md shadow-[0_0_0_1px_rgba(0,0,0,0.04)]';
-    const tdClass = 'px-1 py-1.5 text-[10px] text-gray-800 align-middle';
+        'bg-white text-left text-[calc(9px*var(--erp-ui))] font-bold text-gray-500 uppercase tracking-wider px-1.5 py-1.5 rounded-md shadow-[0_0_0_1px_rgba(0,0,0,0.04)]';
+    const tdClass = 'px-1 py-1.5 text-[calc(10px*var(--erp-ui))] text-gray-800 align-middle';
     const saving = Boolean(savingField);
 
     const renderAccountSelect = ({
@@ -710,13 +710,13 @@ export default function RewardFormCardParties({
                 <tbody>
                     <tr>
                         <td className="py-2 pr-4 w-1/2 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 Type
                             </span>
                             <span className="text-xs font-semibold text-gray-800">{typeLabel}</span>
                         </td>
                         <td className="py-2 pl-4 w-1/2 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 Parties
                             </span>
                             <span className="text-xs font-semibold text-gray-800">1 Employee</span>
@@ -724,7 +724,7 @@ export default function RewardFormCardParties({
                     </tr>
                     <tr>
                         <td className="py-2 pr-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 Total Payable
                             </span>
                             <span className="text-xs font-bold text-red-600">
@@ -732,7 +732,7 @@ export default function RewardFormCardParties({
                             </span>
                         </td>
                         <td className="py-2 pl-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 Issue Date
                             </span>
                             <span className="text-xs font-semibold text-gray-800">{issueDate}</span>
@@ -740,7 +740,7 @@ export default function RewardFormCardParties({
                     </tr>
                     <tr>
                         <td className="py-2 pr-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 Company (Zoho)
                             </span>
                             <span
@@ -754,7 +754,7 @@ export default function RewardFormCardParties({
                             </span>
                         </td>
                         <td className="py-2 pl-4 align-top">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider block">
                                 Accounts Status
                             </span>
                             <span className={`text-xs font-semibold ${accountsStatus.className}`}>
@@ -766,7 +766,7 @@ export default function RewardFormCardParties({
             </table>
 
             {dropdownsEnabled ? (
-                <p className="mb-3 text-[10px] text-indigo-700 bg-indigo-50/80 rounded-lg px-3 py-2">
+                <p className="mb-3 text-[calc(10px*var(--erp-ui))] text-indigo-700 bg-indigo-50/80 rounded-lg px-3 py-2">
                     Toggle <strong>VEGA</strong> or <strong>NNIT</strong>.{' '}
                     <strong>Expense Account</strong> and <strong>Paid Through</strong> use the same
                     dropdown lists as Zoho / Accounts → Expenses → Add Expense.
@@ -774,21 +774,21 @@ export default function RewardFormCardParties({
             ) : null}
 
             {needsZohoRetry ? (
-                <div className="mb-3 text-[10px] text-amber-900 bg-amber-50 rounded-lg px-3 py-2">
+                <div className="mb-3 text-[calc(10px*var(--erp-ui))] text-amber-900 bg-amber-50 rounded-lg px-3 py-2">
                     <strong>Reward is Paid — Zoho expense not created yet.</strong> {zohoSyncError}{' '}
                     Fix Expense Account / Paid Through and save to retry Zoho. Status stays Paid.
                 </div>
             ) : null}
 
             {listsError && organizationId && !listsLoading ? (
-                <div className="mb-3 text-[10px] text-red-700 bg-red-50 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-3 text-[calc(10px*var(--erp-ui))] text-red-700 bg-red-50 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                     <span>{listsError}</span>
                     <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                         {needsZohoConnect ? (
                             <button
                                 type="button"
                                 onClick={() => void connectZohoForOrg()}
-                                className="rounded-md border border-teal-200 bg-teal-50 px-2 py-1 text-[10px] font-bold text-teal-800 hover:bg-teal-100"
+                                className="rounded-md border border-teal-200 bg-teal-50 px-2 py-1 text-[calc(10px*var(--erp-ui))] font-bold text-teal-800 hover:bg-teal-100"
                             >
                                 Connect Zoho Books
                             </button>
@@ -796,7 +796,7 @@ export default function RewardFormCardParties({
                         <button
                             type="button"
                             onClick={() => setCoaReloadKey((k) => k + 1)}
-                            className="rounded-md border border-red-200 bg-white px-2 py-1 text-[10px] font-bold text-red-800 hover:bg-red-100"
+                            className="rounded-md border border-red-200 bg-white px-2 py-1 text-[calc(10px*var(--erp-ui))] font-bold text-red-800 hover:bg-red-100"
                         >
                             Retry expense accounts
                         </button>
@@ -804,7 +804,7 @@ export default function RewardFormCardParties({
                 </div>
             ) : null}
 
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest mb-2">
                 Party Breakdown
             </p>
 
@@ -863,7 +863,7 @@ export default function RewardFormCardParties({
                                 })}
                             </td>
                             <td
-                                className={`${tdClass} text-[9px] font-medium text-gray-700 truncate`}
+                                className={`${tdClass} text-[calc(9px*var(--erp-ui))] font-medium text-gray-700 truncate`}
                                 title={partyName}
                             >
                                 {partyName}

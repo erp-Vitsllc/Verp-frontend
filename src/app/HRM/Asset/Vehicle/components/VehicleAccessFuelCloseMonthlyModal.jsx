@@ -205,7 +205,7 @@ export default function VehicleAccessFuelCloseMonthlyModal({
                     {printRows.length ? (
                         <table className="w-full text-sm border-collapse min-w-[640px]">
                             <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
-                                <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                     <th className="px-4 py-3 w-12">
                                         <input
                                             type="checkbox"
@@ -233,7 +233,7 @@ export default function VehicleAccessFuelCloseMonthlyModal({
                                         <tr key={id} className="border-b border-slate-100">
                                             <td className="px-4 py-2.5">
                                                 {closed ? (
-                                                    <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-slate-500">
+                                                    <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                                                         Closed
                                                     </span>
                                                 ) : (
@@ -281,7 +281,7 @@ export default function VehicleAccessFuelCloseMonthlyModal({
                                     ? 'Download the vehicles listed now as PDF'
                                     : 'No vehicles listed to print'
                             }
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-50"
                         >
                             <Printer size={14} />
                             Print
@@ -291,7 +291,7 @@ export default function VehicleAccessFuelCloseMonthlyModal({
                         type="button"
                         onClick={onClose}
                         disabled={saving}
-                        className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 disabled:opacity-50"
                     >
                         {rows.length ? 'Cancel' : 'Done'}
                     </button>
@@ -299,7 +299,7 @@ export default function VehicleAccessFuelCloseMonthlyModal({
                         type="button"
                         onClick={closeSelected}
                         disabled={saving || !rows.length}
-                        className="px-4 py-2 rounded-xl bg-rose-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-rose-700 disabled:opacity-60"
+                        className="px-4 py-2 rounded-xl bg-rose-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-rose-700 disabled:opacity-60"
                     >
                         {saving ? 'Closing…' : 'Close'}
                     </button>

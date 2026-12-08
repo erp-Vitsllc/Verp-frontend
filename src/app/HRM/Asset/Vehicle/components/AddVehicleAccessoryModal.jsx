@@ -115,7 +115,7 @@ export default function AddVehicleAccessoryModal({
 
                 <div className="space-y-4 p-5">
                     <div>
-                        <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        <label className="mb-1.5 block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                             Type
                         </label>
                         <select
@@ -142,7 +142,7 @@ export default function AddVehicleAccessoryModal({
 
                     {currentLivePhotoUrl ? (
                         <div>
-                            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                            <p className="mb-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                                 Current live image
                             </p>
                             <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
@@ -156,7 +156,7 @@ export default function AddVehicleAccessoryModal({
                     ) : null}
 
                     <div>
-                        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        <p className="mb-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                             Image <span className="text-red-500">*</span>
                         </p>
                         <input
@@ -201,7 +201,7 @@ export default function AddVehicleAccessoryModal({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        <label className="mb-1.5 block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                             Amount (optional)
                         </label>
                         <div className="flex items-center gap-2">

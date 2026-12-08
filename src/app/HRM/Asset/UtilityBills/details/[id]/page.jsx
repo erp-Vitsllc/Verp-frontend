@@ -248,10 +248,10 @@ function BillGroupSummaryStats({ summary, compact = false }) {
             : summary.difference > 0
               ? 'text-emerald-600'
               : 'text-gray-700';
-    const labelCls = 'text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400';
+    const labelCls = 'text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-slate-400';
     const valueCls = compact
         ? 'text-sm font-semibold tabular-nums leading-tight'
-        : 'text-sm sm:text-[15px] font-semibold tabular-nums leading-tight';
+        : 'text-sm sm:text-[calc(15px*var(--erp-ui))] font-semibold tabular-nums leading-tight';
 
     const statusChips = [
         summary.paidCount > 0
@@ -316,7 +316,7 @@ function BillGroupSummaryStats({ summary, compact = false }) {
                     {statusChips.map((chip) => (
                         <span
                             key={chip.key}
-                            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums ${chip.cls}`}
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[calc(11px*var(--erp-ui))] font-semibold tabular-nums ${chip.cls}`}
                         >
                             {chip.label}
                         </span>
@@ -1381,7 +1381,7 @@ function UtilityBillDetailsPageContent() {
                                             </span>
                                             {formatZohoDocumentNumber(bill) !== '—' ? (
                                                 <span
-                                                    className="text-[10px] font-semibold px-2 py-0.5 bg-teal-50 text-teal-700 rounded border border-teal-100/70"
+                                                    className="text-[calc(10px*var(--erp-ui))] font-semibold px-2 py-0.5 bg-teal-50 text-teal-700 rounded border border-teal-100/70"
                                                     title="Zoho Books Serial No."
                                                 >
                                                     Zoho {formatZohoDocumentNumber(bill)}
@@ -1396,7 +1396,7 @@ function UtilityBillDetailsPageContent() {
                                                 disabled={isDeleting}
                                                 onClick={() => openIndividualBillEdit(bill)}
                                                 title="Edit this bill"
-                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-[10px] sm:text-[11px] font-bold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
                                             >
                                                 <Pencil size={11} />
                                                 Edit
@@ -1408,7 +1408,7 @@ function UtilityBillDetailsPageContent() {
                                                 disabled={isDeleting}
                                                 onClick={() => handleDeleteBill(bill)}
                                                 title="Delete this bill"
-                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-red-200 text-red-600 hover:bg-red-50 text-[10px] sm:text-[11px] font-bold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-red-200 text-red-600 hover:bg-red-50 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
                                             >
                                                 <Trash2 size={11} />
                                                 {isDeleting ? 'Deleting…' : 'Delete'}
@@ -1416,7 +1416,7 @@ function UtilityBillDetailsPageContent() {
                                         ) : null}
                                         <span className={`w-1.5 h-1.5 rounded-full ${statusGlowDot}`} />
                                         <span
-                                            className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${statusBadgeClass(bill.status)}`}
+                                            className={`text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${statusBadgeClass(bill.status)}`}
                                         >
                                             {statusText}
                                         </span>
@@ -1425,7 +1425,7 @@ function UtilityBillDetailsPageContent() {
 
                                 <div className="grid grid-cols-3 gap-3 my-3">
                                     <div className="px-3 py-2 bg-gray-50/50 rounded-lg border border-gray-100/80">
-                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
+                                        <p className="text-[calc(9px*var(--erp-ui))] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
                                             Total
                                         </p>
                                         <p
@@ -1437,7 +1437,7 @@ function UtilityBillDetailsPageContent() {
                                         </p>
                                     </div>
                                     <div className="px-3 py-2 bg-gray-50/50 rounded-lg border border-gray-100/80">
-                                        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
+                                        <p className="text-[calc(9px*var(--erp-ui))] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
                                             Contract
                                         </p>
                                         <p className="text-xs sm:text-sm font-semibold tabular-nums text-gray-700">
@@ -1451,7 +1451,7 @@ function UtilityBillDetailsPageContent() {
                                               ? 'bg-emerald-50/30 border-emerald-100 text-emerald-700'
                                               : 'bg-gray-50/50 border-gray-100 text-gray-500'
                                     }`}>
-                                        <p className="text-[9px] font-bold uppercase tracking-wider mb-0.5 opacity-80">
+                                        <p className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wider mb-0.5 opacity-80">
                                             Difference
                                         </p>
                                         <div className="flex items-center gap-1">
@@ -1481,7 +1481,7 @@ function UtilityBillDetailsPageContent() {
                                                 <span
                                                     key={party.key}
                                                     title={`${party.fullName || party.name}: ${formatBillMoney(party.amount)}`}
-                                                    className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border max-w-[14rem] truncate ${
+                                                    className={`inline-flex items-center gap-1 text-[calc(10px*var(--erp-ui))] font-bold px-2 py-0.5 rounded border max-w-[14rem] truncate ${
                                                         party.type === 'employee'
                                                             ? 'bg-purple-50 text-purple-700 border-purple-100'
                                                             : 'bg-blue-50 text-blue-700 border-blue-100'
@@ -1496,7 +1496,7 @@ function UtilityBillDetailsPageContent() {
                                 })()}
 
                                 <div className="flex items-center justify-between gap-3 mt-3.5 pt-2.5 border-t border-gray-50">
-                                    <span className="text-[11px] text-gray-400 font-medium flex items-center gap-1">
+                                    <span className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium flex items-center gap-1">
                                         {isNotPaid || isPaid
                                             ? paymentByLabel(bill)
                                             : bill.status === 'Pending HR'
@@ -1597,12 +1597,12 @@ function UtilityBillDetailsPageContent() {
                                     <p className="text-sm sm:text-base font-semibold text-slate-900">
                                         {monthLabelFromKey(ym)}
                                         {isCurrent ? (
-                                            <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide text-teal-600">
+                                            <span className="ml-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-teal-600">
                                                 Now
                                             </span>
                                         ) : null}
                                     </p>
-                                    <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 mt-0.5 tabular-nums">
                                         {summary.billCount}{' '}
                                         {summary.billCount === 1 ? 'bill' : 'bills'}
                                     </p>
@@ -1678,12 +1678,12 @@ function UtilityBillDetailsPageContent() {
                             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2 flex items-center gap-2 flex-wrap">
                                 {entry.type} Details
                                 <span
-                                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${entryStatusBadgeClass(entryStatus)}`}
+                                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide ${entryStatusBadgeClass(entryStatus)}`}
                                 >
                                     {entryStatus}
                                 </span>
                                 {hasPendingStatusChange ? (
-                                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide bg-amber-50 text-amber-700 border-amber-200">
+                                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide bg-amber-50 text-amber-700 border-amber-200">
                                         Pending{' '}
                                         {pendingStatusChange?.requestedStatus === 'Active'
                                             ? 'activation'
@@ -1752,10 +1752,10 @@ function UtilityBillDetailsPageContent() {
                         >
                             <div className="h-full flex flex-col min-h-0">
                                 <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 shrink-0">
-                                    <p className="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-[0.18em]">
+                                    <p className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-[0.18em]">
                                         Bill Amounts
                                     </p>
-                                    <p className="text-[10px] text-gray-400 font-medium">
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium">
                                         {accountFromMonth
                                             ? `From ${monthLabelFromKey(accountFromMonth, { shortOnly: true })}`
                                             : 'Last 12 months'}
@@ -1773,7 +1773,7 @@ function UtilityBillDetailsPageContent() {
                                             }`}
                                         >
                                             <span
-                                                className={`text-[10px] sm:text-xs font-bold uppercase tracking-wide truncate w-full text-center ${
+                                                className={`text-[calc(10px*var(--erp-ui))] sm:text-xs font-bold uppercase tracking-wide truncate w-full text-center ${
                                                     idx === 0 ? 'text-teal-700' : 'text-gray-400'
                                                 }`}
                                             >
@@ -1798,7 +1798,7 @@ function UtilityBillDetailsPageContent() {
                         >
                             <div className="h-full grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-h-0">
                                 <div className="min-w-0 flex flex-col min-h-0 border-b sm:border-b-0 sm:border-r border-gray-100 pb-3 sm:pb-0 sm:pr-3">
-                                    <p className="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-[0.18em] mb-3 shrink-0">
+                                    <p className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-[0.18em] mb-3 shrink-0">
                                         Deduction Months
                                     </p>
                                     <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5">
@@ -1812,7 +1812,7 @@ function UtilityBillDetailsPageContent() {
                                                         <p className="text-sm font-bold text-gray-800 truncate">
                                                             {m.label}
                                                         </p>
-                                                        <p className="text-[11px] text-gray-400 mt-0.5">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-0.5">
                                                             {m.billCount} bill
                                                             {m.billCount === 1 ? '' : 's'}
                                                         </p>
@@ -1841,7 +1841,7 @@ function UtilityBillDetailsPageContent() {
                                         <>
                                             <div className="grid grid-cols-1 gap-2 flex-1 content-center">
                                                 <div className="bg-blue-50 p-2 sm:p-2.5 rounded-lg border border-blue-100 min-w-0">
-                                                    <span className="text-[10px] text-blue-600 font-medium uppercase tracking-wide">
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-blue-600 font-medium uppercase tracking-wide">
                                                         Requested by
                                                     </span>
                                                     <p
@@ -1861,7 +1861,7 @@ function UtilityBillDetailsPageContent() {
                                                     }`}
                                                 >
                                                     <span
-                                                        className={`text-[10px] font-medium uppercase tracking-wide ${
+                                                        className={`text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide ${
                                                             latestApprovalRequest.status === 'Rejected'
                                                                 ? 'text-red-600'
                                                                 : approvalIsPending
@@ -1900,7 +1900,7 @@ function UtilityBillDetailsPageContent() {
                                                             openRejectedResubmit(latestApprovalRequest)
                                                         }
                                                         title="Edit this rejected bill and send it again"
-                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <Pencil size={12} />
                                                         Edit
@@ -1913,7 +1913,7 @@ function UtilityBillDetailsPageContent() {
                                                             openBillReview(latestApprovalRequest)
                                                         }
                                                         title="Edit and resend to the next approver"
-                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <Pencil size={12} />
                                                         Edit and Resend
@@ -1930,7 +1930,7 @@ function UtilityBillDetailsPageContent() {
                                                                 ? 'Edit bill details before paying'
                                                                 : 'Edit bill details before approving'
                                                         }
-                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <Pencil size={12} />
                                                         Edit
@@ -1946,7 +1946,7 @@ function UtilityBillDetailsPageContent() {
                                                             openBillReview(latestApprovalRequest)
                                                         }
                                                         title="Pay this approved bill"
-                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-teal-500 px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-teal-500 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <CreditCard size={13} />
                                                         Pay
@@ -1957,7 +1957,7 @@ function UtilityBillDetailsPageContent() {
                                                         disabled={approvalActing}
                                                         onClick={() => handleHeaderApproval('reject')}
                                                         title="Reject this request"
-                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <X size={13} />
                                                         {approvalActing ? 'Saving…' : 'Reject'}
@@ -1969,7 +1969,7 @@ function UtilityBillDetailsPageContent() {
                                                         disabled={approvalActing}
                                                         onClick={() => handleHeaderApproval('approve')}
                                                         title="Approve this request"
-                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-teal-500 px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-teal-500 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <Check size={13} />
                                                         {approvalActing ? 'Saving…' : 'Approve'}
@@ -2017,7 +2017,7 @@ function UtilityBillDetailsPageContent() {
                                                 {entry.type} Details
                                             </h3>
                                             <span
-                                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shrink-0 ${entryStatusBadgeClass(entryStatus)}`}
+                                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide shrink-0 ${entryStatusBadgeClass(entryStatus)}`}
                                             >
                                                 {entryStatus}
                                             </span>
@@ -2095,7 +2095,7 @@ function UtilityBillDetailsPageContent() {
                                 <div className="overflow-x-auto">
                                     <table className="w-full min-w-[720px] table-auto text-left text-xs sm:text-sm">
                                         <thead>
-                                            <tr className="bg-gray-50 border-b border-gray-200 text-[10px] sm:text-xs uppercase tracking-wider text-gray-500 font-semibold">
+                                            <tr className="bg-gray-50 border-b border-gray-200 text-[calc(10px*var(--erp-ui))] sm:text-xs uppercase tracking-wider text-gray-500 font-semibold">
                                                 <th className="px-3 sm:px-4 py-2.5 whitespace-nowrap">
                                                     Date
                                                 </th>
@@ -2124,7 +2124,7 @@ function UtilityBillDetailsPageContent() {
                                                     </td>
                                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap">
                                                         <span
-                                                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${assignmentActionBadgeClass(row.action)}`}
+                                                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${assignmentActionBadgeClass(row.action)}`}
                                                         >
                                                             {assignmentActionLabel(row.action)}
                                                         </span>

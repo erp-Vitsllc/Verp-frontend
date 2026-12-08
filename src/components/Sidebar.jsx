@@ -1256,7 +1256,7 @@ export default function Sidebar() {
                                                     <span className={`ml-3 text-sm font-medium flex-1 text-left ${finalIsActive ? '!text-white' : ''}`}>{item.label}</span>
                                                 </Link>
                                                 {item.id === 'inventory' && inventoryTotalBadgeCount > 0 && (
-                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {inventoryTotalBadgeCount > 99 ? '99+' : inventoryTotalBadgeCount}
                                                     </span>
                                                 )}
@@ -1283,7 +1283,7 @@ export default function Sidebar() {
                                                 <Icon size={20} strokeWidth={SIDEBAR_ICON_STROKE} className={`shrink-0 ${finalIsActive ? '!text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
                                                 <span className={`ml-3 text-sm font-medium flex-1 text-left ${finalIsActive ? '!text-white' : ''}`}>{item.label}</span>
                                                 {item.id === 'task-manager' && taskManagerCount > 0 && (
-                                                    <span className="ml-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                    <span className="ml-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {taskManagerCount > 99 ? '99+' : taskManagerCount}
                                                     </span>
                                                 )}
@@ -1304,22 +1304,22 @@ export default function Sidebar() {
                                                 <Icon size={20} strokeWidth={SIDEBAR_ICON_STROKE} className={`shrink-0 ${finalIsActive ? '!text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
                                                 <span className={`ml-3 text-sm font-medium flex-1 text-left ${finalIsActive ? '!text-white' : ''}`}>{item.label}</span>
                                                 {item.id === 'HRM' && hrmTotalBadgeCount > 0 && (
-                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {hrmTotalBadgeCount > 99 ? '99+' : hrmTotalBadgeCount}
                                                     </span>
                                                 )}
                                                 {item.id === 'Accounts' && accountsTotalBadgeCount > 0 && (
-                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {accountsTotalBadgeCount > 99 ? '99+' : accountsTotalBadgeCount}
                                                     </span>
                                                 )}
                                                 {item.id === 'Production' && workOrderCount > 0 && (
-                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {workOrderCount > 99 ? '99+' : workOrderCount}
                                                     </span>
                                                 )}
                                                 {item.id === 'CRM' && crmTotalBadgeCount > 0 && (
-                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {crmTotalBadgeCount > 99 ? '99+' : crmTotalBadgeCount}
                                                     </span>
                                                 )}
@@ -1388,7 +1388,7 @@ export default function Sidebar() {
                                                                             <SidebarNavIcon icon={subItem.icon} active={isSubActive && !isLogout} size={17} className="mr-2.5" />
                                                                             <span className={`flex-1 text-left ${isSubActive && !isLogout ? '!text-white' : ''}`}>{subItem.label}</span>
                                                                             {getSidebarBadgeCount(item.id, subItem.label) > 0 && (
-                                                                                <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                                <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                                     {getSidebarBadgeCount(item.id, subItem.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, subItem.label)}
                                                                                 </span>
                                                                             )}
@@ -1418,7 +1418,7 @@ export default function Sidebar() {
                                                                         <SidebarNavIcon icon={subItem.icon} active={isSubActive && !isLogout} size={17} className="mr-2.5" />
                                                                         <span className={`flex-1 text-left ${isSubActive && !isLogout ? '!text-white' : ''}`}>{subItem.label}</span>
                                                                         {getSidebarBadgeCount(item.id, subItem.label) > 0 && (
-                                                                            <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                            <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                                 {getSidebarBadgeCount(item.id, subItem.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, subItem.label)}
                                                                             </span>
                                                                         )}
@@ -1437,7 +1437,7 @@ export default function Sidebar() {
                                                                     <SidebarNavIcon icon={subItem.icon} active={isSubActive && !isLogout} size={17} className="mr-2.5" />
                                                                     <span className={`flex-1 text-left ${isSubActive && !isLogout ? '!text-white' : ''}`}>{subItem.label}</span>
                                                                     {getSidebarBadgeCount(item.id, subItem.label) > 0 && (
-                                                                        <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                        <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                             {getSidebarBadgeCount(item.id, subItem.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, subItem.label)}
                                                                         </span>
                                                                     )}
@@ -1491,7 +1491,7 @@ export default function Sidebar() {
                                                                                         <SidebarNavIcon icon={child.icon} active={isChildActive && !childIsLogout} size={16} className="mr-2.5" />
                                                                                         <span className={`flex-1 text-left ${isChildActive && !childIsLogout ? '!text-white' : ''}`}>{child.label}</span>
                                                                                         {getSidebarBadgeCount(item.id, child.label) > 0 && (
-                                                                                            <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                                            <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                                                 {getSidebarBadgeCount(item.id, child.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, child.label)}
                                                                                             </span>
                                                                                         )}
@@ -1511,7 +1511,7 @@ export default function Sidebar() {
                                                                                         <SidebarNavIcon icon={child.icon} active={isChildActive && !childIsLogout} size={16} className="mr-2.5" />
                                                                                         <span className={`flex-1 text-left ${isChildActive && !childIsLogout ? '!text-white' : ''}`}>{child.label}</span>
                                                                                         {getSidebarBadgeCount(item.id, child.label) > 0 && (
-                                                                                            <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                                            <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                                                 {getSidebarBadgeCount(item.id, child.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, child.label)}
                                                                                             </span>
                                                                                         )}
@@ -1549,7 +1549,7 @@ export default function Sidebar() {
                                                                                                             <SidebarNavIcon icon={grand.icon} active={isGrandActive && !grandIsLogout} size={15} className="mr-2.5" />
                                                                                                             <span className={`flex-1 text-left ${isGrandActive && !grandIsLogout ? '!text-white' : ''}`}>{grand.label}</span>
                                                                                                             {getSidebarBadgeCount(item.id, grand.label) > 0 && (
-                                                                                                                <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                                                                <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                                                                     {getSidebarBadgeCount(item.id, grand.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, grand.label)}
                                                                                                                 </span>
                                                                                                             )}
@@ -1563,7 +1563,7 @@ export default function Sidebar() {
                                                                                                             <SidebarNavIcon icon={grand.icon} active={isGrandActive && !grandIsLogout} size={15} className="mr-2.5" />
                                                                                                             <span className={`flex-1 text-left ${isGrandActive && !grandIsLogout ? '!text-white' : ''}`}>{grand.label}</span>
                                                                                                             {getSidebarBadgeCount(item.id, grand.label) > 0 && (
-                                                                                                                <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[#141622]">
+                                                                                                                <span className="mr-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622]">
                                                                                                                     {getSidebarBadgeCount(item.id, grand.label) > 99 ? '99+' : getSidebarBadgeCount(item.id, grand.label)}
                                                                                                                 </span>
                                                                                                             )}

@@ -85,7 +85,7 @@ export default function AnnualLeaveCalendarList({
                                 key={tab.key}
                                 type="button"
                                 onClick={() => setGroupKey(tab.key)}
-                                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                                className={`rounded-full px-3 py-1.5 text-[calc(12px*var(--erp-ui))] font-semibold transition-colors ${
                                     active
                                         ? 'bg-[#2563EB] text-white'
                                         : 'bg-[#F3F4F6] text-[#4B5563] hover:bg-[#E5E7EB]'
@@ -132,7 +132,7 @@ export default function AnnualLeaveCalendarList({
                     </div>
                 ) : (
                     <table className="min-w-full text-left text-sm">
-                        <thead className="sticky top-0 bg-[#F9FAFB] text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
+                        <thead className="sticky top-0 bg-[#F9FAFB] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#6B7280]">
                             <tr>
                                 <th className="whitespace-nowrap px-4 py-2.5">SL No</th>
                                 <th className="whitespace-nowrap px-4 py-2.5">Name</th>
@@ -155,7 +155,7 @@ export default function AnnualLeaveCalendarList({
                                         <td className="px-4 py-2.5 font-medium">
                                             <div>{row.employeeName}</div>
                                             {row.employeeId ? (
-                                                <div className="text-[11px] font-normal text-[#9CA3AF]">
+                                                <div className="text-[calc(11px*var(--erp-ui))] font-normal text-[#9CA3AF]">
                                                     {row.employeeId}
                                                 </div>
                                             ) : null}
@@ -164,7 +164,7 @@ export default function AnnualLeaveCalendarList({
                                         <td className="whitespace-nowrap px-4 py-2.5">{formatListDate(row.endDate)}</td>
                                         <td className="whitespace-nowrap px-4 py-2.5">
                                             <span
-                                                className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                                     row.status === 'Taken'
                                                         ? 'bg-emerald-50 text-emerald-700'
                                                         : 'bg-amber-50 text-amber-800'

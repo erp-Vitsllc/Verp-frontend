@@ -69,7 +69,7 @@ export default function VehicleServiceAttachmentsPanel({ service, className = ''
                                 <FileText size={16} />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     {row.label}
                                 </p>
                                 <p className="truncate text-sm font-semibold text-gray-800">

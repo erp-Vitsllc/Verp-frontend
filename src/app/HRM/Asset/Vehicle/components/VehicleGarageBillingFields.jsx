@@ -112,7 +112,7 @@ export default function VehicleGarageBillingFields({
                     }
                     placeholder={amountReadOnly ? 'From service approval' : 'Enter amount'}
                 />
-                <p className="mt-1 text-[10px] text-slate-400">
+                <p className="mt-1 text-[calc(10px*var(--erp-ui))] text-slate-400">
                     {amountReadOnly
                         ? 'From service company pay / approved amount'
                         : 'Enter bill amount (AED), or keep the approved amount from earlier'}
@@ -148,7 +148,7 @@ export default function VehicleGarageBillingFields({
                             }}
                         />
                     </label>
-                    <p className="mt-1 text-[10px] text-slate-400">
+                    <p className="mt-1 text-[calc(10px*var(--erp-ui))] text-slate-400">
                         PDF only · max 5 MB — stored on Accounts approve as Zoho bill
                     </p>
                 </VehicleTireChangeFormFieldCell>

@@ -150,7 +150,7 @@ export default function ZohoPayAccountSelect({
                 }
             />
             {error && !loading ? (
-                <p className="mt-1 text-[10px] text-amber-700">{error}</p>
+                <p className="mt-1 text-[calc(10px*var(--erp-ui))] text-amber-700">{error}</p>
             ) : null}
         </div>
     );

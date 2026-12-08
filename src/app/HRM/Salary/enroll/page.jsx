@@ -367,7 +367,7 @@ export default function EnrollSalaryPage() {
                                                     direction={sortDirection}
                                                     onSort={handleSort}
                                                 />
-                                                <th className="px-3 sm:px-4 py-2.5 text-right text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-gray-600 w-24">
+                                                <th className="px-3 sm:px-4 py-2.5 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-gray-600 w-24">
                                                     Edit
                                                 </th>
                                             </tr>
@@ -409,7 +409,7 @@ export default function EnrollSalaryPage() {
                                                         <td className="px-3 sm:px-4 py-2.5 font-medium text-slate-800">
                                                             <div className="min-w-0">
                                                                 <div className="truncate">{row.name || '—'}</div>
-                                                                <div className="text-[11px] font-normal text-slate-400">
+                                                                <div className="text-[calc(11px*var(--erp-ui))] font-normal text-slate-400">
                                                                     {row.employeeId}
                                                                 </div>
                                                             </div>
@@ -419,7 +419,7 @@ export default function EnrollSalaryPage() {
                                                         </td>
                                                         <td className="px-3 sm:px-4 py-2.5">
                                                             <span
-                                                                className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                                className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                                                     row.enrolled
                                                                         ? 'bg-emerald-50 text-emerald-700'
                                                                         : 'bg-amber-50 text-amber-700'
@@ -431,7 +431,7 @@ export default function EnrollSalaryPage() {
                                                         <td className="px-3 sm:px-4 py-2.5">
                                                             {row.enrolled ? (
                                                                 <span
-                                                                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                                    className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                                                         formatSalaryType(row) === 'WPS'
                                                                             ? 'bg-sky-50 text-sky-700'
                                                                             : 'bg-slate-100 text-slate-700'

@@ -465,7 +465,7 @@ export default function VehicleInsuranceModal({
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[85dvh] p-6 md:p-8 flex flex-col">
                 {/* Header */}
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         {isRenew ? 'Renew Insurance' : 'Insurance Details'}
                     </h3>
                     <button
@@ -483,7 +483,7 @@ export default function VehicleInsuranceModal({
                     {/* Row 1: Company & Policy */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance Company <span className="text-red-500">*</span>
                             </label>
                             <ZohoVendorSelect
@@ -497,10 +497,10 @@ export default function VehicleInsuranceModal({
                                 emptyLabel="No insurance vendors found"
                                 enabled={isOpen}
                             />
-                            {errors.insuranceCompany && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.insuranceCompany}</p>}
+                            {errors.insuranceCompany && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.insuranceCompany}</p>}
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance Policy <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -511,14 +511,14 @@ export default function VehicleInsuranceModal({
                                 disabled={loading}
                                 placeholder="Enter policy number"
                             />
-                            {errors.policyNumber && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.policyNumber}</p>}
+                            {errors.policyNumber && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.policyNumber}</p>}
                         </div>
                     </div>
 
                     {/* Row 2: Premium & Excess */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance Premium Amount
                             </label>
                             <div className="relative">
@@ -536,7 +536,7 @@ export default function VehicleInsuranceModal({
                             </div>
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance Excess Charge
                             </label>
                             <div className="relative">
@@ -558,7 +558,7 @@ export default function VehicleInsuranceModal({
                     {/* Row 3: From - To Dates */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance Start Date <span className="text-red-500">*</span>
                             </label>
                             <DatePicker
@@ -567,10 +567,10 @@ export default function VehicleInsuranceModal({
                                 placeholder="Pick start date"
                                 className={`w-full h-11 border-slate-200 bg-slate-50 text-slate-800 ${errors.startDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                             />
-                            {errors.startDate && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.startDate}</p>}
+                            {errors.startDate && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.startDate}</p>}
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance End Date <span className="text-red-500">*</span>
                             </label>
                             <DatePicker
@@ -579,12 +579,12 @@ export default function VehicleInsuranceModal({
                                 placeholder="Pick end date"
                                 className={`w-full h-11 border-slate-200 bg-slate-50 text-slate-800 ${errors.expiryDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                             />
-                            {errors.expiryDate && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.expiryDate}</p>}
+                            {errors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.expiryDate}</p>}
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                             Invoice Upload
                         </label>
                         <VehicleEditAttachmentField
@@ -597,12 +597,12 @@ export default function VehicleInsuranceModal({
                             emptyLabel="Click to upload PDF invoice"
                             onFileChange={handleInvoiceFileChange}
                         />
-                        <p className="text-[10px] font-medium text-slate-400 px-1">PDF only</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 px-1">PDF only</p>
                     </div>
 
                     {(formData.policyFile?.existingUrl || formData.policyFile?.fileBase64) ? (
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Insurance file
                             </label>
                             <VehicleEditAttachmentField
@@ -620,12 +620,12 @@ export default function VehicleInsuranceModal({
                     {/* Documents Section */}
                     <div className="mt-6 pt-6 border-t border-slate-100 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-widest">Insurance Documents</h4>
+                            <h4 className="text-[calc(15px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-widest">Insurance Documents</h4>
                             <button
                                 type="button"
                                 onClick={addDoc}
                                 disabled={loading}
-                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
                             >
                                 <Plus size={14} /> Add More
                             </button>
@@ -635,7 +635,7 @@ export default function VehicleInsuranceModal({
                             {formData.documents.map((doc, idx) => (
                                 <div key={idx} className="flex flex-col md:flex-row gap-2 p-3 rounded-xl bg-white border border-slate-100 shadow-sm relative group">
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">
                                             Name
                                         </label>
                                         <input
@@ -644,11 +644,11 @@ export default function VehicleInsuranceModal({
                                             onChange={(e) => handleDocChange(idx, { name: e.target.value })}
                                             placeholder="Document name"
                                             disabled={loading}
-                                            className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                            className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[calc(13px*var(--erp-ui))] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
                                         />
                                     </div>
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">
                                             Attachment
                                         </label>
                                         <VehicleEditAttachmentField
@@ -661,7 +661,7 @@ export default function VehicleInsuranceModal({
                                             error={!!errors[`doc_${idx}`]}
                                             onFileChange={(e) => handleDocFileChange(idx, e)}
                                         />
-                                        {errors[`doc_${idx}`] && <p className="text-[10px] font-medium text-red-500 mt-1">{errors[`doc_${idx}`]}</p>}
+                                        {errors[`doc_${idx}`] && <p className="text-[calc(10px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors[`doc_${idx}`]}</p>}
                                     </div>
                                     <div className="flex items-end pb-0.5">
                                         <button
@@ -684,14 +684,14 @@ export default function VehicleInsuranceModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                            className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
+                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
                         >
                             {loading ? 'Saving...' : 'OK'}
                         </button>

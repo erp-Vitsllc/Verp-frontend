@@ -184,7 +184,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                     {rows.length ? (
                         <table className="w-full text-sm border-collapse min-w-[640px]">
                             <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
-                                <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                     <th className="px-4 py-3 w-12">
                                         <input
                                             type="checkbox"
@@ -224,7 +224,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                                         <td className="px-4 py-2.5 text-slate-800">{row.name || '—'}</td>
                                         <td className="px-4 py-2.5">
                                             <div className="relative">
-                                                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">
                                                     AED
                                                 </span>
                                                 <input
@@ -261,7 +261,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                                     ? 'Download the vehicles listed now as PDF'
                                     : 'No vehicles listed to print'
                             }
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-50"
                         >
                             <Printer size={14} />
                             Print
@@ -271,7 +271,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                         type="button"
                         onClick={onClose}
                         disabled={saving}
-                        className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 disabled:opacity-50"
                     >
                         Cancel
                     </button>
@@ -279,7 +279,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                         type="button"
                         onClick={createLimits}
                         disabled={saving || !rows.length || !canCreate}
-                        className="px-4 py-2 rounded-xl bg-teal-700 text-white text-[10px] font-black uppercase tracking-widest hover:bg-teal-800 disabled:opacity-60"
+                        className="px-4 py-2 rounded-xl bg-teal-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-teal-800 disabled:opacity-60"
                     >
                         {saving ? 'Creating…' : 'Create'}
                     </button>

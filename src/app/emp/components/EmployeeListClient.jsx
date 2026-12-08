@@ -459,7 +459,7 @@ function EmployeeListClient({ initialEmployees, initialTotal }) {
                                 >
                                     <Bell size={18} />
                                     {myRequestCount > 0 && (
-                                        <span className="absolute -top-2 -right-2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                                        <span className="absolute -top-2 -right-2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-white">
                                             {myRequestCount > 99 ? '99+' : myRequestCount}
                                         </span>
                                     )}

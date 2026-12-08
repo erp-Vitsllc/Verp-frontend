@@ -124,7 +124,7 @@ export default function TransferAccessoryModal({ isOpen, onClose, accessory, sou
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">Attach Accessory to Asset</h2>
-                            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                 Select destination asset for <span className="text-blue-600 font-bold">{accessory.name}</span>
                             </p>
                         </div>
@@ -194,12 +194,12 @@ export default function TransferAccessoryModal({ isOpen, onClose, accessory, sou
                                         <div>
                                             <p className={`text-sm font-bold ${!eligible ? 'text-slate-500' : 'text-slate-800'}`}>{asset.name}</p>
                                             <div className="flex items-center gap-2 mt-0.5">
-                                                <span className="text-[10px] font-mono font-bold text-slate-400">{asset.assetId}</span>
-                                                <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${!eligible ? 'bg-slate-200/50 text-slate-400' : 'bg-blue-50 text-blue-600'
+                                                <span className="text-[calc(10px*var(--erp-ui))] font-mono font-bold text-slate-400">{asset.assetId}</span>
+                                                <span className={`text-[calc(9px*var(--erp-ui))] px-1.5 py-0.5 rounded-full font-bold uppercase ${!eligible ? 'bg-slate-200/50 text-slate-400' : 'bg-blue-50 text-blue-600'
                                                     }`}>
                                                     {asset.typeId?.name || asset.categoryId?.name || 'Asset'}
                                                 </span>
-                                                <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${asset.status === 'Assigned' ? 'bg-emerald-50 text-emerald-600' :
+                                                <span className={`text-[calc(9px*var(--erp-ui))] px-1.5 py-0.5 rounded-full font-bold uppercase ${asset.status === 'Assigned' ? 'bg-emerald-50 text-emerald-600' :
                                                     asset.status === 'Unassigned' ? 'bg-slate-100 text-slate-500' :
                                                         'bg-amber-50 text-amber-600'
                                                     }`}>
@@ -207,7 +207,7 @@ export default function TransferAccessoryModal({ isOpen, onClose, accessory, sou
                                                 </span>
                                             </div>
                                             {asset.assignedTo && (
-                                                <p className="text-[9px] text-slate-400 mt-1">
+                                                <p className="text-[calc(9px*var(--erp-ui))] text-slate-400 mt-1">
                                                     Assigned: {asset.assignedTo.firstName} {asset.assignedTo.lastName}
                                                 </p>
                                             )}
@@ -236,13 +236,13 @@ export default function TransferAccessoryModal({ isOpen, onClose, accessory, sou
                     </AlertDialogHeader>
 
                     <AlertDialogFooter className="gap-2">
-                        <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+                        <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={(e) => {
                                 e.preventDefault();
                                 handleTransfer();
                             }}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-blue-100"
+                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-blue-100"
                         >
                             {submitting ? 'Requesting...' : 'Request Attach'}
                         </AlertDialogAction>

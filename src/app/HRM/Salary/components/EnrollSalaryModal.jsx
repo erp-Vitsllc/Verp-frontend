@@ -110,7 +110,7 @@ function EmployeeSelect({ employees, enrolledIds, value, onChange, disabled }) {
                                         >
                                             <span className="truncate">{employeeLabel(emp)}</span>
                                             {already ? (
-                                                <span className="text-[10px] uppercase tracking-wide text-slate-400 shrink-0">
+                                                <span className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-400 shrink-0">
                                                     Enrolled
                                                 </span>
                                             ) : null}

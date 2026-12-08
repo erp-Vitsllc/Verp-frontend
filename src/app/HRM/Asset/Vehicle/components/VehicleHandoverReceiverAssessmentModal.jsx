@@ -224,7 +224,7 @@ export default function VehicleHandoverReceiverAssessmentModal({
 
                                     {row.present === true ? (
                                         <div className="mt-3 space-y-2">
-                                            <p className="text-[11px] font-medium text-amber-700">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-amber-700">
                                                 Photo required (mandatory)
                                             </p>
                                             <div className="flex flex-wrap items-center gap-3">

@@ -379,7 +379,7 @@ export default function CompanyFinesAndPaymentsTab({ company }) {
 
                     <div className="flex flex-wrap items-end gap-3">
                         <div className="space-y-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-500">
                                 Start Month
                             </label>
                             <MonthYearPicker
@@ -390,7 +390,7 @@ export default function CompanyFinesAndPaymentsTab({ company }) {
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-500">
                                 End Month
                             </label>
                             <MonthYearPicker
@@ -498,7 +498,7 @@ export default function CompanyFinesAndPaymentsTab({ company }) {
                                             </td>
                                             <td className="px-4 py-3">
                                                 <span
-                                                    className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tight border ${statusBadgeClass(status)}`}
+                                                    className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-tight border ${statusBadgeClass(status)}`}
                                                 >
                                                     {status}
                                                 </span>
@@ -558,7 +558,7 @@ export default function CompanyFinesAndPaymentsTab({ company }) {
                             <button
                                 type="button"
                                 onClick={() => setSelectedInvoice(null)}
-                                className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-gray-200"
+                                className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-gray-200"
                             >
                                 Close
                             </button>

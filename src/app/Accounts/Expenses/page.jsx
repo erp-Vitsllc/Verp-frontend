@@ -219,7 +219,7 @@ export default function PurchasesExpensesPage() {
                                             {COLUMNS.map((column) => (
                                                 <th
                                                     key={column.key}
-                                                    className={`px-3 sm:px-4 py-2 sm:py-3 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap ${
+                                                    className={`px-3 sm:px-4 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap ${
                                                         column.align === 'right' ? 'text-right' : ''
                                                     }`}
                                                 >
@@ -297,7 +297,7 @@ export default function PurchasesExpensesPage() {
                                                       </td>
                                                       <td className="px-3 sm:px-4 py-2 sm:py-3">
                                                           <span
-                                                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap capitalize ${statusBadgeClass(row.status)}`}
+                                                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold whitespace-nowrap capitalize ${statusBadgeClass(row.status)}`}
                                                           >
                                                               {row.status}
                                                           </span>

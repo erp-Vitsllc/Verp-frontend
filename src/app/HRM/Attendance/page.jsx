@@ -87,7 +87,7 @@ export default function AttendancePage() {
                                     >
                                         <Bell size={18} />
                                         {pendingInboxCount > 0 ? (
-                                            <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                            <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                                 {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                             </span>
                                         ) : null}

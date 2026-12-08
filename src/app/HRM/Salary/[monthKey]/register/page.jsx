@@ -104,8 +104,8 @@ export default function SalaryMonthRegisterPage() {
                                             key={col.key}
                                             className={
                                                 col.compact
-                                                    ? 'text-[9px] font-semibold tracking-normal text-gray-600'
-                                                    : 'text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-left'
+                                                    ? 'text-[calc(9px*var(--erp-ui))] font-semibold tracking-normal text-gray-600'
+                                                    : 'text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-left'
                                             }
                                         >
                                             {col.label}
@@ -128,7 +128,7 @@ export default function SalaryMonthRegisterPage() {
                                                 className={`${ROW_GRID} px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700`}
                                             >
                                                 <span className="tabular-nums">{row.slNo}</span>
-                                                <span className="truncate font-mono text-[11px] sm:text-xs">
+                                                <span className="truncate font-mono text-[calc(11px*var(--erp-ui))] sm:text-xs">
                                                     {row.employeeId}
                                                 </span>
                                                 <span className="truncate">{row.name}</span>
@@ -140,8 +140,8 @@ export default function SalaryMonthRegisterPage() {
                                                     {formatAed(row.actualSalary)}
                                                 </span>
                                                 <span className="tabular-nums">{formatAed(row.basicSalary)}</span>
-                                                <span className="tabular-nums text-[11px]">{formatAed(row.ot)}</span>
-                                                <span className="tabular-nums text-[11px]">
+                                                <span className="tabular-nums text-[calc(11px*var(--erp-ui))]">{formatAed(row.ot)}</span>
+                                                <span className="tabular-nums text-[calc(11px*var(--erp-ui))]">
                                                     {formatAed(row.deduction)}
                                                 </span>
                                             </div>

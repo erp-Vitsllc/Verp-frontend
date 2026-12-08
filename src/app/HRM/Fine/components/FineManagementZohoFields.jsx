@@ -159,7 +159,7 @@ export default function FineManagementZohoFields({
                     : 'Confirm Vendor — Management approval creates one Zoho Bill (group Item Table)'}
             </p>
             {fineSourceHint ? (
-                <p className="text-[11px] text-gray-600">
+                <p className="text-[calc(11px*var(--erp-ui))] text-gray-600">
                     Fine Source / Vendor name: <span className="font-semibold">{fineSourceHint}</span>
                 </p>
             ) : null}

@@ -31,9 +31,9 @@ export default function FinePayChoiceModal({
             <div className="relative w-full max-w-[720px] bg-white rounded-md shadow-2xl border border-gray-200 overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
                     <div>
-                        <h2 className="text-[16px] font-semibold text-gray-800">{title}</h2>
+                        <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold text-gray-800">{title}</h2>
                         {fineId ? (
-                            <p className="text-[11px] text-gray-500 mt-0.5">{fineId}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-0.5">{fineId}</p>
                         ) : null}
                     </div>
                     <button
@@ -54,7 +54,7 @@ export default function FinePayChoiceModal({
                     >
                         <Wallet className="text-emerald-700" size={22} />
                         <span className="text-sm font-semibold text-emerald-900">Expense Refund</span>
-                        <span className="text-[11px] text-emerald-800/80 leading-snug">
+                        <span className="text-[calc(11px*var(--erp-ui))] text-emerald-800/80 leading-snug">
                             Record Money In the same way as before.
                         </span>
                     </button>
@@ -67,7 +67,7 @@ export default function FinePayChoiceModal({
                         >
                             <Receipt className="text-sky-700" size={22} />
                             <span className="text-sm font-semibold text-sky-900">Vendor Credit</span>
-                            <span className="text-[11px] text-sky-800/80 leading-snug">
+                            <span className="text-[calc(11px*var(--erp-ui))] text-sky-800/80 leading-snug">
                                 Create a Zoho Vendor Credit with Open status.
                             </span>
                         </button>
@@ -81,7 +81,7 @@ export default function FinePayChoiceModal({
                         >
                             <UserCheck className="text-amber-800" size={22} />
                             <span className="text-sm font-semibold text-amber-900">{employeePayLabel}</span>
-                            <span className="text-[11px] text-amber-800/80 leading-snug">
+                            <span className="text-[calc(11px*var(--erp-ui))] text-amber-800/80 leading-snug">
                                 {employeePayHint}
                             </span>
                         </button>

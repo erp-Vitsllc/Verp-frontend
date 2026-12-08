@@ -2035,7 +2035,7 @@ function AssetPageContent() {
                                         <Bell size={20} />
 
                                         {pendingInboxCount > 0 ? (
-                                            <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                            <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                                 {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                             </span>
                                         ) : null}
@@ -2717,7 +2717,7 @@ function AssetPageContent() {
                                                     <SortableTh label="ACCESSORIES" sortKey="accessories" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
                                                     <SortableTh label="STATUS" sortKey="status" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
 
                                                 </tr>
 
@@ -2916,18 +2916,18 @@ function AssetPageContent() {
                                                                 <div className="flex flex-col items-start gap-0.5">
                                                                     {assetListShouldShowWaitingBadge(item) ? (
                                                                         <>
-                                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide whitespace-nowrap ${getAssetStatusBadgeClass(item.status, item)}`}>
+                                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${getAssetStatusBadgeClass(item.status, item)}`}>
                                                                                 {getAssetDetailsPrimaryStatusLabel(item)}
                                                                             </span>
                                                                             <span
-                                                                                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide whitespace-nowrap text-amber-600 bg-amber-50 border border-amber-100"
+                                                                                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap text-amber-600 bg-amber-50 border border-amber-100"
                                                                                 title={getAssetListWaitingLabel(item)}
                                                                             >
                                                                                 {getAssetListWaitingLabel(item)}
                                                                             </span>
                                                                         </>
                                                                     ) : (
-                                                                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide whitespace-nowrap ${getAssetStatusBadgeClass(item.status, item)}`}>
+                                                                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${getAssetStatusBadgeClass(item.status, item)}`}>
                                                                             {(() => {
                                                                                 const statusStr = String(item.status || '');
                                                                                 const isPoolStatus =
@@ -2950,8 +2950,8 @@ function AssetPageContent() {
                                                                                         asset={item}
                                                                                         assigneeStr={assigneeStr}
                                                                                         line={line}
-                                                                                        className="text-[9px] font-bold uppercase tracking-wide leading-none"
-                                                                                        linkClassName="text-[9px] font-bold uppercase tracking-wide leading-none"
+                                                                                        className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide leading-none"
+                                                                                        linkClassName="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide leading-none"
                                                                                     />
                                                                                 );
                                                                             })()}
@@ -3019,21 +3019,21 @@ function AssetPageContent() {
 
                                                 <tr>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGN</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGN</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGN</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGN</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
 
                                                 </tr>
 
@@ -3254,23 +3254,23 @@ function AssetPageContent() {
 
                                                 <tr>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
 
 
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
 
                                                 </tr>
 
@@ -3344,7 +3344,7 @@ function AssetPageContent() {
 
                                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm">
                                                                     <span
-                                                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${catalogRowStatus(row) === 'Pending'
+                                                                        className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase ${catalogRowStatus(row) === 'Pending'
                                                                             ? 'bg-amber-50 text-amber-600 border border-amber-100'
                                                                             : catalogRowStatus(row) === 'Attached'
                                                                                 ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
@@ -3415,7 +3415,7 @@ function AssetPageContent() {
                                                                                                 : '#';
                                                                                         })()}
                                                                                         onClick={(e) => e.stopPropagation()}
-                                                                                        className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] font-black uppercase tracking-wide border border-emerald-200 hover:bg-emerald-600 hover:text-white transition-all inline-flex items-center gap-1.5"
+                                                                                        className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide border border-emerald-200 hover:bg-emerald-600 hover:text-white transition-all inline-flex items-center gap-1.5"
                                                                                     >
                                                                                         <ExternalLink size={14} />
                                                                                         View asset
@@ -3428,18 +3428,18 @@ function AssetPageContent() {
                                                                                             e.stopPropagation();
                                                                                             setAttachCatalogModal({ isOpen: true, item: row });
                                                                                         }}
-                                                                                        className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-wide border border-blue-100 hover:bg-blue-600 hover:text-white transition-all"
+                                                                                        className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide border border-blue-100 hover:bg-blue-600 hover:text-white transition-all"
                                                                                     >
                                                                                         Attach to Asset
                                                                                     </button>
                                                                                 )}
                                                                                 {catalogRowStatus(row) === 'Pending' && (
-                                                                                    <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wide px-2 py-1 rounded-lg bg-amber-50 border border-amber-100">
+                                                                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold text-amber-700 uppercase tracking-wide px-2 py-1 rounded-lg bg-amber-50 border border-amber-100">
                                                                                         Awaiting approval
                                                                                     </span>
                                                                                 )}
                                                                                 {isCatalogTerminalStatus(row) && (
-                                                                                    <span className="text-[10px] font-semibold text-slate-500">
+                                                                                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold text-slate-500">
                                                                                         Read-only — use History for details.
                                                                                     </span>
                                                                                 )}
@@ -3473,7 +3473,7 @@ function AssetPageContent() {
                                                                                             setCatalogHistoryModal((p) => ({ ...p, isOpen: false, loading: false }));
                                                                                         }
                                                                                     }}
-                                                                                    className="px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wide border border-slate-200 hover:bg-slate-700 hover:text-white transition-all inline-flex items-center gap-1.5"
+                                                                                    className="px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide border border-slate-200 hover:bg-slate-700 hover:text-white transition-all inline-flex items-center gap-1.5"
                                                                                 >
                                                                                     <History size={14} />
                                                                                     History
@@ -3498,17 +3498,17 @@ function AssetPageContent() {
                                             <>
                                                 <thead className="bg-gray-50 border-b border-gray-200">
                                                     <tr>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">VALUE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">LOST DATE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ACCESSORIES</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">VALUE</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">LOST DATE</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ACCESSORIES</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-white divide-y divide-gray-200">
@@ -3591,7 +3591,7 @@ function AssetPageContent() {
                                                                         </button>
                                                                     </td>
                                                                     <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
-                                                                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-100 pointer-events-none">
+                                                                        <span className="px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase bg-amber-50 text-amber-800 border border-amber-100 pointer-events-none">
                                                                             {displayStatus}
                                                                         </span>
                                                                     </td>
@@ -3627,15 +3627,15 @@ function AssetPageContent() {
                                             <>
                                                 <thead className="bg-gray-50 border-b border-gray-200">
                                                     <tr>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
+                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-white divide-y divide-gray-200">
@@ -3684,7 +3684,7 @@ function AssetPageContent() {
                                                                     <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-xs sm:text-sm text-gray-900 font-semibold">
                                                                         <div className="relative z-10 pointer-events-none flex flex-col">
                                                                             <span>{displayName}</span>
-                                                                            <span className="text-[11px] text-slate-500 font-medium">
+                                                                            <span className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-medium">
                                                                                 {item.assetId} — {item.name || ''}
                                                                             </span>
                                                                         </div>
@@ -3713,7 +3713,7 @@ function AssetPageContent() {
                                                                         )}
                                                                     </td>
                                                                     <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
-                                                                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-100 pointer-events-none">
+                                                                        <span className="px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase bg-amber-50 text-amber-800 border border-amber-100 pointer-events-none">
                                                                             {displayStatus}
                                                                         </span>
                                                                     </td>
@@ -3758,21 +3758,21 @@ function AssetPageContent() {
 
                                                 <tr>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSETS</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSETS</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGNED</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGNED</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGNED</th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGNED</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
+                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
 
                                                 </tr>
 
@@ -4156,8 +4156,8 @@ function AssetPageContent() {
                                         return (
                                             <li key={`${idx}-${ev.at}`} className="relative pb-5 last:pb-0">
                                                 <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-white" />
-                                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{dateStr}</p>
-                                                <p className="text-[11px] font-bold text-blue-700 mt-0.5">{actionLabel}</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-400">{dateStr}</p>
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 mt-0.5">{actionLabel}</p>
                                                 <p className="text-sm text-slate-700 mt-1 leading-snug">{ev.message}</p>
                                                 {(ev.assetId || ev.assetName) && (
                                                     <p className="text-xs text-slate-500 mt-1 font-mono">
@@ -4392,7 +4392,7 @@ function AssetPageContent() {
 
                                             <h3 className="text-lg font-black text-slate-800 uppercase tracking-widest mb-2">Individual</h3>
 
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">Assign a single asset directly</p>
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">Assign a single asset directly</p>
 
                                         </div>
 
@@ -4426,7 +4426,7 @@ function AssetPageContent() {
 
                                             <h3 className="text-lg font-black text-slate-800 uppercase tracking-widest mb-2">Bulk</h3>
 
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">Build a batch assignment list</p>
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">Build a batch assignment list</p>
 
                                         </div>
 
@@ -4489,7 +4489,7 @@ function AssetPageContent() {
 
                         <AlertDialogFooter className="gap-2">
 
-                            <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+                            <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">Cancel</AlertDialogCancel>
 
                             <AlertDialogAction
 
@@ -4501,7 +4501,7 @@ function AssetPageContent() {
 
                                 }}
 
-                                className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-red-100"
+                                className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-red-100"
 
                             >
 

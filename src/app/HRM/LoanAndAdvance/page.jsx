@@ -382,7 +382,7 @@ function LoanPageContent() {
                                 >
                                     <Bell size={20} />
                                     {pendingInboxCount > 0 ? (
-                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                             {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                         </span>
                                     ) : null}
@@ -418,7 +418,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Loan'); setSelectedStatus('All'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Loan' && selectedStatus === 'All' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Total Loans</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Total Loans</span>
                                             <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.loan.count} />
                                             </span>
@@ -427,7 +427,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Loan'); setSelectedStatus('Approved'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Loan' && selectedStatus === 'Approved' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Amount</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Amount</span>
                                             <span className="text-sm sm:text-base lg:text-xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.loan.amount} /> AED
                                             </span>
@@ -436,7 +436,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Loan'); setSelectedStatus('Pending'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Loan' && selectedStatus === 'Pending' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Pending</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Pending</span>
                                             <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.loan.pending} />
                                             </span>
@@ -446,7 +446,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Loan'); setSelectedStatus('Outstanding'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Loan' && selectedStatus === 'Outstanding' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Outstanding</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Outstanding</span>
                                             <span className="text-sm sm:text-base lg:text-xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.loan.outstanding} /> AED
                                             </span>
@@ -455,7 +455,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Loan'); setSelectedStatus('Recovered'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Loan' && selectedStatus === 'Recovered' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Recovered</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Loan Recovered</span>
                                             <span className="text-sm sm:text-base lg:text-xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.loan.recovered} /> AED
                                             </span>
@@ -464,7 +464,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Loan'); setSelectedStatus('Approved'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Loan' && selectedStatus === 'Approved' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Approved Loan</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Approved Loan</span>
                                             <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.loan.approved} />
                                             </span>
@@ -488,7 +488,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Advance'); setSelectedStatus('All'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Advance' && selectedStatus === 'All' ? 'bg-teal-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Total Advances</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Total Advances</span>
                                             <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.advance.count} />
                                             </span>
@@ -497,7 +497,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Advance'); setSelectedStatus('Approved'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Advance' && selectedStatus === 'Approved' ? 'bg-teal-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Amount</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Amount</span>
                                             <span className="text-sm sm:text-base lg:text-xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.advance.amount} /> AED
                                             </span>
@@ -506,7 +506,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Advance'); setSelectedStatus('Pending'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Advance' && selectedStatus === 'Pending' ? 'bg-teal-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Pending</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Pending</span>
                                             <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.advance.pending} />
                                             </span>
@@ -516,7 +516,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Advance'); setSelectedStatus('Outstanding'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Advance' && selectedStatus === 'Outstanding' ? 'bg-teal-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Outstanding</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Outstanding</span>
                                             <span className="text-sm sm:text-base lg:text-xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.advance.outstanding} /> AED
                                             </span>
@@ -525,7 +525,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Advance'); setSelectedStatus('Recovered'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Advance' && selectedStatus === 'Recovered' ? 'bg-teal-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Recovered</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">ADV Recovered</span>
                                             <span className="text-sm sm:text-base lg:text-xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.advance.recovered} /> AED
                                             </span>
@@ -534,7 +534,7 @@ function LoanPageContent() {
                                             onClick={() => { setActiveTab('Advance'); setSelectedStatus('Approved'); }}
                                             className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${activeTab === 'Advance' && selectedStatus === 'Approved' ? 'bg-teal-100 shadow-inner' : 'bg-gray-100'}`}
                                         >
-                                            <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Approved Advance</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Approved Advance</span>
                                             <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                                 <AnimatedCounter value={stats.advance.approved} />
                                             </span>
@@ -635,11 +635,11 @@ function LoanPageContent() {
                                                     direction={sortDirection}
                                                     onSort={handleSort}
                                                 />
-                                                <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                     <select
                                                         value={recoveredFilter}
                                                         onChange={(e) => setRecoveredFilter(e.target.value)}
-                                                        className="max-w-[150px] bg-transparent border border-gray-200 rounded-md px-2 py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-gray-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                        className="max-w-[150px] bg-transparent border border-gray-200 rounded-md px-2 py-1 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-gray-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                         aria-label="Filter by recovered status"
                                                     >
                                                         <option value="All">Recovered Status</option>
@@ -657,7 +657,7 @@ function LoanPageContent() {
                                                     direction={sortDirection}
                                                     onSort={handleSort}
                                                 />
-                                                <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                                <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                     Actions
                                                 </th>
                                             </tr>

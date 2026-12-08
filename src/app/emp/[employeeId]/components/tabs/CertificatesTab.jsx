@@ -187,7 +187,7 @@ export default function CertificatesTab({
                                 <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/30 flex items-center gap-3">
                                     {category.icon}
                                     <h3 className="font-bold text-gray-800">{category.label}</h3>
-                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-gray-200 text-gray-500 text-[10px] font-bold">0</span>
+                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-gray-200 text-gray-500 text-[calc(10px*var(--erp-ui))] font-bold">0</span>
                                 </div>
                                 <div className="p-12 text-center">
                                     <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
@@ -205,19 +205,19 @@ export default function CertificatesTab({
                             <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/30 flex items-center gap-3">
                                 {category.icon}
                                 <h3 className="font-bold text-gray-800">{category.label}</h3>
-                                <span className="ml-auto px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[10px] font-bold">{certs.length}</span>
+                                <span className="ml-auto px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[calc(10px*var(--erp-ui))] font-bold">{certs.length}</span>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-gray-50/50">
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Type</th>
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Issuer</th>
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Issued To</th>
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Issue Date</th>
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Expiry</th>
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Status</th>
-                                            <th className="py-3 px-6 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Action</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Type</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Issuer</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Issued To</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Issue Date</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Expiry</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Status</th>
+                                            <th className="py-3 px-6 text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest text-right">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-50">
@@ -235,7 +235,7 @@ export default function CertificatesTab({
                                                     <td className="py-4 px-6">
                                                         <div className="flex flex-col">
                                                             <span className="text-sm font-bold text-gray-800">{row.type}</span>
-                                                            <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-tight">Company</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-semibold uppercase tracking-tight">Company</span>
                                                         </div>
                                                     </td>
                                                     <td className="py-4 px-6 text-sm text-gray-600">{row.issuedBy}</td>
@@ -252,11 +252,11 @@ export default function CertificatesTab({
                                                     </td>
                                                     <td className="py-4 px-6">
                                                         {showExpiry && isExpired ? (
-                                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-rose-50 text-rose-600 border border-rose-100">
+                                                            <span className="px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest bg-rose-50 text-rose-600 border border-rose-100">
                                                                 Expired
                                                             </span>
                                                         ) : (
-                                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100">
+                                                            <span className="px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100">
                                                                 Active
                                                             </span>
                                                         )}

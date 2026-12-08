@@ -215,7 +215,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                         </div>
                         <div className="min-w-0">
                             <h2 className="text-lg font-black text-slate-900 tracking-tight">Bulk assignment</h2>
-                            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 uppercase tracking-wider">
                                 Tick assets, then Accept or Reject. Unticked assets stay pending.
                             </p>
                         </div>
@@ -250,7 +250,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                         type="button"
                                         onClick={selectAll}
                                         disabled={submitting}
-                                        className="text-[11px] font-bold uppercase tracking-wider text-sky-700 hover:text-sky-900 disabled:opacity-50"
+                                        className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-sky-700 hover:text-sky-900 disabled:opacity-50"
                                     >
                                         Select all
                                     </button>
@@ -258,7 +258,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                         type="button"
                                         onClick={clearSelection}
                                         disabled={submitting}
-                                        className="text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 disabled:opacity-50"
+                                        className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 disabled:opacity-50"
                                     >
                                         Clear
                                     </button>
@@ -297,7 +297,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                                     href={assetDetailHref(row)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 shrink-0 text-[11px] font-bold text-sky-700 hover:text-sky-900 hover:underline"
+                                                    className="inline-flex items-center gap-1 shrink-0 text-[calc(11px*var(--erp-ui))] font-bold text-sky-700 hover:text-sky-900 hover:underline"
                                                     onClick={(e) => e.stopPropagation()}
                                                     onMouseDown={(e) => e.stopPropagation()}
                                                 >
@@ -305,7 +305,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                                     <ExternalLink size={12} className="opacity-80" />
                                                 </Link>
                                             </div>
-                                            <div className="text-[11px] text-slate-600">
+                                            <div className="text-[calc(11px*var(--erp-ui))] text-slate-600">
                                                 <span className="font-semibold">{cat}</span>
                                                 <span className="mx-1 text-slate-300">·</span>
                                                 <span>From {by}</span>
@@ -317,11 +317,11 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                                 ) : null}
                                             </div>
                                             {!isOn ? (
-                                                <p className="text-[10px] font-semibold text-amber-800 uppercase tracking-wide pt-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-800 uppercase tracking-wide pt-1">
                                                     Stays pending (not selected)
                                                 </p>
                                             ) : (
-                                                <p className="text-[10px] font-semibold text-sky-800 uppercase tracking-wide pt-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-sky-800 uppercase tracking-wide pt-1">
                                                     Selected for Accept / Reject
                                                 </p>
                                             )}
@@ -336,7 +336,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                 {!loading && items.length > 0 ? (
                     <div className="p-5 border-t border-slate-100 space-y-3 bg-white">
                         <div>
-                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">
+                            <label className="block text-[calc(10px*var(--erp-ui))] font-bold text-slate-500 uppercase tracking-widest mb-1">
                                 Comment (optional)
                             </label>
                             <textarea

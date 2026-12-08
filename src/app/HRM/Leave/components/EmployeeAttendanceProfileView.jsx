@@ -627,7 +627,7 @@ function ProfileHero({ employee, year, presentDays, nextBirthday }) {
                                 index % 2 === 1 ? 'border-l border-white/25' : ''
                             } ${index > 0 ? 'lg:border-l lg:border-white/25' : ''}`}
                         >
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.14em] text-white/45">
                                 {item.label}
                             </p>
                             <p className="mt-1 text-sm font-semibold text-white truncate">{item.value}</p>
@@ -637,7 +637,7 @@ function ProfileHero({ employee, year, presentDays, nextBirthday }) {
 
                 <div className="shrink-0 xl:text-right space-y-1.5">
                     <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${
                             attendanceSuspending
                                 ? 'bg-slate-200 text-slate-800'
                                 : isActive
@@ -649,14 +649,14 @@ function ProfileHero({ employee, year, presentDays, nextBirthday }) {
                         {attendanceSuspending ? 'Suspending' : isActive ? 'Active' : employee?.status || 'Inactive'}
                     </span>
                     {nextBirthday?.name ? (
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-white/45">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-white/45">
                             Next birthday
-                            <span className="block mt-0.5 text-[12px] font-semibold normal-case tracking-normal text-white/90">
+                            <span className="block mt-0.5 text-[calc(12px*var(--erp-ui))] font-semibold normal-case tracking-normal text-white/90">
                                 {nextBirthday.name} — {nextBirthday.dateLabel}
                             </span>
                         </p>
                     ) : null}
-                    <p className="text-[12px] font-medium text-white/80">
+                    <p className="text-[calc(12px*var(--erp-ui))] font-medium text-white/80">
                         {n(presentDays)} present days in {year}
                     </p>
                 </div>
@@ -705,7 +705,7 @@ function EventsDetailPanel({ title, events, onClose, onOpenCompOff }) {
                                         >
                                             {event.date}
                                             {event.adjusted ? (
-                                                <span className="ml-1.5 text-[11px] font-semibold">
+                                                <span className="ml-1.5 text-[calc(11px*var(--erp-ui))] font-semibold">
                                                     {event.adjustLabel || (event.adjustWith ? `(adjusted from ${event.adjustWith})` : '(adjusted from overtime)')}
                                                 </span>
                                             ) : null}
@@ -714,7 +714,7 @@ function EventsDetailPanel({ title, events, onClose, onOpenCompOff }) {
                                         <p className="text-sm font-semibold text-gray-900">
                                             {event.date}
                                             {event.adjusted ? (
-                                                <span className="ml-1.5 text-[11px] font-semibold text-violet-700">
+                                                <span className="ml-1.5 text-[calc(11px*var(--erp-ui))] font-semibold text-violet-700">
                                                     {event.adjustLabel || (event.adjustWith ? `(adjusted from ${event.adjustWith})` : '(adjusted from overtime)')}
                                                 </span>
                                             ) : null}
@@ -793,7 +793,7 @@ function AnnualLeavePeriodsModal({ open, periods, loading, onClose, onSelect }) 
                     ) : (
                         <table className="w-full text-left">
                             <thead className="sticky top-0 bg-slate-50 border-b border-gray-100">
-                                <tr className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                <tr className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                     <th className="px-5 py-2.5 font-semibold">Date from</th>
                                     <th className="px-3 py-2.5 font-semibold">To</th>
                                     <th className="px-3 py-2.5 font-semibold">Days</th>
@@ -845,7 +845,7 @@ function TakenRowsTable({ rows, columns, onSelect }) {
     return (
         <table className="w-full text-left">
             <thead className="bg-slate-50 border-b border-gray-100">
-                <tr className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <tr className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                     {cols.map((col) => (
                         <th
                             key={col.key}
@@ -964,7 +964,7 @@ function TakenItemsModal({ open, title, hint, rows, columns, sections, onClose, 
                     {groups.map((group) => (
                         <section key={group.key || group.title || 'all'} className="border-b border-gray-100 last:border-b-0">
                             {group.title ? (
-                                <h4 className="px-5 pt-4 pb-2 text-[13px] font-bold text-[#1B2A4A]">{group.title}</h4>
+                                <h4 className="px-5 pt-4 pb-2 text-[calc(13px*var(--erp-ui))] font-bold text-[#1B2A4A]">{group.title}</h4>
                             ) : null}
                             <TakenRowsTable rows={group.rows || []} columns={group.columns || columns} onSelect={onSelect} />
                         </section>

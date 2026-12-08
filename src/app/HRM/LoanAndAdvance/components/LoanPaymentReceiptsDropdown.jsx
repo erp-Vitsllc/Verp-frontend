@@ -61,7 +61,7 @@ export function LoanDocumentExpandButton({
             title={isExpanded ? 'Hide documents' : 'Show documents'}
         >
             <FileText size={15} />
-            <span className="text-[10px] font-black uppercase tracking-wide">{receiptCount}</span>
+            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide">{receiptCount}</span>
             {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
         </button>
     );
@@ -138,11 +138,11 @@ export default function LoanPaymentReceiptsExpandPanel({
             <div className="bg-gray-50 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
                 <div className="flex items-center gap-2">
                     <History size={14} className="text-emerald-500" />
-                    <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                    <h4 className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                         {title}
                     </h4>
                 </div>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 italic">
+                <span className="text-[calc(10px*var(--erp-ui))] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 italic">
                     Receipt + attachment (when uploaded on pay)
                 </span>
             </div>
@@ -151,12 +151,12 @@ export default function LoanPaymentReceiptsExpandPanel({
                 <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <p className="text-xs font-bold text-slate-800">{requestDocTitle}</p>
-                        <p className="text-[10px] text-slate-500">{requestDocSubtitle}</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">{requestDocSubtitle}</p>
                     </div>
                     <button
                         type="button"
                         onClick={() => onViewRequestAttachment?.()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50"
                     >
                         <FileText size={14} />
                         View
@@ -172,13 +172,13 @@ export default function LoanPaymentReceiptsExpandPanel({
                     <div className="min-w-0">
                         <p className="text-xs font-bold text-slate-800">{doc.title}</p>
                         {doc.subtitle ? (
-                            <p className="text-[10px] text-slate-500">{doc.subtitle}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">{doc.subtitle}</p>
                         ) : null}
                     </div>
                     <button
                         type="button"
                         onClick={() => doc.onView?.()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50"
                     >
                         <FileText size={14} />
                         View
@@ -195,7 +195,7 @@ export default function LoanPaymentReceiptsExpandPanel({
             ) : (
                 <table className="w-full text-left text-sm">
                     <thead>
-                        <tr className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                        <tr className="bg-slate-50 text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
                             <th className="px-4 py-2">#</th>
                             <th className="px-4 py-2">Receipt No</th>
                             <th className="px-4 py-2">Date</th>
@@ -244,12 +244,12 @@ export default function LoanPaymentReceiptsExpandPanel({
                                         </td>
                                         <td className="px-4 py-3">
                                             <span
-                                                className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tight border ${getPaymentStatusBadgeClass(pay.status)}`}
+                                                className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-tight border ${getPaymentStatusBadgeClass(pay.status)}`}
                                             >
                                                 {getPaymentStatusLabel(pay.status)}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-[10px] font-semibold">
+                                        <td className="px-4 py-3 text-[calc(10px*var(--erp-ui))] font-semibold">
                                             {String(pay.zohoExpenseId || '').trim() ? (
                                                 <span className="text-emerald-700">Synced</span>
                                             ) : retry ? (
@@ -272,7 +272,7 @@ export default function LoanPaymentReceiptsExpandPanel({
                                                     type="button"
                                                     onClick={() => handleRetryZoho(pay)}
                                                     disabled={isRetrying}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[9px] font-black uppercase tracking-wide hover:bg-amber-600 disabled:opacity-60"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wide hover:bg-amber-600 disabled:opacity-60"
                                                 >
                                                     <RefreshCw
                                                         size={12}
@@ -284,7 +284,7 @@ export default function LoanPaymentReceiptsExpandPanel({
                                                 <button
                                                     type="button"
                                                     onClick={() => openPaymentReceiptInNewTab(pay)}
-                                                    className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-bold text-[10px] uppercase tracking-widest ml-auto"
+                                                    className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-bold text-[calc(10px*var(--erp-ui))] uppercase tracking-widest ml-auto"
                                                 >
                                                     Receipt
                                                     <ExternalLink size={12} />
@@ -296,7 +296,7 @@ export default function LoanPaymentReceiptsExpandPanel({
                                         <tr className="border-b border-slate-50 bg-slate-50/70">
                                             <td className="px-4 py-2" />
                                             <td colSpan={5} className="px-4 py-2">
-                                                <div className="flex items-center gap-2 text-[11px] text-slate-600">
+                                                <div className="flex items-center gap-2 text-[calc(11px*var(--erp-ui))] text-slate-600">
                                                     <Paperclip size={13} className="text-slate-400" />
                                                     <span className="font-semibold">Attachment</span>
                                                     <span className="truncate text-slate-500">
@@ -310,7 +310,7 @@ export default function LoanPaymentReceiptsExpandPanel({
                                                 <button
                                                     type="button"
                                                     onClick={() => openPaymentAttachment(pay)}
-                                                    className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 font-bold text-[10px] uppercase tracking-widest"
+                                                    className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 font-bold text-[calc(10px*var(--erp-ui))] uppercase tracking-widest"
                                                 >
                                                     View
                                                     <FileText size={12} />

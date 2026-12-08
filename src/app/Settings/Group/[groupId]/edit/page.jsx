@@ -664,13 +664,13 @@ export default function EditGroupPage() {
                                         <table className="w-full min-w-[560px] text-xs sm:text-sm">
                                             <thead className="bg-gray-50 border-b border-gray-200">
                                                 <tr>
-                                                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase">
+                                                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase">
                                                         Module
                                                     </th>
                                                     {PERMISSION_TYPES.map((perm) => (
                                                         <th
                                                             key={perm.id}
-                                                            className="px-3 sm:px-4 py-2 sm:py-3 text-center text-[10px] sm:text-xs font-medium text-gray-700 uppercase"
+                                                            className="px-3 sm:px-4 py-2 sm:py-3 text-center text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase"
                                                         >
                                                             {perm.label}
                                                         </th>

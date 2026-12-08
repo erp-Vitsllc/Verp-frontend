@@ -253,7 +253,7 @@ export default function VehicleGaragePaymentToGarageFields({
                                     </div>
                                 ))}
                                 {!existing.length && !fresh.length ? (
-                                    <span className="text-[11px] text-gray-400">
+                                    <span className="text-[calc(11px*var(--erp-ui))] text-gray-400">
                                         No attachments yet — click Add
                                     </span>
                                 ) : null}

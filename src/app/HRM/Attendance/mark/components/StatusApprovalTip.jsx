@@ -116,7 +116,7 @@ export default function StatusApprovalTip({ approvals, statusTitle, className, c
                 onMouseLeave={scheduleHide}
             >
                 <div className="border-b border-slate-100 px-3 py-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                         Requests and approvals
                     </p>
                     {statusTitle ? <p className="mt-0.5 text-xs text-slate-700">{statusTitle}</p> : null}
@@ -124,7 +124,7 @@ export default function StatusApprovalTip({ approvals, statusTitle, className, c
                 {rows.length ? (
                     <div className="max-h-64 overflow-auto">
                         <table className="w-full text-left text-xs">
-                            <thead className="sticky top-0 bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                            <thead className="sticky top-0 bg-slate-50 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                                 <tr>
                                     <th className="px-3 py-2 font-bold">Type</th>
                                     <th className="px-3 py-2 font-bold whitespace-nowrap">Approved date</th>

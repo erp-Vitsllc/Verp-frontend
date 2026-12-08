@@ -192,7 +192,7 @@ export default function VehicleFleetDashboardPage() {
                                     >
                                         <Bell size={20} />
                                         {vehicleInboxCount > 0 ? (
-                                            <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                            <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                                 {vehicleInboxCount > 99 ? '99+' : vehicleInboxCount}
                                             </span>
                                         ) : null}

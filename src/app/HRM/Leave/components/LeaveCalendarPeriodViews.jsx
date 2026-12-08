@@ -64,22 +64,22 @@ function LeaveRecordRow({ span }) {
     return (
         <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2.5 sm:grid-cols-4">
             <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">Employee</p>
+                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">Employee</p>
                 <p className="mt-0.5 text-sm font-semibold text-[#111827]">{span.employeeName || 'Employee'}</p>
             </div>
             <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">Leave type</p>
+                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">Leave type</p>
                 <p className="mt-0.5 text-sm font-medium" style={{ color: meta.color }}>
                     {leaveTypeLabel(span.statusKey, span.isPending)}
                     {span.isPending ? ' (pending)' : ''}
                 </p>
             </div>
             <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">Start date</p>
+                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">Start date</p>
                 <p className="mt-0.5 text-sm text-[#374151]">{formatDateDisplay(span.start)}</p>
             </div>
             <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">End date</p>
+                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">End date</p>
                 <p className="mt-0.5 text-sm text-[#374151]">{formatDateDisplay(span.end || span.start)}</p>
             </div>
         </div>
@@ -159,7 +159,7 @@ export function LeaveCalendarWeekView({ weekDays, spans }) {
                     <section key={dateKey} className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-3">
                         <div className="mb-2 flex items-center justify-between gap-2">
                             <h3 className="text-sm font-semibold text-[#111827]">{format(day, 'EEEE, d MMM')}</h3>
-                            <span className="text-[11px] font-medium text-[#6B7280]">
+                            <span className="text-[calc(11px*var(--erp-ui))] font-medium text-[#6B7280]">
                                 {rows.length} leave{rows.length === 1 ? '' : 's'}
                             </span>
                         </div>
@@ -188,10 +188,10 @@ function YearMiniMonth({ year, monthIndex, leaveDateSet, todayKey, onDayClick })
 
     return (
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-            <p className="mb-2 text-center text-[13px] font-semibold text-[#111827]">{format(monthDate, 'MMMM')}</p>
+            <p className="mb-2 text-center text-[calc(13px*var(--erp-ui))] font-semibold text-[#111827]">{format(monthDate, 'MMMM')}</p>
             <div className="grid grid-cols-7">
                 {WEEKDAY_SHORT.map((label, index) => (
-                    <div key={`${label}-${index}`} className="pb-1 text-center text-[10px] font-semibold text-[#9CA3AF]">
+                    <div key={`${label}-${index}`} className="pb-1 text-center text-[calc(10px*var(--erp-ui))] font-semibold text-[#9CA3AF]">
                         {label}
                     </div>
                 ))}
@@ -209,7 +209,7 @@ function YearMiniMonth({ year, monthIndex, leaveDateSet, todayKey, onDayClick })
                                 type="button"
                                 disabled={!hasLeave}
                                 onClick={() => hasLeave && onDayClick?.(dateKey)}
-                                className={`mx-auto my-0.5 flex h-7 w-7 items-center justify-center text-[11px] ${
+                                className={`mx-auto my-0.5 flex h-7 w-7 items-center justify-center text-[calc(11px*var(--erp-ui))] ${
                                     !inMonth
                                         ? 'text-transparent'
                                         : hasLeave

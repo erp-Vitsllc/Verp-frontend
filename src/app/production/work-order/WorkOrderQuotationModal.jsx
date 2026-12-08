@@ -127,7 +127,7 @@ export default function WorkOrderQuotationModal({ workOrderId = '', quotationRef
                         </span>
                         <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-slate-900">Quotation</p>
-                            <p className="truncate text-[12px] text-slate-500">{quotationRef || 'Zoho quotation'}</p>
+                            <p className="truncate text-[calc(12px*var(--erp-ui))] text-slate-500">{quotationRef || 'Zoho quotation'}</p>
                         </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
@@ -135,7 +135,7 @@ export default function WorkOrderQuotationModal({ workOrderId = '', quotationRef
                             type="button"
                             onClick={download}
                             disabled={!pdfUrl || loading}
-                            className={`inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#2f6fed] px-3 text-[13px] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-50 ${FOCUS}`}
+                            className={`inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#2f6fed] px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-50 ${FOCUS}`}
                         >
                             <Download size={15} />
                             Download
@@ -160,11 +160,11 @@ export default function WorkOrderQuotationModal({ workOrderId = '', quotationRef
                     {!loading && error ? (
                         <div className="mx-auto flex h-[40dvh] max-w-lg flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-center">
                             <p className="text-sm font-semibold text-amber-900">Could not open this quotation</p>
-                            <p className="mt-1 text-[13px] text-amber-800">{error}</p>
+                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-amber-800">{error}</p>
                             <button
                                 type="button"
                                 onClick={load}
-                                className={`mt-3 text-[13px] font-semibold text-[#2f6fed] hover:underline ${FOCUS}`}
+                                className={`mt-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:underline ${FOCUS}`}
                             >
                                 Try again
                             </button>

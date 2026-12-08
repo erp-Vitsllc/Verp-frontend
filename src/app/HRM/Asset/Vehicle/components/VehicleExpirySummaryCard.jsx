@@ -60,14 +60,14 @@ export default function VehicleExpirySummaryCard({
                         {rows.map(({ label, value, hasDate, expired }) => (
                             <div key={label} className="flex flex-col gap-0 sm:flex-row sm:items-baseline sm:gap-1.5 min-w-0">
                                 <span
-                                    className={`text-[11px] sm:text-xs lg:text-[13px] font-black whitespace-nowrap tracking-tight ${
+                                    className={`text-[calc(11px*var(--erp-ui))] sm:text-xs lg:text-[calc(13px*var(--erp-ui))] font-black whitespace-nowrap tracking-tight ${
                                         expired ? 'text-red-100' : 'text-white'
                                     }`}
                                 >
                                     {label} :
                                 </span>
                                 <span
-                                    className={`text-[10px] sm:text-[11px] lg:text-xs font-black tracking-tight leading-snug break-words min-w-0 ${
+                                    className={`text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] lg:text-xs font-black tracking-tight leading-snug break-words min-w-0 ${
                                         expired
                                             ? 'text-red-100 bg-red-700/45 px-1.5 py-0.5 rounded'
                                             : hasDate
@@ -102,7 +102,7 @@ export default function VehicleExpirySummaryCard({
                                     }}
                                     className={
                                         action.className ||
-                                        `${ACTION_BTN_BASE} hover:opacity-95 hover:shadow-lg active:scale-[0.98] text-slate-700 bg-[#dde5c8] text-[10px] sm:text-xs ${
+                                        `${ACTION_BTN_BASE} hover:opacity-95 hover:shadow-lg active:scale-[0.98] text-slate-700 bg-[#dde5c8] text-[calc(10px*var(--erp-ui))] sm:text-xs ${
                                             action.disabled ? 'opacity-50 cursor-not-allowed' : ''
                                         }`
                                     }
@@ -116,7 +116,7 @@ export default function VehicleExpirySummaryCard({
                 ) : null}
 
                 {!showExpiry && !hasActions ? (
-                    <p className="text-[11px] sm:text-xs font-bold text-white/80 text-center px-3">
+                    <p className="text-[calc(11px*var(--erp-ui))] sm:text-xs font-bold text-white/80 text-center px-3">
                         No fleet actions available for this vehicle.
                     </p>
                 ) : null}

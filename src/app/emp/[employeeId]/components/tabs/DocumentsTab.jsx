@@ -968,7 +968,7 @@ export default function DocumentsTab({
                     setSectionExpanded((prev) => ({ ...prev, [sectionKey]: !isExpanded }));
                     setSectionPages((prev) => ({ ...prev, [sectionKey]: 1 }));
                 }}
-                className="px-2.5 py-1 rounded-md border border-blue-200 bg-blue-50 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+                className="px-2.5 py-1 rounded-md border border-blue-200 bg-blue-50 text-[calc(11px*var(--erp-ui))] font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
             >
                 {isExpanded ? 'Paginated View' : 'Expand All'}
             </button>
@@ -1004,7 +1004,7 @@ export default function DocumentsTab({
         const renderHeading = (barClass) => (
             <>
                 {subCaption ? (
-                    <p className="text-[11px] font-black text-gray-500 uppercase tracking-widest mb-2 px-0.5">{subCaption}</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-gray-500 uppercase tracking-widest mb-2 px-0.5">{subCaption}</p>
                 ) : null}
                 {!hideMainTitle ? (
                     <div className="flex items-center gap-3 mb-4">
@@ -1060,7 +1060,7 @@ export default function DocumentsTab({
                                                             <span className="font-semibold text-gray-700 text-sm">{doc.type}</span>
                                                             {doc.isQueued && docStatusTab === 'live' && (
                                                                 <span
-                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                     title="waiting for hr approval"
                                                                 >
                                                                     !
@@ -1068,7 +1068,7 @@ export default function DocumentsTab({
                                                             )}
                                                         </div>
                                                         {docStatusTab === 'old' && docRowId(doc) ? (
-                                                            <span className="text-[10px] text-gray-400 font-mono">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">
                                                                 ID: {shortId(docRowId(doc))}
                                                             </span>
                                                         ) : null}
@@ -1205,7 +1205,7 @@ export default function DocumentsTab({
                                                             </button>}
                                                         </>
                                                     )}
-                                                    {doc.isSystem && <span className="text-[10px] text-gray-400 italic font-medium px-2 py-1 bg-gray-50 rounded">System Doc</span>}
+                                                    {doc.isSystem && <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 italic font-medium px-2 py-1 bg-gray-50 rounded">System Doc</span>}
                                                 </div>
                                             </td>
                                         </tr>
@@ -1266,7 +1266,7 @@ export default function DocumentsTab({
                                                 <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     {doc.isQueued && docStatusTab === 'live' && (
                                                         <span
-                                                            className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                            className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                             title="waiting for hr approval"
                                                         >
                                                             !
@@ -1400,7 +1400,7 @@ export default function DocumentsTab({
                                                         <span className="text-sm font-medium text-gray-700">{doc.type}</span>
                                                         {doc.isQueued && docStatusTab === 'live' && (
                                                             <span
-                                                                className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                 title="waiting for hr approval"
                                                             >
                                                                 !
@@ -1408,7 +1408,7 @@ export default function DocumentsTab({
                                                         )}
                                                     </div>
                                                     {docStatusTab === 'old' && docRowId(doc) ? (
-                                                        <span className="text-[10px] text-gray-400 font-mono">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">
                                                             ID: {shortId(docRowId(doc))}
                                                         </span>
                                                     ) : null}
@@ -1475,20 +1475,20 @@ export default function DocumentsTab({
                                                         )}
                                                     </div>
                                                     {docStatusTab === 'live' && canShowRenewNotRenew && pendingManual && (
-                                                        <div className="w-full rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-left text-[11px] text-amber-950 shadow-sm space-y-2">
+                                                        <div className="w-full rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-left text-[calc(11px*var(--erp-ui))] text-amber-950 shadow-sm space-y-2">
                                                             <div className="flex items-center gap-2 font-semibold text-amber-900">
                                                                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                                                                 Pending HR approval
                                                             </div>
                                                             {pendingManual.reason ? (
-                                                                <p className="text-[10px] leading-snug text-amber-900/80 line-clamp-3">{pendingManual.reason}</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] leading-snug text-amber-900/80 line-clamp-3">{pendingManual.reason}</p>
                                                             ) : null}
                                                             {pendingManual.supportingAttachmentUrl ? (
                                                                 <a
                                                                     href={pendingManual.supportingAttachmentUrl}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="text-[10px] font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950"
+                                                                    className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950"
                                                                 >
                                                                     Supporting attachment
                                                                 </a>
@@ -1499,7 +1499,7 @@ export default function DocumentsTab({
                                                                         type="button"
                                                                         disabled={empHrRespondSubmitting}
                                                                         onClick={() => typeof onHrApproveEmpManualNotRenew === 'function' && onHrApproveEmpManualNotRenew(pendingManual.requestId)}
-                                                                        className="px-2 py-1 rounded-md bg-green-700 text-white text-[10px] font-bold hover:bg-green-800 disabled:opacity-50"
+                                                                        className="px-2 py-1 rounded-md bg-green-700 text-white text-[calc(10px*var(--erp-ui))] font-bold hover:bg-green-800 disabled:opacity-50"
                                                                     >
                                                                         Approve
                                                                     </button>
@@ -1507,7 +1507,7 @@ export default function DocumentsTab({
                                                                         type="button"
                                                                         disabled={empHrRespondSubmitting}
                                                                         onClick={() => typeof onHrRejectEmpManualNotRenewOpen === 'function' && onHrRejectEmpManualNotRenewOpen(pendingManual.requestId)}
-                                                                        className="px-2 py-1 rounded-md border border-rose-300 bg-white text-rose-700 text-[10px] font-bold hover:bg-rose-50 disabled:opacity-50"
+                                                                        className="px-2 py-1 rounded-md border border-rose-300 bg-white text-rose-700 text-[calc(10px*var(--erp-ui))] font-bold hover:bg-rose-50 disabled:opacity-50"
                                                                     >
                                                                         Reject
                                                                     </button>
@@ -1554,7 +1554,7 @@ export default function DocumentsTab({
                                                         <span className="text-sm font-medium text-gray-700">{doc.type}</span>
                                                         {doc.isQueued && (
                                                             <span
-                                                                className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                 title="waiting for hr approval"
                                                             >
                                                                 !
@@ -1562,7 +1562,7 @@ export default function DocumentsTab({
                                                         )}
                                                     </div>
                                                     {docStatusTab === 'old' && docRowId(doc) ? (
-                                                        <span className="text-[10px] text-gray-400 font-mono">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">
                                                             ID: {shortId(docRowId(doc))}
                                                         </span>
                                                     ) : null}
@@ -1770,16 +1770,16 @@ export default function DocumentsTab({
                                                         <span className="font-semibold text-gray-700 text-sm">{doc.type}</span>
                                                         {doc.isQueued && docStatusTab === 'live' && (
                                                             <span
-                                                                className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                 title="waiting for hr approval"
                                                             >
                                                                 !
                                                             </span>
                                                         )}
                                                     </div>
-                                                    {doc.description && <span className="text-[10px] text-gray-400 font-medium uppercase tracking-tighter">{doc.description}</span>}
+                                                    {doc.description && <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium uppercase tracking-tighter">{doc.description}</span>}
                                                     {docStatusTab === 'old' && docRowId(doc) ? (
-                                                        <span className="text-[10px] text-gray-400 font-mono">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">
                                                             ID: {shortId(docRowId(doc))}
                                                         </span>
                                                     ) : null}
@@ -1832,7 +1832,7 @@ export default function DocumentsTab({
                                                         </button>}
                                                     </>
                                                 )}
-                                                {doc.isSystem && <span className="text-[10px] text-gray-400 italic font-medium px-2 py-1 bg-gray-50 rounded">System Doc</span>}
+                                                {doc.isSystem && <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 italic font-medium px-2 py-1 bg-gray-50 rounded">System Doc</span>}
                                             </div>
                                         </td>
                                     </tr>

@@ -90,7 +90,7 @@ export default function Navbar() {
                         </p>
                         {isMounted && isIdleTrackingActive && (
                             <div
-                                className={`mt-2 sm:mt-3 inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border px-2 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-xs font-semibold ${countdownTone}`}
+                                className={`mt-2 sm:mt-3 inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border px-2 py-1.5 sm:px-3 sm:py-2 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold ${countdownTone}`}
                                 title="Auto logout after 1 hour with no mouse, keyboard, or scroll activity. Any activity resets this timer."
                             >
                                 <span className="uppercase tracking-wide">Session</span>

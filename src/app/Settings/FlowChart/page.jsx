@@ -155,7 +155,7 @@ function InlineResponsibilityReviewPanel({ resp, positionLabel, isSubmitting, on
         <div className={`${embeddedInModal ? '' : 'rounded-2xl border border-amber-200/80'} bg-gradient-to-b from-amber-50/90 to-white overflow-hidden ${embeddedInModal ? '' : 'shadow-sm'}`}>
             <div className="px-6 py-4 border-b border-amber-100 flex flex-wrap items-start justify-between gap-3 bg-white/70">
                 <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-amber-700">Pending your approval</p>
+                    <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-amber-700">Pending your approval</p>
                     <h3 className="text-lg font-black text-slate-900 mt-1">
                         {roleTitle} — {positionLabel || resp.category}
                     </h3>
@@ -191,7 +191,7 @@ function InlineResponsibilityReviewPanel({ resp, positionLabel, isSubmitting, on
                 {!loading && !err && data && data.canViewInventory !== false && isCompanyAssetCoordinatorCategory(resp.category) && (
                     <div className="space-y-6">
                         <div className="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs text-slate-700 leading-relaxed">
-                            <p className="font-black text-slate-800 uppercase tracking-wide text-[10px] mb-1">How checkboxes work</p>
+                            <p className="font-black text-slate-800 uppercase tracking-wide text-[calc(10px*var(--erp-ui))] mb-1">How checkboxes work</p>
                             <p>
                                 <strong>Checked</strong> — keep as company asset under the new role holder.
                                 <strong className="ml-1">Unchecked</strong> — on <strong>Accept</strong>, assign back to the previous role holder.
@@ -205,7 +205,7 @@ function InlineResponsibilityReviewPanel({ resp, positionLabel, isSubmitting, on
                                         const allSelected = companyAssetIds.length > 0 && companyAssetIds.every((id) => checked.has(id));
                                         setChecked(allSelected ? new Set() : new Set(companyAssetIds));
                                     }}
-                                    className="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border-2 bg-white border-slate-200 text-slate-800 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all"
+                                    className="px-3 py-1.5 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider border-2 bg-white border-slate-200 text-slate-800 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all"
                                 >
                                     {companyAssetIds.every((id) => checked.has(id)) ? 'Unselect all' : 'Select all'} ({companyAssetIds.length})
                                 </button>
@@ -251,7 +251,7 @@ function InlineResponsibilityReviewPanel({ resp, positionLabel, isSubmitting, on
                 {!loading && !err && data && data.canViewInventory !== false && catKey === 'assetcontroller' && (
                     <div className="space-y-8">
                         <div className="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs text-slate-700 leading-relaxed">
-                            <p className="font-black text-slate-800 uppercase tracking-wide text-[10px] mb-1">How checkboxes work</p>
+                            <p className="font-black text-slate-800 uppercase tracking-wide text-[calc(10px*var(--erp-ui))] mb-1">How checkboxes work</p>
                             <p>
                                 <strong>Checked</strong> — item stays open or on leave for the new Asset Controller.
                                 <strong className="ml-1">Unchecked</strong> — when you <strong>Accept</strong>, the item is assigned to the{' '}
@@ -266,7 +266,7 @@ function InlineResponsibilityReviewPanel({ resp, positionLabel, isSubmitting, on
                                 <button
                                     type="button"
                                     onClick={toggleSelectAllPoolAssets}
-                                    className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border-2 transition-all ${
+                                    className={`px-3 py-1.5 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider border-2 transition-all ${
                                         allPoolSelected
                                             ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
                                             : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-900 hover:text-white hover:border-slate-900'
@@ -685,7 +685,7 @@ export default function GlobalFlowChartPage() {
                                     <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">Main ERP Flowchart</h1>
                                     <div className="flex items-center gap-2 mt-1">
                                         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                                        <p className="text-slate-500 text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-widest text-blue-600">Universal Management Matrix (EST-001)</p>
+                                        <p className="text-slate-500 text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-bold uppercase tracking-widest text-blue-600">Universal Management Matrix (EST-001)</p>
                                     </div>
                                 </div>
                             </div>
@@ -730,7 +730,7 @@ export default function GlobalFlowChartPage() {
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 lg:mb-10">
                                         <div>
                                             <h3 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900">Responsibility Matrix</h3>
-                                            <p className="text-slate-400 text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1 italic">Source of Truth for Fine, Loan, Reward & Advance Approvals</p>
+                                            <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1 italic">Source of Truth for Fine, Loan, Reward & Advance Approvals</p>
                                         </div>
 
                                         <div className="relative" ref={respDropdownRef}>
@@ -760,10 +760,10 @@ export default function GlobalFlowChartPage() {
                                         <table className="w-full min-w-[640px] border-separate border-spacing-y-2 sm:border-spacing-y-4 px-1 sm:px-2 text-xs sm:text-sm">
                                             <thead>
                                                 <tr className="text-left">
-                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Position / Category</th>
-                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Active Assignment</th>
-                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Designation</th>
-                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right pr-4 sm:pr-8 lg:pr-12">Action</th>
+                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em]">Position / Category</th>
+                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em]">Active Assignment</th>
+                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em]">Designation</th>
+                                                    <th className="px-3 sm:px-6 lg:px-8 py-2 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em] text-right pr-4 sm:pr-8 lg:pr-12">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -826,7 +826,7 @@ export default function GlobalFlowChartPage() {
                                                                         <div className={`w-2 h-2 rounded-full ${isPending ? 'bg-amber-400 animate-pulse' : 'bg-blue-500'}`}></div>
                                                                         <div className="flex flex-col">
                                                                             <span className="text-sm font-black text-slate-900">{cat.label}</span>
-                                                                            {isPending && <span className="text-[10px] text-amber-600 font-bold uppercase tracking-tighter">Pending Approval</span>}
+                                                                            {isPending && <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-bold uppercase tracking-tighter">Pending Approval</span>}
                                                                         </div>
                                                                     </div>
                                                                 </td>
@@ -838,12 +838,12 @@ export default function GlobalFlowChartPage() {
                                                                         <div className="flex flex-col">
                                                                             <span className="text-sm font-black text-slate-800">{resp.employeeName}</span>
                                                                             <div className="flex items-center gap-2">
-                                                                                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{resp.employeeId}</span>
+                                                                                <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase tracking-widest">{resp.employeeId}</span>
                                                                                 {resp.financials && (
                                                                                     <div className="flex items-center gap-2 ml-2 pl-2 border-l border-slate-200">
-                                                                                        <span className="text-[10px] text-slate-500 font-bold">Asset: {resp.financials.assetValue?.toLocaleString()} AED</span>
+                                                                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-500 font-bold">Asset: {resp.financials.assetValue?.toLocaleString()} AED</span>
                                                                                         <span className="text-slate-300">|</span>
-                                                                                        <span className="text-[10px] text-slate-500 font-bold">Acc: {resp.financials.accValue?.toLocaleString()} AED</span>
+                                                                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-500 font-bold">Acc: {resp.financials.accValue?.toLocaleString()} AED</span>
                                                                                     </div>
                                                                                 )}
                                                                             </div>
@@ -862,7 +862,7 @@ export default function GlobalFlowChartPage() {
                                                                                 type="button"
                                                                                 onClick={() => setResponsibilityReviewModal({ resp, positionLabel: cat.label })}
                                                                                 disabled={isSubmitting}
-                                                                                className="px-4 py-2 bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-amber-100 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                                                                className="px-4 py-2 bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-amber-100 transition-all flex items-center gap-1.5 disabled:opacity-50"
                                                                             >
                                                                                 <Eye size={14} /> Review
                                                                             </button>
@@ -872,7 +872,7 @@ export default function GlobalFlowChartPage() {
                                                                                 type="button"
                                                                                 onClick={() => handleDeleteResponsibility(resp._id, cat.label, resp.category || cat.id)}
                                                                                 disabled={isSubmitting}
-                                                                                className="px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                                                                className="px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all flex items-center gap-1.5 disabled:opacity-50"
                                                                             >
                                                                                 <Trash2 size={14} /> Delete
                                                                             </button>
@@ -887,7 +887,7 @@ export default function GlobalFlowChartPage() {
                                                                                             requireCompanyEmail: CATEGORIES_REQUIRE_COMPANY_EMAIL.includes(cat.id)
                                                                                         });
                                                                                     }}
-                                                                                    className="px-4 py-2 bg-white border-2 border-slate-100 text-slate-800 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all"
+                                                                                    className="px-4 py-2 bg-white border-2 border-slate-100 text-slate-800 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all"
                                                                                 >
                                                                                     Reassign
                                                                                 </button>
@@ -896,7 +896,7 @@ export default function GlobalFlowChartPage() {
                                                                                         type="button"
                                                                                         {...navHrefProps(`/Settings/FlowChart/position/${encodeURIComponent(cat.id)}`)}
                                                                                         onClick={() => router.push(`/Settings/FlowChart/position/${encodeURIComponent(cat.id)}`)}
-                                                                                        className="px-4 py-2 bg-blue-50 border-2 border-blue-100 text-blue-700 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all flex items-center gap-1.5"
+                                                                                        className="px-4 py-2 bg-blue-50 border-2 border-blue-100 text-blue-700 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all flex items-center gap-1.5"
                                                                                     >
                                                                                         <Eye size={14} /> View
                                                                                     </button>
@@ -940,7 +940,7 @@ export default function GlobalFlowChartPage() {
                                                                     <div className={`w-2 h-2 rounded-full ${isPending ? 'bg-amber-400 animate-pulse' : 'bg-purple-500'}`}></div>
                                                                     <div className="flex flex-col">
                                                                         <span className="text-sm font-black text-slate-900">{resp.category?.toUpperCase()}</span>
-                                                                        {isPending && <span className="text-[10px] text-amber-600 font-bold uppercase tracking-tighter">Pending Approval</span>}
+                                                                        {isPending && <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-bold uppercase tracking-tighter">Pending Approval</span>}
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -952,12 +952,12 @@ export default function GlobalFlowChartPage() {
                                                                     <div className="flex flex-col text-left">
                                                                         <span className="text-sm font-black text-slate-800">{resp.employeeName}</span>
                                                                         <div className="flex items-center gap-2">
-                                                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{resp.employeeId}</span>
+                                                                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase tracking-widest">{resp.employeeId}</span>
                                                                             {resp.financials && (
                                                                                 <div className="flex items-center gap-2 ml-2 pl-2 border-l border-slate-200">
-                                                                                    <span className="text-[10px] text-slate-500 font-bold">Asset: {resp.financials.assetValue?.toLocaleString()} AED</span>
+                                                                                    <span className="text-[calc(10px*var(--erp-ui))] text-slate-500 font-bold">Asset: {resp.financials.assetValue?.toLocaleString()} AED</span>
                                                                                     <span className="text-slate-300">|</span>
-                                                                                    <span className="text-[10px] text-slate-500 font-bold">Acc: {resp.financials.accValue?.toLocaleString()} AED</span>
+                                                                                    <span className="text-[calc(10px*var(--erp-ui))] text-slate-500 font-bold">Acc: {resp.financials.accValue?.toLocaleString()} AED</span>
                                                                                 </div>
                                                                             )}
                                                                         </div>
@@ -979,7 +979,7 @@ export default function GlobalFlowChartPage() {
                                                                                 })
                                                                             }
                                                                             disabled={isSubmitting}
-                                                                            className="px-4 py-2 bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-amber-100 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                                                            className="px-4 py-2 bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-amber-100 transition-all flex items-center gap-1.5 disabled:opacity-50"
                                                                         >
                                                                             <Eye size={14} /> Review
                                                                         </button>
@@ -989,7 +989,7 @@ export default function GlobalFlowChartPage() {
                                                                             type="button"
                                                                             onClick={() => handleDeleteResponsibility(resp._id, resp.category?.toUpperCase(), resp.category)}
                                                                             disabled={isSubmitting}
-                                                                            className="px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                                                            className="px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all flex items-center gap-1.5 disabled:opacity-50"
                                                                         >
                                                                             <Trash2 size={14} /> Delete
                                                                         </button>
@@ -1002,7 +1002,7 @@ export default function GlobalFlowChartPage() {
                                                                                     setSelectedCategory(resp.category);
                                                                                     handleModalOpen('assignEmployee', { requireCompanyEmail: false });
                                                                                 }}
-                                                                                className="px-4 py-2 bg-white border-2 border-slate-100 text-slate-800 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-slate-900 hover:text-white transition-all"
+                                                                                className="px-4 py-2 bg-white border-2 border-slate-100 text-slate-800 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-slate-900 hover:text-white transition-all"
                                                                             >
                                                                                 Reassign
                                                                             </button>
@@ -1022,7 +1022,7 @@ export default function GlobalFlowChartPage() {
                                     <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 lg:mb-12 pb-4 sm:pb-6 border-b border-slate-50">
                                         <div>
                                             <h3 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900">Operational Hierarchy</h3>
-                                            <p className="text-slate-400 text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1">Mapping Approvals for Fine, Reward, Loan & Advance</p>
+                                            <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1">Mapping Approvals for Fine, Reward, Loan & Advance</p>
                                         </div>
                                         <button
                                             onClick={() => {
@@ -1049,13 +1049,13 @@ export default function GlobalFlowChartPage() {
                                                         </div>
                                                         <div className="text-center">
                                                             <p className="text-sm sm:text-base lg:text-lg font-black text-slate-800">{r.employeeName}</p>
-                                                            <p className="text-[9px] sm:text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mt-1 bg-blue-50 px-2 sm:px-3 py-1 rounded-full border border-blue-100 inline-block">Chief Executive</p>
+                                                            <p className="text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-blue-600 uppercase tracking-[0.2em] mt-1 bg-blue-50 px-2 sm:px-3 py-1 rounded-full border border-blue-100 inline-block">Chief Executive</p>
                                                             {currentUserIsSuperUser && (
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleDeleteResponsibility(r._id, 'management', r.category || 'management')}
                                                                     disabled={isSubmitting}
-                                                                    className="mt-3 px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
+                                                                    className="mt-3 px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
                                                                 >
                                                                     <Trash2 size={14} /> Delete
                                                                 </button>
@@ -1090,13 +1090,13 @@ export default function GlobalFlowChartPage() {
                                                                         </div>
                                                                         <div className="text-center">
                                                                             <p className="text-sm font-black text-slate-700 group-hover:text-emerald-700 transition-colors">{r.employeeName}</p>
-                                                                            <p className="text-[9px] font-black text-emerald-500 uppercase tracking-widest mt-0.5">{catLabel}</p>
+                                                                            <p className="text-[calc(9px*var(--erp-ui))] font-black text-emerald-500 uppercase tracking-widest mt-0.5">{catLabel}</p>
                                                                             {currentUserIsSuperUser && (
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => handleDeleteResponsibility(r._id, catLabel || catId, r.category || catId)}
                                                                                     disabled={isSubmitting}
-                                                                                    className="mt-3 px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
+                                                                                    className="mt-3 px-4 py-2 bg-white border-2 border-rose-100 text-rose-600 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
                                                                                 >
                                                                                     <Trash2 size={14} /> Delete
                                                                                 </button>
@@ -1114,7 +1114,7 @@ export default function GlobalFlowChartPage() {
                                             {responsibilities.length > 0 && (
                                                 <div className="flex flex-col items-center">
                                                     <div className="h-20 w-1 bg-gradient-to-b from-slate-200 to-slate-100 rounded-full" />
-                                                    <div className="px-6 py-2 bg-slate-900 text-white rounded-full text-[10px] font-black uppercase tracking-[0.2em] -mt-4 shadow-xl shadow-slate-200">
+                                                    <div className="px-6 py-2 bg-slate-900 text-white rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] -mt-4 shadow-xl shadow-slate-200">
                                                         Operational Decision Hub
                                                     </div>
                                                 </div>
@@ -1133,7 +1133,7 @@ export default function GlobalFlowChartPage() {
                                                         <div className="text-center">
                                                             <p className="text-xs font-black text-slate-800 uppercase tracking-wider">{module.label}</p>
                                                             <div className="mt-3 flex flex-col gap-1.5">
-                                                                <span className="text-[9px] font-bold text-slate-400 leading-tight">Flows to {module.id === 'fine' || module.id === 'reward' ? 'HR Admin' : 'Financial Controller'}</span>
+                                                                <span className="text-[calc(9px*var(--erp-ui))] font-bold text-slate-400 leading-tight">Flows to {module.id === 'fine' || module.id === 'reward' ? 'HR Admin' : 'Financial Controller'}</span>
                                                                 <div className="h-1 w-8 bg-slate-200 mx-auto rounded-full group-hover:w-full group-hover:bg-blue-400 transition-all duration-500" />
                                                             </div>
                                                         </div>
@@ -1183,7 +1183,7 @@ export default function GlobalFlowChartPage() {
 
                         <div className="space-y-6">
                             <div className="flex flex-col gap-3">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Category Name</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Category Name</label>
                                 <input
                                     type="text"
                                     required
@@ -1192,7 +1192,7 @@ export default function GlobalFlowChartPage() {
                                     placeholder="e.g. Safety Officer, IT Lead..."
                                     className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all placeholder:text-slate-300"
                                 />
-                                {modalErrors.category && <p className="text-[11px] text-red-500 font-black mt-1 ml-2 uppercase tracking-tighter">{modalErrors.category}</p>}
+                                {modalErrors.category && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-black mt-1 ml-2 uppercase tracking-tighter">{modalErrors.category}</p>}
                             </div>
 
                             <div className="p-6 bg-blue-50/50 rounded-2xl border border-blue-100/50">
@@ -1235,9 +1235,9 @@ export default function GlobalFlowChartPage() {
                                     </div>
                                     <div>
                                         <h3 className="text-2xl font-black text-slate-900">Assign Member</h3>
-                                        <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">Position: <span className="text-blue-600">{RESPONSIBILITY_CATEGORIES.find((cat) => cat.id === selectedCategory)?.label || selectedCategory}</span></p>
+                                        <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em]">Position: <span className="text-blue-600">{RESPONSIBILITY_CATEGORIES.find((cat) => cat.id === selectedCategory)?.label || selectedCategory}</span></p>
                                         {modalData.requireCompanyEmail && (
-                                            <p className="mt-2 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-2">
+                                            <p className="mt-2 text-[calc(11px*var(--erp-ui))] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-2">
                                                 Only employees with a <strong>company email</strong> can be selected for this role.
                                             </p>
                                         )}
@@ -1330,23 +1330,23 @@ export default function GlobalFlowChartPage() {
                                                     <div className="flex flex-col text-left">
                                                         <span className={`text-lg font-black transition-colors ${isAlreadyAssigned ? 'text-slate-400' : 'text-slate-900 group-hover:text-blue-700'}`}>{user.name}</span>
                                                         <div className="flex items-center gap-3 mt-0.5">
-                                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.1em]">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.1em]">
                                                                 {matchingEmp?.employeeId || user.username}
                                                             </span>
                                                             <div className="w-1 h-1 rounded-full bg-slate-300"></div>
-                                                            <span className="text-[10px] font-bold text-blue-500 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 uppercase tracking-wide truncate max-w-[150px]">{user.role || 'ERP USER'}</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-blue-500 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 uppercase tracking-wide truncate max-w-[150px]">{user.role || 'ERP USER'}</span>
                                                         </div>
                                                         {notLinked && (
-                                                            <p className="text-[9px] font-black text-amber-600 uppercase tracking-tighter mt-1 flex items-center gap-1.5 border border-amber-100 bg-amber-50 px-2 py-0.5 rounded-md w-fit">
+                                                            <p className="text-[calc(9px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-tighter mt-1 flex items-center gap-1.5 border border-amber-100 bg-amber-50 px-2 py-0.5 rounded-md w-fit">
                                                                 Sync Warning: No direct employee link found
                                                             </p>
                                                         )}
                                                     </div>
                                                 </div>
                                                 {blockedByCompanyEmail ? (
-                                                    <span className="text-[10px] font-black text-slate-500 bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-200 uppercase tracking-wider">No company email</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-200 uppercase tracking-wider">No company email</span>
                                                 ) : isAlreadyAssigned ? (
-                                                    <span className="text-[10px] font-black text-amber-500 bg-amber-50 px-4 py-1.5 rounded-xl border border-amber-100 uppercase tracking-wider">Already Active</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-amber-500 bg-amber-50 px-4 py-1.5 rounded-xl border border-amber-100 uppercase tracking-wider">Already Active</span>
                                                 ) : (
                                                     <div className="w-12 h-12 rounded-full border-2 border-slate-100 flex items-center justify-center text-slate-300 group-hover:border-blue-500 group-hover:text-blue-500 group-hover:bg-white transition-all">
                                                         <Plus size={24} />

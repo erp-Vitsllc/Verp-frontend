@@ -260,7 +260,7 @@ export default function ActivityLogsPage() {
                                                             <span className="text-slate-700">{row.summary}</span>
                                                         </p>
                                                         <span
-                                                            className={`inline-flex mt-1.5 md:mt-1 px-2 py-0.5 rounded border text-[11px] font-medium capitalize ${actionBadgeClass(row.action)}`}
+                                                            className={`inline-flex mt-1.5 md:mt-1 px-2 py-0.5 rounded border text-[calc(11px*var(--erp-ui))] font-medium capitalize ${actionBadgeClass(row.action)}`}
                                                         >
                                                             {row.action || 'other'}
                                                         </span>

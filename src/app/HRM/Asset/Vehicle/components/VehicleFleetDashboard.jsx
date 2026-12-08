@@ -68,7 +68,7 @@ const tooltipStyle = {
     border: '1px solid #DFE5EA',
     background: '#ffffff',
     boxShadow: '0 4px 12px rgba(16, 24, 40, 0.08)',
-    fontSize: '11px',
+    fontSize: 'calc(11px * var(--erp-ui))',
     color: '#36465D',
 };
 
@@ -323,7 +323,7 @@ function FleetDashboardDetailModal({ open, bucket, onClose, onRowClick }) {
             (r) => r?.expiryDate != null || (r?.daysRemaining != null && Number.isFinite(Number(r.daysRemaining))),
         );
     const thClass =
-        'px-4 py-4 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100';
+        'px-4 py-4 text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100';
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -465,7 +465,7 @@ function FleetDashboardDetailModal({ open, bucket, onClose, onRowClick }) {
                                             {modalKind === 'pendingService' ? (
                                                 <>
                                                     <td className="px-4 py-4">
-                                                        <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold uppercase">
+                                                        <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[calc(10px*var(--erp-ui))] font-bold uppercase">
                                                             {row.serviceType || row.cardName || 'Service'}
                                                         </span>
                                                     </td>
@@ -490,7 +490,7 @@ function FleetDashboardDetailModal({ open, bucket, onClose, onRowClick }) {
                                                         {formatFleetModalExpiryDate(row.awardedDate)}
                                                     </td>
                                                     <td className="px-4 py-4">
-                                                        <span className="px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700">
+                                                        <span className="px-2 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider bg-slate-100 text-slate-700">
                                                             {row.fineStatus || '—'}
                                                         </span>
                                                     </td>
@@ -513,7 +513,7 @@ function FleetDashboardDetailModal({ open, bucket, onClose, onRowClick }) {
                                             modalKind !== 'vehicleValue' ? (
                                                 <>
                                                     <td className="px-4 py-4">
-                                                        <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-bold uppercase">
+                                                        <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[calc(10px*var(--erp-ui))] font-bold uppercase">
                                                             {row.cardName || '—'}
                                                         </span>
                                                     </td>
@@ -525,7 +525,7 @@ function FleetDashboardDetailModal({ open, bucket, onClose, onRowClick }) {
                                                             </td>
                                                             <td className="px-4 py-4 text-right">
                                                                 <span
-                                                                    className={`text-[11px] font-black px-2 py-1 rounded-full ${
+                                                                    className={`text-[calc(11px*var(--erp-ui))] font-black px-2 py-1 rounded-full ${
                                                                         Number(row.daysRemaining) < 0
                                                                             ? 'bg-red-600 text-white'
                                                                             : Number(row.daysRemaining) <= 7

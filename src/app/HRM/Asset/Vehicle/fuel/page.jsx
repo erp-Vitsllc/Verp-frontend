@@ -247,7 +247,7 @@ export default function VehicleFuelGpsPage() {
                                                 key={preset.id}
                                                 type="button"
                                                 onClick={() => applyPreset(preset.id)}
-                                                className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border ${
+                                                className={`px-2.5 py-1.5 rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest border ${
                                                     activePreset === preset.id
                                                         ? 'bg-teal-600 text-white border-teal-600'
                                                         : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:text-teal-800'
@@ -259,7 +259,7 @@ export default function VehicleFuelGpsPage() {
                                     </div>
                                     <div className="grid grid-cols-2 gap-2 min-w-[260px]">
                                         <label className="flex flex-col gap-1">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                                                 From
                                             </span>
                                             <DatePicker
@@ -273,7 +273,7 @@ export default function VehicleFuelGpsPage() {
                                             />
                                         </label>
                                         <label className="flex flex-col gap-1">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                                                 To
                                             </span>
                                             <DatePicker
@@ -307,7 +307,7 @@ export default function VehicleFuelGpsPage() {
                                     ) : null}
                                 </h3>
                                 {!loading ? (
-                                    <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+                                    <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 tabular-nums">
                                         Running {formatKm(totals.runningKm)} · Idle{' '}
                                         {Math.floor(totals.idleTimeMinutes / 60)}h {totals.idleTimeMinutes % 60}m
                                     </span>
@@ -324,7 +324,7 @@ export default function VehicleFuelGpsPage() {
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm border-collapse min-w-[720px]">
                                         <thead className="bg-slate-50 border-b border-slate-200">
-                                            <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                            <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                                 {COLUMNS.map((column) => (
                                                     <VehicleServiceRequestSortHeader
                                                         key={column.key}

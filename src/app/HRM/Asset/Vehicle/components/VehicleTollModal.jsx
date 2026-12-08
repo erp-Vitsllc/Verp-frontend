@@ -256,7 +256,7 @@ export default function VehicleTollModal({
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[700px] max-h-[85dvh] p-6 md:p-8 flex flex-col">
                 {/* Header */}
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         Toll tag (Salik / Darb)
                     </h3>
                     <button
@@ -272,13 +272,13 @@ export default function VehicleTollModal({
                 <form onSubmit={handleSave} className="space-y-5 px-1 md:px-2 pt-5 pb-2 flex-1 overflow-y-auto modal-scroll">
 
                     <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 space-y-4">
-                        <h4 className="text-[12px] font-black text-slate-700 uppercase tracking-widest">
+                        <h4 className="text-[calc(12px*var(--erp-ui))] font-black text-slate-700 uppercase tracking-widest">
                             Add toll tag
                         </h4>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Toll company <span className="text-red-500">*</span>
                             </label>
                             <select
@@ -290,11 +290,11 @@ export default function VehicleTollModal({
                                 <option value="">Select company…</option>
                                 {vendorOptions.map(v => <option key={v} value={v}>{v}</option>)}
                             </select>
-                            {errors.vendor && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.vendor}</p>}
+                            {errors.vendor && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.vendor}</p>}
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Tag details <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -305,13 +305,13 @@ export default function VehicleTollModal({
                                 disabled={loading}
                                 placeholder="Tag ID, serial, or other details"
                             />
-                            {errors.tagDetails && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.tagDetails}</p>}
+                            {errors.tagDetails && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.tagDetails}</p>}
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 PIN number
                             </label>
                             <input
@@ -324,7 +324,7 @@ export default function VehicleTollModal({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Monthly limit
                             </label>
                             <input
@@ -341,7 +341,7 @@ export default function VehicleTollModal({
 
                     {(formData.primaryFile?.existingUrl || formData.primaryFile?.fileBase64) ? (
                         <div className="space-y-1.5 pt-2">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Toll card file
                             </label>
                             <VehicleEditAttachmentField
@@ -383,12 +383,12 @@ export default function VehicleTollModal({
                     {/* Documents Section */}
                     <div className="mt-6 pt-6 border-t border-slate-100 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-widest">Additional attachments</h4>
+                            <h4 className="text-[calc(15px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-widest">Additional attachments</h4>
                             <button
                                 type="button"
                                 onClick={addRow}
                                 disabled={loading}
-                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
                             >
                                 <Plus size={14} /> Add More
                             </button>
@@ -398,18 +398,18 @@ export default function VehicleTollModal({
                             {formData.rows.map((row, idx) => (
                                 <div key={idx} className="flex flex-col md:flex-row gap-2 p-3 rounded-xl bg-white border border-slate-100 shadow-sm relative group">
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Document Name</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">Document Name</label>
                                         <input
                                             type="text"
                                             value={row.description}
                                             onChange={(e) => handleRowChange(idx, { description: e.target.value })}
                                             placeholder="e.g. Salik Account Screenshot, Darb Card Copy..."
                                             disabled={loading}
-                                            className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                            className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[calc(13px*var(--erp-ui))] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
                                         />
                                     </div>
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Attachment</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">Attachment</label>
                                         <VehicleEditAttachmentField
                                             fileName={row.fileName}
                                             existingUrl={row.existingUrl}
@@ -435,7 +435,7 @@ export default function VehicleTollModal({
                             {formData.rows.length === 0 && (
                                 <div className="text-center py-6 border-2 border-dashed border-slate-100 rounded-2xl bg-slate-50/30">
                                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No documents added yet</p>
-                                    <p className="text-[10px] text-slate-400 mt-1">Click "+ Add More" to upload files</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1">Click "+ Add More" to upload files</p>
                                 </div>
                             )}
                         </div>
@@ -446,14 +446,14 @@ export default function VehicleTollModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                            className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
+                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
                         >
                             {loading ? 'Saving...' : 'OK'}
                         </button>

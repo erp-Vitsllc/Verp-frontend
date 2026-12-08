@@ -18,7 +18,7 @@ function SegmentedToggle({ options, value, onChange, disabled, selectedFallback 
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-[11px] font-bold transition-all sm:text-xs ${
+                    className={`min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-[calc(11px*var(--erp-ui))] font-bold transition-all sm:text-xs ${
                         selected === opt.id
                             ? 'bg-white text-blue-600 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'

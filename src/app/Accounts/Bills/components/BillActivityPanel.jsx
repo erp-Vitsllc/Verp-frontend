@@ -136,7 +136,7 @@ export default function BillActivityPanel({ billId }) {
                                 <p className="text-sm font-semibold leading-snug text-slate-800">
                                     {activityTitle(item)}
                                 </p>
-                                <p className="mt-1 text-[11px] text-slate-500">
+                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                     {[item.commentedBy, item.dateDescription || item.date, item.time]
                                         .filter(Boolean)
                                         .join(' · ')}

@@ -126,7 +126,7 @@ function DayLabel({ day, isSelected, inMonth }) {
 
     if (isSelected) {
         return (
-            <span className="flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-[#5B9BD5] px-1.5 text-[12px] font-semibold text-white shadow-sm">
+            <span className="flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-[#5B9BD5] px-1.5 text-[calc(12px*var(--erp-ui))] font-semibold text-white shadow-sm">
                 {format(day, 'd')}
             </span>
         );
@@ -134,7 +134,7 @@ function DayLabel({ day, isSelected, inMonth }) {
 
     return (
         <span
-            className={`text-center text-[12px] font-medium leading-none ${
+            className={`text-center text-[calc(12px*var(--erp-ui))] font-medium leading-none ${
                 inMonth ? 'text-[#111827]' : 'text-[#9CA3AF]'
             }`}
         >
@@ -215,7 +215,7 @@ function LeaveEventBar({
 
     return (
         <div
-            className={`group relative flex h-[22px] w-full items-center justify-between overflow-visible px-1.5 text-[11px] font-medium leading-none ${
+            className={`group relative flex h-[22px] w-full items-center justify-between overflow-visible px-1.5 text-[calc(11px*var(--erp-ui))] font-medium leading-none ${
                 isDraft || canDragPending
                     ? 'cursor-grab touch-none active:cursor-grabbing'
                     : onSelect || onDoubleSelect
@@ -268,7 +268,7 @@ function LeaveEventBar({
                         <span className="mr-0.5">•</span>
                         {name} / {meta.short}
                     </span>
-                    <span className="ml-1 shrink-0 text-[13px] leading-none opacity-80 pointer-events-none">›</span>
+                    <span className="ml-1 shrink-0 text-[calc(13px*var(--erp-ui))] leading-none opacity-80 pointer-events-none">›</span>
                 </>
             ) : (
                 <span className="opacity-0 pointer-events-none">.</span>
@@ -381,7 +381,7 @@ function LeaveWeekRow({
                             {isExpanded ? (
                                 <div className="mt-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-0.5 pb-1">
                                     {dayLeaves.length === 0 ? (
-                                        <span className="px-1 text-[10px] text-[#9CA3AF]">No leave on this day</span>
+                                        <span className="px-1 text-[calc(10px*var(--erp-ui))] text-[#9CA3AF]">No leave on this day</span>
                                     ) : (
                                         dayLeaves.map((leave) => {
                                             const leaveFocused = spanMatchesFocus(
@@ -402,7 +402,7 @@ function LeaveWeekRow({
                                                 <div
                                                     key={`${leave.id}-${leave.statusKey}`}
                                                     role={leave.isDraft ? undefined : 'button'}
-                                                    className="flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-medium leading-tight"
+                                                    className="flex items-center gap-1 rounded px-1.5 py-1 text-[calc(10px*var(--erp-ui))] font-medium leading-tight"
                                                     style={{
                                                         backgroundColor: meta.bg,
                                                         color: meta.text || meta.color,
@@ -451,18 +451,18 @@ function LeaveWeekRow({
 
                             <div className="mt-auto flex shrink-0 items-end justify-between gap-1 px-0.5 pb-0.5">
                                 {dailyCount > 0 ? (
-                                    <span className="text-[10px] font-medium text-[#6B7280]">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium text-[#6B7280]">
                                         Total Leaves: {dailyCount}
                                     </span>
                                 ) : (
                                     <span />
                                 )}
                                 {isExpanded ? (
-                                    <span className="rounded bg-[#2563EB] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                    <span className="rounded bg-[#2563EB] px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-white">
                                         Close
                                     </span>
                                 ) : dayHidden > 0 ? (
-                                    <span className="rounded bg-[#2563EB] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                    <span className="rounded bg-[#2563EB] px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-white">
                                         +{dayHidden} more
                                     </span>
                                 ) : null}
@@ -1195,7 +1195,7 @@ export default function LeaveCalendarView({
                 <div className="flex shrink-0 flex-col gap-4 border-b border-[#E5E7EB] px-5 py-4">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="text-[15px] font-semibold text-[#111827]">
+                        <h2 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">
                             {listMode ? 'Annual Leave Calendar List' : 'Leave Calendar'}
                         </h2>
                         <button
@@ -1205,7 +1205,7 @@ export default function LeaveCalendarView({
                                 setExpandedDateKey('');
                                 setDayModalKey('');
                             }}
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-semibold ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[calc(12px*var(--erp-ui))] font-semibold ${
                                 listMode
                                     ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
                                     : 'border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F9FAFB]'
@@ -1226,7 +1226,7 @@ export default function LeaveCalendarView({
                                             setExpandedDateKey('');
                                             setKindFilter(opt.key);
                                         }}
-                                        className={`h-7 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                                        className={`h-7 rounded-full px-3 text-[calc(11px*var(--erp-ui))] font-semibold transition-colors ${
                                             active
                                                 ? 'bg-white text-[#111827] shadow-sm'
                                                 : 'text-[#6B7280] hover:text-[#111827]'
@@ -1248,7 +1248,7 @@ export default function LeaveCalendarView({
                                     key={opt.key}
                                     onClick={() => handleViewModeChange(opt.key)}
                                     type="button"
-                                    className={`rounded-lg border px-2 py-2 text-[12px] font-semibold ${
+                                    className={`rounded-lg border px-2 py-2 text-[calc(12px*var(--erp-ui))] font-semibold ${
                                         active
                                             ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
                                             : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAFB]'
@@ -1285,7 +1285,7 @@ export default function LeaveCalendarView({
                         </div>
 
                         {viewMode === 'year' ? (
-                            <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+                            <div className="flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-[#6B7280]">
                                 <span className="inline-flex h-3 w-3 rounded-full bg-[#EF4444]" />
                                 Leave day — click to view
                             </div>
@@ -1302,7 +1302,7 @@ export default function LeaveCalendarView({
                             ).map((item) => (
                                 <span
                                     key={item.label}
-                                    className="inline-flex items-center gap-1.5 text-[11px] text-[#6B7280]"
+                                    className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-[#6B7280]"
                                 >
                                     <span
                                         className="h-2 w-2 rounded-full"
@@ -1341,7 +1341,7 @@ export default function LeaveCalendarView({
                             {WEEKDAYS.map((day) => (
                                 <div
                                     key={day}
-                                    className="px-2 py-2.5 text-center text-[11px] font-semibold tracking-wide text-[#9CA3AF]"
+                                    className="px-2 py-2.5 text-center text-[calc(11px*var(--erp-ui))] font-semibold tracking-wide text-[#9CA3AF]"
                                 >
                                     {day}
                                 </div>

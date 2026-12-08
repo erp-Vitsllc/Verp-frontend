@@ -15,7 +15,7 @@ function FieldRow({ label, children, error }) {
             <div className="w-2/3">
                 {children}
                 {error && (
-                    <p className="mt-1 text-[11px] font-bold uppercase tracking-tight text-red-500">
+                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-tight text-red-500">
                         {error}
                     </p>
                 )}
@@ -145,7 +145,7 @@ export default function DocumentModal({
             <div className="absolute inset-0 bg-black/40" />
             <div className="relative flex max-h-[85dvh] w-full max-w-[750px] flex-col rounded-[22px] bg-white p-6 shadow-[0_5px_20px_rgba(0,0,0,0.1)] md:p-8">
                 <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-                    <h3 className="text-[22px] font-semibold text-gray-800">{modalTitle}</h3>
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">{modalTitle}</h3>
                     <button
                         type="button"
                         onClick={handleClose}
@@ -360,7 +360,7 @@ export default function DocumentModal({
                                     ['totalSalary', 'Total Salary'],
                                 ].map(([key, label]) => (
                                     <div key={key} className="flex flex-col gap-1">
-                                        <label className="text-[13px] font-bold uppercase tracking-tight text-gray-500">
+                                        <label className="text-[calc(13px*var(--erp-ui))] font-bold uppercase tracking-tight text-gray-500">
                                             {label} <span className="text-red-500">*</span>
                                         </label>
                                         <input
@@ -378,7 +378,7 @@ export default function DocumentModal({
                                             disabled={savingDocument}
                                         />
                                         {documentErrors[key] && (
-                                            <p className="text-[11px] font-bold uppercase tracking-tight text-red-500">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-tight text-red-500">
                                                 {documentErrors[key]}
                                             </p>
                                         )}

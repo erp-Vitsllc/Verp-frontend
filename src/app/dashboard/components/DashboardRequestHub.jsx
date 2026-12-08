@@ -176,7 +176,7 @@ function ComposeModal({ kind, submitting, error, onClose, onSubmit }) {
                             <Icon size={18} />
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Request</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">Request</p>
                             <h2 className="text-lg font-semibold text-slate-900 tracking-tight">{meta.label}</h2>
                         </div>
                     </div>
@@ -219,7 +219,7 @@ function ComposeModal({ kind, submitting, error, onClose, onSubmit }) {
                                                 <TypeIcon size={16} />
                                             </span>
                                             <span
-                                                className={`text-[11px] font-bold text-center leading-tight ${
+                                                className={`text-[calc(11px*var(--erp-ui))] font-bold text-center leading-tight ${
                                                     active ? 'text-blue-700' : 'text-slate-600'
                                                 }`}
                                             >
@@ -323,7 +323,7 @@ function DecideModal({ request, canDecide, submitting, error, onClose, onDecide 
                             <Icon size={18} />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                                 {request?.status || 'Pending'}
                             </p>
                             <h2 className="text-lg font-semibold text-slate-900 tracking-tight truncate">
@@ -342,7 +342,7 @@ function DecideModal({ request, canDecide, submitting, error, onClose, onDecide 
                 </div>
                 <div className="px-5 py-4 space-y-4">
                     <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-3">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Description</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400 mb-1">Description</p>
                         <p className="text-sm text-slate-800 whitespace-pre-wrap">{request?.description || '—'}</p>
                     </div>
                     {request?.attachmentName ? (
@@ -813,7 +813,7 @@ export default function DashboardRequestHub() {
                                             <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${meta.wrap}`}>
                                                 <Icon size={16} />
                                             </div>
-                                            <span className="text-[11px] font-bold text-slate-600 text-center leading-tight">
+                                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-600 text-center leading-tight">
                                                 {meta.label}
                                             </span>
                                         </button>

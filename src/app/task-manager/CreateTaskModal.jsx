@@ -89,7 +89,7 @@ function DescriptionField({ value, onChange }) {
 
 function FieldLabel({ children, required }) {
     return (
-        <span className="mb-1.5 block text-[13px] font-semibold text-slate-800">
+        <span className="mb-1.5 block text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">
             {children}
             {required ? <span className="text-rose-500"> *</span> : null}
         </span>
@@ -299,7 +299,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                 className="flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
             >
                 <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
-                    <h2 className="text-[16px] font-semibold">{assigning ? 'Assign Task' : initialTask ? 'Edit Task' : 'Create New Task'}</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">{assigning ? 'Assign Task' : initialTask ? 'Edit Task' : 'Create New Task'}</h2>
                     <button
                         type="button"
                         onClick={onClose}
@@ -466,7 +466,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                         {files.length > 0 && (
                             <ul className="mt-2 space-y-1">
                                 {files.map((file, index) => (
-                                    <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[13px] text-slate-600">
+                                    <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[calc(13px*var(--erp-ui))] text-slate-600">
                                         <span className="truncate">{file.name}</span>
                                         <button
                                             type="button"

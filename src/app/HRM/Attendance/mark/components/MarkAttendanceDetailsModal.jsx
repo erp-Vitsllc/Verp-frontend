@@ -429,7 +429,7 @@ export default function MarkAttendanceDetailsModal({
                                 />
                             </label>
                             {config.useWorkingTimeDefaults ? (
-                                <p className="col-span-2 text-[11px] text-gray-400">
+                                <p className="col-span-2 text-[calc(11px*var(--erp-ui))] text-gray-400">
                                     Defaults from Flowchart HR Working Time (
                                     {resolvedStaffType === 'site' ? 'Site' : 'Office'}) — editable.
                                 </p>

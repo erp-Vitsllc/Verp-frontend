@@ -291,7 +291,7 @@ export default function VehicleProfileActivationReviewModal({
                             {reviewChanges.length ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wide text-gray-600">
+                                        <div className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-600">
                                             Current (live)
                                         </div>
                                         <RowTable
@@ -302,7 +302,7 @@ export default function VehicleProfileActivationReviewModal({
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wide text-blue-700">
+                                        <div className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-blue-700">
                                             Proposed
                                         </div>
                                         <RowTable

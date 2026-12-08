@@ -2159,7 +2159,7 @@ export default function AddVendorPaymentModal({
                                                                     )
                                                                 }
                                                                 disabled={saving}
-                                                                className={`rounded-md border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide transition ${isActiveTab
+                                                                className={`rounded-md border px-2.5 py-1 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide transition ${isActiveTab
                                                                         ? 'border-blue-600 bg-blue-600 text-white'
                                                                         : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300 hover:text-blue-600'
                                                                     }`}
@@ -2170,7 +2170,7 @@ export default function AddVendorPaymentModal({
                                                         );
                                                     })}
                                                     {isCrossOrgPaidThrough && (
-                                                        <span className="text-[10px] text-amber-600">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-amber-600">
                                                             Payment stays in{' '}
                                                             {activeZohoOrg?.brand || 'this org'};
                                                             credit posts in{' '}
@@ -2202,10 +2202,10 @@ export default function AddVendorPaymentModal({
                                                 }
                                                 formatGroupLabel={(group) => (
                                                     <div className="flex items-center justify-between py-0.5">
-                                                        <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                                                             {group.label}
                                                         </span>
-                                                        <span className="text-[10px] text-slate-400">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-slate-400">
                                                             {group.options?.length || 0}
                                                         </span>
                                                     </div>
@@ -2254,10 +2254,10 @@ export default function AddVendorPaymentModal({
 
                                     {isUtilityPrefill ? (
                                         <div className="w-full max-w-sm rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-3 text-left shadow-sm">
-                                            <p className="text-[10px] font-bold uppercase tracking-wide text-teal-700">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-teal-700">
                                                 Contract payment
                                             </p>
-                                            <p className="mt-0.5 text-[11px] text-teal-800/80">
+                                            <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-teal-800/80">
                                                 Zoho Salary Payable — where Contract Paid By posts
                                             </p>
 
@@ -2283,7 +2283,7 @@ export default function AddVendorPaymentModal({
                                                                 </p>
                                                             ) : null}
                                                             {dest.code ? (
-                                                                <p className="mt-0.5 text-[11px] tabular-nums text-slate-500">
+                                                                <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] tabular-nums text-slate-500">
                                                                     Account code: {dest.code}
                                                                 </p>
                                                             ) : null}
@@ -2300,7 +2300,7 @@ export default function AddVendorPaymentModal({
 
                                             {contractExpenseAccounts.length ? (
                                                 <div className="mt-2 border-t border-teal-100 pt-2">
-                                                    <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                                                         Bill expense account
                                                     </p>
                                                     {contractExpenseAccounts.map((acc, idx) => (
@@ -2360,11 +2360,11 @@ export default function AddVendorPaymentModal({
                                             <span className="text-sm font-semibold text-blue-700">
                                                 Bills
                                             </span>
-                                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] tabular-nums text-blue-700">
+                                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] tabular-nums text-blue-700">
                                                 {billRows.length}
                                             </span>
                                         </div>
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">
                                             Check a bill to include it in this payment.
                                         </p>
                                     </div>
@@ -2396,7 +2396,7 @@ export default function AddVendorPaymentModal({
                                                 <div className="min-h-0 flex-1 overflow-x-auto">
                                                     <table className="min-w-[1000px] w-full text-sm">
                                                         <thead>
-                                                            <tr className="border-b border-slate-200 bg-[#fafbfc] text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                                            <tr className="border-b border-slate-200 bg-[#fafbfc] text-left text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                                                                 <th className="w-10 px-3 py-2.5">
                                                                     <input
                                                                         type="checkbox"
@@ -2650,7 +2650,7 @@ export default function AddVendorPaymentModal({
                                         {attachmentName}
                                     </span>
                                 ) : (
-                                    <p className="text-[11px] text-slate-400">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400">
                                         PDF max 5 MB, JPEG max 2 MB
                                     </p>
                                 )}

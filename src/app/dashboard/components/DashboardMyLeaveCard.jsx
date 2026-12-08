@@ -228,11 +228,11 @@ function MiniStat({ value, label, hint, valueClass, onClick }) {
     const className = 'min-h-[84px] w-full rounded-xl border border-[#E7EBF1] bg-white px-3.5 py-3 flex flex-col justify-center text-left';
     const body = (
         <>
-            <p className={cn('text-[26px] font-bold tabular-nums leading-none text-[#111827]', valueClass)}>
+            <p className={cn('text-[calc(26px*var(--erp-ui))] font-bold tabular-nums leading-none text-[#111827]', valueClass)}>
                 {value}
             </p>
-            <p className="text-[11px] font-medium text-[#8792A6] mt-1.5 leading-tight">{label}</p>
-            {hint ? <p className="text-[10px] text-[#8792A6] mt-0.5 leading-tight">{hint}</p> : null}
+            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-[#8792A6] mt-1.5 leading-tight">{label}</p>
+            {hint ? <p className="text-[calc(10px*var(--erp-ui))] text-[#8792A6] mt-0.5 leading-tight">{hint}</p> : null}
         </>
     );
     if (!onClick) return <div className={className}>{body}</div>;
@@ -246,9 +246,9 @@ function MiniStat({ value, label, hint, valueClass, onClick }) {
 function SplitMetric({ label, value, hint, wrap }) {
     return (
         <div className={cn('rounded-lg px-2 py-1.5 min-w-0', wrap)}>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.08em] opacity-70 leading-none">{label}</p>
+            <p className="text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] opacity-70 leading-none">{label}</p>
             <p className="mt-1 text-lg font-bold tabular-nums leading-none">{value}</p>
-            {hint ? <p className="mt-0.5 text-[9px] leading-tight opacity-70">{hint}</p> : null}
+            {hint ? <p className="mt-0.5 text-[calc(9px*var(--erp-ui))] leading-tight opacity-70">{hint}</p> : null}
         </div>
     );
 }
@@ -288,7 +288,7 @@ function LeaveDetailModal({ open, title, period, rows, onClose, onOpenDay }) {
                     ) : (
                         <table className="w-full text-left">
                             <thead className="sticky top-0 bg-white">
-                                <tr className="border-b border-[#EEF2F6] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                                <tr className="border-b border-[#EEF2F6] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                                     <th className="px-4 py-2.5 font-semibold">Date</th>
                                     <th className="px-4 py-2.5 font-semibold">Type</th>
                                     <th className="px-4 py-2.5 font-semibold">Reason</th>
@@ -301,9 +301,9 @@ function LeaveDetailModal({ open, title, period, rows, onClose, onOpenDay }) {
                                         onClick={() => onOpenDay?.(row.date)}
                                         className="cursor-pointer border-b border-[#F1F5F9] last:border-0 hover:bg-sky-50"
                                     >
-                                        <td className="px-4 py-2.5 text-[13px] font-semibold text-[#2563EB]">{formatLeaveDate(row.date)}</td>
-                                        <td className="px-4 py-2.5 text-[13px] text-[#0F172A]">{row.type}</td>
-                                        <td className="px-4 py-2.5 text-[13px] text-[#64748B]">{row.reason || '—'}</td>
+                                        <td className="px-4 py-2.5 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">{formatLeaveDate(row.date)}</td>
+                                        <td className="px-4 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#0F172A]">{row.type}</td>
+                                        <td className="px-4 py-2.5 text-[calc(13px*var(--erp-ui))] text-[#64748B]">{row.reason || '—'}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -474,7 +474,7 @@ export default function DashboardMyLeaveCard() {
                                         setDetailKey('');
                                         setFilterKey(opt.key);
                                     }}
-                                    className={`h-7 px-2 rounded-full text-[11px] font-semibold border transition-colors duration-200 ${
+                                    className={`h-7 px-2 rounded-full text-[calc(11px*var(--erp-ui))] font-semibold border transition-colors duration-200 ${
                                         active
                                             ? 'bg-slate-900 text-white border-slate-900'
                                             : 'bg-white text-[#8792A6] border-[#E7EBF1] hover:bg-slate-50'
@@ -492,7 +492,7 @@ export default function DashboardMyLeaveCard() {
                                     const next = String(e.target.value || '').trim();
                                     if (/^\d{4}-\d{2}$/.test(next)) setCustomMonth(next);
                                 }}
-                                className="h-7 w-[8.5rem] px-2 rounded-full border border-[#E7EBF1] bg-white text-[11px] font-semibold text-slate-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-200 focus:border-sky-300"
+                                className="h-7 w-[8.5rem] px-2 rounded-full border border-[#E7EBF1] bg-white text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-200 focus:border-sky-300"
                             />
                         ) : null}
                     </div>
@@ -503,7 +503,7 @@ export default function DashboardMyLeaveCard() {
                 <button
                     type="button"
                     onClick={() => setCompOffOpen(true)}
-                    className="h-8 px-3 rounded-full border border-violet-200 bg-violet-50 text-[11px] font-semibold text-violet-700"
+                    className="h-8 px-3 rounded-full border border-violet-200 bg-violet-50 text-[calc(11px*var(--erp-ui))] font-semibold text-violet-700"
                 >
                     Set comp-off
                 </button>
@@ -546,7 +546,7 @@ export default function DashboardMyLeaveCard() {
                             onClick={() => setDetailKey(box.key)}
                             className={`rounded-xl px-2 py-2 min-w-0 text-left transition-transform hover:-translate-y-px hover:brightness-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${box.wrap}`}
                         >
-                            <p className="text-[11px] font-medium leading-tight px-0.5">{box.label}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-tight px-0.5">{box.label}</p>
                             <div className={`mt-1.5 grid gap-1.5 ${metrics.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
                                 {metrics.map((metric) => (
                                     <SplitMetric
@@ -558,7 +558,7 @@ export default function DashboardMyLeaveCard() {
                                 ))}
                             </div>
                             {hint ? (
-                                <p className="text-[10px] mt-1 px-0.5 leading-tight opacity-80">{hint}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] mt-1 px-0.5 leading-tight opacity-80">{hint}</p>
                             ) : null}
                         </button>
                     );

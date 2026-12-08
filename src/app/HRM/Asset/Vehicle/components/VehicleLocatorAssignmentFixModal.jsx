@@ -109,7 +109,7 @@ export default function VehicleLocatorAssignmentFixModal({ isOpen, onClose, onSu
                                             {employee.displayName}
                                         </p>
                                         {employee.employeeId ? (
-                                            <p className="text-[11px] text-slate-500">{employee.employeeId}</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">{employee.employeeId}</p>
                                         ) : null}
                                     </div>
                                 </label>

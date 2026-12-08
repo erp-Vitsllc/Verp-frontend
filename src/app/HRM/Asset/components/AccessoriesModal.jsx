@@ -373,7 +373,7 @@ export default function AccessoriesModal({
                                         </button>
                                     )}
                                 </div>
-                                <div className="flex gap-2 pt-1 font-black uppercase text-[10px]">
+                                <div className="flex gap-2 pt-1 font-black uppercase text-[calc(10px*var(--erp-ui))]">
                                     <button
                                         onClick={handleAdd}
                                         disabled={loading}
@@ -412,7 +412,7 @@ export default function AccessoriesModal({
                                                 </div>
                                                 <div>
                                                     <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{acc.name}</p>
-                                                    <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400 font-bold uppercase">
+                                                    <div className="flex items-center gap-2 text-[calc(10px*var(--erp-ui))] font-mono text-slate-400 font-bold uppercase">
                                                         <span>{acc.accessoryId}</span>
                                                         <span className={`px-1.5 py-0.5 rounded-full ${acc.status === 'Attached' ? 'bg-emerald-50 text-emerald-600' :
                                                             acc.status === 'Pending' ? 'bg-amber-50 text-amber-600 border border-amber-100' :
@@ -426,7 +426,7 @@ export default function AccessoriesModal({
                                             </div>
 
                                             <div className="text-right flex items-start gap-2">
-                                                <p className="text-[12px] font-black text-slate-900 tracking-wide">
+                                                <p className="text-[calc(12px*var(--erp-ui))] font-black text-slate-900 tracking-wide">
                                                     AED {new Intl.NumberFormat().format(acc.amount || 0)}
                                                 </p>
                                                 <button
@@ -464,7 +464,7 @@ export default function AccessoriesModal({
                                                                     setLoading(false);
                                                                 }
                                                             }}
-                                                            className="px-2 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[9px] font-bold hover:bg-emerald-600 hover:text-white transition-all uppercase"
+                                                            className="px-2 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[calc(9px*var(--erp-ui))] font-bold hover:bg-emerald-600 hover:text-white transition-all uppercase"
                                                         >
                                                             Approve
                                                         </button>
@@ -487,7 +487,7 @@ export default function AccessoriesModal({
                                                                     setLoading(false);
                                                                 }
                                                             }}
-                                                            className="px-2 py-1 bg-red-50 text-red-600 border border-red-100 rounded text-[9px] font-bold hover:bg-red-600 hover:text-white transition-all uppercase"
+                                                            className="px-2 py-1 bg-red-50 text-red-600 border border-red-100 rounded text-[calc(9px*var(--erp-ui))] font-bold hover:bg-red-600 hover:text-white transition-all uppercase"
                                                         >
                                                             Reject
                                                         </button>
@@ -497,7 +497,7 @@ export default function AccessoriesModal({
                                         </div>
 
                                         <div className={`${expandedAccessories[acc._id || acc.accessoryId || index] ? 'block' : 'hidden'}`}>
-                                            <div className="text-[10px] text-slate-500 font-semibold bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 mb-3">
+                                            <div className="text-[calc(10px*var(--erp-ui))] text-slate-500 font-semibold bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 mb-3">
                                                 <span className="text-slate-700">Details: </span>
                                                 {acc.description?.trim() ? acc.description : 'No description'}
                                             </div>
@@ -510,7 +510,7 @@ export default function AccessoriesModal({
                                                             setTransferModal({ isOpen: true, accessory: acc });
                                                         }}
                                                         disabled={!(acc.status === 'Attached' && asset.status !== 'Out of Service' && asset.status !== 'Pending' && canTransferAccessory)}
-                                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-[9px] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-blue-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-50 disabled:hover:text-blue-600"
+                                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-[calc(9px*var(--erp-ui))] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-blue-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-50 disabled:hover:text-blue-600"
                                                     >
                                                         <ArrowRightLeft size={12} /> Attach to Asset
                                                     </button>
@@ -519,7 +519,7 @@ export default function AccessoriesModal({
                                                             e.stopPropagation();
                                                             setHistoryAccessory(acc);
                                                         }}
-                                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 text-[9px] font-black hover:bg-slate-700 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-slate-200"
+                                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 text-[calc(9px*var(--erp-ui))] font-black hover:bg-slate-700 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-slate-200"
                                                     >
                                                         <FileText size={12} /> History
                                                     </button>

@@ -536,7 +536,7 @@ export default function VehicleAccessFuelPanel({
                             Access Fuel
                         </h2>
                         {monthLabel ? (
-                            <span className="text-[10px] font-black uppercase tracking-widest text-teal-700">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-teal-700">
                                 {monthLabel}
                             </span>
                         ) : null}
@@ -555,7 +555,7 @@ export default function VehicleAccessFuelPanel({
                                 ? 'Print the listed vehicles'
                                 : 'No vehicles listed to print'
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                         <Printer size={14} />
                         Print
@@ -570,7 +570,7 @@ export default function VehicleAccessFuelPanel({
                                     ? 'Close monthly fuel'
                                     : closeMonthlyDisabledReason || 'Close Monthly Fuel is not available'
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-rose-700 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-rose-600"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-rose-700 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-rose-600"
                         >
                             Close Monthly Fuel
                         </button>
@@ -585,7 +585,7 @@ export default function VehicleAccessFuelPanel({
                                     ? 'Create monthly limits'
                                     : monthlyLimitDisabledReason || 'Monthly Limit is not available'
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 text-white text-[10px] font-black uppercase tracking-widest hover:bg-teal-800 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-teal-700"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-teal-800 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-teal-700"
                         >
                             Monthly Limit
                         </button>
@@ -597,7 +597,7 @@ export default function VehicleAccessFuelPanel({
                         <button
                             type="button"
                             onClick={() => (formOpen && !editingBill ? closeForm() : openAdd())}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-emerald-700"
                         >
                             <PlusCircle size={14} />
                             Add Fuel
@@ -624,7 +624,7 @@ export default function VehicleAccessFuelPanel({
             </div>
 
             <div className="p-3 sm:p-4">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">
+                <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 mb-2">
                     Fuel summary
                 </h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
@@ -651,7 +651,7 @@ export default function VehicleAccessFuelPanel({
                                 <span className="min-w-0">
                                     <span className="flex items-center gap-1">
                                         <span
-                                            className={`block text-[10px] font-black uppercase tracking-wide leading-tight ${
+                                            className={`block text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide leading-tight ${
                                                 isActive ? 'text-teal-900' : 'text-slate-800 group-hover:text-teal-800'
                                             }`}
                                         >
@@ -659,7 +659,7 @@ export default function VehicleAccessFuelPanel({
                                         </span>
                                         {!loading && box.key !== 'total' && Number(count || 0) > 0 ? (
                                             <span
-                                                className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-black tabular-nums ${
+                                                className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black tabular-nums ${
                                                     box.key === 'exceeded'
                                                         ? 'bg-red-100 text-red-600'
                                                         : 'bg-teal-100 text-teal-700'
@@ -669,7 +669,7 @@ export default function VehicleAccessFuelPanel({
                                             </span>
                                         ) : null}
                                     </span>
-                                    <span className="block text-[10px] text-slate-500 mt-0.5 tabular-nums leading-tight">
+                                    <span className="block text-[calc(10px*var(--erp-ui))] text-slate-500 mt-0.5 tabular-nums leading-tight">
                                         {cardHint(box.key)}
                                     </span>
                                 </span>
@@ -729,7 +729,7 @@ export default function VehicleAccessFuelPanel({
                     </h3>
                     <div className="flex items-center gap-2 shrink-0">
                         {!loading && selectedFilter !== 'not-added' ? (
-                            <span className="text-[11px] font-black uppercase tracking-widest tabular-nums whitespace-nowrap text-teal-700">
+                            <span className="text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest tabular-nums whitespace-nowrap text-teal-700">
                                 {formatAmount(
                                     visibleRows.reduce((sum, row) => sum + (Number(row.amountUsed) || 0), 0),
                                 )}
@@ -744,7 +744,7 @@ export default function VehicleAccessFuelPanel({
                                     ? 'Download the vehicles listed now as PDF'
                                     : 'No vehicles listed to print'
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed"
                         >
                             <Printer size={14} />
                             Print
@@ -766,9 +766,9 @@ export default function VehicleAccessFuelPanel({
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full border-collapse text-[13px] min-w-[1200px]">
+                            <table className="w-full border-collapse text-[calc(13px*var(--erp-ui))] min-w-[1200px]">
                                 <thead className="bg-slate-50/90 border-b border-slate-200">
-                                    <tr className="text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                                    <tr className="text-left text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-slate-500">
                                         {FUEL_COLUMNS.map((column) => (
                                             <VehicleServiceRequestSortHeader
                                                 key={column.key}
@@ -830,12 +830,12 @@ export default function VehicleAccessFuelPanel({
                                                     <span className="inline-flex items-center gap-1.5">
                                                         {row.monthLabel || '—'}
                                                         {row.status === 'closed' ? (
-                                                            <span className="inline-flex rounded-full bg-slate-100 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-slate-500">
+                                                            <span className="inline-flex rounded-full bg-slate-100 px-1.5 py-px text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                                                                 Closed
                                                             </span>
                                                         ) : null}
                                                         {row.noFuel ? (
-                                                            <span className="inline-flex rounded-full bg-amber-100 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-amber-800">
+                                                            <span className="inline-flex rounded-full bg-amber-100 px-1.5 py-px text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-wide text-amber-800">
                                                                 Not added
                                                             </span>
                                                         ) : null}
@@ -880,7 +880,7 @@ export default function VehicleAccessFuelPanel({
                                                                     event.stopPropagation();
                                                                     openEdit(row);
                                                                 }}
-                                                                className="inline-flex h-7 min-w-[3.85rem] items-center justify-center rounded-md px-2 text-[10px] font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50"
+                                                                className="inline-flex h-7 min-w-[3.85rem] items-center justify-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50"
                                                             >
                                                                 Update
                                                             </button>
@@ -888,7 +888,7 @@ export default function VehicleAccessFuelPanel({
                                                             <button
                                                                 type="button"
                                                                 disabled
-                                                                className="inline-flex h-7 min-w-[3.85rem] cursor-not-allowed items-center justify-center rounded-md px-2 text-[10px] font-semibold uppercase tracking-wide text-slate-300"
+                                                                className="inline-flex h-7 min-w-[3.85rem] cursor-not-allowed items-center justify-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-300"
                                                             >
                                                                 Update
                                                             </button>
@@ -901,7 +901,7 @@ export default function VehicleAccessFuelPanel({
                                                                         event.stopPropagation();
                                                                         openEdit(row);
                                                                     }}
-                                                                    className="inline-flex h-7 min-w-[3.85rem] items-center justify-center rounded-md px-2 text-[10px] font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50"
+                                                                    className="inline-flex h-7 min-w-[3.85rem] items-center justify-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50"
                                                                 >
                                                                     Add
                                                                 </button>
@@ -937,7 +937,7 @@ export default function VehicleAccessFuelPanel({
                                                                     event.stopPropagation();
                                                                     setDeletingBill(row);
                                                                 }}
-                                                                className="inline-flex h-7 items-center rounded-md px-2 text-[10px] font-semibold uppercase tracking-wide text-rose-600 hover:bg-rose-50"
+                                                                className="inline-flex h-7 items-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-rose-600 hover:bg-rose-50"
                                                             >
                                                                 Delete
                                                             </button>
@@ -967,10 +967,10 @@ export default function VehicleAccessFuelPanel({
                                                           <td className="px-3 py-1 text-slate-400">{row.vehicleOwner || '—'}</td>
                                                           <td className="px-3 py-1 text-slate-600 whitespace-nowrap">
                                                               <div className="flex items-center gap-1.5">
-                                                                  <span className="text-[12px]">
+                                                                  <span className="text-[calc(12px*var(--erp-ui))]">
                                                                       {formatFuelEntryWhen(entry.createdAt) || row.monthLabel}
                                                                   </span>
-                                                                  <span className="inline-flex rounded-full bg-white/90 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-slate-500 ring-1 ring-slate-200/80">
+                                                                  <span className="inline-flex rounded-full bg-white/90 px-1.5 py-px text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500 ring-1 ring-slate-200/80">
                                                                       {isFirstFuel ? 'First' : 'Prev'}
                                                                   </span>
                                                                   {allowManage && row.status !== 'closed' ? (
@@ -1048,7 +1048,7 @@ export default function VehicleAccessFuelPanel({
                             <button
                                 type="button"
                                 onClick={() => setDeletingBill(null)}
-                                className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                                className="px-4 py-2 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
                             >
                                 Cancel
                             </button>
@@ -1056,7 +1056,7 @@ export default function VehicleAccessFuelPanel({
                                 type="button"
                                 disabled={deleting}
                                 onClick={deleteBill}
-                                className="px-4 py-2 rounded-xl bg-red-600 text-white text-[10px] font-black uppercase tracking-widest disabled:opacity-60"
+                                className="px-4 py-2 rounded-xl bg-red-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest disabled:opacity-60"
                             >
                                 {deleting ? 'Deleting…' : 'Delete'}
                             </button>

@@ -9,7 +9,7 @@ import EmployeeNameLink from '@/components/EmployeeNameLink';
 import { formatAssetWaitingChipText, getAssetWaitingForMeta } from '@/utils/assetStatusHelpers';
 
 const ACTION_BTN_BASE =
-    'min-h-[44px] sm:min-h-[52px] rounded-xl sm:rounded-2xl px-2 sm:px-3 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black uppercase tracking-wide text-center leading-snug transition-all break-words';
+    'min-h-[44px] sm:min-h-[52px] rounded-xl sm:rounded-2xl px-2 sm:px-3 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wide text-center leading-snug transition-all break-words';
 
 /**
  * Tools asset detail header — reference layout: profile card + blue Asset History action panel.
@@ -64,19 +64,19 @@ export default function ToolsAssetProfileHeaderCards({
                                     </span>
                                 )}
                             </div>
-                            <p className="mt-2 sm:mt-3 text-[11px] sm:text-[13px] font-black text-red-500 tracking-[0.15em] uppercase text-center leading-tight">
+                            <p className="mt-2 sm:mt-3 text-[calc(11px*var(--erp-ui))] sm:text-[calc(13px*var(--erp-ui))] font-black text-red-500 tracking-[0.15em] uppercase text-center leading-tight">
                                 {asset?.assetId}
                             </p>
                         </div>
 
                         <div className="flex-1 min-w-0 flex flex-col break-words">
-                            <h1 className="text-lg sm:text-xl lg:text-[22px] font-black text-slate-900 leading-tight tracking-tight mb-1.5 sm:mb-2 break-words">
+                            <h1 className="text-lg sm:text-xl lg:text-[calc(22px*var(--erp-ui))] font-black text-slate-900 leading-tight tracking-tight mb-1.5 sm:mb-2 break-words">
                                 {asset?.name}
                             </h1>
 
                             <div className="flex flex-wrap gap-2 mb-3">
                                 <span
-                                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isTerminalAssetStatus(asset)
+                                    className={`px-3 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest ${isTerminalAssetStatus(asset)
                                         ? 'bg-rose-100 text-rose-800'
                                         : asset?.pendingAction
                                             ? 'bg-amber-100 text-amber-800'
@@ -88,32 +88,32 @@ export default function ToolsAssetProfileHeaderCards({
                                     {getAssetDetailsPrimaryStatusLabel(asset)}
                                 </span>
                                 {isOnServiceFlagActive(asset) && (
-                                    <span className="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase tracking-widest">
+                                    <span className="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest">
                                         On Service
                                     </span>
                                 )}
                                 {isOnLeaveFlagActive(asset) && (
-                                    <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black uppercase tracking-widest">
+                                    <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest">
                                         On Leave
                                     </span>
                                 )}
-                                <span className="px-3 py-1 rounded-full bg-[#5CD1FF] text-white text-[10px] font-black uppercase tracking-widest">
+                                <span className="px-3 py-1 rounded-full bg-[#5CD1FF] text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest">
                                     {assetAge}
                                 </span>
                             </div>
 
-                            <p className="text-[13px] font-black text-slate-800 uppercase tracking-wide">
+                            <p className="text-[calc(13px*var(--erp-ui))] font-black text-slate-800 uppercase tracking-wide">
                                 {asset?.categoryId?.name || 'Generic category'}
                             </p>
                             {asset?.description ? (
-                                <p className="text-[12px] font-semibold text-slate-500 mt-1 leading-relaxed break-words">
+                                <p className="text-[calc(12px*var(--erp-ui))] font-semibold text-slate-500 mt-1 leading-relaxed break-words">
                                     {asset.description}
                                 </p>
                             ) : null}
-                            <p className="text-[14px] font-black text-emerald-700 mt-3">
+                            <p className="text-[calc(14px*var(--erp-ui))] font-black text-emerald-700 mt-3">
                                 {new Intl.NumberFormat().format(totalValue)} AED
                             </p>
-                            <p className="text-[12px] font-bold text-slate-500 mt-1">
+                            <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-500 mt-1">
                                 Purchase Date:{' '}
                                 {asset?.purchaseDate
                                     ? new Date(asset.purchaseDate).toLocaleDateString('en-GB', {
@@ -123,10 +123,10 @@ export default function ToolsAssetProfileHeaderCards({
                                     })
                                     : '—'}
                             </p>
-                            <p className="text-[12px] font-bold text-slate-500 mt-1">{warrantyRemaining}</p>
+                            <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-500 mt-1">{warrantyRemaining}</p>
 
                             {isAssetActivelyAssigned(asset) && (
-                                <div className="mt-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                                <div className="mt-2 flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-600">
                                     <User size={13} className="text-blue-500 shrink-0" />
                                     {isActiveCompanyAllocationUi ? (
                                         <span className="truncate">
@@ -136,7 +136,7 @@ export default function ToolsAssetProfileHeaderCards({
                                         <EmployeeNameLink
                                             employee={asset?.assignedTo}
                                             variant="inherit"
-                                            className="truncate text-[11px] font-bold uppercase tracking-wide text-slate-600"
+                                            className="truncate text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-600"
                                         />
                                     )}
                                 </div>
@@ -185,7 +185,7 @@ export default function ToolsAssetProfileHeaderCards({
 
                                 return (
                                     <>
-                                        <p className="text-[14px] font-black text-slate-900 uppercase tracking-tight truncate">
+                                        <p className="text-[calc(14px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-tight truncate">
                                             {!isActiveCompanyAllocationUi &&
                                                 asset?.assignedTo &&
                                                 (isAssetActivelyAssigned(asset) || isAckPending) &&
@@ -194,13 +194,13 @@ export default function ToolsAssetProfileHeaderCards({
                                                     employee={asset.assignedTo}
                                                     name={holderName}
                                                     variant="inherit"
-                                                    className="text-[14px] font-black text-slate-900 uppercase tracking-tight"
+                                                    className="text-[calc(14px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-tight"
                                                 />
                                             ) : (
                                                 title
                                             )}
                                         </p>
-                                        <p className="text-[12px] font-bold text-slate-500 mt-1">{subtitle}</p>
+                                        <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-500 mt-1">{subtitle}</p>
                                     </>
                                 );
                             })()}
@@ -209,10 +209,10 @@ export default function ToolsAssetProfileHeaderCards({
                                     asset?.acceptanceStatus === 'Accepted' ||
                                     asset?.acceptanceStatus === 'Approved') && (
                                     <div className="mt-2 p-2.5 bg-amber-50 border border-amber-100 rounded-xl">
-                                        <p className="text-[11px] font-black text-amber-800 uppercase tracking-wide">
+                                        <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-800 uppercase tracking-wide">
                                             Assignment ends {temporaryAssignmentEndsInfo.endTxt}
                                         </p>
-                                        <p className="text-[11px] font-semibold text-amber-900/80 mt-0.5">
+                                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-amber-900/80 mt-0.5">
                                             {temporaryAssignmentEndsInfo.label}
                                         </p>
                                     </div>
@@ -239,7 +239,7 @@ export default function ToolsAssetProfileHeaderCards({
                             if (!chipText) return null;
                             return (
                                 <div className="px-4 py-2 bg-rose-50 rounded-2xl border border-rose-200 shrink-0">
-                                    <span className="text-[11px] font-black text-rose-600 uppercase tracking-wide flex items-center gap-2">
+                                    <span className="text-[calc(11px*var(--erp-ui))] font-black text-rose-600 uppercase tracking-wide flex items-center gap-2">
                                         <span className="w-2 h-2 bg-rose-500 rounded-full animate-pulse" />
                                         {chipText}
                                     </span>
@@ -257,14 +257,14 @@ export default function ToolsAssetProfileHeaderCards({
             >
                 <div className={`flex flex-col sm:flex-row ${HEADER_PAIR_CARD_PADDING} gap-3 sm:gap-4 lg:gap-5 ${HEADER_PAIR_CARD_BODY}`}>
                     <div className="flex flex-col justify-evenly gap-3 sm:gap-4 lg:gap-6 shrink-0 sm:w-[40%] min-w-0 sm:min-w-[110px] lg:min-w-[130px] py-1 sm:py-2">
-                        <h3 className="text-xl sm:text-2xl lg:text-[34px] font-black text-white leading-none tracking-tight">
+                        <h3 className="text-xl sm:text-2xl lg:text-[calc(34px*var(--erp-ui))] font-black text-white leading-none tracking-tight">
                             Asset History
                         </h3>
                         <div className="flex flex-col gap-3 sm:gap-5 lg:gap-7">
-                            <p className="text-sm sm:text-base lg:text-[19px] font-bold text-white leading-snug">
+                            <p className="text-sm sm:text-base lg:text-[calc(19px*var(--erp-ui))] font-bold text-white leading-snug">
                                 Number of User = {userHistoryCount}
                             </p>
-                            <p className="text-sm sm:text-base lg:text-[19px] font-bold text-white leading-snug">
+                            <p className="text-sm sm:text-base lg:text-[calc(19px*var(--erp-ui))] font-bold text-white leading-snug">
                                 Number of Service = {serviceHistoryCount}
                             </p>
                         </div>

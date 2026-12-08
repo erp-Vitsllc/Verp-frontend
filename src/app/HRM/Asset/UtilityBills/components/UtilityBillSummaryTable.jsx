@@ -37,7 +37,7 @@ const BILL_COLUMNS = [
 function StatusBadge({ status }) {
     return (
         <span
-            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${summaryStatusBadgeClass(status)}`}
+            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${summaryStatusBadgeClass(status)}`}
         >
             {status}
         </span>
@@ -106,7 +106,7 @@ function SortableTh({
 
     return (
         <th
-            className={`px-2 sm:px-4 lg:px-6 py-2 sm:py-3 ${alignClass} text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap ${className}`}
+            className={`px-2 sm:px-4 lg:px-6 py-2 sm:py-3 ${alignClass} text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap ${className}`}
         >
             <button
                 type="button"
@@ -379,10 +379,10 @@ function FragmentMonth({
                                                     activeKey={billSortKey}
                                                     direction={billSortDirection}
                                                     onSort={onBillSort}
-                                                    className="!px-2 sm:!px-3 !py-2 !text-[10px]"
+                                                    className="!px-2 sm:!px-3 !py-2 !text-[calc(10px*var(--erp-ui))]"
                                                 />
                                             ))}
-                                            <th className="px-2 sm:px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                                            <th className="px-2 sm:px-3 py-2 text-right text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wider text-gray-500">
                                                 View Bill
                                             </th>
                                         </tr>

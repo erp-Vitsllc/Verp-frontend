@@ -78,7 +78,7 @@ function UploadField({ label, fileName, existingUrl, onChange, error, accept = E
                     href={existingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-teal-700 font-semibold block mb-1 hover:underline"
+                    className="text-[calc(11px*var(--erp-ui))] text-teal-700 font-semibold block mb-1 hover:underline"
                 >
                     View saved file
                 </a>
@@ -109,8 +109,8 @@ function UploadField({ label, fileName, existingUrl, onChange, error, accept = E
                     }}
                 />
             </label>
-            {fileName ? <p className="text-[10px] text-slate-600 mt-1 truncate">{fileName}</p> : null}
-            {error ? <p className="text-[10px] text-red-600 font-bold mt-1">{error}</p> : null}
+            {fileName ? <p className="text-[calc(10px*var(--erp-ui))] text-slate-600 mt-1 truncate">{fileName}</p> : null}
+            {error ? <p className="text-[calc(10px*var(--erp-ui))] text-red-600 font-bold mt-1">{error}</p> : null}
         </div>
     );
 }
@@ -293,7 +293,7 @@ export default function VehicleAccidentRepairForm({
                                 className={fieldInput}
                             />
                             {errors.currentKm ? (
-                                <p className="text-[10px] text-red-600 font-bold">{errors.currentKm}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-red-600 font-bold">{errors.currentKm}</p>
                             ) : null}
                         </div>
                         <div className="min-w-[140px]">
@@ -327,7 +327,7 @@ export default function VehicleAccidentRepairForm({
                             className={fieldInput}
                         />
                         {errors.accidentDate ? (
-                            <p className="text-[10px] text-red-600 font-bold">{errors.accidentDate}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-red-600 font-bold">{errors.accidentDate}</p>
                         ) : null}
                     </div>
                     <div>
@@ -416,7 +416,7 @@ export default function VehicleAccidentRepairForm({
                             </button>
                         </div>
                         {errors.accidentOwnerType ? (
-                            <p className="text-[10px] text-red-600 font-bold">{errors.accidentOwnerType}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-red-600 font-bold">{errors.accidentOwnerType}</p>
                         ) : null}
                     </div>
                 </div>
@@ -468,7 +468,7 @@ export default function VehicleAccidentRepairForm({
                             placeholder="AED"
                         />
                         {errors.policeFineAmount ? (
-                            <p className="text-[10px] text-red-600 font-bold">{errors.policeFineAmount}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-red-600 font-bold">{errors.policeFineAmount}</p>
                         ) : null}
                     </div>
                     <div>
@@ -558,7 +558,7 @@ export default function VehicleAccidentRepairForm({
                             type="button"
                             disabled={loading || createRequestDisabled}
                             onClick={() => typeof onCreateRequest === 'function' && onCreateRequest()}
-                            className="px-8 py-2.5 rounded-2xl bg-[#00B5AD] hover:bg-[#00928C] text-white font-black text-[11px] uppercase tracking-widest disabled:opacity-50"
+                            className="px-8 py-2.5 rounded-2xl bg-[#00B5AD] hover:bg-[#00928C] text-white font-black text-[calc(11px*var(--erp-ui))] uppercase tracking-widest disabled:opacity-50"
                         >
                             {createRequestLabel}
                         </button>

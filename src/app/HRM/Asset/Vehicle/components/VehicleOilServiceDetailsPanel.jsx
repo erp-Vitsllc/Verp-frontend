@@ -41,7 +41,7 @@ function resolveServiceCurrentKm(service, asset) {
 function CurrentKmHeaderBadge({ value }) {
     return (
         <div className="rounded-lg border border-teal-100 bg-teal-50 px-3 py-1.5 text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-teal-700/80">Current KM</p>
+            <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-teal-700/80">Current KM</p>
             <p className="text-sm font-bold tabular-nums text-teal-900">{formatKmDisplay(value)}</p>
         </div>
     );

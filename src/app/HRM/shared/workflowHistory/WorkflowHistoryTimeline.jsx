@@ -90,7 +90,7 @@ function EventIcon({ event, size = 'default' }) {
     const isLarge = size === 'large';
     const iconBoxClass = isLarge
         ? 'absolute left-0 top-0.5 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold border-[3px] transition-all duration-300 z-10'
-        : 'absolute left-0 top-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all duration-300 z-10';
+        : 'absolute left-0 top-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[calc(10px*var(--erp-ui))] font-bold border-2 transition-all duration-300 z-10';
     const checkSize = isLarge ? 16 : 12;
 
     if (event.kind === 'workflow') {
@@ -360,7 +360,7 @@ export default function WorkflowHistoryTimeline({
                                         className={`rounded font-bold uppercase tracking-wider border ${
                                             isLarge
                                                 ? 'px-2.5 py-1 text-xs'
-                                                : 'px-2 py-0.5 text-[10px]'
+                                                : 'px-2 py-0.5 text-[calc(10px*var(--erp-ui))]'
                                         } ${BADGE_CLASSES[event.badgeVariant] || BADGE_CLASSES.scheduled}`}
                                     >
                                         {event.badge}
@@ -393,7 +393,7 @@ export default function WorkflowHistoryTimeline({
 
                                 {event.date && (
                                     <span
-                                        className={`text-gray-400 ${dateMarginClass} ${isLarge ? 'text-sm' : 'text-[11px]'}`}
+                                        className={`text-gray-400 ${dateMarginClass} ${isLarge ? 'text-sm' : 'text-[calc(11px*var(--erp-ui))]'}`}
                                     >
                                         Date: {formatHistoryDate(event.date)}
                                     </span>

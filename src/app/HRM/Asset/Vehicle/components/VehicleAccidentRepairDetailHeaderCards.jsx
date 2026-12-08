@@ -71,7 +71,7 @@ export default function VehicleAccidentRepairDetailHeaderCards({
                 <div className="bg-white rounded-lg shadow-sm p-4 w-full h-full flex flex-col overflow-hidden">
                     <div className="flex items-center gap-2 mb-3 shrink-0 min-h-[26px]">
                         <Car size={18} className="text-slate-500 shrink-0" />
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                             Vehicle Summary
                         </p>
                     </div>
@@ -81,7 +81,7 @@ export default function VehicleAccidentRepairDetailHeaderCards({
                                 key={field.label}
                                 className={`${COMPACT_BOX} ${field.tone} !items-start !justify-start flex-col gap-1`}
                             >
-                                <span className="text-[10px] font-medium uppercase tracking-wide opacity-80">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide opacity-80">
                                     {field.label}
                                 </span>
                                 {field.label === 'Asset No' && vehicleDetailHref && field.value !== '—' ? (
@@ -105,7 +105,7 @@ export default function VehicleAccidentRepairDetailHeaderCards({
                     <div className="flex items-center justify-between gap-2 mb-3 shrink-0 min-h-[26px]">
                         <div className="flex items-center gap-2 min-w-0">
                             <Settings size={18} className="text-slate-500 shrink-0" />
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                                 Accident Repair Summary
                             </p>
                         </div>
@@ -124,13 +124,13 @@ export default function VehicleAccidentRepairDetailHeaderCards({
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full min-w-0 flex-1 content-start">
                         <div className={`${COMPACT_BOX} ${status.boxClass} !items-start !justify-start gap-1`}>
-                            <span className="text-[10px] font-medium uppercase tracking-wide opacity-80">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide opacity-80">
                                 Current Status
                             </span>
                             <span className="text-sm font-bold">{status.label}</span>
                         </div>
                         <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100`}>
-                            <span className="text-[10px] text-slate-600 font-medium uppercase tracking-wide truncate">
+                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide truncate">
                                 Request Date
                             </span>
                             <span className="text-sm font-bold text-slate-800 tabular-nums ml-2">
@@ -138,7 +138,7 @@ export default function VehicleAccidentRepairDetailHeaderCards({
                             </span>
                         </div>
                         <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100`}>
-                            <span className="text-[10px] text-slate-600 font-medium uppercase tracking-wide truncate">
+                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide truncate">
                                 Approval Stage
                             </span>
                             <span className="text-sm font-bold text-slate-800 ml-2 truncate">
@@ -146,7 +146,7 @@ export default function VehicleAccidentRepairDetailHeaderCards({
                             </span>
                         </div>
                         <div className={`${COMPACT_BOX} bg-gray-50 border-gray-100 text-gray-500`}>
-                            <span className="text-[10px] font-medium uppercase tracking-wide truncate">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">
                                 VSR-No
                             </span>
                             <span className="text-xs font-bold ml-2 truncate font-mono">

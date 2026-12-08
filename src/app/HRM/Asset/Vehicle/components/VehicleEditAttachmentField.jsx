@@ -50,7 +50,7 @@ export default function VehicleEditAttachmentField({
             }`}
         >
             <span
-                className={`flex-1 min-w-0 truncate text-[11px] font-bold ${
+                className={`flex-1 min-w-0 truncate text-[calc(11px*var(--erp-ui))] font-bold ${
                     displayName ? 'text-slate-700' : 'text-slate-400'
                 }`}
                 title={displayName || emptyLabel}
@@ -63,7 +63,7 @@ export default function VehicleEditAttachmentField({
                         type="button"
                         disabled={disabled || (!canOpenStored && !canOpenLocal)}
                         onClick={openFile}
-                        className="shrink-0 h-7 px-2 rounded-md text-[10px] font-black uppercase tracking-wide text-blue-600 hover:bg-blue-50 disabled:opacity-40"
+                        className="shrink-0 h-7 px-2 rounded-md text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide text-blue-600 hover:bg-blue-50 disabled:opacity-40"
                     >
                         Open
                     </button>
@@ -71,7 +71,7 @@ export default function VehicleEditAttachmentField({
                         type="button"
                         disabled={disabled}
                         onClick={() => inputRef.current?.click()}
-                        className="shrink-0 h-7 px-2 rounded-md text-[10px] font-black uppercase tracking-wide text-slate-600 hover:bg-slate-100"
+                        className="shrink-0 h-7 px-2 rounded-md text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide text-slate-600 hover:bg-slate-100"
                     >
                         Edit
                     </button>
@@ -81,7 +81,7 @@ export default function VehicleEditAttachmentField({
                     type="button"
                     disabled={disabled}
                     onClick={() => inputRef.current?.click()}
-                    className="shrink-0 h-7 px-2 rounded-md text-[10px] font-black uppercase tracking-wide text-blue-600 hover:bg-blue-50"
+                    className="shrink-0 h-7 px-2 rounded-md text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide text-blue-600 hover:bg-blue-50"
                 >
                     Add
                 </button>

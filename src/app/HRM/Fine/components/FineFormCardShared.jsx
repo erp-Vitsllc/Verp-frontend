@@ -90,7 +90,7 @@ export function SectionDivider({ title }) {
     if (!title) return <div className="border-t border-gray-100 my-4" />;
     return (
         <div className="border-t border-gray-100 pt-4 mt-4 mb-4">
-            <h5 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{title}</h5>
+            <h5 className="text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest">{title}</h5>
         </div>
     );
 }
@@ -108,7 +108,7 @@ export function NoteBox({ children }) {
 export function SignatureBox({ label, name, signed }) {
     return (
         <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 flex flex-col min-h-[88px]">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider text-center mb-3">
+            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider text-center mb-3">
                 {label}
             </p>
             <div className="flex-1 flex items-end justify-center">

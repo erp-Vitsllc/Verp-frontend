@@ -146,7 +146,7 @@ export default function ZohoExpenseSupportSelects({
     }, [loading, paidThroughAccountId, preferPaidThroughName, flatPaidThrough]);
 
     const portalTarget = typeof document !== 'undefined' ? document.body : null;
-    const labelClass = 'text-[11px] font-semibold uppercase tracking-wider text-slate-500';
+    const labelClass = 'text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wider text-slate-500';
 
     return (
         <>

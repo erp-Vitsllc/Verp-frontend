@@ -116,7 +116,7 @@ export default function FlowchartPositionPage() {
                                         </h2>
                                         <div className="rounded-xl sm:rounded-2xl border border-slate-100 overflow-x-auto">
                                             <table className="w-full min-w-[480px] text-xs sm:text-sm">
-                                                <thead className="bg-slate-50 text-left text-[10px] sm:text-xs font-black text-slate-500 uppercase">
+                                                <thead className="bg-slate-50 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-black text-slate-500 uppercase">
                                                     <tr>
                                                         <th className="px-3 sm:px-4 py-2 sm:py-3">Asset ID</th>
                                                         <th className="px-3 sm:px-4 py-2 sm:py-3">Name</th>
@@ -130,11 +130,11 @@ export default function FlowchartPositionPage() {
                                                     ) : (
                                                         (data.companyAssets || []).map((a) => (
                                                             <tr key={a._id} className="border-t border-slate-50">
-                                                                <td className="px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-xs">{a.assetId}</td>
+                                                                <td className="px-3 sm:px-4 py-2 font-mono text-[calc(10px*var(--erp-ui))] sm:text-xs">{a.assetId}</td>
                                                                 <td className="px-3 sm:px-4 py-2">{a.name}</td>
                                                                 <td className="px-3 sm:px-4 py-2">{a.status}</td>
                                                                 <td className="px-3 sm:px-4 py-2 text-right">
-                                                                    <Link href={getAssetDetailHref(a)} className="text-blue-600 font-bold text-[10px] sm:text-xs hover:underline">Open</Link>
+                                                                    <Link href={getAssetDetailHref(a)} className="text-blue-600 font-bold text-[calc(10px*var(--erp-ui))] sm:text-xs hover:underline">Open</Link>
                                                                 </td>
                                                             </tr>
                                                         ))
@@ -153,7 +153,7 @@ export default function FlowchartPositionPage() {
                                             <Package size={18} className="text-slate-600" />
                                             Unassigned / pool
                                         </h2>
-                                        <p className="text-[10px] sm:text-xs text-slate-500 mb-3 sm:mb-4 font-medium">
+                                        <p className="text-[calc(10px*var(--erp-ui))] sm:text-xs text-slate-500 mb-3 sm:mb-4 font-medium">
                                             Assets in the pool (Unassigned, Returned, Draft, or assignment Pending). Accessories are nested under each row.
                                         </p>
                                         <AssetTableWithAccessories rows={data.unassignedAssets} showStatus />
@@ -164,7 +164,7 @@ export default function FlowchartPositionPage() {
                                             <Car size={18} className="text-amber-700" />
                                             Parking / On Leave
                                         </h2>
-                                        <p className="text-[10px] sm:text-xs text-amber-900/70 mb-3 sm:mb-4 font-medium">
+                                        <p className="text-[calc(10px*var(--erp-ui))] sm:text-xs text-amber-900/70 mb-3 sm:mb-4 font-medium">
                                             Assets currently parked (On Leave). Separate from the unassigned pool. Accessories are nested under each row.
                                         </p>
                                         <AssetTableWithAccessories rows={data.parkingAssets} showStatus />
@@ -190,7 +190,7 @@ function AssetTableWithAccessories({ rows, showStatus }) {
     return (
         <div className="rounded-xl sm:rounded-2xl border border-slate-100 overflow-x-auto bg-white">
             <table className="w-full text-xs sm:text-sm min-w-[480px]">
-                <thead className="bg-slate-50 text-left text-[10px] sm:text-xs font-black text-slate-500 uppercase">
+                <thead className="bg-slate-50 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-black text-slate-500 uppercase">
                     <tr>
                         <th className="px-3 sm:px-4 py-2 sm:py-3 w-[28%]">Asset ID</th>
                         <th className="px-3 sm:px-4 py-2 sm:py-3">Name</th>
@@ -220,7 +220,7 @@ function AssetTableWithAccessories({ rows, showStatus }) {
                                         colSpan={showStatus ? 4 : 3}
                                         className="px-4 py-3 pl-8 text-xs text-slate-600"
                                     >
-                                        <span className="font-black text-slate-400 uppercase tracking-wider text-[10px] block mb-1.5">
+                                        <span className="font-black text-slate-400 uppercase tracking-wider text-[calc(10px*var(--erp-ui))] block mb-1.5">
                                             Attached accessories
                                         </span>
                                         {accs.length === 0 ? (
@@ -234,7 +234,7 @@ function AssetTableWithAccessories({ rows, showStatus }) {
                                                             <span className="text-slate-300"> · </span>
                                                         )}
                                                         {acc.accessoryId != null && acc.accessoryId !== '' && (
-                                                            <span className="font-mono text-[11px] text-slate-500">{acc.accessoryId}</span>
+                                                            <span className="font-mono text-[calc(11px*var(--erp-ui))] text-slate-500">{acc.accessoryId}</span>
                                                         )}
                                                         {acc.status && (
                                                             <span className="text-slate-500"> — {acc.status}</span>

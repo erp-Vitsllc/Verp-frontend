@@ -22,7 +22,7 @@ export default function FieldViewModal({ isOpen, onClose, title = 'Details', fie
                 <div className="px-4 sm:px-5 py-4 overflow-y-auto space-y-3">
                     {fields.map((f) => (
                         <div key={f.key || f.label} className="border-b border-gray-50 pb-3 last:border-0">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400 mb-1">
                                 {f.label}
                             </p>
                             <p className="text-sm text-gray-800 whitespace-pre-wrap break-words">

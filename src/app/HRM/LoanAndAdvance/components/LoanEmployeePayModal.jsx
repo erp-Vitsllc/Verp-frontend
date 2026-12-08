@@ -20,7 +20,7 @@ const selectStyles = {
         borderColor: state.isFocused ? '#059669' : '#d1d5db',
         boxShadow: state.isFocused ? '0 0 0 2px rgba(5, 150, 105, 0.2)' : 'none',
         backgroundColor: '#fff',
-        fontSize: '13px',
+        fontSize: 'calc(13px * var(--erp-ui))',
         '&:hover': { borderColor: state.isFocused ? '#059669' : '#9ca3af' },
     }),
     menuPortal: (base) => ({ ...base, zIndex: 100000 }),
@@ -223,8 +223,8 @@ export default function LoanEmployeePayModal({
             <div className="relative w-full max-w-[560px] bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
                     <div>
-                        <h2 className="text-[16px] font-semibold text-gray-800">Pay by employee</h2>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
+                        <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold text-gray-800">Pay by employee</h2>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-0.5">
                             {loan?.loanId || (isAdvance ? 'Advance' : 'Loan')}
                         </p>
                     </div>
@@ -240,7 +240,7 @@ export default function LoanEmployeePayModal({
 
                 <div className="p-5 space-y-4 max-h-[75dvh] overflow-y-auto">
                     <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                        <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                             Pay amount <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -249,13 +249,13 @@ export default function LoanEmployeePayModal({
                             value={payAmount > 0 ? payAmount.toFixed(2) : '0.00'}
                             className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-sm font-bold text-gray-800"
                         />
-                        <p className="text-[11px] text-gray-400 mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                             Employee {kindLabel} pay amount (AED)
                         </p>
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                        <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                             Amount pay <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
@@ -277,18 +277,18 @@ export default function LoanEmployeePayModal({
                             />
                         </div>
                         {amountTooHigh ? (
-                            <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600 mt-1">
                                 Amount Pay cannot be more than the outstanding amount (AED {payAmount.toFixed(2)}).
                             </p>
                         ) : (
-                            <p className="text-[11px] text-gray-400 mt-1">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                                 This amount is taken off the {kindLabel}. Schedule months turn green as each installment is covered.
                             </p>
                         )}
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                        <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                             Paid by <span className="text-red-500">*</span>
                         </label>
                         <Select
@@ -309,7 +309,7 @@ export default function LoanEmployeePayModal({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                            <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                 Payment date <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -320,7 +320,7 @@ export default function LoanEmployeePayModal({
                             />
                         </div>
                         <div>
-                            <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                            <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                 Source <span className="text-red-500">*</span>
                             </label>
                             <Select
@@ -339,7 +339,7 @@ export default function LoanEmployeePayModal({
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                        <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                             Attachment <span className="text-red-500">*</span>
                         </label>
                         <label className="flex items-center gap-2 px-3 py-2.5 rounded-lg border-2 border-dashed border-gray-200 hover:border-emerald-400 cursor-pointer bg-gray-50">
@@ -358,7 +358,7 @@ export default function LoanEmployeePayModal({
                             <button
                                 type="button"
                                 onClick={() => setAttachment(null)}
-                                className="mt-1 text-[11px] font-semibold text-rose-600 hover:underline"
+                                className="mt-1 text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600 hover:underline"
                             >
                                 Remove file
                             </button>

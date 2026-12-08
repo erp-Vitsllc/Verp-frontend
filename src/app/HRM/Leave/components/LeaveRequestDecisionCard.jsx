@@ -75,10 +75,10 @@ export default function LeaveRequestDecisionCard({
                     <span className="font-semibold text-[#111827]">{row.leaveType || 'Leave'}</span>
                 </p>
                 {dateLabel ? (
-                    <p className="mt-0.5 text-[11px] text-[#667085]">{dateLabel}</p>
+                    <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#667085]">{dateLabel}</p>
                 ) : null}
                 {row.requestedDate ? (
-                    <p className="mt-0.5 text-[11px] text-[#667085]">Requested date: {row.requestedDate}</p>
+                    <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#667085]">Requested date: {row.requestedDate}</p>
                 ) : null}
                 {row.name ? (
                     <p className="mt-1 text-sm font-semibold text-[#111827]">
@@ -108,7 +108,7 @@ export default function LeaveRequestDecisionCard({
                 ) : null}
                 {lateEarly && showDecide ? (
                     <div className="mt-3 text-left">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#667085]">Deduction type</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#667085]">Deduction type</p>
                         <div className="mt-1 grid grid-cols-2 gap-2">
                             <button
                                 type="button"
@@ -126,7 +126,7 @@ export default function LeaveRequestDecisionCard({
                             </button>
                         </div>
                         {deductionChoice === 'waived' ? (
-                            <label className="mt-2 block text-[11px] text-[#667085]">
+                            <label className="mt-2 block text-[calc(11px*var(--erp-ui))] text-[#667085]">
                                 Custom hours
                                 <input
                                     type="number"
@@ -138,9 +138,9 @@ export default function LeaveRequestDecisionCard({
                                 />
                             </label>
                         ) : (
-                            <p className="mt-2 text-[11px] text-[#667085]">Authorized uses the salary policy hours.</p>
+                            <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-[#667085]">Authorized uses the salary policy hours.</p>
                         )}
-                        <p className="mt-1 text-[11px] text-[#667085]">
+                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-[#667085]">
                             {deductionChoice === 'waived'
                                 ? '0 hours waives the amount. You can change the hours before the last HR approval.'
                                 : 'HR gives the last approval and can still change this.'}
@@ -149,7 +149,7 @@ export default function LeaveRequestDecisionCard({
                 ) : null}
                 {clarification && editing && showEditAction ? (
                     <div className="mt-3 grid grid-cols-2 gap-2 text-left">
-                        <label className="text-[11px] text-[#667085]">
+                        <label className="text-[calc(11px*var(--erp-ui))] text-[#667085]">
                             Check in
                             <input
                                 type="time"
@@ -158,7 +158,7 @@ export default function LeaveRequestDecisionCard({
                                 className="mt-1 h-9 w-full rounded-lg border border-[#DDE3EA] bg-white px-2 text-sm text-[#111827]"
                             />
                         </label>
-                        <label className="text-[11px] text-[#667085]">
+                        <label className="text-[calc(11px*var(--erp-ui))] text-[#667085]">
                             Check out
                             <input
                                 type="time"
@@ -173,7 +173,7 @@ export default function LeaveRequestDecisionCard({
             {showActions ? (
                 <>
                     {showDecide && row.approvalStage === 'pending_reportee' ? (
-                        <p className="mt-3 text-center text-[11px] leading-snug text-[#6B7280]">
+                        <p className="mt-3 text-center text-[calc(11px*var(--erp-ui))] leading-snug text-[#6B7280]">
                             Accepting sends this request to HR. It is applied after HR accepts.
                         </p>
                     ) : null}

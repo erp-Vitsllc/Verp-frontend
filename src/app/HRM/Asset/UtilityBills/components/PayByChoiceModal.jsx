@@ -404,7 +404,7 @@ export default function PayByChoiceModal({
                                 : ''}
                         </p>
                         {assigned.assignedToName ? (
-                            <p className="text-[11px] text-teal-700 mt-1">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-teal-700 mt-1">
                                 Assigned: {assigned.assignedToName}
                                 {assigned.assignedToType
                                     ? ` (${assigned.assignedToType})`

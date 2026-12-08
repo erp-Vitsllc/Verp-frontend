@@ -50,7 +50,7 @@ export default function BasicDetailsModal({
                 <div className="absolute inset-0 bg-black/40"></div>
                 <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[75dvh] p-6 md:p-8 flex flex-col">
                     <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                        <h3 className="text-[22px] font-semibold text-gray-800">Basic Details</h3>
+                        <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">Basic Details</h3>
                         <button
                             onClick={() => {
                                 if (!busy) {
@@ -105,7 +105,7 @@ export default function BasicDetailsModal({
                                 }
                             ].map((input) => (
                                 <div key={input.field} className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-3 bg-white transition-all">
-                                    <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                                    <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                         {input.label} {input.required && <span className="text-red-500">*</span>}
                                     </label>
                                     <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -283,7 +283,7 @@ export default function BasicDetailsModal({
             <AlertDialog open={confirmUpdateOpen} onOpenChange={(open) => !updating && setConfirmUpdateOpen(open)}>
                 <AlertDialogContent className="sm:max-w-[425px] rounded-[22px] border-gray-300 bg-white">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-[22px] font-semibold text-gray-900">Update basic details?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-900">Update basic details?</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm text-gray-600 mt-2">
                             Are you sure you want to save these changes to the employee&apos;s basic details?
                         </AlertDialogDescription>

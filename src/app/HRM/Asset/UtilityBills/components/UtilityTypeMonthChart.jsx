@@ -19,7 +19,7 @@ const tooltipStyle = {
     border: '1px solid #E8EDF3',
     background: '#ffffff',
     boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
-    fontSize: '12px',
+    fontSize: 'calc(12px * var(--erp-ui))',
     color: '#334155',
 };
 
@@ -81,8 +81,8 @@ function HoverTip({ hover }) {
             }}
         >
             <div style={tooltipStyle} className="whitespace-nowrap px-2.5 py-1.5">
-                <p className="mb-0.5 text-[10px] font-semibold text-[#94A3B8]">{hover.month}</p>
-                <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#334155]">
+                <p className="mb-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-[#94A3B8]">{hover.month}</p>
+                <p className="flex items-center gap-1.5 text-[calc(12px*var(--erp-ui))] font-semibold text-[#334155]">
                     <span
                         className="inline-block h-2 w-2 shrink-0 rounded-[2px]"
                         style={{ backgroundColor: hover.color }}
@@ -100,7 +100,7 @@ function ChartLegend({ types = [] }) {
     return (
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-0.5">
             {types.map((type, index) => (
-                <span key={type} className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64748B]">
+                <span key={type} className="inline-flex items-center gap-1.5 text-[calc(10px*var(--erp-ui))] font-medium text-[#64748B]">
                     <span
                         className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
                         style={{ backgroundColor: utilityTypeColor(index) }}
@@ -108,7 +108,7 @@ function ChartLegend({ types = [] }) {
                     {type}
                 </span>
             ))}
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64748B]">
+            <span className="inline-flex items-center gap-1.5 text-[calc(10px*var(--erp-ui))] font-medium text-[#64748B]">
                 <span className="relative h-2.5 w-5">
                     <span className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#1A2B48]" />
                     <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1A2B48]" />
@@ -141,7 +141,7 @@ export default function UtilityTypeMonthChart({
 
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <p className="mb-1 shrink-0 text-[11px] font-semibold leading-tight text-[#1A2B48]">
+            <p className="mb-1 shrink-0 text-[calc(11px*var(--erp-ui))] font-semibold leading-tight text-[#1A2B48]">
                 Amount vs Quantity — Month-wise
             </p>
             <div className="relative w-full min-w-0 shrink-0" style={{ height: minHeight }}>

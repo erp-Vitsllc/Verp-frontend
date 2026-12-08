@@ -1120,7 +1120,7 @@ export default function ItemMasterList() {
                     >
                         <Bell size={18} />
                         {notificationRows.length ? (
-                            <span className="absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                            <span className="absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[calc(10px*var(--erp-ui))] font-bold text-white ring-2 ring-white">
                                 {notificationRows.length > 99 ? '99+' : notificationRows.length}
                             </span>
                         ) : null}
@@ -1307,7 +1307,7 @@ export default function ItemMasterList() {
                                 ))}
                             </colgroup>
                             <thead>
-                                <tr className="bg-[#F8FAFC] text-[11px] uppercase tracking-wide text-slate-400">
+                                <tr className="bg-[#F8FAFC] text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
                                     {itemColumns.map((column) => (
                                         <SortHeading
                                             key={column.label}
@@ -1335,10 +1335,10 @@ export default function ItemMasterList() {
                                     const savedItem = Boolean(row._id) && !row.held;
                                     const shownStatus = row.approvalStatus === 'pending' ? 'Pending for approval' : row.status;
                                     const line = (
-                                        <tr className="cursor-pointer border-t border-slate-100 text-[13px] font-normal leading-5 text-slate-600 hover:bg-slate-50">
-                                            <td className="whitespace-nowrap px-3 py-3 align-top text-[13px] font-normal leading-5">{row.itemCode || '—'}</td>
+                                        <tr className="cursor-pointer border-t border-slate-100 text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600 hover:bg-slate-50">
+                                            <td className="whitespace-nowrap px-3 py-3 align-top text-[calc(13px*var(--erp-ui))] font-normal leading-5">{row.itemCode || '—'}</td>
                                             <td className="px-3 py-3 align-top">
-                                                <p className="line-clamp-2 break-words text-[13px] font-normal leading-5 text-slate-600" title={row.itemName || ''}>{row.itemName || '—'}</p>
+                                                <p className="line-clamp-2 break-words text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600" title={row.itemName || ''}>{row.itemName || '—'}</p>
                                             </td>
                                             <ItemLinkCell
                                                 name={row.brandName}
@@ -1648,7 +1648,7 @@ function DescriptionCell({ row }) {
 }
 
 function ItemLinkCell({ name, label, onOpen, small = false }) {
-    const textClass = small ? 'text-xs font-normal leading-4' : 'text-[13px] font-normal leading-5';
+    const textClass = small ? 'text-xs font-normal leading-4' : 'text-[calc(13px*var(--erp-ui))] font-normal leading-5';
     const text = <span className={`line-clamp-2 break-words font-normal ${textClass}`}>{name || '—'}</span>;
     if (!onOpen) {
         return <td className={`px-3 py-3 align-top ${small ? 'text-slate-500' : 'text-slate-600'}`}>{text}</td>;
@@ -1815,10 +1815,10 @@ function BrandThumbnailGrid({ rows, loading, empty, images, imagesLoading, page,
                                     )}
                                 </button>
                                 {row.approvalStatus === 'pending' ? (
-                                    <span className="absolute left-1 top-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">Pending</span>
+                                    <span className="absolute left-1 top-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-amber-700">Pending</span>
                                 ) : null}
                                 {row.approvalStatus === 'pending' && ((canEditRow && canEditRow(row)) || (canDeleteRow && canDeleteRow(row))) ? (
-                                    <span className="mt-1 flex justify-center gap-2 text-[11px] font-semibold">
+                                    <span className="mt-1 flex justify-center gap-2 text-[calc(11px*var(--erp-ui))] font-semibold">
                                         {canEditRow && canEditRow(row) && onEdit ? (
                                             <button type="button" className="text-blue-700" onClick={() => onEdit(row)}>Edit</button>
                                         ) : null}
@@ -1855,7 +1855,7 @@ function CatalogImage({ src, pending, name }) {
             ) : pending ? (
                 <span className="h-4 w-4 animate-pulse rounded bg-slate-200" />
             ) : (
-                <span className="text-[10px] font-semibold text-slate-400">{brandInitials(name)}</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-semibold text-slate-400">{brandInitials(name)}</span>
             )}
         </span>
     );
@@ -1894,7 +1894,7 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
                         {showActions ? <col style={{ width: actionWidth }} /> : null}
                     </colgroup>
                     <thead>
-                        <tr className="text-[11px] uppercase tracking-wide text-slate-400">
+                        <tr className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
                             {serial ? <th className="whitespace-nowrap rounded-lg bg-[#F8FAFC] px-4 py-3 font-medium">Sl No</th> : null}
                             {showImage ? <th className="whitespace-nowrap rounded-lg bg-[#F8FAFC] px-4 py-3 font-medium">Image</th> : null}
                             {columns.map((column) => (
@@ -1920,7 +1920,7 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
                         ) : pageRows.map((row, index) => (
                             <tr
                                 key={row._id}
-                                className={`text-[13px] font-normal leading-5 text-slate-600 ${onRow ? 'cursor-pointer hover:bg-slate-50' : ''}`}
+                                className={`text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600 ${onRow ? 'cursor-pointer hover:bg-slate-50' : ''}`}
                                 onClick={onRow ? () => onRow(row) : undefined}
                             >
                                 {serial ? (
@@ -1958,7 +1958,7 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
                                                     event.stopPropagation();
                                                     onOpen(column.key, row);
                                                 }}
-                                                className="w-full px-4 py-3 text-right text-[13px] font-normal tabular-nums text-blue-700 hover:bg-blue-50 hover:underline"
+                                                className="w-full px-4 py-3 text-right text-[calc(13px*var(--erp-ui))] font-normal tabular-nums text-blue-700 hover:bg-blue-50 hover:underline"
                                                 aria-label={action}
                                                 title={action}
                                             >

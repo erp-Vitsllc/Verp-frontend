@@ -656,7 +656,7 @@ export default function AttendanceFutureRequestModal({
                         {icon}
                         <div className="min-w-0">
                             {eyebrow ? (
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                                     {eyebrow}
                                 </p>
                             ) : null}
@@ -727,7 +727,7 @@ export default function AttendanceFutureRequestModal({
                             {requestTypeLabel}
                         </div>
                         {isMultiDay && !isAnnualLeave ? (
-                            <p className="mt-1.5 text-[11px] text-slate-500">
+                            <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] text-slate-500">
                                 Multi-day requests are full day only.
                             </p>
                         ) : null}
@@ -769,7 +769,7 @@ export default function AttendanceFutureRequestModal({
                         <div className="rounded-xl border border-sky-100 bg-sky-50/70 px-3.5 py-2.5">
                             <p className="text-sm font-semibold text-sky-900">{durationLabel}</p>
                             {holidayDates instanceof Set && offWeekdays instanceof Set ? (
-                                <p className="text-[11px] text-sky-700/80 mt-1">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-sky-700/80 mt-1">
                                     Working days only — holidays and weekly offs are excluded.
                                 </p>
                             ) : null}
@@ -897,7 +897,7 @@ export default function AttendanceFutureRequestModal({
                     </div>
                     {isAnnualLeave && annualShade ? <LeaveShadeLegend className="mt-1" /> : null}
                     {isAnnualLeave && annualLines.length ? (
-                        <div className="space-y-1 text-left text-[11px] font-medium leading-snug">
+                        <div className="space-y-1 text-left text-[calc(11px*var(--erp-ui))] font-medium leading-snug">
                             {annualLines.map((line) => (
                                 <p
                                     key={line.code}
@@ -909,7 +909,7 @@ export default function AttendanceFutureRequestModal({
                         </div>
                     ) : null}
                     {isAnnualLeave && annualLoading && !annualEligibility ? (
-                        <p className="text-[11px] text-slate-400">Checking annual leave eligibility...</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400">Checking annual leave eligibility...</p>
                     ) : null}
 
                     {authorizedBlock ? (

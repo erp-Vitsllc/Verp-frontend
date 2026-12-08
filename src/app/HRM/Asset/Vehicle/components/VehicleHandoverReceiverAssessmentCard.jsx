@@ -106,7 +106,7 @@ function LiveAccessoriesReferenceModal({ open, items = [], onClose }) {
             <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
                     <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-blue-700">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-blue-700">
                             Accessories list
                         </p>
                         <h3 className="truncate text-lg font-bold text-gray-900">Live accessories</h3>
@@ -131,7 +131,7 @@ function LiveAccessoriesReferenceModal({ open, items = [], onClose }) {
                                     <div className="flex items-center justify-between gap-2">
                                         <h5 className="truncate text-sm font-bold text-gray-900">{item.label}</h5>
                                         <span
-                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[calc(9px*var(--erp-ui))] font-bold uppercase ${
                                                 item.present === true
                                                     ? 'bg-emerald-100 text-emerald-800'
                                                     : 'bg-slate-200 text-slate-700'
@@ -148,7 +148,7 @@ function LiveAccessoriesReferenceModal({ open, items = [], onClose }) {
                                                 className="h-full w-full object-cover object-center"
                                             />
                                         ) : (
-                                            <div className="flex h-full items-center justify-center text-[11px] text-gray-400">
+                                            <div className="flex h-full items-center justify-center text-[calc(11px*var(--erp-ui))] text-gray-400">
                                                 {item.present === false
                                                     ? 'Not on live list (No)'
                                                     : 'No photo on live list'}
@@ -224,7 +224,7 @@ const AssessmentItemCard = memo(function AssessmentItemCard({
                 <div className="flex shrink-0 items-center gap-1.5">
                     {visuals.badgeLabel ? (
                         <span
-                            className={`rounded-full px-2 py-0.5 text-[8px] font-bold uppercase ${visuals.badge}`}
+                            className={`rounded-full px-2 py-0.5 text-[calc(8px*var(--erp-ui))] font-bold uppercase ${visuals.badge}`}
                         >
                             {visuals.badgeLabel}
                         </span>
@@ -242,10 +242,10 @@ const AssessmentItemCard = memo(function AssessmentItemCard({
             <div className="mt-2 min-h-[34px] shrink-0">
                 {showPhoto && !readOnly ? (
                     <>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-400">
                             Photo <span className="text-red-500">*</span>
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-gray-500">
+                        <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] leading-snug text-gray-500">
                             {mirrorLiveList || mirrorLiveAccessories ? 'Live accessories' : 'From live accessories list'}
                         </p>
                     </>
@@ -280,7 +280,7 @@ const AssessmentItemCard = memo(function AssessmentItemCard({
                 )}
             </div>
 
-            <p className="mt-1.5 min-h-[28px] shrink-0 text-[10px] font-medium leading-snug">
+            <p className="mt-1.5 min-h-[28px] shrink-0 text-[calc(10px*var(--erp-ui))] font-medium leading-snug">
                 {photoMissing ? (
                     <span className="text-amber-600">Photo required</span>
                 ) : showFineHint ? (
@@ -295,7 +295,7 @@ const AssessmentItemCard = memo(function AssessmentItemCard({
                     type="button"
                     onClick={onCompare}
                     disabled={saving || uploading}
-                    className="mt-2 w-full rounded-lg border border-red-300 bg-white px-2 py-1.5 text-[10px] font-bold uppercase tracking-wide text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-2 w-full rounded-lg border border-red-300 bg-white px-2 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {present === false || previousWasNo ? 'Show Previous' : 'Compare to Previous'}
                 </button>
@@ -1067,7 +1067,7 @@ export default function VehicleHandoverReceiverAssessmentCard({
         <button
             type="button"
             onClick={() => setPreviousSectionOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-blue-800 transition-colors hover:bg-blue-100"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-blue-800 transition-colors hover:bg-blue-100"
         >
             <ClipboardCheck size={14} />
             {showLiveReferenceButton ? 'Live accessories' : 'Previous'}
@@ -1086,7 +1086,7 @@ export default function VehicleHandoverReceiverAssessmentCard({
                 Process Next
             </button>
             {!assessmentComplete && assessmentIncompleteHint ? (
-                <p className="text-[10px] leading-snug text-amber-700">{assessmentIncompleteHint}</p>
+                <p className="text-[calc(10px*var(--erp-ui))] leading-snug text-amber-700">{assessmentIncompleteHint}</p>
             ) : null}
             <button
                 type="button"

@@ -19,7 +19,7 @@ function statusBadge(status) {
     const zohoBilled = label.toLowerCase() === 'zoho billed';
     return (
         <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide ${
                 paid
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                     : zohoBilled
@@ -350,7 +350,7 @@ export default function EmployeeExpensesPanel({ employee }) {
                                                 <td colSpan={9} className="px-6 py-3 space-y-4">
                                                     {installments.length ? (
                                                         <div>
-                                                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                                            <div className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400 mb-2">
                                                                 {row.kind === 'advance'
                                                                     ? 'Advance'
                                                                     : 'Loan'}{' '}
@@ -370,7 +370,7 @@ export default function EmployeeExpensesPanel({ employee }) {
                                                                                     : 'border-amber-200 bg-amber-50'
                                                                             }`}
                                                                         >
-                                                                            <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                                                            <div className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                                                                                 {part.monthLabel ||
                                                                                     `Part ${part.index}`}
                                                                             </div>
@@ -378,7 +378,7 @@ export default function EmployeeExpensesPanel({ employee }) {
                                                                                 {formatMoney(part.amount)}
                                                                             </div>
                                                                             <div
-                                                                                className={`text-[10px] font-semibold mt-1 ${
+                                                                                className={`text-[calc(10px*var(--erp-ui))] font-semibold mt-1 ${
                                                                                     paid
                                                                                         ? 'text-emerald-700'
                                                                                         : 'text-amber-700'
@@ -394,7 +394,7 @@ export default function EmployeeExpensesPanel({ employee }) {
                                                     ) : null}
                                                     {ledger.length ? (
                                                         <div>
-                                                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                                    <div className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400 mb-2">
                                                         Chart of Accounts ledger (read-only)
                                                     </div>
                                                     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -433,7 +433,7 @@ export default function EmployeeExpensesPanel({ employee }) {
                                                                         <td className="px-3 py-2 text-slate-500">
                                                                             {line.notes || '—'}
                                                                             {line.locked ? (
-                                                                                <span className="ml-2 text-[10px] font-bold uppercase text-slate-400">
+                                                                                <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-bold uppercase text-slate-400">
                                                                                     locked
                                                                                 </span>
                                                                             ) : null}

@@ -96,7 +96,7 @@ export default function ReassignTaskModal({ task, onClose, onDone }) {
         }}>
             <form onSubmit={submit} className="w-full max-w-[560px] rounded-xl bg-white shadow-2xl">
                 <div className="flex items-center justify-between rounded-t-xl bg-[#2563EB] px-5 py-3.5 text-white">
-                    <h2 className="text-[16px] font-semibold">Reassign Task</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">Reassign Task</h2>
                     <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 hover:bg-white/15">
                         <X size={18} />
                     </button>
@@ -110,12 +110,12 @@ export default function ReassignTaskModal({ task, onClose, onDone }) {
                             <p className="text-xs text-slate-500">Current Assignee: {task.assigneeName || 'Unassigned'}</p>
                         </div>
                         <div className="flex shrink-0 gap-1.5">
-                            <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">{task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory}</span>
-                            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-600">{task.priority}</span>
+                            <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold text-violet-700">{task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory}</span>
+                            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600">{task.priority}</span>
                         </div>
                     </div>
                     <div className="block">
-                        <span className="mb-1.5 block text-[13px] font-semibold text-slate-800">New Assignee <span className="text-rose-500">*</span></span>
+                        <span className="mb-1.5 block text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">New Assignee <span className="text-rose-500">*</span></span>
                         <div className="relative" ref={pickerRef}>
                             <User size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                             <button
@@ -174,7 +174,7 @@ export default function ReassignTaskModal({ task, onClose, onDone }) {
                         </div>
                     </div>
                     <label className="block">
-                        <span className="mb-1.5 flex items-center justify-between text-[13px] font-semibold text-slate-800">
+                        <span className="mb-1.5 flex items-center justify-between text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">
                             <span>Description <span className="text-rose-500">*</span></span>
                             <span className="font-normal text-slate-400">{reason.length}/500</span>
                         </span>

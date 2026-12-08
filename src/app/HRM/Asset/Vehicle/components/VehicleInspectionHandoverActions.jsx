@@ -121,7 +121,7 @@ export default function VehicleInspectionHandoverActions({
                     {busy ? <Loader2 size={14} className="animate-spin" /> : <ArrowUp size={14} />}
                     Send to HR
                 </button>
-                <p className="mt-2 text-[11px] leading-snug text-slate-500">
+                <p className="mt-2 text-[calc(11px*var(--erp-ui))] leading-snug text-slate-500">
                     Assessment and body condition are complete. Submit this inspection for HR approval.
                 </p>
             </div>
@@ -136,7 +136,7 @@ export default function VehicleInspectionHandoverActions({
                 <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">
                     Submitted for HR approval
                 </p>
-                <p className="mt-1 text-[11px] leading-snug text-emerald-700">
+                <p className="mt-1 text-[calc(11px*var(--erp-ui))] leading-snug text-emerald-700">
                     Assessment and body condition reports are complete. HR will approve or reject this
                     inspection.
                 </p>

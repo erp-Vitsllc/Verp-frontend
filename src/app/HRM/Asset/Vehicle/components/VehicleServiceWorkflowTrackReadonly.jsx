@@ -106,7 +106,7 @@ function Connector({ leftDone, gapLabel }) {
     return (
         <div className="flex-1 min-w-[20px] flex flex-col items-center justify-start pt-0 self-start mt-[18px]">
             {gapLabel ? (
-                <span className="text-[10px] font-medium text-slate-400 leading-none mb-1 whitespace-nowrap">{gapLabel}</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 leading-none mb-1 whitespace-nowrap">{gapLabel}</span>
             ) : (
                 <span className="h-3 block" />
             )}
@@ -390,16 +390,16 @@ export default function VehicleServiceWorkflowTrackReadonly({
                                 <div className="flex flex-col items-center w-[120px] shrink-0 mx-0.5">
                                     <StepCircle i={i} currentIdx={currentIdx} allComplete={isComplete} />
                                     <p
-                                        className={`mt-3 text-[11px] font-black tracking-wide text-center uppercase leading-tight ${
+                                        className={`mt-3 text-[calc(11px*var(--erp-ui))] font-black tracking-wide text-center uppercase leading-tight ${
                                             titleDone ? 'text-emerald-600' : titleCurrent ? 'text-slate-700' : 'text-slate-500'
                                         }`}
                                     >
                                         {step.title}
                                     </p>
-                                    <p className="mt-1 text-[11px] text-slate-500 text-center leading-snug line-clamp-2 px-0.5 min-h-[32px]">
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500 text-center leading-snug line-clamp-2 px-0.5 min-h-[32px]">
                                         {subtitles[i] || '—'}
                                     </p>
-                                    {line2 ? <p className="mt-0.5 text-[10px] text-slate-400 text-center">{line2}</p> : null}
+                                    {line2 ? <p className="mt-0.5 text-[calc(10px*var(--erp-ui))] text-slate-400 text-center">{line2}</p> : null}
                                 </div>
                                 {i < n - 1 && <Connector leftDone={segmentAfterStepDone} gapLabel={connectorGaps[i]} />}
                             </Fragment>
@@ -424,12 +424,12 @@ export default function VehicleServiceWorkflowTrackReadonly({
                     <p className="text-sm font-bold tracking-tight">{workflowBanner.title}</p>
                     <p className="text-xs mt-0.5 opacity-90 leading-snug">{workflowBanner.subtitle}</p>
                     {(wf?.serviceRecordId || serviceRecordId) ? (
-                        <p className="text-[10px] font-mono text-slate-700 mt-1.5">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-mono text-slate-700 mt-1.5">
                             Service record ID: {String(wf?.serviceRecordId || serviceRecordId)}
                         </p>
                     ) : null}
                     {asset?.assetId ? (
-                        <p className="text-[10px] text-slate-600 mt-0.5">
+                        <p className="text-[calc(10px*var(--erp-ui))] text-slate-600 mt-0.5">
                             Asset <span className="font-mono font-semibold">{asset.assetId}</span>
                         </p>
                     ) : null}
@@ -444,10 +444,10 @@ export default function VehicleServiceWorkflowTrackReadonly({
             >
                 {!wf?.trailIncomplete ? (
                     <>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                             Progress tracker
                         </p>
-                        <p className="text-[11px] text-slate-500 mb-3">{BREADCRUMB}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 mb-3">{BREADCRUMB}</p>
                     </>
                 ) : null}
                 {renderTrack()}

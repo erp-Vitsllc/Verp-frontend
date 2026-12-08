@@ -250,7 +250,7 @@ export default function HrWorkingTimePanel() {
                     <h3 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900">
                         Working Time
                     </h3>
-                    <p className="text-slate-400 text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1 italic">
+                    <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-bold uppercase tracking-wider mt-1 italic">
                         Weekly schedule by group — scheduled timing or flexible hours
                     </p>
                 </div>
@@ -314,13 +314,13 @@ export default function HrWorkingTimePanel() {
                 </div>
                 <div className="rounded-2xl border border-slate-100 overflow-hidden">
                     <div className="hidden sm:grid grid-cols-[9rem_1fr_auto] gap-4 px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-100">
-                        <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]">
+                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.15em]">
                             Day
                         </span>
-                        <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]">
+                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.15em]">
                             {flexible ? 'Working hours' : 'Timing (AM/PM – AM/PM)'}
                         </span>
-                        <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] text-right">
+                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.15em] text-right">
                             Off day
                         </span>
                     </div>

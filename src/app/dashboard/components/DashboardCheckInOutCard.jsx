@@ -473,10 +473,10 @@ export default function DashboardCheckInOutCard() {
             className="dash-card-lift relative col-span-12 sm:col-span-6 lg:col-span-3 bg-white rounded-2xl sm:rounded-[20px] p-3 sm:p-4 lg:p-6 shadow-sm border border-slate-100 flex flex-col justify-between min-h-[220px] sm:min-h-[280px] lg:h-[380px] lg:min-h-[380px] lg:max-h-[380px] overflow-hidden"
         >
             <div>
-                <h3 className="text-[10px] sm:text-xs lg:text-sm font-black text-slate-800 uppercase tracking-wider">
+                <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-xs lg:text-sm font-black text-slate-800 uppercase tracking-wider">
                     Check In / Out
                 </h3>
-                <div className="mt-1.5 space-y-0.5 text-[11px] sm:text-xs tabular-nums">
+                <div className="mt-1.5 space-y-0.5 text-[calc(11px*var(--erp-ui))] sm:text-xs tabular-nums">
                     <p className={staffType === 'office' ? 'font-bold text-slate-800' : 'font-semibold text-slate-500'}>
                         Office hrs{' '}
                         <span className="font-semibold text-slate-600">· {hoursText(officeHours)}</span>
@@ -489,11 +489,11 @@ export default function DashboardCheckInOutCard() {
                         <p className="font-medium text-slate-500">{payCountry} time</p>
                     ) : null}
                 </div>
-                <p className="text-slate-400 text-[10px] sm:text-xs mt-1 sm:mt-2 leading-relaxed">
+                <p className="text-slate-400 text-[calc(10px*var(--erp-ui))] sm:text-xs mt-1 sm:mt-2 leading-relaxed">
                     If you forget to check out, the day is auto-marked as mispunched. Check out to
                     mark the day Present. After midnight it resets to 00:00:00.
                 </p>
-                <p className="text-[11px] text-slate-400 tabular-nums mt-2">{dateKey}</p>
+                <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 tabular-nums mt-2">{dateKey}</p>
             </div>
 
             <div className="flex-1 flex flex-col items-center justify-center py-2 sm:py-3 gap-2 min-h-0">
@@ -508,7 +508,7 @@ export default function DashboardCheckInOutCard() {
                     >
                         {loading ? '--:--:--' : formatElapsed(elapsed)}
                     </p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-1">
+                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400 mt-1">
                         {statusLabel}
                     </p>
                 </div>
@@ -525,25 +525,23 @@ export default function DashboardCheckInOutCard() {
                                     <NextDayCheckoutTime time={formatClock(shownOut)} nextDay={checkoutNextDay} />
                                 </>
                             ) : (
-                                <span className="text-amber-600 text-[11px] ml-1.5 font-medium">
+                                <span className="text-amber-600 text-[calc(11px*var(--erp-ui))] ml-1.5 font-medium">
                                     · Check out required
                                 </span>
                             )}
                         </p>
                     ) : attendanceSuspended ? (
                         <p className="text-xs font-semibold text-slate-600">Suspended account</p>
-                    ) : (
-                        <p className="text-xs text-slate-300">No check-in yet today</p>
-                    )}
+                    ) : null}
                     {contactLock ? (
-                        <p className="text-[11px] text-amber-600 px-1">{contactLock}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-amber-600 px-1">{contactLock}</p>
                     ) : error ? (
                         <div className="space-y-1">
-                            <p className="text-[11px] text-red-500 px-1">{error}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-red-500 px-1">{error}</p>
                             <button
                                 type="button"
                                 onClick={() => loadToday()}
-                                className="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline"
+                                className="text-[calc(11px*var(--erp-ui))] font-semibold text-sky-600 hover:text-sky-700 underline"
                             >
                                 Retry
                             </button>

@@ -446,8 +446,8 @@ export default function SalaryDmfApprovalPanel({
             <section className="rounded-[12px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:p-6">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h3 className="text-[15px] font-semibold text-[#0F172A]">Approval</h3>
-                        <p className="mt-0.5 text-[12px] text-[#64748B]">
+                        <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">Approval</h3>
+                        <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                             {isMonth
                                 ? monthChainCopy()
                                 : 'User → Accounts → HR → Management, then Zoho Books'}
@@ -476,7 +476,7 @@ export default function SalaryDmfApprovalPanel({
                                 ) : null}
                                 <div className="flex w-[4.5rem] flex-col items-center text-center sm:w-24">
                                     <div
-                                        className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-bold ${stepTone(
+                                        className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[calc(11px*var(--erp-ui))] font-bold ${stepTone(
                                             step.status,
                                         )}`}
                                     >
@@ -486,14 +486,14 @@ export default function SalaryDmfApprovalPanel({
                                             stepOrder.indexOf(step.key) + 1 || index + 1
                                         )}
                                     </div>
-                                    <p className="mt-2 text-[11px] font-semibold text-slate-700">{step.label}</p>
+                                    <p className="mt-2 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700">{step.label}</p>
                                     {actor ? (
-                                        <p className="mt-0.5 max-w-[6rem] truncate text-[10px] text-slate-400">
+                                        <p className="mt-0.5 max-w-[6rem] truncate text-[calc(10px*var(--erp-ui))] text-slate-400">
                                             {actor}
                                         </p>
                                     ) : null}
                                     {step.actionedAt ? (
-                                        <p className="mt-0.5 text-[10px] text-slate-400">
+                                        <p className="mt-0.5 text-[calc(10px*var(--erp-ui))] text-slate-400">
                                             {prettyDate(step.actionedAt)}
                                         </p>
                                     ) : null}
@@ -509,7 +509,7 @@ export default function SalaryDmfApprovalPanel({
                         />
                         <div className="flex w-[5.5rem] flex-col items-center text-center sm:w-28">
                             <div
-                                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-bold ${
+                                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[calc(11px*var(--erp-ui))] font-bold ${
                                     status === 'approved'
                                         ? 'bg-emerald-500 border-emerald-500 text-white'
                                         : 'bg-white border-slate-200 text-slate-400'
@@ -523,10 +523,10 @@ export default function SalaryDmfApprovalPanel({
                                     'Z'
                                 )}
                             </div>
-                            <p className="mt-2 text-[11px] font-semibold text-slate-700">
+                            <p className="mt-2 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700">
                                 {isMonth ? 'Salary slots' : 'Zoho Books'}
                             </p>
-                            <p className="mt-0.5 max-w-[7rem] text-[10px] text-slate-400">
+                            <p className="mt-0.5 max-w-[7rem] text-[calc(10px*var(--erp-ui))] text-slate-400">
                                 {isMonth
                                     ? status === 'approved'
                                         ? 'Open'

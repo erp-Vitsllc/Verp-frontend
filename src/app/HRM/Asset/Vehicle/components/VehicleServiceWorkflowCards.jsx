@@ -81,7 +81,7 @@ function RequestPhotoStrip({ service }) {
 
     if (srcs === null) return null;
     if (!srcs.length) {
-        return <p className="text-[11px] text-gray-400">No photos uploaded.</p>;
+        return <p className="text-[calc(11px*var(--erp-ui))] text-gray-400">No photos uploaded.</p>;
     }
     return (
         <>
@@ -98,7 +98,7 @@ function RequestPhotoStrip({ service }) {
                     </a>
                 ))}
             </div>
-            <p className="mt-2 text-[10px] text-slate-500">Use horizontal scroll to view all photos.</p>
+            <p className="mt-2 text-[calc(10px*var(--erp-ui))] text-slate-500">Use horizontal scroll to view all photos.</p>
         </>
     );
 }
@@ -258,7 +258,7 @@ function Connector({ leftDone, gapLabel }) {
     return (
         <div className="flex-1 min-w-[20px] flex flex-col items-center justify-start pt-0 self-start mt-[18px]">
             {gapLabel ? (
-                <span className="text-[10px] font-medium text-slate-400 leading-none mb-1 whitespace-nowrap">{gapLabel}</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 leading-none mb-1 whitespace-nowrap">{gapLabel}</span>
             ) : (
                 <span className="h-3 block" />
             )}
@@ -1789,7 +1789,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 View Report
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[36px]">No document</span>
+                                            <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[calc(36px*var(--erp-ui))]">No document</span>
                                         )}
                                     </div>
                                     <div>
@@ -1804,7 +1804,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 View Fine Doc
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[36px]">No document</span>
+                                            <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[calc(36px*var(--erp-ui))]">No document</span>
                                         )}
                                     </div>
                                     <div>
@@ -1819,7 +1819,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 View Document
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[36px]">No document</span>
+                                            <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[calc(36px*var(--erp-ui))]">No document</span>
                                         )}
                                     </div>
                                 </div>
@@ -2136,7 +2136,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 </label>
                                             )}
                                             {statusFormFieldsLocked && !hasPersistedCompletionReport && (
-                                                <span className="text-xs text-slate-500 font-medium block leading-[36px]">No document</span>
+                                                <span className="text-xs text-slate-500 font-medium block leading-[calc(36px*var(--erp-ui))]">No document</span>
                                             )}
                                         </div>
                                     </div>
@@ -2166,13 +2166,13 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 </label>
                                             )}
                                             {statusFormFieldsLocked && !hasPersistedShopInvoice && (
-                                                <span className="text-xs text-slate-500 font-medium block leading-[36px]">No document</span>
+                                                <span className="text-xs text-slate-500 font-medium block leading-[calc(36px*var(--erp-ui))]">No document</span>
                                             )}
                                         </div>
                                     </div>
                                     <div>
                                         <span className={fieldLabel}>Other Document</span>
-                                        <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[36px]">No document</span>
+                                        <span className="text-xs text-slate-500 font-medium block min-h-[36px] leading-[calc(36px*var(--erp-ui))]">No document</span>
                                     </div>
                                 </div>
 
@@ -2254,7 +2254,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 )}
 
                                 {scheduledReturnSubmitWaitingOnService && (
-                                    <p className="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5" style={{ fontFamily: 'sans-serif' }}>
+                                    <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5" style={{ fontFamily: 'sans-serif' }}>
                                         You can submit return / complete only when this vehicle&apos;s asset status is{' '}
                                         <span className="font-semibold">On Service</span> (scheduled first shop day).
                                         Until then the button stays disabled even for Asset Controller.
@@ -2265,7 +2265,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 isOnServiceNow &&
                                 canActOnWorkflow &&
                                 (!completionReportReady || !shopInvoiceReady) && (
-                                    <p className="mt-2 text-[11px] text-amber-900/90 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5" style={{ fontFamily: 'sans-serif' }}>
+                                    <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-amber-900/90 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5" style={{ fontFamily: 'sans-serif' }}>
                                         <span className="font-semibold">Required:</span> upload both{' '}
                                         <span className="font-semibold">completion report</span> and{' '}
                                         <span className="font-semibold">shop invoice</span>. Submit stays disabled until both are attached
@@ -2293,7 +2293,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                             String(workflowServiceRecord?.serviceType || wf?.serviceTypeLabel || '')
                                                 .trim() || 'Service';
                                         return (
-                                            <p className="text-[11px] font-black tracking-widest text-rose-700 uppercase mb-1">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-black tracking-widest text-rose-700 uppercase mb-1">
                                                 {serviceTypeLabel}
                                             </p>
                                         );
@@ -2310,18 +2310,18 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                             </div>
                         </div>
 
-                        <div className="p-5 sm:p-6 space-y-5 text-[12px]">
+                        <div className="p-5 sm:p-6 space-y-5 text-[calc(12px*var(--erp-ui))]">
                         {isAccidentRepairRequest ? (
                             <>
                                 {/* r1 */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Issue date</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Issue date</p>
                                         <p className="mt-1 font-semibold text-gray-800">{formatShortDate(workflowServiceRecord?.date) || '-'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
                                         <div>
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">View history</p>
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">View history</p>
                                             <p className="mt-1 font-semibold text-gray-800">{formatShortDate(meta?.createdAt || workflowServiceRecord?.date) || '-'}</p>
                                         </div>
                                         <button
@@ -2333,7 +2333,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 );
                                                 historyBtn?.click();
                                             }}
-                                            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold"
+                                            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[calc(11px*var(--erp-ui))] font-bold"
                                         >
                                             View
                                         </button>
@@ -2343,11 +2343,11 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 {/* r2 */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Accident date</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Accident date</p>
                                         <p className="mt-1 font-semibold text-gray-800">{formatShortDate(accidentMeta?.accidentDate) || '-'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Accident owner</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Accident owner</p>
                                         <p className="mt-1 font-semibold text-gray-800">{accidentMeta?.accidentOwner || '-'}</p>
                                     </div>
                                 </div>
@@ -2360,12 +2360,12 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                         { label: 'Insurance certificate', url: workflowServiceRecord?.quotation3 },
                                     ].map((item) => (
                                         <div key={item.label} className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
-                                            <p className="text-[11px] font-semibold text-gray-700">{item.label}</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-700">{item.label}</p>
                                             <a
                                                 href={item.url || '#'}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${item.url ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-200 text-gray-400 pointer-events-none'}`}
+                                                className={`px-3 py-1.5 rounded-lg text-[calc(11px*var(--erp-ui))] font-bold ${item.url ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-200 text-gray-400 pointer-events-none'}`}
                                             >
                                                 View
                                             </a>
@@ -2376,24 +2376,24 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 {/* r4 */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Current km</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Current km</p>
                                         <p className="mt-1 font-semibold text-gray-800">{workflowServiceRecord?.currentKm ?? '-'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Duration date</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Duration date</p>
                                         <p className="mt-1 font-semibold text-gray-800">{accidentMeta?.accidentRepairDurationDays ?? '-'} day(s)</p>
                                     </div>
                                 </div>
 
                                 {/* r5 */}
                                 <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Description</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Description</p>
                                     <p className="mt-1 font-semibold text-gray-800 whitespace-pre-wrap">{workflowServiceRecord?.description || '-'}</p>
                                 </div>
 
                                 <div className="space-y-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 mb-2">Photos</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500 mb-2">Photos</p>
                                         <div className="flex items-center gap-2 overflow-x-auto pb-1">
                                             {(Array.isArray(accidentMeta?.accidentImages) ? accidentMeta.accidentImages : []).map((img, idx) => {
                                                 const imgUrl =
@@ -2412,29 +2412,29 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 </a>
                                             )})}
                                             {(Array.isArray(accidentMeta?.accidentImages) ? accidentMeta.accidentImages.length : 0) === 0 ? (
-                                                <p className="text-[11px] text-gray-400">No photos uploaded.</p>
+                                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-400">No photos uploaded.</p>
                                             ) : null}
                                         </div>
                                         {(Array.isArray(accidentMeta?.accidentImages) ? accidentMeta.accidentImages.length : 0) > 0 ? (
-                                            <p className="mt-2 text-[10px] text-slate-500">Use horizontal scroll to view all photos.</p>
+                                            <p className="mt-2 text-[calc(10px*var(--erp-ui))] text-slate-500">Use horizontal scroll to view all photos.</p>
                                         ) : null}
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                         <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Police fine</p>
-                                            <p className="mt-1 text-[13px] font-bold text-gray-800">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Police fine</p>
+                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] font-bold text-gray-800">
                                                 {accidentMeta?.policeFineAmount != null ? `AED ${Number(accidentMeta.policeFineAmount).toLocaleString()}` : 'AED 0'}
                                             </p>
                                         </div>
                                         <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Insurance fine</p>
-                                            <p className="mt-1 text-[13px] font-bold text-gray-800">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Insurance fine</p>
+                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] font-bold text-gray-800">
                                                 {accidentMeta?.insuranceFineAmount != null ? `AED ${Number(accidentMeta.insuranceFineAmount).toLocaleString()}` : 'AED 0'}
                                             </p>
                                         </div>
                                         <div className="rounded-xl border border-emerald-200 p-3 bg-emerald-50/60">
-                                            <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700">Total</p>
-                                            <p className="mt-1 text-[13px] font-black text-emerald-700">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-emerald-700">Total</p>
+                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] font-black text-emerald-700">
                                                 {`AED ${(
                                                     Number(accidentMeta?.policeFineAmount || 0) +
                                                     Number(accidentMeta?.insuranceFineAmount || 0)
@@ -2448,15 +2448,15 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                             <>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Date</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Date</p>
                                         <p className="mt-1 font-semibold text-gray-800">{formatShortDate(workflowServiceRecord?.date) || '-'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Payment type</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Payment type</p>
                                         <p className="mt-1 font-semibold text-gray-800">{workflowServiceRecord?.paidBy || '-'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Employee name</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Employee name</p>
                                         <p className="mt-1 font-semibold text-gray-800">
                                             {asset?.assignedTo ? (
                                                 <EmployeeNameLink
@@ -2471,38 +2471,38 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Current km</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Current km</p>
                                         <p className="mt-1 font-semibold text-gray-800">{workflowServiceRecord?.currentKm ?? '-'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Vehicle owner</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Vehicle owner</p>
                                         <p className="mt-1 font-semibold text-gray-800">{asset?.assignedCompany?.name || 'Company'}</p>
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Duration</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Duration</p>
                                         <p className="mt-1 font-semibold text-gray-800">{workflowServiceRecord?.serviceDuration || '-'}</p>
                                     </div>
                                 </div>
                                 <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Description</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Description</p>
                                     <p className="mt-1 font-semibold text-gray-800 whitespace-pre-wrap">{workflowServiceRecord?.description || '-'}</p>
                                 </div>
                                 <div className="space-y-3">
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 mb-2">Photos</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500 mb-2">Photos</p>
                                         <RequestPhotoStrip service={workflowServiceRecord} />
                                     </div>
                                     <div className="rounded-xl border border-slate-200/85 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">Quotation with amount</p>
-                                            <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-slate-500">Quotation with amount</p>
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
                                                 Click card to open
                                             </span>
                                         </div>
                                         {(() => {
                                             const quotationRows = workflowQuotationRows;
                                             if (quotationRows.length === 0) {
-                                                return <p className="text-[11px] text-gray-400">No quotation uploaded.</p>;
+                                                return <p className="text-[calc(11px*var(--erp-ui))] text-gray-400">No quotation uploaded.</p>;
                                             }
                                             return (
                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -2517,7 +2517,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                                     }`}
                                                             >
                                                                 <div className="flex items-start justify-between gap-2">
-                                                                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-600">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-600">
                                                                         {q.label}
                                                                     </p>
                                                                     <div className="flex items-center gap-2">
@@ -2525,7 +2525,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                                             href={q.url}
                                                                             target="_blank"
                                                                             rel="noreferrer"
-                                                                            className="inline-flex px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold hover:bg-blue-700"
+                                                                            className="inline-flex px-2 py-0.5 rounded-full bg-blue-600 text-white text-[calc(10px*var(--erp-ui))] font-bold hover:bg-blue-700"
                                                                         >
                                                                             View
                                                                         </a>
@@ -2533,7 +2533,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setHrSelectedQuotation(q.key)}
-                                                                                className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${selected
+                                                                                className={`inline-flex px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-bold ${selected
                                                                                         ? 'bg-emerald-600 text-white'
                                                                                         : 'bg-slate-300 text-slate-700 hover:bg-slate-400'
                                                                                     }`}
@@ -2543,10 +2543,10 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                                         ) : null}
                                                                     </div>
                                                                 </div>
-                                                                <p className="mt-3 text-[12px] text-slate-700">
+                                                                <p className="mt-3 text-[calc(12px*var(--erp-ui))] text-slate-700">
                                                                     Amount
                                                                 </p>
-                                                                <p className="mt-0.5 text-[13px] font-black text-emerald-700">
+                                                                <p className="mt-0.5 text-[calc(13px*var(--erp-ui))] font-black text-emerald-700">
                                                                     {q.amount != null && q.amount !== ''
                                                                         ? `AED ${Number(q.amount).toLocaleString()}`
                                                                         : (q.key === 'q1' && workflowServiceRecord?.value != null
@@ -2577,14 +2577,14 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 <div className="flex items-start gap-2">
                                     <UserCheck className="h-4 w-4 shrink-0 text-amber-900 mt-0.5" aria-hidden />
                                     <div className="min-w-0">
-                                        <p className="text-[11px] font-black tracking-widest text-amber-950 uppercase">HR</p>
-                                        <p className="text-[10px] text-amber-900/80 mt-0.5 font-medium leading-snug">Received and acknowledge</p>
+                                        <p className="text-[calc(11px*var(--erp-ui))] font-black tracking-widest text-amber-950 uppercase">HR</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-amber-900/80 mt-0.5 font-medium leading-snug">Received and acknowledge</p>
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-5 text-[12px] flex-1 min-h-0">
+                            <div className="p-5 text-[calc(12px*var(--erp-ui))] flex-1 min-h-0">
                                 <div className="mt-2">
-                                    <p className="text-[20px] leading-none font-bold tracking-wide text-slate-900">
+                                    <p className="text-[calc(20px*var(--erp-ui))] leading-none font-bold tracking-wide text-slate-900">
                                         {hrApproveEntry?.byName
                                             ? hrApproveEntry.byName
                                             : hrRejectEntry?.byName
@@ -2593,7 +2593,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     </p>
                                 </div>
                                 {!hrApproveEntry?.byName && !hrRejectEntry?.byName ? (
-                                    <p className="mt-1 text-[11px] text-slate-500">Pending HR action</p>
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">Pending HR action</p>
                                 ) : null}
                                 {stage === 'pending_hr' && canActOnWorkflow ? (
                                     <div className="mt-3">
@@ -2607,7 +2607,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                     setHrReason('');
                                                     setHrApproveDialogOpen(true);
                                                 }}
-                                                className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold disabled:opacity-50"
+                                                className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(11px*var(--erp-ui))] font-bold disabled:opacity-50"
                                             >
                                                 Approve
                                             </button>
@@ -2618,7 +2618,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                     setHrReason('');
                                                     setHrRejectDialogOpen(true);
                                                 }}
-                                                className="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold disabled:opacity-50"
+                                                className="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[calc(11px*var(--erp-ui))] font-bold disabled:opacity-50"
                                             >
                                                 Reject
                                             </button>
@@ -2635,14 +2635,14 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     <div className="flex items-start gap-2">
                                         <Layers className="h-4 w-4 shrink-0 text-sky-900 mt-0.5" aria-hidden />
                                         <div className="min-w-0">
-                                            <p className="text-[11px] font-black tracking-widest text-sky-950 uppercase">Accounts</p>
-                                            <p className="text-[10px] text-sky-900/80 mt-0.5 font-medium leading-snug">Received and acknowledge</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-black tracking-widest text-sky-950 uppercase">Accounts</p>
+                                            <p className="text-[calc(10px*var(--erp-ui))] text-sky-900/80 mt-0.5 font-medium leading-snug">Received and acknowledge</p>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="p-5 text-[12px] flex-1 min-h-0">
+                                <div className="p-5 text-[calc(12px*var(--erp-ui))] flex-1 min-h-0">
                                     <div className="mt-2">
-                                        <p className="text-[20px] leading-none font-bold tracking-wide text-slate-900">
+                                        <p className="text-[calc(20px*var(--erp-ui))] leading-none font-bold tracking-wide text-slate-900">
                                             {accountsApproveEntry?.byName
                                                 ? accountsApproveEntry.byName
                                                 : accountsHoldEntry?.byName
@@ -2653,7 +2653,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                         </p>
                                     </div>
                                     {!accountsApproveEntry?.byName && !accountsHoldEntry?.byName && !accountsRejectEntry?.byName ? (
-                                        <p className="mt-1 text-[11px] text-slate-500">Pending Accounts action</p>
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">Pending Accounts action</p>
                                     ) : null}
                                     {stage === 'pending_accounts' && canActStrict ? (
                                         <div className="mt-3 space-y-2">
@@ -2663,7 +2663,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                         type="button"
                                                         disabled={loading}
                                                         onClick={() => setAccountsApproveConfirmOpen(true)}
-                                                        className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold disabled:opacity-50"
+                                                        className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(11px*var(--erp-ui))] font-bold disabled:opacity-50"
                                                     >
                                                         Approve
                                                     </button>
@@ -2673,7 +2673,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                         type="button"
                                                         disabled={loading}
                                                         onClick={() => setConfirmUnholdOpen(true)}
-                                                        className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold disabled:opacity-50"
+                                                        className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[calc(11px*var(--erp-ui))] font-bold disabled:opacity-50"
                                                     >
                                                         Unhold (Live)
                                                     </button>
@@ -2682,7 +2682,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                         type="button"
                                                         disabled={loading}
                                                         onClick={openAccountsHoldDialog}
-                                                        className="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold disabled:opacity-50"
+                                                        className="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[calc(11px*var(--erp-ui))] font-bold disabled:opacity-50"
                                                     >
                                                         Hold
                                                     </button>
@@ -2690,7 +2690,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                             </div>
                                         </div>
                                     ) : stage === 'pending_accounts' && wf?.currentAssignee?.displayName ? (
-                                        <p className="mt-2 text-[11px] font-semibold text-amber-700">
+                                        <p className="mt-2 text-[calc(11px*var(--erp-ui))] font-semibold text-amber-700">
                                             Waiting for: {wf.currentAssignee.displayName}
                                         </p>
                                     ) : null}
@@ -2715,7 +2715,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                             </div>
                             <div className="p-5 sm:p-6">
                             {!canEditAdminActionForm && stage === 'pending_admin' ? (
-                                <p className="mt-2 text-center text-[12px] font-semibold text-amber-700">
+                                <p className="mt-2 text-center text-[calc(12px*var(--erp-ui))] font-semibold text-amber-700">
                                     Waiting for Admin: {wf?.currentAssignee?.displayName || 'Admin'}
                                 </p>
                             ) : null}
@@ -2791,7 +2791,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 Send
                                             </button>
                                         ) : adminHeaderEntry?.byName ? (
-                                            <p className="text-[16px] font-bold tracking-wide text-slate-900 whitespace-nowrap">
+                                            <p className="text-[calc(16px*var(--erp-ui))] font-bold tracking-wide text-slate-900 whitespace-nowrap">
                                                 {adminHeaderEntry.byName}
                                             </p>
                                         ) : null}
@@ -2818,7 +2818,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                             <div className="p-5 sm:p-6 space-y-4">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                             Current first service day
                                         </p>
                                         <p className="mt-1 text-base font-bold text-slate-900">
@@ -2826,7 +2826,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 ? formatShortDate(wf.scheduledServiceDate)
                                                 : '—'}
                                         </p>
-                                        <p className="mt-1 text-[11px] text-slate-600 max-w-xl">
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-600 max-w-xl">
                                             {canChangeScheduledFirstDay
                                                 ? 'Admin schedule is set. You can move the first shop day.'
                                                 : isScheduledStage && !adminApproveEntry
@@ -2841,7 +2841,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                             type="button"
                                             disabled={changeServiceDateSaving}
                                             onClick={() => (changeServiceDateOpen ? setChangeServiceDateOpen(false) : openChangeServiceDatePanel())}
-                                            className="shrink-0 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold disabled:opacity-50"
+                                            className="shrink-0 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[calc(11px*var(--erp-ui))] font-bold disabled:opacity-50"
                                         >
                                             {changeServiceDateOpen ? 'Close' : 'Change service date'}
                                         </button>
@@ -2901,13 +2901,13 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                 : accidentStatusForm.serviceStatus || derivedReturnFormServiceStatus
                                         )}
                                     </div>
-                                    <p className="mt-1 text-[10px] text-slate-500">
+                                    <p className="mt-1 text-[calc(10px*var(--erp-ui))] text-slate-500">
                                         {accidentStatusForm.returnMode === 'extend'
                                             ? 'Extend mode treats the vehicle as on service for this update.'
                                             : 'From workflow stage and vehicle state.'}
                                     </p>
                                     {statusFormFieldsLocked ? (
-                                        <p className="mt-1 text-[10px] text-slate-500">This request is closed.</p>
+                                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] text-slate-500">This request is closed.</p>
                                     ) : null}
                                 </div>
                                 <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -2922,16 +2922,16 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                         className="mt-1.5 w-full text-sm disabled:opacity-50"
                                     />
                                     {serviceReportFileReading ? (
-                                        <p className="mt-1 text-[11px] text-slate-500">Reading file…</p>
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">Reading file…</p>
                                     ) : null}
                                     {accidentStatusForm.serviceReport.name ? (
-                                        <p className="mt-1 text-[11px] font-semibold text-slate-600 truncate">
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-600 truncate">
                                             New file: {accidentStatusForm.serviceReport.name}
                                         </p>
                                     ) : null}
                                     {(hasPersistedCompletionReport || accidentMeta?.serviceReportName) &&
                                     !accidentStatusForm.serviceReport.name ? (
-                                        <p className="mt-1 text-[11px] text-emerald-800">
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-emerald-800">
                                             Saved completion report: {accidentMeta?.serviceReportName || 'On file'} — choose a file above to replace.
                                         </p>
                                     ) : null}
@@ -2948,16 +2948,16 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                         className="mt-1.5 w-full text-sm disabled:opacity-50"
                                     />
                                     {shopInvoiceFileReading ? (
-                                        <p className="mt-1 text-[11px] text-slate-500">Reading file…</p>
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">Reading file…</p>
                                     ) : null}
                                     {accidentStatusForm.returnShopInvoice.name ? (
-                                        <p className="mt-1 text-[11px] font-semibold text-slate-600 truncate">
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-600 truncate">
                                             New file: {accidentStatusForm.returnShopInvoice.name}
                                         </p>
                                     ) : null}
                                     {(hasPersistedShopInvoice || accidentMeta?.shopInvoiceName) &&
                                     !accidentStatusForm.returnShopInvoice.name ? (
-                                        <p className="mt-1 text-[11px] text-emerald-800">
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-emerald-800">
                                             Saved invoice: {accidentMeta?.shopInvoiceName || 'On file'} — choose a file above to replace.
                                         </p>
                                     ) : null}
@@ -3026,13 +3026,13 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                         ) : null}
                                     </div>
                                     {scheduledAdminDisplayName ? (
-                                        <p className="mt-2 text-[11px] text-slate-600">
+                                        <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-slate-600">
                                             Admin:{' '}
                                             <span className="font-semibold text-slate-800">{scheduledAdminDisplayName}</span>
                                         </p>
                                     ) : null}
                                     {scheduledReturnSubmitWaitingOnService ? (
-                                        <p className="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
+                                        <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
                                             You can submit return / complete only when this vehicle&apos;s asset status is{' '}
                                             <span className="font-semibold">On Service</span> (scheduled first shop day).
                                             Until then the button stays disabled even for Asset Controller.
@@ -3043,7 +3043,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     isOnServiceNow &&
                                     canActOnWorkflow &&
                                     (!completionReportReady || !shopInvoiceReady) ? (
-                                        <p className="mt-2 text-[11px] text-amber-900/90 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
+                                        <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-amber-900/90 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
                                             <span className="font-semibold">Required:</span> upload both{' '}
                                             <span className="font-semibold">completion report</span> and{' '}
                                             <span className="font-semibold">shop invoice</span>. Submit stays disabled until both are attached
@@ -3095,7 +3095,7 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     {currentStageStep?.title || stage}
                                 </h3>
                                 <p className="text-xs text-gray-600 mt-2">{modalSubtitle}</p>
-                                <p className="text-[11px] text-slate-500 mt-2">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 mt-2">
                                     {stage === 'pending_accounts'
                                         ? 'Review the requester details below. Approve to send to Asset Controller, use Hold with reason and date to notify the driver, or Reject with a reason.'
                                         : 'Review and edit the service details below if needed, then approve or reject.'}
@@ -3292,13 +3292,13 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                     <div className="text-center pointer-events-none px-2">
                                                         {liveInvoice.name ? (
                                                             <>
-                                                                <p className="text-[11px] font-semibold text-slate-700 truncate max-w-[260px]">{liveInvoice.name}</p>
-                                                                <p className="text-[10px] text-teal-700 font-bold mt-1">Click to change</p>
+                                                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700 truncate max-w-[260px]">{liveInvoice.name}</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] text-teal-700 font-bold mt-1">Click to change</p>
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Upload completion report</p>
-                                                                <p className="text-[10px] text-slate-400 mt-1">PDF only · max 5 MB</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">Upload completion report</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1">PDF only · max 5 MB</p>
                                                             </>
                                                         )}
                                                     </div>
@@ -3333,13 +3333,13 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                                     <div className="text-center pointer-events-none px-2">
                                                         {liveShopInvoice.name ? (
                                                             <>
-                                                                <p className="text-[11px] font-semibold text-slate-700 truncate max-w-[260px]">{liveShopInvoice.name}</p>
-                                                                <p className="text-[10px] text-violet-800 font-bold mt-1">Click to change</p>
+                                                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700 truncate max-w-[260px]">{liveShopInvoice.name}</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] text-violet-800 font-bold mt-1">Click to change</p>
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Upload shop invoice</p>
-                                                                <p className="text-[10px] text-slate-400 mt-1">PDF only · max 5 MB</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">Upload shop invoice</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1">PDF only · max 5 MB</p>
                                                             </>
                                                         )}
                                                     </div>

@@ -40,7 +40,7 @@ export default function VehicleBodyWorkPreviousHistoryPanel({ asset, service, cl
                 <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto pr-1">
                     <table className="w-full min-w-[320px] border-collapse text-sm">
                         <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50">
-                            <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                            <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                 <th className="whitespace-nowrap px-3 py-2.5">Last change date</th>
                                 <th className="whitespace-nowrap px-3 py-2.5">Last km</th>
                                 <th className="whitespace-nowrap px-3 py-2.5 text-right">View</th>

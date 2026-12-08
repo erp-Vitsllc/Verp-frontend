@@ -80,7 +80,7 @@ function pageNumbers(page, pages) {
 
 function Pill({ children, className }) {
     return (
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${className}`}>
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${className}`}>
             {children}
         </span>
     );
@@ -146,11 +146,11 @@ export default function WorkOrderList() {
             className={`rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.35)] sm:p-5 ${leaving ? 'wo-list-squeeze-out' : 'wo-list-pop-in'}`}
         >
             <div className="mb-4 flex items-center justify-between gap-3">
-                <h1 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold text-slate-800">
+                <h1 className="flex min-w-0 items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                     <ClipboardList size={16} className="shrink-0 text-[#2f6fed]" />
                     <span className="truncate">Work Orders</span>
                 </h1>
-                <span className="shrink-0 text-[12px] text-slate-400">
+                <span className="shrink-0 text-[calc(12px*var(--erp-ui))] text-slate-400">
                     Total: {loading ? '—' : orders.length}
                 </span>
             </div>
@@ -159,11 +159,11 @@ export default function WorkOrderList() {
                 <Link
                     href="/production/work-order"
                     onClick={goToDashboard}
-                    className={`text-[13px] font-medium text-[#2f6fed] hover:underline ${FOCUS}`}
+                    className={`text-[calc(13px*var(--erp-ui))] font-medium text-[#2f6fed] hover:underline ${FOCUS}`}
                 >
                     View Dashboard
                 </Link>
-                <span className="text-[12px] text-slate-400">All work orders</span>
+                <span className="text-[calc(12px*var(--erp-ui))] text-slate-400">All work orders</span>
             </div>
 
             {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
@@ -171,7 +171,7 @@ export default function WorkOrderList() {
             <div className="-mx-1 overflow-x-auto px-1">
                 <table className="w-full min-w-[860px] border-collapse text-left">
                     <thead>
-                        <tr className="border-b border-slate-100 text-[11px] font-medium text-slate-400">
+                        <tr className="border-b border-slate-100 text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">
                             {COLUMNS.map((column) => (
                                 <SortHeading
                                     key={column.label}
@@ -207,33 +207,33 @@ export default function WorkOrderList() {
                                     <Link
                                         href={workOrderDetailsHref(order.id)}
                                         onClick={(event) => openOrder(event, order.id)}
-                                        className={`text-[13px] font-normal text-[#2f6fed] hover:underline ${FOCUS}`}
+                                        className={`text-[calc(13px*var(--erp-ui))] font-normal text-[#2f6fed] hover:underline ${FOCUS}`}
                                     >
                                         {order.no}
                                     </Link>
                                 </td>
-                                <td className="px-2 py-3 text-[13px] font-normal text-slate-600 whitespace-nowrap">{order.customer}</td>
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] font-normal text-slate-600 whitespace-nowrap">{order.customer}</td>
                                 <td className="px-2 py-3 whitespace-nowrap">
                                     {order.quote && order.quote !== '—' ? (
                                         <button
                                             type="button"
                                             onClick={() => setQuotePreview(order)}
-                                            className={`text-[13px] font-normal text-[#2f6fed] hover:underline ${FOCUS}`}
+                                            className={`text-[calc(13px*var(--erp-ui))] font-normal text-[#2f6fed] hover:underline ${FOCUS}`}
                                         >
                                             {order.quote}
                                         </button>
                                     ) : (
-                                        <span className="text-[13px] text-slate-600">—</span>
+                                        <span className="text-[calc(13px*var(--erp-ui))] text-slate-600">—</span>
                                     )}
                                 </td>
-                                <td className="px-2 py-3 text-[13px] text-slate-600 whitespace-nowrap">{order.lpo}</td>
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] text-slate-600 whitespace-nowrap">{order.lpo}</td>
                                 <td className="px-2 py-3 whitespace-nowrap">
                                     <Pill className={WORK_STATUS_CLASS[order.workStatus] || WORK_STATUS_CLASS['On Progress']}>{order.workStatus}</Pill>
                                 </td>
                                 <td className="px-2 py-3 whitespace-nowrap">
                                     <Pill className={TYPE_CLASS[order.type] || 'bg-stone-100 text-stone-600'}>{order.type}</Pill>
                                 </td>
-                                <td className="px-2 py-3 text-[13px] font-normal text-slate-600 whitespace-nowrap tabular-nums">
+                                <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] font-normal text-slate-600 whitespace-nowrap tabular-nums">
                                     {order.value}
                                 </td>
                                 <td className="px-2 py-3">
@@ -270,7 +270,7 @@ export default function WorkOrderList() {
                                         setPageSize(size);
                                         setPage(1);
                                     }}
-                                    className={`h-8 min-w-8 rounded-lg px-2 text-[13px] font-medium disabled:opacity-40 ${FOCUS} ${selected ? 'bg-[#2f6fed] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                                    className={`h-8 min-w-8 rounded-lg px-2 text-[calc(13px*var(--erp-ui))] font-medium disabled:opacity-40 ${FOCUS} ${selected ? 'bg-[#2f6fed] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
                                 >
                                     {size === 'all' ? 'All' : size}
                                 </button>
@@ -294,7 +294,7 @@ export default function WorkOrderList() {
                                     type="button"
                                     disabled={loading}
                                     onClick={() => setPage(value)}
-                                    className={`h-8 min-w-8 rounded-lg px-2 text-[13px] disabled:opacity-40 ${value === range.currentPage ? 'bg-[#2f6fed] text-white' : `text-slate-600 hover:bg-slate-100 ${FOCUS}`}`}
+                                    className={`h-8 min-w-8 rounded-lg px-2 text-[calc(13px*var(--erp-ui))] disabled:opacity-40 ${value === range.currentPage ? 'bg-[#2f6fed] text-white' : `text-slate-600 hover:bg-slate-100 ${FOCUS}`}`}
                                 >
                                     {value}
                                 </button>

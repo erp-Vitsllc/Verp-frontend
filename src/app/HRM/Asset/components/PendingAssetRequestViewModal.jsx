@@ -22,7 +22,7 @@ export function PendingRequestDetailsPanel({ request, onOpenAttachment, classNam
 
     return (
         <div className={`rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3 text-left ${className}`}>
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Request description</p>
+            <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">Request description</p>
             <p className="text-sm font-medium text-slate-800 whitespace-pre-wrap leading-relaxed">
                 {request.reason || 'No description was provided with this request.'}
             </p>
@@ -33,13 +33,13 @@ export function PendingRequestDetailsPanel({ request, onOpenAttachment, classNam
                 <button
                     type="button"
                     onClick={() => onOpenAttachment?.(request.attachment, `${request.title || 'Request'} attachment`)}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-700 hover:bg-slate-100"
                 >
                     <Paperclip size={14} />
                     View attachment
                 </button>
             ) : (
-                <p className="text-[11px] font-semibold text-slate-400">No attachment</p>
+                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400">No attachment</p>
             )}
         </div>
     );
@@ -61,7 +61,7 @@ export default function PendingAssetRequestViewModal({ isOpen, request, onClose,
                                 {request.title} request
                             </h2>
                             {request.itemName ? (
-                                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest truncate">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-500 uppercase tracking-widest truncate">
                                     {request.itemName}
                                 </p>
                             ) : null}
@@ -78,7 +78,7 @@ export default function PendingAssetRequestViewModal({ isOpen, request, onClose,
                 <div className="p-6 space-y-4">
                     <PendingRequestDetailsPanel request={request} onOpenAttachment={onOpenAttachment} />
                     {request.waitingForName ? (
-                        <p className="text-[11px] font-semibold text-slate-500">
+                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500">
                             Waiting on <span className="font-black text-slate-700">{request.waitingForName}</span>
                         </p>
                     ) : null}
@@ -87,7 +87,7 @@ export default function PendingAssetRequestViewModal({ isOpen, request, onClose,
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-full py-3 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all"
+                        className="w-full py-3 rounded-xl bg-slate-900 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-800 transition-all"
                     >
                         Close
                     </button>

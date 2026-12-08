@@ -270,7 +270,7 @@ function MarkAttendanceContent() {
                                     <CalendarDays size={15} className="text-gray-500 shrink-0" />
                                     {fullDateLabel}
                                 </p>
-                                <p className="text-[11px] text-gray-400 tabular-nums mt-0.5">{dateKey}</p>
+                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 tabular-nums mt-0.5">{dateKey}</p>
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="end">

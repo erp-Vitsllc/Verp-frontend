@@ -72,7 +72,7 @@ function statusClass(status) {
 }
 
 function DetailTable({ columns, minWidth, items, emptyText, allowNavigate, renderRow }) {
-    const thClass = 'px-2.5 py-2 text-[10px] font-semibold text-[#8792A6] whitespace-nowrap text-left';
+    const thClass = 'px-2.5 py-2 text-[calc(10px*var(--erp-ui))] font-semibold text-[#8792A6] whitespace-nowrap text-left';
 
     return (
         <div
@@ -106,7 +106,7 @@ function DetailTable({ columns, minWidth, items, emptyText, allowNavigate, rende
 }
 
 function ToolTable({ items, onOpen, emptyText }) {
-    const tdClass = 'px-2.5 py-2 text-[11px] text-slate-700 whitespace-nowrap align-middle';
+    const tdClass = 'px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-slate-700 whitespace-nowrap align-middle';
     return (
         <DetailTable
             columns={TOOL_COLUMNS}
@@ -136,7 +136,7 @@ function ToolTable({ items, onOpen, emptyText }) {
 }
 
 function VehicleTable({ items, onOpen, emptyText }) {
-    const tdClass = 'px-2.5 py-2 text-[11px] text-slate-700 whitespace-nowrap align-middle';
+    const tdClass = 'px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-slate-700 whitespace-nowrap align-middle';
     return (
         <DetailTable
             columns={VEHICLE_COLUMNS}
@@ -166,7 +166,7 @@ function VehicleTable({ items, onOpen, emptyText }) {
 }
 
 function UtilityTable({ items, onOpen, emptyText }) {
-    const tdClass = 'px-2.5 py-2 text-[11px] text-slate-700 whitespace-nowrap align-middle';
+    const tdClass = 'px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-slate-700 whitespace-nowrap align-middle';
     return (
         <DetailTable
             columns={UTILITY_COLUMNS}
@@ -211,11 +211,11 @@ function ExpandedHeader({ card, count, onClose }) {
                 </div>
                 <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-[#111827] truncate">{card.title}</h3>
-                    <p className="text-[11px] text-[#8792A6] truncate">{card.label(count)} · open a row for details</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] text-[#8792A6] truncate">{card.label(count)} · open a row for details</p>
                 </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-                <p className="text-[26px] font-bold text-[#111827] tabular-nums leading-none">{count}</p>
+                <p className="text-[calc(26px*var(--erp-ui))] font-bold text-[#111827] tabular-nums leading-none">{count}</p>
                 <button type="button" onClick={onClose} className="rounded-lg p-2 text-[#94A3B8] hover:bg-slate-100" aria-label="Close">
                     <X size={16} />
                 </button>
@@ -308,8 +308,8 @@ export default function DashboardEmployeeAssetCards({ embedded = false }) {
                             )}
                         >
                             <p className="text-lg font-bold tabular-nums leading-none">{count}</p>
-                            <p className="text-[11px] font-medium mt-1 leading-tight">{card.title}</p>
-                            <p className="text-[10px] mt-0.5 leading-tight opacity-80">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-medium mt-1 leading-tight">{card.title}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] mt-0.5 leading-tight opacity-80">
                                 {metricHint(count, card.emptyText)}
                             </p>
                         </button>

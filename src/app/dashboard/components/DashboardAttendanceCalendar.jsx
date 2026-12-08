@@ -257,12 +257,12 @@ function CalendarDayTooltip({ hovered, reduceMotion }) {
                             {hovered.status}
                         </span>
                     </div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400 mb-2">
                         {hovered.dateLabel}
                     </p>
                     {hovered.payLabel ? (
                         <span
-                            className={`inline-flex items-center justify-center min-h-[22px] px-2.5 rounded-md text-[10px] font-bold uppercase tracking-wide mb-2 ${
+                            className={`inline-flex items-center justify-center min-h-[22px] px-2.5 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide mb-2 ${
                                 hovered.payMuted ? 'bg-white/10 text-slate-300' : ''
                             }`}
                             style={
@@ -277,7 +277,7 @@ function CalendarDayTooltip({ hovered, reduceMotion }) {
                     {hovered.adjustLines?.length ? (
                         <div className="mt-2 space-y-0.5">
                             {hovered.adjustLines.map((line) => (
-                                <p key={line} className="text-[11px] font-bold leading-snug text-violet-200">
+                                <p key={line} className="text-[calc(11px*var(--erp-ui))] font-bold leading-snug text-violet-200">
                                     {line}
                                 </p>
                             ))}
@@ -286,7 +286,7 @@ function CalendarDayTooltip({ hovered, reduceMotion }) {
                     {hovered.showTimes ? (
                         <div className="mt-2 grid grid-cols-2 gap-2">
                             <div className="rounded-2xl bg-white/10 px-3 py-2.5">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                                <p className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                                     {hovered.expectedTimes ? 'Expected in' : 'Check in'}
                                 </p>
                                 <p className="text-lg font-black tabular-nums leading-none mt-1">
@@ -294,7 +294,7 @@ function CalendarDayTooltip({ hovered, reduceMotion }) {
                                 </p>
                             </div>
                             <div className="rounded-2xl bg-white/10 px-3 py-2.5">
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                                <p className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                                     {hovered.expectedTimes ? 'Expected out' : 'Check out'}
                                 </p>
                                 <p className="text-lg font-black tabular-nums leading-none mt-1">
@@ -302,7 +302,7 @@ function CalendarDayTooltip({ hovered, reduceMotion }) {
                                         time={hovered.timeOut || '—'}
                                         nextDay={Boolean(hovered.timeOutNextDay)}
                                         colorClass="text-red-300"
-                                        className={hovered.timeOutNextDay ? 'block text-[13px] leading-snug whitespace-normal' : ''}
+                                        className={hovered.timeOutNextDay ? 'block text-[calc(13px*var(--erp-ui))] leading-snug whitespace-normal' : ''}
                                     />
                                 </p>
                             </div>
@@ -1015,7 +1015,7 @@ export default function DashboardAttendanceCalendar({
             >
                 <div className="flex items-start justify-between gap-3 shrink-0">
                     <div className="min-w-0">
-                        <p className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">
+                        <p className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400 uppercase tracking-[0.14em]">
                             {hideTeamControls || viewingOther ? 'Employee Attendance' : 'My Attendance'}
                             {staffType ? (
                                 <span className="ml-1.5 text-slate-500 normal-case tracking-normal">
@@ -1063,7 +1063,7 @@ export default function DashboardAttendanceCalendar({
                             <button
                                 type="button"
                                 onClick={() => setTeamOpen(true)}
-                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white text-slate-700 text-[11px] font-semibold border border-slate-200 hover:bg-slate-50"
+                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white text-slate-700 text-[calc(11px*var(--erp-ui))] font-semibold border border-slate-200 hover:bg-slate-50"
                             >
                                 <Users className="w-3.5 h-3.5" />
                                 See Teams
@@ -1072,7 +1072,7 @@ export default function DashboardAttendanceCalendar({
                                 <button
                                     type="button"
                                     onClick={() => setViewEmployeeId('')}
-                                    className="inline-flex items-center h-7 px-2.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200 hover:bg-slate-200"
+                                    className="inline-flex items-center h-7 px-2.5 rounded-full bg-slate-100 text-slate-700 text-[calc(11px*var(--erp-ui))] font-semibold border border-slate-200 hover:bg-slate-200"
                                 >
                                     Back to me
                                 </button>
@@ -1081,7 +1081,7 @@ export default function DashboardAttendanceCalendar({
                         )}
                         {viewingOther && employeeName ? (
                             <div className="text-right max-w-[200px]">
-                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                     User&apos;s account
                                 </p>
                                 <p className="text-sm font-bold text-slate-800 truncate">
@@ -1089,12 +1089,12 @@ export default function DashboardAttendanceCalendar({
                                 </p>
                             </div>
                         ) : employeeName && isSelf ? (
-                            <p className="text-[11px] text-slate-500 truncate max-w-[180px] text-right">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 truncate max-w-[180px] text-right">
                                 {toTitleName(employeeName)}
                             </p>
                         ) : null}
                         {(timeInLabel || timeOutLabel) && isSelf && !salaryLock.locked ? (
-                            <p className="inline-flex items-center gap-1 text-[11px] text-slate-500 tabular-nums">
+                            <p className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] text-slate-500 tabular-nums">
                                 <Clock className="w-3 h-3" />
                                 {timeInLabel || '—'}
                                 {timeOutLabel ? (
@@ -1111,7 +1111,7 @@ export default function DashboardAttendanceCalendar({
                 <div className="relative mt-3 flex-1 flex flex-col min-h-0">
                 {error ? (
                     <div className="flex-1 flex flex-col items-center justify-center gap-2">
-                        <p className="text-[11px] text-red-500">{error}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500">{error}</p>
                         <button
                             type="button"
                             onClick={() => loadMonth()}
@@ -1132,7 +1132,7 @@ export default function DashboardAttendanceCalendar({
                             {WEEKDAYS.map((d) => (
                                 <div
                                     key={d}
-                                    className="text-center text-[9px] sm:text-[10px] font-semibold text-slate-400 uppercase tracking-wide"
+                                    className="text-center text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-semibold text-slate-400 uppercase tracking-wide"
                                 >
                                     {d}
                                 </div>
@@ -1304,14 +1304,14 @@ export default function DashboardAttendanceCalendar({
                                                 setHoveredDay(null);
                                                 openMarkForDay();
                                             }}
-                                            className={`dash-cal-day relative w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[10px] sm:text-[11px] font-semibold tabular-nums leading-none shadow-sm ${tone.cell} ${
+                                            className={`dash-cal-day relative w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-semibold tabular-nums leading-none shadow-sm ${tone.cell} ${
                                                 isToday ? 'ring-2 ring-sky-400 ring-offset-1' : ''
                                             } cursor-pointer hover:brightness-95 hover:scale-110`}
                                             style={{ animationDelay: `${Number(format(day, 'd')) * 18}ms` }}
                                         >
                                             {format(day, 'd')}
                                             {pendingLeave ? (
-                                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 text-slate-900 text-[9px] font-black leading-none flex items-center justify-center border border-white shadow">
+                                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 text-slate-900 text-[calc(9px*var(--erp-ui))] font-black leading-none flex items-center justify-center border border-white shadow">
                                                     !
                                                 </span>
                                             ) : null}
@@ -1319,7 +1319,7 @@ export default function DashboardAttendanceCalendar({
                                         {adjustLines.map((line) => (
                                             <span
                                                 key={line}
-                                                className="mt-0.5 max-w-[4.8rem] text-center text-[7px] font-bold leading-tight text-violet-700"
+                                                className="mt-0.5 max-w-[4.8rem] text-center text-[calc(7px*var(--erp-ui))] font-bold leading-tight text-violet-700"
                                             >
                                                 {line}
                                             </span>

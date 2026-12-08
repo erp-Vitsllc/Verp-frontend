@@ -299,7 +299,7 @@ export default function RewardTrackerPanel({ reward, employee, orientation = 'ho
                                 </div>
                                 <div className={`min-w-0 flex-1 ${isLast ? 'pb-0' : 'pb-4'}`}>
                                     <p
-                                        className={`text-[10px] font-black uppercase tracking-wide ${
+                                        className={`text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide ${
                                             meta.isGreen ? 'text-green-600' : 'text-gray-400'
                                         }`}
                                     >
@@ -312,11 +312,11 @@ export default function RewardTrackerPanel({ reward, employee, orientation = 'ho
                                     ) : null}
                                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                                         {meta.stepDate ? (
-                                            <span className="text-[10px] text-gray-400">{meta.stepDate}</span>
+                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-400">{meta.stepDate}</span>
                                         ) : null}
                                         {meta.durationText && !isLast ? (
                                             <span
-                                                className={`text-[10px] font-bold uppercase ${
+                                                className={`text-[calc(10px*var(--erp-ui))] font-bold uppercase ${
                                                     meta.isLive ? 'text-green-600 animate-pulse' : 'text-gray-400'
                                                 }`}
                                             >
@@ -370,19 +370,19 @@ export default function RewardTrackerPanel({ reward, employee, orientation = 'ho
                                     </div>
                                     <div className="absolute top-[36px] md:top-[44px] flex flex-col items-center min-w-[70px] text-center">
                                         <span
-                                            className={`text-[9px] font-black uppercase tracking-[0.05em] mb-0.5 whitespace-nowrap ${
+                                            className={`text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-[0.05em] mb-0.5 whitespace-nowrap ${
                                                 meta.isGreen ? 'text-green-600' : 'text-gray-400'
                                             }`}
                                         >
                                             {step.label}
                                         </span>
                                         {meta.stepName ? (
-                                            <span className="text-[8px] md:text-[9px] text-gray-500 font-bold max-w-[65px] truncate leading-tight opacity-80">
+                                            <span className="text-[calc(8px*var(--erp-ui))] md:text-[calc(9px*var(--erp-ui))] text-gray-500 font-bold max-w-[65px] truncate leading-tight opacity-80">
                                                 {meta.stepName}
                                             </span>
                                         ) : null}
                                         {meta.stepDate ? (
-                                            <span className="text-[8px] md:text-[9px] text-gray-400 font-medium max-w-[65px] truncate leading-tight mt-0.5">
+                                            <span className="text-[calc(8px*var(--erp-ui))] md:text-[calc(9px*var(--erp-ui))] text-gray-400 font-medium max-w-[65px] truncate leading-tight mt-0.5">
                                                 {meta.stepDate}
                                             </span>
                                         ) : null}
@@ -405,7 +405,7 @@ export default function RewardTrackerPanel({ reward, employee, orientation = 'ho
                                                     <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
                                                 ) : null}
                                                 <span
-                                                    className={`text-[9px] md:text-[10px] font-black whitespace-nowrap uppercase tracking-tight ${
+                                                    className={`text-[calc(9px*var(--erp-ui))] md:text-[calc(10px*var(--erp-ui))] font-black whitespace-nowrap uppercase tracking-tight ${
                                                         meta.isLive ? 'text-green-600' : 'text-gray-500'
                                                     }`}
                                                 >

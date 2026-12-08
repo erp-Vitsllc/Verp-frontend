@@ -18,7 +18,7 @@ export default function VehicleServiceRequestSortHeader({
         <th className={cn('px-4 py-3 whitespace-nowrap align-bottom', className)}>
             <div className={cn('flex w-full flex-col gap-0.5', detail ? 'items-end' : 'items-start')}>
                 {detail ? (
-                    <span className="text-[11px] font-bold tabular-nums normal-case tracking-normal text-slate-900">
+                    <span className="text-[calc(11px*var(--erp-ui))] font-bold tabular-nums normal-case tracking-normal text-slate-900">
                         {detail}
                     </span>
                 ) : null}

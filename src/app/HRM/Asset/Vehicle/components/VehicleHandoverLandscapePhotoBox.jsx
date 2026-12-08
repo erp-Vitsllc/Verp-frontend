@@ -66,7 +66,7 @@ export default function VehicleHandoverLandscapePhotoBox({
                 {!readOnly ? (
                     <label
                         htmlFor={`${inputId}-replace`}
-                        className="absolute bottom-1.5 right-1.5 z-10 inline-flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold text-gray-700 shadow-sm ring-1 ring-gray-200 hover:bg-white"
+                        className="absolute bottom-1.5 right-1.5 z-10 inline-flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-semibold text-gray-700 shadow-sm ring-1 ring-gray-200 hover:bg-white"
                     >
                         <Upload size={10} />
                         {changeLabel}
@@ -120,7 +120,7 @@ export default function VehicleHandoverLandscapePhotoBox({
             ) : (
                 <>
                     <ImageIcon size={20} strokeWidth={1.5} />
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-gray-600">
+                    <span className="inline-flex items-center gap-1 text-[calc(10px*var(--erp-ui))] font-semibold text-gray-600">
                         <Upload size={12} />
                         {uploadLabel}
                     </span>
@@ -160,7 +160,7 @@ export function VehicleHandoverLandscapePhotoPlaceholder({
 }) {
     return (
         <div
-            className={`flex items-center justify-center border border-gray-100 bg-gray-50 px-2 text-center text-[11px] text-gray-400 ${boxClassName}`}
+            className={`flex items-center justify-center border border-gray-100 bg-gray-50 px-2 text-center text-[calc(11px*var(--erp-ui))] text-gray-400 ${boxClassName}`}
         >
             {children}
         </div>

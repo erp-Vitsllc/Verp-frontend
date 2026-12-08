@@ -136,7 +136,7 @@ export default function NoticeRequestModal({ isOpen, onClose, employeeId, employ
                                 {projectedExitDate || '—'}
                             </span>
                         </div>
-                        <p className="text-[11px] text-blue-700">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-blue-700">
                             Final exit date is set when your resignation is approved: approval date + selected notice period days.
                         </p>
                     </div>
@@ -153,7 +153,7 @@ export default function NoticeRequestModal({ isOpen, onClose, employeeId, employ
                             <option value="Termination" disabled>Termination (disabled)</option>
                             <option value="Resignation" disabled>Resignation (disabled)</option>
                         </select>
-                        <p className="mt-1 text-[11px] text-gray-500">
+                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-gray-500">
                             Termination and Resignation reasons are disabled for now. Use Notice Period to submit a notice request.
                         </p>
                     </div>

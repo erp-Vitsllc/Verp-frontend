@@ -147,16 +147,16 @@ function EmailChips({ item }) {
         <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-xs text-slate-500">Email notifications sent to</span>
             {item.assigneeName && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-medium text-emerald-700">
                     <Check size={12} /> Assignee ({item.assigneeName})
                 </span>
             )}
             {item.requesterName && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-medium text-emerald-700">
                     <Check size={12} /> Requester ({item.requesterName})
                 </span>
             )}
-            <span className={`ml-auto text-[11px] font-semibold ${item.emailSent ? 'text-emerald-600' : 'text-slate-400'}`}>
+            <span className={`ml-auto text-[calc(11px*var(--erp-ui))] font-semibold ${item.emailSent ? 'text-emerald-600' : 'text-slate-400'}`}>
                 {item.emailSent ? `Email Sent ${formatClock(item.createdAt)}` : 'Not sent'}
             </span>
         </div>
@@ -210,7 +210,7 @@ function NoteModal({ title, hint, submitLabel, busy, onClose, onSubmit, fieldLab
                 className="w-full max-w-[520px] rounded-xl bg-white shadow-2xl"
             >
                 <div className="flex items-center justify-between rounded-t-xl bg-[#2563EB] px-5 py-3.5 text-white">
-                    <h2 className="text-[16px] font-semibold">{title}</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">{title}</h2>
                     <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 hover:bg-white/15">
                         <X size={18} />
                     </button>
@@ -219,7 +219,7 @@ function NoteModal({ title, hint, submitLabel, busy, onClose, onSubmit, fieldLab
                     <p className="text-sm text-slate-500">{hint}</p>
                     <SourcePendingNotice notice={notice} onNavigate={onNavigate} />
                     <label className="block">
-                        <span className="mb-1.5 flex items-center justify-between text-[13px] font-semibold text-slate-800">
+                        <span className="mb-1.5 flex items-center justify-between text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">
                             <span>{fieldLabel} <span className="text-rose-500">*</span></span>
                             <span className="font-normal text-slate-400">{text.length}/500</span>
                         </span>
@@ -746,29 +746,29 @@ function TaskDetailsPage() {
             <button type="button" onClick={handleBackToList} className="mb-3 text-sm font-semibold text-[#2563EB]">
                 Task Manager
             </button>
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-                <section className="relative rounded-2xl bg-white p-5 shadow-sm">
+            <div className="grid items-start gap-[clamp(0.75rem,1.5cqw,1rem)] @min-[58rem]:grid-cols-[minmax(0,1fr)_clamp(190px,22cqw,300px)]">
+                <section className="@container relative min-w-0 rounded-2xl bg-white p-[clamp(0.75rem,2.4cqw,1.25rem)] shadow-sm">
                     {task.canChangeCompletionDate ? (
                         <button
                             type="button"
                             onClick={() => setDateOpen(true)}
-                            className="absolute right-5 top-5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+                            className="task-action-bar absolute right-[clamp(0.75rem,2.4cqw,1.25rem)] top-[clamp(0.75rem,2.4cqw,1.25rem)] inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] font-semibold text-white shadow-sm hover:bg-blue-700"
                         >
                             <Calendar size={14} /> Change date
                         </button>
                     ) : null}
-                    <div className={`flex flex-wrap items-start justify-between gap-3 ${task.canChangeCompletionDate ? 'pr-36 sm:pr-40' : ''}`}>
-                        <div>
+                    <div className={`flex flex-wrap items-start justify-between gap-[clamp(0.5rem,1.5cqw,0.75rem)] ${task.canChangeCompletionDate ? 'pr-[clamp(6.5rem,18cqw,10rem)]' : ''}`}>
+                        <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="text-lg font-bold text-slate-900">{shownNumber || 'Task'}</h1>
-                                <span className={`max-w-full whitespace-normal rounded-full px-2 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
+                                <h1 className="wrap-normal text-[clamp(0.95rem,2.4cqw,1.125rem)] font-bold text-slate-900">{shownNumber || 'Task'}</h1>
+                                <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-[clamp(10px,1.6cqw,12px)] font-semibold leading-5 ${statusTone}`}>
                                     {statusText}
                                 </span>
                             </div>
-                            <h2 className="mt-1 text-2xl font-bold text-slate-900">{nameLines[0]}</h2>
-                            {showProject ? <p className="text-sm text-slate-500">{projectName}</p> : null}
+                            <h2 className="mt-1 wrap-normal text-[clamp(1.15rem,3cqw,1.5rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</h2>
+                            {showProject ? <p className="wrap-normal text-[clamp(11px,2cqw,14px)] leading-snug text-slate-500">{projectName}</p> : null}
                             {nameLines.slice(1).map((line) => (
-                                <p key={line} className="text-sm text-slate-500">{line}</p>
+                                <p key={line} className="wrap-normal text-[clamp(11px,2cqw,14px)] leading-snug text-slate-500">{line}</p>
                             ))}
                             {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
                             {sourceNotice ? (
@@ -801,7 +801,7 @@ function TaskDetailsPage() {
                                 </div>
                             ) : null}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="task-action-bar flex flex-wrap items-center gap-[clamp(0.35rem,1cqw,0.5rem)]">
                             {task.canReopen && (
                                 <button
                                     type="button"
@@ -999,7 +999,7 @@ function TaskDetailsPage() {
                         </div>
                     </div>
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                    <div className="mt-[clamp(0.75rem,2cqw,1.25rem)] grid grid-cols-2 gap-[clamp(0.5rem,1.6cqw,1rem)] @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
                         <Fact label="Task Type" value={task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory} pill="bg-violet-50 text-violet-700" />
                         <Fact label="Task Priority" value={task.priority} pill={PRIORITY_STYLE[task.priority]} />
                         <Fact label="Request Date" value={formatWhen(task.requestDate)} icon={Calendar} />
@@ -1011,7 +1011,7 @@ function TaskDetailsPage() {
                         />
                         <Fact label="Task Status" value={statusText} pill={statusTone} />
                     </div>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                    <div className="mt-[clamp(0.65rem,1.6cqw,1rem)] grid grid-cols-2 gap-[clamp(0.5rem,1.6cqw,1rem)] @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
                         <PersonFact label="Requester Name" name={task.requesterName} role={task.requesterRole} photo={task.requesterPhoto} />
                         <PersonFact
                             label="Assignee Name"
@@ -1027,13 +1027,13 @@ function TaskDetailsPage() {
                         <Fact label="Last Updated" value={`${formatWhen(task.updatedAt || task.requestDate)}${task.lastUpdatedBy ? ` by ${task.lastUpdatedBy}` : ''}`} icon={Calendar} />
                     </div>
 
-                    <div className="mt-6 flex gap-1 overflow-x-auto border-b border-slate-200">
+                    <div className="mt-[clamp(1rem,2.4cqw,1.5rem)] flex gap-1 overflow-x-auto border-b border-slate-200">
                         {TABS.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => setTab(item.id)}
-                                className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold ${tab === item.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
+                                className={`whitespace-nowrap border-b-2 px-[clamp(0.5rem,1.4cqw,0.75rem)] py-2 text-[clamp(12px,1.7cqw,14px)] font-semibold ${tab === item.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
                             >
                                 {item.label}
                                 {item.id === 'attachments' ? ` (${(task.attachments || []).length})` : ''}
@@ -1043,10 +1043,10 @@ function TaskDetailsPage() {
 
                     <div className="pt-4">
                         {tab === 'overview' && (
-                            <div className="rounded-xl border border-slate-200 p-4 text-sm text-slate-700">
+                            <div className="rounded-xl border border-slate-200 p-[clamp(0.75rem,2cqw,1rem)] text-[clamp(12px,1.7cqw,14px)] text-slate-700">
                                 <p className="font-semibold text-slate-800">Description</p>
                                 {task.description ? (
-                                    <LinkedText text={task.description} className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700" />
+                                    <LinkedText text={task.description} className="mt-2 whitespace-pre-wrap leading-6 text-slate-700" />
                                 ) : (
                                     <p className="mt-2 leading-6">No description.</p>
                                 )}
@@ -1054,7 +1054,7 @@ function TaskDetailsPage() {
                                     <a
                                         href={task.accessPath}
                                         onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
-                                        className="mt-3 inline-flex text-sm font-semibold text-[#2563EB]"
+                                        className="mt-3 inline-flex font-semibold text-[#2563EB]"
                                     >
                                         Open this section
                                     </a>
@@ -1105,9 +1105,9 @@ function TaskDetailsPage() {
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex flex-wrap items-center gap-2">
                                                             <p className="text-sm font-semibold text-slate-800">{item.authorName}</p>
-                                                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.kind === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>{item.kind || 'Work Update'}</span>
+                                                            <span className={`rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${item.kind === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>{item.kind || 'Work Update'}</span>
                                                             {item.badge && item.badge !== item.kind ? (
-                                                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.badge === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700'}`}>{item.badge}</span>
+                                                                <span className={`rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${item.badge === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700'}`}>{item.badge}</span>
                                                             ) : null}
                                                         </div>
                                                         <p className="text-xs text-slate-500">{item.authorRole || '—'}</p>
@@ -1163,18 +1163,18 @@ function TaskDetailsPage() {
                     </div>
                 </section>
 
-                <aside className="space-y-4">
-                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <aside className="@container min-w-0 space-y-[clamp(0.65rem,2cqw,1rem)]">
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-[clamp(0.75rem,3cqw,1rem)]">
                         <div className="flex gap-2">
                             <Mail className="mt-0.5 text-emerald-600" size={18} />
                             <div>
-                                <p className="text-sm font-semibold text-emerald-800">Automatic email notification on every work update</p>
-                                <p className="mt-1 text-xs text-emerald-700">A mentioned person receives the email. If nobody is mentioned, the current assignee receives it, with the task link.</p>
+                                <p className="wrap-normal text-[clamp(12px,4.2cqw,14px)] font-semibold leading-snug text-emerald-800">Automatic email notification on every work update</p>
+                                <p className="mt-1 wrap-normal text-[clamp(11px,3.6cqw,12px)] leading-snug text-emerald-700">A mentioned person receives the email. If nobody is mentioned, the current assignee receives it, with the task link.</p>
                             </div>
                         </div>
                     </div>
-                    <div className="rounded-2xl bg-white p-4 shadow-sm">
-                        <h3 className="text-sm font-semibold text-slate-800">Notification Settings</h3>
+                    <div className="rounded-2xl bg-white p-[clamp(0.75rem,3cqw,1rem)] shadow-sm">
+                        <h3 className="wrap-normal text-[clamp(12px,4.2cqw,14px)] font-semibold text-slate-800">Notification Settings</h3>
                         <SettingRow
                             title="Send email on work update"
                             hint="Notify a mentioned person, or the assignee"
@@ -1182,7 +1182,7 @@ function TaskDetailsPage() {
                             disabled={taskFinished}
                             onChange={(workUpdate) => { if (!taskFinished) saveNotifications({ ...notes, workUpdate }); }}
                         />
-                        <h3 className="mb-2 mt-4 text-sm font-semibold text-slate-800">Notification Recipients</h3>
+                        <h3 className="mb-2 mt-4 wrap-normal text-[clamp(12px,4.2cqw,14px)] font-semibold text-slate-800">Notification Recipients</h3>
                         <Recipient
                             name={task.requesterBaseName || String(task.requesterName || '').replace(/\s*\([^)]*\)\s*$/, '').trim()}
                             role="Requester"
@@ -1337,7 +1337,7 @@ function TaskDetailsPage() {
                 }}>
                     <section className="w-full max-w-[480px] rounded-xl bg-white shadow-2xl">
                         <div className="flex items-center justify-between rounded-t-xl bg-[#2563EB] px-5 py-3.5 text-white">
-                            <h2 className="text-[16px] font-semibold">Close task</h2>
+                            <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">Close task</h2>
                             <button type="button" aria-label="Close" onClick={() => { if (!busy) setConfirmCloseOpen(false); }} className="rounded-md p-1 hover:bg-white/15">
                                 <X size={18} />
                             </button>
@@ -1431,7 +1431,7 @@ function Shell({ children }) {
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col">
                 <Navbar />
-                <div className="px-4 py-5 sm:px-6 lg:px-8">{children}</div>
+                <div className="@container px-[clamp(0.75rem,2cqw,2rem)] py-[clamp(0.75rem,1.6cqw,1.25rem)]">{children}</div>
             </div>
         </div>
     );
@@ -1439,13 +1439,13 @@ function Shell({ children }) {
 
 function Fact({ label, value, pill, icon: Icon, note }) {
     return (
-        <div>
-            <p className="text-xs text-slate-400">{label}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                {Icon ? <Icon size={14} className="text-slate-400" /> : null}
-                {pill ? <span className={`max-w-full whitespace-normal rounded-full px-2 py-0.5 text-xs leading-5 ${pill}`}>{value || '—'}</span> : value || '—'}
+        <div className="min-w-0">
+            <p className="wrap-normal text-[clamp(10px,2.4cqw,12px)] leading-tight text-slate-400">{label}</p>
+            <p className="mt-1 flex min-w-0 items-start gap-1 wrap-normal text-[clamp(11px,2.8cqw,14px)] font-semibold leading-snug text-slate-800">
+                {Icon ? <Icon className="mt-0.5 size-[clamp(12px,2.6cqw,14px)] shrink-0 text-slate-400" /> : null}
+                {pill ? <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-[clamp(10px,2.4cqw,12px)] leading-5 ${pill}`}>{value || '—'}</span> : <span className="min-w-0 wrap-normal">{value || '—'}</span>}
             </p>
-            {note ? <p className="mt-1 text-xs text-slate-500">{note}</p> : null}
+            {note ? <p className="mt-1 wrap-normal text-[clamp(10px,2.2cqw,12px)] leading-snug text-slate-500">{note}</p> : null}
         </div>
     );
 }
@@ -1472,7 +1472,7 @@ function DateChangeApprovalModal({ task, busy, onClose, onApprove, onReject }) {
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
-                    <h2 className="text-[16px] font-semibold">Date change approval</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">Date change approval</h2>
                     <button type="button" aria-label="Close" disabled={busy} onClick={onClose} className="rounded-md p-1 hover:bg-white/15 disabled:opacity-60">
                         <X size={18} />
                     </button>
@@ -1687,18 +1687,18 @@ function ChangeCompletionDateModal({ task, busy, onClose, onSave }) {
 
 function PersonFact({ label, name, role, photo, extraName, extraPhoto, extraRole }) {
     return (
-        <div>
-            <p className="text-xs text-slate-400">{label}</p>
-            <div className="mt-1 flex items-center gap-2">
-                <Avatar name={name} photo={photo} size="h-8 w-8" />
-                <div>
-                    <p className="text-sm font-semibold text-slate-800">{name || '—'}</p>
-                    <p className="text-xs text-slate-500">{role || '—'}</p>
+        <div className="min-w-0">
+            <p className="wrap-normal text-[clamp(10px,2.4cqw,12px)] leading-tight text-slate-400">{label}</p>
+            <div className="mt-1 flex min-w-0 items-center gap-2">
+                <Avatar name={name} photo={photo} size="size-[clamp(1.5rem,5cqw,2rem)]" />
+                <div className="min-w-0">
+                    <p className="wrap-normal text-[clamp(11px,2.8cqw,14px)] font-semibold leading-snug text-slate-800">{name || '—'}</p>
+                    <p className="wrap-normal text-[clamp(10px,2.2cqw,12px)] leading-snug text-slate-500">{role || '—'}</p>
                 </div>
             </div>
             {extraName ? (
                 <div className="mt-2 ml-4 border-l border-slate-200 pl-2">
-                    <p className="text-[11px] font-medium text-slate-400">Reassigned</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">Reassigned</p>
                     <div className="mt-1 flex items-center gap-2">
                         <Avatar name={extraName} photo={extraPhoto} size="h-7 w-7" />
                         <div>
@@ -1714,10 +1714,10 @@ function PersonFact({ label, name, role, photo, extraName, extraPhoto, extraRole
 
 function SettingRow({ title, hint, checked, onChange, disabled }) {
     return (
-        <div className="mt-3 flex items-center justify-between gap-3">
-            <div>
-                <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800"><Mail size={14} className="text-slate-400" /> {title}</p>
-                <p className="text-xs text-slate-500">{hint}</p>
+        <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+                <p className="flex items-center gap-1.5 wrap-normal text-[clamp(12px,4.2cqw,14px)] font-medium leading-snug text-slate-800"><Mail size={14} className="shrink-0 text-slate-400" /> {title}</p>
+                <p className="wrap-normal text-[clamp(10px,3.6cqw,12px)] leading-snug text-slate-500">{hint}</p>
             </div>
             <Toggle checked={checked} onChange={onChange} label={title} disabled={disabled} />
         </div>
@@ -1726,14 +1726,14 @@ function SettingRow({ title, hint, checked, onChange, disabled }) {
 
 function Recipient({ name, role, email, photo, active }) {
     return (
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-3 flex items-start gap-2">
             <Avatar name={name} photo={photo} />
             <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-800">{name || '—'} <span className="font-normal text-slate-500">({role})</span></p>
-                <p className="truncate text-xs text-slate-500">{email || 'No company email'}</p>
+                <p className="wrap-normal text-[clamp(11px,4.4cqw,14px)] font-semibold leading-snug text-slate-800">{name || '—'} <span className="font-normal text-slate-500">({role})</span></p>
+                <p className="wrap-normal text-[clamp(10px,3.6cqw,12px)] leading-snug text-slate-500">{email || 'No company email'}</p>
             </div>
-            <span className={`inline-flex items-center gap-1 text-xs font-semibold ${active && email ? 'text-emerald-600' : 'text-slate-400'}`}>
-                {active && email ? <Check size={14} /> : <UserRound size={14} />}
+            <span className={`inline-flex max-w-[46%] items-center gap-1 text-right text-[clamp(9px,3.4cqw,12px)] font-semibold leading-tight ${active && email ? 'text-emerald-600' : 'text-slate-400'}`}>
+                {active && email ? <Check className="size-[clamp(12px,4cqw,14px)] shrink-0" /> : <UserRound className="size-[clamp(12px,4cqw,14px)] shrink-0" />}
                 {active && email ? 'Will be notified' : 'Not notified'}
             </span>
         </div>

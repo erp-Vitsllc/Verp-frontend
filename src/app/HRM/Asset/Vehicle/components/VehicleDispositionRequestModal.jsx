@@ -205,7 +205,7 @@ export default function VehicleDispositionRequestModal({
             <div className="absolute inset-0 bg-black/40" onClick={loading ? undefined : onClose} />
             <div className="relative bg-white rounded-[22px] shadow-xl w-full max-w-[640px] max-h-[90dvh] flex flex-col p-6 md:p-8">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[20px] font-semibold text-gray-800">{title}</h3>
+                    <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">{title}</h3>
                     <button
                         type="button"
                         onClick={onClose}
@@ -226,7 +226,7 @@ export default function VehicleDispositionRequestModal({
                     <div className={PANEL_CLASS}>
                         {isTotalLoss ? (
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Accident report
                                 </label>
                                 <div className="flex flex-wrap items-center gap-3">
@@ -238,7 +238,7 @@ export default function VehicleDispositionRequestModal({
                                             disabled={loading}
                                             className="absolute inset-0 opacity-0 cursor-pointer z-10"
                                         />
-                                        <span className="text-[12px] font-bold text-slate-600 truncate">
+                                        <span className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-600 truncate">
                                             {form.accidentReportFileName ||
                                                 (form.accidentReportUrl ? 'Replace file…' : 'Upload')}
                                         </span>
@@ -248,7 +248,7 @@ export default function VehicleDispositionRequestModal({
                                             href={form.accidentReportUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-blue-600 text-[12px] font-bold flex items-center gap-1"
+                                            className="text-blue-600 text-[calc(12px*var(--erp-ui))] font-bold flex items-center gap-1"
                                         >
                                             <Eye size={16} /> View current
                                         </a>
@@ -259,7 +259,7 @@ export default function VehicleDispositionRequestModal({
 
                         {isSold ? (
                             <div className="space-y-1.5 max-w-md">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Sold value (AED) <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -281,7 +281,7 @@ export default function VehicleDispositionRequestModal({
 
                         {isTotalLoss ? (
                             <div className="space-y-1.5 max-w-md">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Total loss value (AED) <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -303,7 +303,7 @@ export default function VehicleDispositionRequestModal({
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Current loan amount (AED)
                                 </label>
                                 <input
@@ -321,11 +321,11 @@ export default function VehicleDispositionRequestModal({
                                     disabled={loading}
                                 />
                                 {loanFromMortgage ? (
-                                    <p className="text-[10px] text-slate-500">From mortgage loan amount.</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">From mortgage loan amount.</p>
                                 ) : null}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Balance in hand (AED) — auto
                                 </label>
                                 <input
@@ -341,7 +341,7 @@ export default function VehicleDispositionRequestModal({
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Registration expense (AED)
                                 </label>
                                 <input
@@ -359,11 +359,11 @@ export default function VehicleDispositionRequestModal({
                                     disabled={loading}
                                 />
                                 {regFromCard ? (
-                                    <p className="text-[10px] text-slate-500">From registration card value.</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">From registration card value.</p>
                                 ) : null}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                     Other expenses (AED)
                                 </label>
                                 <input
@@ -383,12 +383,12 @@ export default function VehicleDispositionRequestModal({
                             </div>
                         </div>
 
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">
                             Balance in hand = |(current loan + registration expense + other expenses) − {payoutLabel}|.
                         </p>
 
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Note (optional)
                             </label>
                             <textarea
@@ -407,7 +407,7 @@ export default function VehicleDispositionRequestModal({
                         type="button"
                         onClick={onClose}
                         disabled={loading}
-                        className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase text-slate-500"
+                        className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase text-slate-500"
                     >
                         Cancel
                     </button>
@@ -415,7 +415,7 @@ export default function VehicleDispositionRequestModal({
                         type="button"
                         onClick={handleSend}
                         disabled={loading}
-                        className="px-8 h-11 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-black uppercase shadow-lg disabled:opacity-60"
+                        className="px-8 h-11 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase shadow-lg disabled:opacity-60"
                     >
                         {loading ? 'Sending…' : 'Send request'}
                     </button>

@@ -76,7 +76,7 @@ function PunchTypeBadge({ type }) {
     if (!type) return null;
     return (
         <span
-            className={`inline-flex w-fit text-[11px] font-medium px-2 py-1 rounded capitalize ${
+            className={`inline-flex w-fit text-[calc(11px*var(--erp-ui))] font-medium px-2 py-1 rounded capitalize ${
                 PUNCH_TYPE_STYLES[type] || 'text-slate-700 bg-slate-100'
             }`}
         >
@@ -98,11 +98,11 @@ export function PunchTypeCell({ punchSource, checkOutSource, timeOut }) {
         return (
             <div className="flex flex-col gap-1">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="text-[9px] font-bold uppercase tracking-wide text-gray-400">In</span>
+                    <span className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400">In</span>
                     <PunchTypeBadge type={inType} />
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="text-[9px] font-bold uppercase tracking-wide text-gray-400">Out</span>
+                    <span className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400">Out</span>
                     <PunchTypeBadge type={outType} />
                 </span>
             </div>
@@ -149,7 +149,7 @@ function LocationPinButton({ coords, time, kind, nextDay = false }) {
                         />
                     </span>
                     {time ? (
-                        <span className={`text-[10px] font-semibold tabular-nums ${nextDay ? 'text-[#DC2626]' : 'text-gray-600'}`}>
+                        <span className={`text-[calc(10px*var(--erp-ui))] font-semibold tabular-nums ${nextDay ? 'text-[#DC2626]' : 'text-gray-600'}`}>
                             {nextDay ? `${time} (next day)` : time}
                         </span>
                     ) : null}
@@ -158,7 +158,7 @@ function LocationPinButton({ coords, time, kind, nextDay = false }) {
             <PopoverContent className="w-80 p-0 overflow-hidden" align="start" side="bottom">
                 <div className="px-3 py-2 border-b border-gray-100">
                     <p className="text-xs font-semibold text-gray-900">{title}</p>
-                    <p className="text-[11px] tabular-nums mt-0.5 text-gray-500">
+                    <p className="text-[calc(11px*var(--erp-ui))] tabular-nums mt-0.5 text-gray-500">
                         {time ? (
                             <span className={nextDay ? 'font-semibold text-[#DC2626]' : undefined}>
                                 {nextDay ? `${time} (next day)` : time}
@@ -168,7 +168,7 @@ function LocationPinButton({ coords, time, kind, nextDay = false }) {
                         {coords.latitude.toFixed(5)}, {coords.longitude.toFixed(5)}
                     </p>
                     {coords.label ? (
-                        <p className="text-[11px] text-gray-600 mt-0.5 truncate" title={coords.label}>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-600 mt-0.5 truncate" title={coords.label}>
                             {coords.label}
                         </p>
                     ) : null}

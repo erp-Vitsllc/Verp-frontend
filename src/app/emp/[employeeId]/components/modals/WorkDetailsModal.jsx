@@ -834,7 +834,7 @@ export default function WorkDetailsModal({
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[75dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">Work Details</h3>
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">Work Details</h3>
                     <button
                         onClick={() => !submitting && onClose()}
                         className="absolute right-0 text-gray-400 hover:text-gray-600"
@@ -849,7 +849,7 @@ export default function WorkDetailsModal({
                     <div className="space-y-3">
                         {/* Company Email ID */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Company Email ID
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -873,7 +873,7 @@ export default function WorkDetailsModal({
 
                         {/* Date of Joining */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Date of Joining <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -892,7 +892,7 @@ export default function WorkDetailsModal({
 
                         {/* Contract Joining Date — auto from first visa; only flowchart HR can edit */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Contract Joining Date
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -925,7 +925,7 @@ export default function WorkDetailsModal({
 
                         {/* Company */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Company <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -945,7 +945,7 @@ export default function WorkDetailsModal({
 
                         {/* Department */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Department <span className="text-red-500">*</span>
                             </label>
                             <div className="relative w-full md:flex-1 flex flex-col gap-1">
@@ -969,7 +969,7 @@ export default function WorkDetailsModal({
 
                         {/* Designation */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Designation <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -993,7 +993,7 @@ export default function WorkDetailsModal({
 
                         {/* Work Status */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Work Status <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-2">
@@ -1017,7 +1017,7 @@ export default function WorkDetailsModal({
                         </div>
 
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Category
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-2">
@@ -1072,7 +1072,7 @@ export default function WorkDetailsModal({
                         </div>
 
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Attendance
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-2">
@@ -1120,7 +1120,7 @@ export default function WorkDetailsModal({
 
                         {form.status === 'Probation' && employee?.status === 'Left User' && (
                             <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                                <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                     Probation Duration <span className="text-red-500">*</span>
                                 </label>
                                 <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -1148,7 +1148,7 @@ export default function WorkDetailsModal({
 
                         {form.status === 'Probation' && employee?.status !== 'Left User' && remainingProbationDisplay && (
                             <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                                <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                                <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                     Remaining Probation
                                 </label>
                                 <div className="w-full md:flex-1">
@@ -1165,7 +1165,7 @@ export default function WorkDetailsModal({
 
                         {/* Work Location — admin-managed categories (Attendance / Leave grouping) */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Work Location <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -1191,7 +1191,7 @@ export default function WorkDetailsModal({
 
                         {/* Overtime Toggle */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Overtime <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex items-center gap-3">
@@ -1211,7 +1211,7 @@ export default function WorkDetailsModal({
 
                         {/* Primary Reportee */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Primary Reportee <span className="text-red-500">*</span>
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -1234,7 +1234,7 @@ export default function WorkDetailsModal({
 
                         {/* Secondary Reportee */}
                         <div className="flex flex-col md:flex-row md:items-start gap-3 border border-gray-100 rounded-2xl px-4 py-2.5 bg-white">
-                            <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
+                            <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 md:pt-2">
                                 Secondary Reportee
                             </label>
                             <div className="w-full md:flex-1 flex flex-col gap-1">
@@ -1489,7 +1489,7 @@ export default function WorkDetailsModal({
                             )}
                         </div>
                         <div className="p-4 bg-gray-50 border-t border-gray-100 text-center">
-                            <p className="text-[11px] text-gray-400 font-medium">Click an employee to view their full profile.</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium">Click an employee to view their full profile.</p>
                         </div>
                     </div>
                 </div>

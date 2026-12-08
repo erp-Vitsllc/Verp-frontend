@@ -108,7 +108,7 @@ export default function DashboardSalaryEnrollLock({
         >
             {waiting ? (
                 <div className="max-w-[20rem]">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.16em] text-emerald-600">
                         Enrolled
                     </p>
                     <p className="mt-2 text-lg sm:text-xl font-black text-slate-900 leading-snug">
@@ -134,7 +134,7 @@ export default function DashboardSalaryEnrollLock({
                 </div>
             ) : (
                 <div className="max-w-[18rem]">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.14em] text-slate-400">
                         Enroll Status
                     </p>
                     <p className="mt-1.5 text-sm font-semibold text-slate-800 leading-snug">{text}</p>

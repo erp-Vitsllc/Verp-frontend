@@ -825,7 +825,7 @@ export default function AddLoanModal({
                                 </select>
                                 {errors.duration && <p className="text-xs text-red-600">{withHodContact(errors.duration)}</p>}
                                 {maxDuration < 6 && (
-                                    <p className="text-[10px] text-amber-600 mt-1">
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-amber-600 mt-1">
                                         * Max duration limited to {maxDuration} months due to visa expiry.
                                         {isFlowchartHr && !selfService ? ' Flowchart HR may override after confirmation.' : ''}
                                     </p>
@@ -848,7 +848,7 @@ export default function AddLoanModal({
                                 className="w-full bg-gray-50 border-gray-200"
                             />
                             {dateWarning && (
-                                <div className={`flex items-center gap-1.5 text-[10px] mt-1.5 font-medium p-1.5 rounded-lg border ${
+                                <div className={`flex items-center gap-1.5 text-[calc(10px*var(--erp-ui))] mt-1.5 font-medium p-1.5 rounded-lg border ${
                                     isFlowchartHr && !selfService
                                         ? 'text-amber-700 bg-amber-50/50 border-amber-100'
                                         : 'text-red-500 bg-red-50/50 border-red-100'

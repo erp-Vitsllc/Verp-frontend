@@ -1664,9 +1664,9 @@ function AssetDetailsPageContent() {
     }, []);
 
     const pendingRequestViewButtonClass =
-        'px-6 py-3 bg-slate-200 hover:bg-slate-300 disabled:opacity-50 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-slate-100';
+        'px-6 py-3 bg-slate-200 hover:bg-slate-300 disabled:opacity-50 text-slate-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-slate-100';
     const pendingAccessoryViewButtonClass =
-        'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-slate-700 text-[10px] font-black hover:bg-slate-50 transition-all uppercase tracking-tighter shadow-sm';
+        'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-slate-700 text-[calc(10px*var(--erp-ui))] font-black hover:bg-slate-50 transition-all uppercase tracking-tighter shadow-sm';
 
 
     const handleFileUpload = (e) => {
@@ -2442,22 +2442,22 @@ function AssetDetailsPageContent() {
                                                 <AlertCircle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-[11px] font-black text-rose-600 uppercase tracking-widest leading-none mb-1">Not approved</p>
-                                                <p className="text-[13px] font-bold text-rose-950 leading-snug">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-black text-rose-600 uppercase tracking-widest leading-none mb-1">Not approved</p>
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-950 leading-snug">
                                                     This asset was returned to draft. Update details if needed, then submit again for Asset Controller review.
                                                 </p>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={handleSubmitDraftForApproval}
-                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                             >
                                                 Resubmit for approval
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setShowDeleteModal(true)}
-                                                className="px-5 py-2.5 bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                                className="px-5 py-2.5 bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                             >
                                                 Remove asset
                                             </button>
@@ -2472,15 +2472,15 @@ function AssetDetailsPageContent() {
                                                 <Plus size={20} />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Draft</p>
-                                                <p className="text-[13px] font-bold text-slate-900 leading-snug">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Draft</p>
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-900 leading-snug">
                                                     This asset is saved as a draft. No approval request has been sent yet. Submit when you are ready.
                                                 </p>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={handleSubmitDraftForApproval}
-                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                             >
                                                 Submit for approval
                                             </button>
@@ -2500,8 +2500,8 @@ function AssetDetailsPageContent() {
                                                 <AlertCircle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-[11px] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">Drafted form</p>
-                                                <p className="text-[13px] font-bold text-amber-950 leading-snug">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">Drafted form</p>
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-950 leading-snug">
                                                     {draftLabel} Continue editing or submit for approval when ready.
                                                 </p>
                                             </div>
@@ -2568,7 +2568,7 @@ function AssetDetailsPageContent() {
                                                     }
                                                     setShowDamageModal(true);
                                                 }}
-                                                className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                                className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                             >
                                                 Continue editing
                                             </button>
@@ -2583,15 +2583,15 @@ function AssetDetailsPageContent() {
                                                 <AlertCircle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-[11px] font-black text-rose-600 uppercase tracking-widest leading-none mb-1">Creation rejected</p>
-                                                <p className="text-[13px] font-bold text-rose-950 leading-snug">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-black text-rose-600 uppercase tracking-widest leading-none mb-1">Creation rejected</p>
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-950 leading-snug">
                                                     This asset was not approved. Update details if needed, then submit again for Asset Controller review.
                                                 </p>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={handleSubmitDraftForApproval}
-                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                             >
                                                 Resubmit for approval
                                             </button>
@@ -2634,15 +2634,15 @@ function AssetDetailsPageContent() {
                                                     <Plus size={20} />
                                                 </div>
                                                 <div>
-                                                    <p className="text-[11px] font-black text-amber-500 uppercase tracking-widest leading-none mb-1">Asset Creation Approval</p>
-                                                    <p className="text-[13px] font-bold text-amber-900 leading-none">
+                                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-500 uppercase tracking-widest leading-none mb-1">Asset Creation Approval</p>
+                                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-900 leading-none">
                                                         {asset?.status === 'Submitted for Approval'
                                                             ? `This asset was submitted for approval. Awaiting decision${approverName ? ` — ${approverName}` : ''}.`
                                                             : asset?.status === 'Draft'
                                                                 ? `This asset is in Draft. Approval required${approverName ? ` — ${approverName}` : ''}.`
                                                                 : `This asset is awaiting creation approval. Approval required by ${approverName || 'Asset Controller'}.`}
                                                         {bulkCreationParam === '1' && bulkCreationIdsFromQuery.length > 1 && (
-                                                            <span className="block text-[11px] font-semibold text-amber-700 mt-1">
+                                                            <span className="block text-[calc(11px*var(--erp-ui))] font-semibold text-amber-700 mt-1">
                                                                 Bulk creation request with {bulkCreationIdsFromQuery.length} assets.
                                                             </span>
                                                         )}
@@ -2652,7 +2652,7 @@ function AssetDetailsPageContent() {
                                                     {bulkCreationParam === '1' && bulkCreationIdsFromQuery.length > 1 && (
                                                         <button
                                                             onClick={() => setBulkCreationModalOpen(true)}
-                                                            className="px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-slate-100"
+                                                            className="px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-slate-100"
                                                         >
                                                             View All Assets
                                                         </button>
@@ -2666,7 +2666,7 @@ function AssetDetailsPageContent() {
                                                                 handleAssetCreationResponse('Approve');
                                                             }
                                                         }}
-                                                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100 inline-flex items-center justify-center gap-2 min-w-[8rem]"
+                                                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100 inline-flex items-center justify-center gap-2 min-w-[8rem]"
                                                     >
                                                         {creationDecisionBusy === 'Approve' ? (
                                                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -2685,7 +2685,7 @@ function AssetDetailsPageContent() {
                                                                 handleAssetCreationResponse('Reject');
                                                             }
                                                         }}
-                                                        className="px-6 py-3 bg-red-600 hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-red-100 inline-flex items-center justify-center gap-2 min-w-[8rem]"
+                                                        className="px-6 py-3 bg-red-600 hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-red-100 inline-flex items-center justify-center gap-2 min-w-[8rem]"
                                                     >
                                                         {creationDecisionBusy === 'Reject' ? (
                                                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -2707,8 +2707,8 @@ function AssetDetailsPageContent() {
                                                 <RotateCw size={18} className="animate-spin-slow" />
                                             </div>
                                             <div>
-                                                <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest leading-none mb-1">Pending Approval</p>
-                                                <p className="text-[13px] font-bold text-amber-900 leading-none">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-amber-500 uppercase tracking-widest leading-none mb-1">Pending Approval</p>
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-900 leading-none">
                                                     Awaiting creation approval{approverName ? ` — ${approverName}` : ''}...
                                                 </p>
                                             </div>
@@ -2764,8 +2764,8 @@ function AssetDetailsPageContent() {
                                                 <UserPlus size={20} />
                                             </div>
                                             <div>
-                                                <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest leading-none mb-1">Assignment Acknowledgment</p>
-                                                <p className="text-[13px] font-bold text-blue-900 leading-none">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-blue-500 uppercase tracking-widest leading-none mb-1">Assignment Acknowledgment</p>
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-blue-900 leading-none">
                                                     {asset.assignedToType === 'Company' ? `Acknowledgment required for ${asset.assignedCompany?.name || 'Company allocation'}.` : 'Please accept or respond to this asset assignment.'}
                                                 </p>
                                             </div>
@@ -2778,7 +2778,7 @@ function AssetDetailsPageContent() {
                                                         if (!checkSignature()) return;
                                                         finalizeDirectAccept();
                                                     }}
-                                                    className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100 inline-flex items-center justify-center gap-2 min-w-[6.5rem]"
+                                                    className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100 inline-flex items-center justify-center gap-2 min-w-[6.5rem]"
                                                 >
                                                     {assignmentResponseBusy === 'Accept' ? (
                                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -2790,7 +2790,7 @@ function AssetDetailsPageContent() {
                                                     type="button"
                                                     disabled={!!assignmentResponseBusy}
                                                     onClick={() => openResponseModal('Reject')}
-                                                    className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100 inline-flex items-center justify-center gap-2 min-w-[6.5rem]"
+                                                    className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100 inline-flex items-center justify-center gap-2 min-w-[6.5rem]"
                                                 >
                                                     {assignmentResponseBusy === 'Reject' ? (
                                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -2802,7 +2802,7 @@ function AssetDetailsPageContent() {
                                                     type="button"
                                                     disabled={!!assignmentResponseBusy}
                                                     onClick={() => openResponseModal('AcceptWithComments')}
-                                                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-blue-100 inline-flex items-center justify-center gap-2 min-w-[6.5rem]"
+                                                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-blue-100 inline-flex items-center justify-center gap-2 min-w-[6.5rem]"
                                                 >
                                                     Respond
                                                 </button>
@@ -2824,17 +2824,17 @@ function AssetDetailsPageContent() {
                                                 <AlertTriangle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-[200px]">
-                                                <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">
                                                     Leave complete
                                                 </p>
-                                                <p className="text-[13px] font-bold text-amber-950 leading-snug">
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-950 leading-snug">
                                                     {toolNo} is complete leave take action. Leave cannot be extended. Reassign this asset to another employee.
                                                 </p>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => setShowAssignModal(true)}
-                                                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                             >
                                                 Reassign
                                             </button>
@@ -2877,10 +2877,10 @@ function AssetDetailsPageContent() {
                                                 <AlertTriangle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-[200px]">
-                                                <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest leading-none mb-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-orange-500 uppercase tracking-widest leading-none mb-1">
                                                     Duration {endsToday ? 'Ends Today' : 'Expired'}
                                                 </p>
-                                                <p className="text-[13px] font-bold text-orange-900 leading-snug">
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-orange-900 leading-snug">
                                                     {serviceMessage}
                                                 </p>
                                             </div>
@@ -2893,7 +2893,7 @@ function AssetDetailsPageContent() {
                                                             setServiceExtensionReason('');
                                                             setShowServiceExtendDialog(true);
                                                         }}
-                                                        className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                                        className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                                     >
                                                         Extend Service
                                                     </button>
@@ -2902,7 +2902,7 @@ function AssetDetailsPageContent() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setShowMarkAsLiveModal(true)}
-                                                        className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                                        className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                                     >
                                                         Mark Live
                                                     </button>
@@ -2930,10 +2930,10 @@ function AssetDetailsPageContent() {
                                                 <AlertCircle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-[200px]">
-                                                <p className="text-[10px] font-black text-sky-600 uppercase tracking-widest leading-none mb-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-sky-600 uppercase tracking-widest leading-none mb-1">
                                                     On duty request
                                                 </p>
-                                                <p className="text-[13px] font-bold text-sky-900 leading-snug">
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-sky-900 leading-snug">
                                                     {asset.assignedTo ? (
                                                         <EmployeeNameLink
                                                             employee={asset.assignedTo}
@@ -2950,7 +2950,7 @@ function AssetDetailsPageContent() {
                                                     type="button"
                                                     onClick={() => handleRespondOwnerOnDutyAcRequest(true)}
                                                     disabled={processingOnDutyAcRequest}
-                                                    className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                                    className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                                 >
                                                     Approve
                                                 </button>
@@ -2958,7 +2958,7 @@ function AssetDetailsPageContent() {
                                                     type="button"
                                                     onClick={() => handleRespondOwnerOnDutyAcRequest(false)}
                                                     disabled={processingOnDutyAcRequest}
-                                                    className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                                    className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                                 >
                                                     Reject
                                                 </button>
@@ -2986,10 +2986,10 @@ function AssetDetailsPageContent() {
                                                 <AlertCircle size={20} />
                                             </div>
                                             <div className="flex-1 min-w-[200px]">
-                                                <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest leading-none mb-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-rose-500 uppercase tracking-widest leading-none mb-1">
                                                     Accessory action approval
                                                 </p>
-                                                <p className="text-[13px] font-bold text-rose-900 leading-snug">
+                                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-900 leading-snug">
                                                     <strong>{pendingAccessoryForAc.pendingAction}</strong> requested for accessory{' '}
                                                     <strong>{pendingAccessoryForAc.name}</strong> — review in the Accessories tab below.
                                                 </p>
@@ -2997,7 +2997,7 @@ function AssetDetailsPageContent() {
                                                     <button
                                                         type="button"
                                                         onClick={() => openPendingRequestView(pendingAccessoryForAc, pendingAccessoryForAc.pendingAction)}
-                                                        className="mt-1 text-left text-[12px] font-medium text-rose-800/80 line-clamp-2 underline decoration-dotted underline-offset-2"
+                                                        className="mt-1 text-left text-[calc(12px*var(--erp-ui))] font-medium text-rose-800/80 line-clamp-2 underline decoration-dotted underline-offset-2"
                                                     >
                                                         {pendingAccessoryForAc.pendingActionDetails.reason}
                                                     </button>
@@ -3014,7 +3014,7 @@ function AssetDetailsPageContent() {
                                             <button
                                                 type="button"
                                                 onClick={() => navigateToAssetTab('accessories')}
-                                                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all"
+                                                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                             >
                                                 Review accessory
                                             </button>
@@ -3059,7 +3059,7 @@ function AssetDetailsPageContent() {
                                                     <AlertCircle size={20} />
                                                 </div>
                                                 <div className="flex-1 min-w-[200px]">
-                                                    <p className="text-[13px] font-bold text-rose-900 leading-snug">
+                                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-900 leading-snug">
                                                         {asset.pendingAction === 'Return Asset'
                                                             ? 'Approve the return — review each asset in the next step.'
                                                             : 'Approve the transfer — review each asset in the next step.'}
@@ -3068,7 +3068,7 @@ function AssetDetailsPageContent() {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPendingRequestView(asset)}
-                                                            className="mt-1 text-left text-[12px] font-medium text-rose-800/80 line-clamp-2 underline decoration-dotted underline-offset-2"
+                                                            className="mt-1 text-left text-[calc(12px*var(--erp-ui))] font-medium text-rose-800/80 line-clamp-2 underline decoration-dotted underline-offset-2"
                                                         >
                                                             {asset.pendingActionDetails.reason}
                                                         </button>
@@ -3089,7 +3089,7 @@ function AssetDetailsPageContent() {
                                                             void openReviewModal();
                                                         }}
                                                         disabled={isProcessingApproval}
-                                                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100"
+                                                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100"
                                                     >
                                                         Approve
                                                     </button>
@@ -3102,7 +3102,7 @@ function AssetDetailsPageContent() {
                                                             setShowRejectDialog(true);
                                                         }}
                                                         disabled={isProcessingApproval}
-                                                        className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
+                                                        className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
                                                     >
                                                         Reject
                                                     </button>
@@ -3118,7 +3118,7 @@ function AssetDetailsPageContent() {
                                                     <AlertCircle size={20} />
                                                 </div>
                                                 <div className="flex-1">
-                                                    <p className="text-[10px] font-black text-red-500 uppercase tracking-widest leading-none mb-1">
+                                                    <p className="text-[calc(10px*var(--erp-ui))] font-black text-red-500 uppercase tracking-widest leading-none mb-1">
                                                         Asset Action Approval{' '}
                                                         {isBulkTransfer
                                                             ? asset.pendingAction === 'Return Asset'
@@ -3126,10 +3126,10 @@ function AssetDetailsPageContent() {
                                                                 : '(Bulk transfer)'
                                                             : ''}
                                                     </p>
-                                                    <p className="text-[13px] font-bold text-red-900 leading-snug">
+                                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-red-900 leading-snug">
                                                         {asset.pendingActionDetails?.originalActionType || asset.pendingAction} request requires your approval.
                                                         {isBulkTransfer && bulkAssetIds.length > 0 && (
-                                                            <span className="block text-[11px] font-semibold text-red-700 mt-1">
+                                                            <span className="block text-[calc(11px*var(--erp-ui))] font-semibold text-red-700 mt-1">
                                                                 {asset.pendingAction === 'Return Asset'
                                                                     ? `This bulk return includes ${bulkAssetIds.length} asset${bulkAssetIds.length > 1 ? 's' : ''}.`
                                                                     : `This is part of a bulk transfer affecting ${bulkAssetIds.length} asset${bulkAssetIds.length > 1 ? 's' : ''}.`}
@@ -3140,7 +3140,7 @@ function AssetDetailsPageContent() {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPendingRequestView(asset)}
-                                                            className="mt-1 text-left text-[12px] font-medium text-red-800/80 line-clamp-2 underline decoration-dotted underline-offset-2"
+                                                            className="mt-1 text-left text-[calc(12px*var(--erp-ui))] font-medium text-red-800/80 line-clamp-2 underline decoration-dotted underline-offset-2"
                                                         >
                                                             {asset.pendingActionDetails.reason}
                                                         </button>
@@ -3183,7 +3183,7 @@ function AssetDetailsPageContent() {
                                                             <button
                                                                 onClick={() => setShowRejectDialog(true)}
                                                                 disabled={isProcessingApproval}
-                                                                className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
+                                                                className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
                                                             >
                                                                 Reject
                                                             </button>
@@ -3204,7 +3204,7 @@ function AssetDetailsPageContent() {
                                                                     handleApproveAction(true);
                                                                 }}
                                                                 disabled={isProcessingApproval}
-                                                                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100"
+                                                                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100"
                                                             >
                                                                 {isBulkTransfer && bulkAssetIds.length > 1
                                                                     ? (bulkSelectedAssetIds.length !== bulkAssetIds.length ? 'Approve Selected' : 'Approve All')
@@ -3213,7 +3213,7 @@ function AssetDetailsPageContent() {
                                                             <button
                                                                 onClick={() => setShowRejectDialog(true)}
                                                                 disabled={isProcessingApproval}
-                                                                className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
+                                                                className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
                                                             >
                                                                 {isBulkTransfer && bulkAssetIds.length > 1
                                                                     ? (bulkSelectedAssetIds.length !== bulkAssetIds.length ? 'Reject Selected' : 'Reject All')
@@ -3227,7 +3227,7 @@ function AssetDetailsPageContent() {
                                             {/* Bulk Transfer Assets List */}
                                             {isBulkTransfer && bulkAssetIds.length > 0 && (
                                                 <div className="mt-2 pt-3 border-t border-red-200">
-                                                    <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-2">
+                                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold text-red-600 uppercase tracking-widest mb-2">
                                                         {asset.pendingAction === 'Return Asset'
                                                             ? `Assets in this bulk return (${bulkAssetIds.length}):`
                                                             : `Assets in this bulk transfer (${bulkAssetIds.length}):`}
@@ -3241,7 +3241,7 @@ function AssetDetailsPageContent() {
                                                             return (
                                                                 <div
                                                                     key={bulkAssetId || idx}
-                                                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-bold ${isCurrentAsset
+                                                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[calc(10px*var(--erp-ui))] font-bold ${isCurrentAsset
                                                                         ? 'bg-red-100 border border-red-300 text-red-800'
                                                                         : isSelected
                                                                             ? 'bg-white border border-red-200 text-red-700'
@@ -3255,14 +3255,14 @@ function AssetDetailsPageContent() {
                                                                         {isCurrentAsset ? (
                                                                             <span className="font-black">{asset.assetId} (Current Asset)</span>
                                                                         ) : (
-                                                                            <span className="font-mono text-[10px]">{bulkAssetIdStr}</span>
+                                                                            <span className="font-mono text-[calc(10px*var(--erp-ui))]">{bulkAssetIdStr}</span>
                                                                         )}
                                                                     </span>
                                                                     <Link
                                                                         href={detailHref}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="inline-flex items-center gap-1 shrink-0 text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                                                                        className="inline-flex items-center gap-1 shrink-0 text-[calc(10px*var(--erp-ui))] font-bold text-blue-600 hover:text-blue-800 hover:underline"
                                                                         onClick={(e) => e.stopPropagation()}
                                                                     >
                                                                         View asset
@@ -3507,7 +3507,7 @@ function AssetDetailsPageContent() {
                                                                 if (tab.id === 'history' && activeTab !== 'history') fetchAssetHistory();
                                                                 navigateToAssetTab(tab.id);
                                                             }}
-                                                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[11px] font-bold transition-all ${activeTab === tab.id
+                                                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${activeTab === tab.id
                                                                 ? 'bg-white text-blue-600 shadow-sm border border-slate-200/50'
                                                                 : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
                                                                 }`}
@@ -3524,7 +3524,7 @@ function AssetDetailsPageContent() {
                                                     <button
                                                         disabled={!asset.assignedTo && !canUseUnassignedAssetPoolTools}
                                                         onClick={() => setShowHandoverModal(true)}
-                                                        className={`px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[11px] font-bold hover:bg-slate-50 transition-all flex items-center gap-2 ${(!asset.assignedTo && !canUseUnassignedAssetPoolTools) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                        className={`px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold hover:bg-slate-50 transition-all flex items-center gap-2 ${(!asset.assignedTo && !canUseUnassignedAssetPoolTools) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                     >
                                                         <Printer size={16} /> Print
                                                     </button>
@@ -3553,7 +3553,7 @@ function AssetDetailsPageContent() {
                                                                             if (!hasPositiveAssetValue(asset)) return;
                                                                             setShowAssignModal(true);
                                                                         }}
-                                                                        className={`px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[11px] font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-200 ${
+                                                                        className={`px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[calc(11px*var(--erp-ui))] font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-200 ${
                                                                             !hasPositiveAssetValue(asset)
                                                                                 ? 'opacity-50 cursor-not-allowed'
                                                                                 : ''
@@ -3592,7 +3592,7 @@ function AssetDetailsPageContent() {
                                                                     if (isAccessoryTabLocked || cannotAddAccessories || !canAddAccessoriesAction) return;
                                                                     setShowAddAccessoryForm(true);
                                                                 }}
-                                                                className={`px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-[10px] font-black hover:bg-emerald-600 hover:text-white transition-all shadow-sm ${(isAccessoryTabLocked || cannotAddAccessories || !canAddAccessoriesAction) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                className={`px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-600 hover:text-white transition-all shadow-sm ${(isAccessoryTabLocked || cannotAddAccessories || !canAddAccessoriesAction) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                             >
                                                                 Add Accessories
                                                             </button>
@@ -3603,7 +3603,7 @@ function AssetDetailsPageContent() {
                                                                     if (isAccessoryTabLocked) return;
                                                                     navigateToAssetTab('accessories');
                                                                 }}
-                                                                className={`px-4 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black transition-all shadow-sm ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-600 hover:text-white'}`}
+                                                                className={`px-4 py-2 bg-slate-50 text-slate-600 rounded-lg text-[calc(10px*var(--erp-ui))] font-black transition-all shadow-sm ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-600 hover:text-white'}`}
                                                             >
                                                                 View
                                                             </button>
@@ -3613,7 +3613,7 @@ function AssetDetailsPageContent() {
                                                     {showAddAccessoryForm && (
                                                         <div className="border-b border-slate-100 bg-emerald-50/30 p-4">
                                                             <div className="space-y-3">
-                                                                <h4 className="text-[11px] font-black text-emerald-700 uppercase tracking-widest">
+                                                                <h4 className="text-[calc(11px*var(--erp-ui))] font-black text-emerald-700 uppercase tracking-widest">
                                                                     {editingAccessory ? 'Edit Accessory' : 'Add New Accessory'}
                                                                 </h4>
                                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -3623,7 +3623,7 @@ function AssetDetailsPageContent() {
                                                                         value={newAccessory.name}
                                                                         onChange={(e) => setNewAccessory({ ...newAccessory, name: e.target.value })}
                                                                         disabled={isAccessoryTabLocked}
-                                                                        className={`px-3 py-2 border border-emerald-200 rounded-lg text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isAccessoryTabLocked ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
+                                                                        className={`px-3 py-2 border border-emerald-200 rounded-lg text-[calc(11px*var(--erp-ui))] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isAccessoryTabLocked ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
                                                                     />
                                                                     <input
                                                                         type="number"
@@ -3631,7 +3631,7 @@ function AssetDetailsPageContent() {
                                                                         value={newAccessory.amount}
                                                                         onChange={(e) => setNewAccessory({ ...newAccessory, amount: e.target.value })}
                                                                         disabled={isAccessoryTabLocked || (!!editingAccessory && !userIsAdmin)}
-                                                                        className={`px-3 py-2 border border-emerald-200 rounded-lg text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 ${(isAccessoryTabLocked || (!!editingAccessory && !userIsAdmin)) ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
+                                                                        className={`px-3 py-2 border border-emerald-200 rounded-lg text-[calc(11px*var(--erp-ui))] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 ${(isAccessoryTabLocked || (!!editingAccessory && !userIsAdmin)) ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
                                                                     />
                                                                     <input
                                                                         type="text"
@@ -3639,7 +3639,7 @@ function AssetDetailsPageContent() {
                                                                         value={newAccessory.description}
                                                                         onChange={(e) => setNewAccessory({ ...newAccessory, description: e.target.value })}
                                                                         disabled={isAccessoryTabLocked}
-                                                                        className={`px-3 py-2 border border-emerald-200 rounded-lg text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isAccessoryTabLocked ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
+                                                                        className={`px-3 py-2 border border-emerald-200 rounded-lg text-[calc(11px*var(--erp-ui))] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isAccessoryTabLocked ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
                                                                     />
                                                                 </div>
                                                                 <div className="flex items-center gap-2">
@@ -3647,7 +3647,7 @@ function AssetDetailsPageContent() {
                                                                         type="button"
                                                                         disabled={isAccessoryTabLocked}
                                                                         onClick={handleAddAccessory}
-                                                                        className={`px-4 py-2 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 transition-all ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                        className={`px-4 py-2 bg-emerald-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-700 transition-all ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                     >
                                                                         {editingAccessory ? 'Update Accessory' : 'Add Accessory'}
                                                                     </button>
@@ -3660,7 +3660,7 @@ function AssetDetailsPageContent() {
                                                                             setNewAccessory({ name: '', amount: '', description: '' });
                                                                             setEditingAccessory(null);
                                                                         }}
-                                                                        className={`px-4 py-2 bg-slate-200 text-slate-600 rounded-lg text-[10px] font-black transition-all ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-300'}`}
+                                                                        className={`px-4 py-2 bg-slate-200 text-slate-600 rounded-lg text-[calc(10px*var(--erp-ui))] font-black transition-all ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-300'}`}
                                                                     >
                                                                         Cancel
                                                                     </button>
@@ -3672,7 +3672,7 @@ function AssetDetailsPageContent() {
                                                         {!accessoriesVisibleOnAssetPage.length ? (
                                                             <div className="py-20 flex flex-col items-center justify-center text-slate-300">
                                                                 <Package size={48} strokeWidth={1} className="mb-4 opacity-20" />
-                                                                <span className="text-[10px] font-black uppercase tracking-[0.2em]">No accessories found</span>
+                                                                <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em]">No accessories found</span>
                                                             </div>
                                                         ) : (
                                                             <div className="space-y-4">
@@ -3714,8 +3714,8 @@ function AssetDetailsPageContent() {
                                                                                 </div>
                                                                                 <div className="flex flex-col">
                                                                                     <div className="flex items-center gap-2">
-                                                                                        <span className={`text-[14px] font-black uppercase tracking-tight ${isPending ? 'text-white' : 'text-slate-800'}`} title={acc.name}>{acc.name}</span>
-                                                                                        <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest ${isPending ? 'bg-white/20 text-white' : (accStatusNorm === 'attached' || accStatusNorm === '' ? 'bg-emerald-50 text-emerald-600'
+                                                                                        <span className={`text-[calc(14px*var(--erp-ui))] font-black uppercase tracking-tight ${isPending ? 'text-white' : 'text-slate-800'}`} title={acc.name}>{acc.name}</span>
+                                                                                        <span className={`px-2 py-0.5 rounded text-[calc(8px*var(--erp-ui))] font-black uppercase tracking-widest ${isPending ? 'bg-white/20 text-white' : (accStatusNorm === 'attached' || accStatusNorm === '' ? 'bg-emerald-50 text-emerald-600'
                                                                                             : accStatusNorm === 'lost' ? 'bg-rose-50 text-rose-600'
                                                                                                 : accStatusNorm === 'transfered' ? 'bg-amber-50 text-amber-600'
                                                                                                     : 'bg-rose-50 text-rose-600')
@@ -3724,20 +3724,20 @@ function AssetDetailsPageContent() {
                                                                                         </span>
                                                                                         {isPending && (
                                                                                             <div className="flex flex-col gap-1 items-start">
-                                                                                                <span className="px-2 py-1 rounded-full text-[8px] font-black uppercase tracking-widest bg-white/20 text-white animate-pulse whitespace-nowrap">
+                                                                                                <span className="px-2 py-1 rounded-full text-[calc(8px*var(--erp-ui))] font-black uppercase tracking-widest bg-white/20 text-white animate-pulse whitespace-nowrap">
                                                                                                     ⏳ {acc.pendingAction} Pending
                                                                                                 </span>
                                                                                             </div>
                                                                                         )}
                                                                                     </div>
-                                                                                    <span className={`text-[10px] font-mono font-bold uppercase mt-1 ${isPending ? 'text-white/70' : 'text-slate-400'}`}>{acc.accessoryId}</span>
+                                                                                    <span className={`text-[calc(10px*var(--erp-ui))] font-mono font-bold uppercase mt-1 ${isPending ? 'text-white/70' : 'text-slate-400'}`}>{acc.accessoryId}</span>
                                                                                 </div>
                                                                             </div>
 
                                                                             <div className="flex items-center gap-12">
                                                                                 <div className="text-right">
-                                                                                    <span className={`block text-[10px] font-black uppercase tracking-widest mb-1 ${isPending ? 'text-white/60' : 'text-slate-400'}`}>Value</span>
-                                                                                    <span className={`text-[14px] font-black tracking-wider ${isPending ? 'text-white' : 'text-emerald-600'}`}>AED {new Intl.NumberFormat().format(acc.amount || 0)}</span>
+                                                                                    <span className={`block text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest mb-1 ${isPending ? 'text-white/60' : 'text-slate-400'}`}>Value</span>
+                                                                                    <span className={`text-[calc(14px*var(--erp-ui))] font-black tracking-wider ${isPending ? 'text-white' : 'text-emerald-600'}`}>AED {new Intl.NumberFormat().format(acc.amount || 0)}</span>
                                                                                 </div>
 
                                                                                 {/* ── PENDING: show only Accept / Reject for the authorized approver ── */}
@@ -3754,7 +3754,7 @@ function AssetDetailsPageContent() {
                                                                                             const addKind = String(acc.pendingActionDetails?.addApprovalKind || '');
                                                                                             const waitingForAssignee = addKind === 'Assignee';
                                                                                             return (
-                                                                                                <span className={`text-[10px] font-black uppercase tracking-widest ${isPending ? 'text-white/80' : 'text-sky-400'}`}>
+                                                                                                <span className={`text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest ${isPending ? 'text-white/80' : 'text-sky-400'}`}>
                                                                                                     {waitingForAssignee
                                                                                                         ? (isRequester ? 'Awaiting assignee approval' : 'Awaiting assignee approval')
                                                                                                         : (isRequester ? 'Sent to Asset Controller' : 'Awaiting Asset Controller')}
@@ -3818,7 +3818,7 @@ function AssetDetailsPageContent() {
                                                                                                             });
                                                                                                         }
                                                                                                     }}
-                                                                                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-emerald-600 text-[10px] font-black hover:bg-emerald-50 transition-all uppercase tracking-tighter shadow-sm ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-emerald-600 text-[calc(10px*var(--erp-ui))] font-black hover:bg-emerald-50 transition-all uppercase tracking-tighter shadow-sm ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                                                 >
                                                                                                     ✓ Accept
                                                                                                 </button>
@@ -3836,7 +3836,7 @@ function AssetDetailsPageContent() {
                                                                                                             loading: false
                                                                                                         });
                                                                                                     }}
-                                                                                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-rose-600 text-[10px] font-black hover:bg-rose-50 transition-all uppercase tracking-tighter shadow-sm ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-rose-600 text-[calc(10px*var(--erp-ui))] font-black hover:bg-rose-50 transition-all uppercase tracking-tighter shadow-sm ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                                                 >
                                                                                                     ✕ Reject
                                                                                                 </button>
@@ -3865,7 +3865,7 @@ function AssetDetailsPageContent() {
                                                                                                     <button
                                                                                                         disabled={editAccessoryDisabled}
                                                                                                         onClick={() => handleEditAccessory(acc)}
-                                                                                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-600 text-[9px] font-black hover:bg-amber-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-amber-100/50 ${editAccessoryDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-600 text-[calc(9px*var(--erp-ui))] font-black hover:bg-amber-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-amber-100/50 ${editAccessoryDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                                                         title={canEditAccessory ? 'Edit Accessory' : 'You do not have permission to edit this accessory'}
                                                                                                     >
                                                                                                         <Package size={12} /> Edit
@@ -3874,7 +3874,7 @@ function AssetDetailsPageContent() {
                                                                                                     <button
                                                                                                         disabled={isTransferDisabled}
                                                                                                         onClick={() => setTransferModal({ isOpen: true, accessory: acc })}
-                                                                                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-[9px] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-blue-100/50 ${isTransferDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-[calc(9px*var(--erp-ui))] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-blue-100/50 ${isTransferDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                                                         title={isTransferBlockedOnLeave ? 'Accessory transfer is not allowed while the asset is on leave' : 'Transfer accessory'}
                                                                                                     >
                                                                                                         <ArrowRightLeft size={12} /> Transfer
@@ -3913,7 +3913,7 @@ function AssetDetailsPageContent() {
                                                                                                             }, asset));
                                                                                                             setShowDamageModal(true);
                                                                                                         }}
-                                                                                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 text-slate-500 text-[9px] font-black hover:bg-red-50 hover:text-red-500 transition-all uppercase tracking-tighter shadow-sm border border-slate-100 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 text-slate-500 text-[calc(9px*var(--erp-ui))] font-black hover:bg-red-50 hover:text-red-500 transition-all uppercase tracking-tighter shadow-sm border border-slate-100 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                                                         title="Mark as Loss and Damage"
                                                                                                     >
                                                                                                         <AlertCircle size={12} /> Loss and Damage
@@ -3923,7 +3923,7 @@ function AssetDetailsPageContent() {
                                                                                                         <button
                                                                                                             disabled={isAccessoryTabLocked}
                                                                                                             onClick={() => handleUnattachAccessory(acc)}
-                                                                                                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 text-orange-600 text-[9px] font-black hover:bg-orange-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-orange-100/50 ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
+                                                                                                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 text-orange-600 text-[calc(9px*var(--erp-ui))] font-black hover:bg-orange-600 hover:text-white transition-all uppercase tracking-tighter shadow-sm border border-orange-100/50 ${isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
                                                                                                             title="Detach accessory from this lost asset (Asset Controller only)"
                                                                                                         >
                                                                                                             <ArrowDownLeft size={12} /> Unattach
@@ -3942,7 +3942,7 @@ function AssetDetailsPageContent() {
                                                                                             if (isAccessoryTabLocked) return;
                                                                                             setAccessoryDeleteConfirm({ isOpen: true, accessory: acc, loading: false });
                                                                                         }}
-                                                                                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-tighter shadow-sm border transition-all ${isPending
+                                                                                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-tighter shadow-sm border transition-all ${isPending
                                                                                             ? 'border-white/40 bg-white/15 text-white hover:bg-white hover:text-rose-600'
                                                                                             : 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white'
                                                                                             }`}
@@ -3978,7 +3978,7 @@ function AssetDetailsPageContent() {
                                                         <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
                                                             <Camera size={16} className="text-blue-600" />
                                                             Asset Images
-                                                            <span className="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold">
+                                                            <span className="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[calc(10px*var(--erp-ui))] font-semibold">
                                                                 {buildAssetGalleryImages(asset).length}
                                                             </span>
                                                         </h3>
@@ -3999,7 +3999,7 @@ function AssetDetailsPageContent() {
                                                             const isDisabled = isAccessRestricted || isAccessoryTabLocked;
 
                                                             return (
-                                                                <label className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer transition-all shadow-sm ${isAccessRestricted || isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                                                                <label className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[calc(11px*var(--erp-ui))] font-bold cursor-pointer transition-all shadow-sm ${isAccessRestricted || isAccessoryTabLocked ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                                                                     Add Image
                                                                     <input
@@ -4045,8 +4045,8 @@ function AssetDetailsPageContent() {
                                                                 return (
                                                                     <div className="py-24 flex flex-col items-center justify-center text-slate-300">
                                                                         <Camera size={56} strokeWidth={1} className="mb-4 opacity-30" />
-                                                                        <span className="text-[12px] font-bold uppercase tracking-widest">No images yet</span>
-                                                                        <p className="text-[10px] text-slate-400 mt-1 font-normal">Click "Add Image" to upload the first photo</p>
+                                                                        <span className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-widest">No images yet</span>
+                                                                        <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1 font-normal">Click "Add Image" to upload the first photo</p>
                                                                     </div>
                                                                 );
                                                             }
@@ -4074,9 +4074,9 @@ function AssetDetailsPageContent() {
                                                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                                                                 <div className="absolute bottom-0 left-0 right-0 p-2.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                                                                                     {img.caption && (
-                                                                                        <p className="text-white text-[10px] font-semibold truncate leading-tight">{img.caption}</p>
+                                                                                        <p className="text-white text-[calc(10px*var(--erp-ui))] font-semibold truncate leading-tight">{img.caption}</p>
                                                                                     )}
-                                                                                    <p className="text-white/70 text-[9px] font-normal">
+                                                                                    <p className="text-white/70 text-[calc(9px*var(--erp-ui))] font-normal">
                                                                                         {img.date ? new Date(img.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}
                                                                                     </p>
                                                                                 </div>
@@ -4112,7 +4112,7 @@ function AssetDetailsPageContent() {
                                                             <PencilLine size={16} className="text-blue-600" />
                                                             <span>Service History</span>
                                                         </h3>
-                                                        <p className="text-[11px] text-slate-400 mt-1 font-normal tracking-normal">Current status: <span className="font-bold text-slate-600">{asset.status}</span></p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1 font-normal tracking-normal">Current status: <span className="font-bold text-slate-600">{asset.status}</span></p>
                                                     </div>
                                                     <div className="p-6">
                                                         <AssetServiceHistoryTimeline
@@ -4139,7 +4139,7 @@ function AssetDetailsPageContent() {
                                                         /* Show latest handover document for Draft or unassigned assets */
                                                         <div className="w-full flex flex-col items-center">
                                                             <div className="mb-4 px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl">
-                                                                <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest text-center">
+                                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-amber-700 uppercase tracking-widest text-center">
                                                                     📄 Latest Handover Document ({new Date(latestHandoverDocument.date).toLocaleDateString()})
                                                                 </p>
                                                             </div>
@@ -4152,8 +4152,8 @@ function AssetDetailsPageContent() {
                                                     ) : (
                                                         <div className="w-full min-h-[400px] flex flex-col items-center justify-center text-slate-400 bg-slate-50 border border-slate-100 rounded-xl">
                                                             <FileText size={48} className="mb-4 opacity-20" />
-                                                            <h3 className="text-[12px] font-bold uppercase tracking-widest text-slate-500">Document Unavailable</h3>
-                                                            <p className="text-[11px] font-medium mt-2">No handover document found in asset history.</p>
+                                                            <h3 className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-500">Document Unavailable</h3>
+                                                            <p className="text-[calc(11px*var(--erp-ui))] font-medium mt-2">No handover document found in asset history.</p>
                                                         </div>
                                                     )}
                                                 </div>
@@ -4168,7 +4168,7 @@ function AssetDetailsPageContent() {
                                             </div>
                                             <button
                                                 onClick={() => setShowAssignModal(true)}
-                                                className="px-16 py-6 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-[24px] text-[12px] font-black uppercase tracking-[0.4em] shadow-2xl shadow-blue-200 hover:scale-[1.05] transition-all active:scale-95"
+                                                className="px-16 py-6 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-[24px] text-[calc(12px*var(--erp-ui))] font-black uppercase tracking-[0.4em] shadow-2xl shadow-blue-200 hover:scale-[1.05] transition-all active:scale-95"
                                             >
                                                 Assign to Employee
                                             </button>
@@ -4199,7 +4199,7 @@ function AssetDetailsPageContent() {
                                             <h3 className="text-xl font-black text-slate-900 uppercase tracking-widest leading-none">
                                                 Historical Snapshot
                                             </h3>
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">
                                                 Action: <span className="text-blue-600 font-bold">{selectedHistoryItem.action}</span> • {new Date(selectedHistoryItem.date).toLocaleDateString()}
                                             </p>
                                         </div>
@@ -4236,14 +4236,14 @@ function AssetDetailsPageContent() {
                                 <div className="p-8 border-t border-slate-100 bg-white flex justify-end gap-4">
                                     <button
                                         onClick={() => setShowHistoryDetailModal(false)}
-                                        className="px-8 py-3 bg-slate-100 text-slate-600 rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-slate-200 transition-all font-sans"
+                                        className="px-8 py-3 bg-slate-100 text-slate-600 rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-200 transition-all font-sans"
                                     >
                                         Close Preview
                                     </button>
                                     <button
                                         disabled={isDownloadingHistory}
                                         onClick={() => downloadHistoryPdf(selectedHistoryItem._id)}
-                                        className="px-8 py-3 bg-emerald-600 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-emerald-700 shadow-xl shadow-emerald-100 transition-all flex items-center gap-2 font-sans disabled:opacity-50"
+                                        className="px-8 py-3 bg-emerald-600 text-white rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-emerald-700 shadow-xl shadow-emerald-100 transition-all flex items-center gap-2 font-sans disabled:opacity-50"
                                     >
                                         <div className={isDownloadingHistory ? 'animate-spin' : ''}>
                                             <Printer size={16} />
@@ -4423,7 +4423,7 @@ function AssetDetailsPageContent() {
                                                                 >
                                                                     <div className="flex flex-col gap-1">
                                                                         <div className="flex items-center gap-2">
-                                                                            <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded w-fit ${entry.action === 'Assigned' ? 'bg-blue-100 text-blue-700' :
+                                                                            <span className={`text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wider px-2 py-0.5 rounded w-fit ${entry.action === 'Assigned' ? 'bg-blue-100 text-blue-700' :
                                                                                 entry.action === 'Accepted' ? 'bg-emerald-100 text-emerald-700' :
                                                                                     entry.action === 'Rejected' ? 'bg-red-100 text-red-700' :
                                                                                         entry.action === 'End of Life' ? 'bg-rose-100 text-rose-700' :
@@ -4432,7 +4432,7 @@ function AssetDetailsPageContent() {
                                                                                 }`}>
                                                                                 {entry.action}
                                                                             </span>
-                                                                            <span className="text-[10px] font-bold text-slate-800 uppercase tracking-tight">
+                                                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-800 uppercase tracking-tight">
                                                                                 {entry.action === 'Assigned' && entry.assignedToType === 'Company' ? `Allocated to ${entry.assignedCompany?.name || 'Company'}` :
                                                                                     entry.action === 'Assigned' && entry.assignedTo ? `Assigned to ${entry.assignedTo.firstName}` :
                                                                                         entry.action === 'Returned' ? 'Returned' :
@@ -4442,7 +4442,7 @@ function AssetDetailsPageContent() {
                                                                                                         entry.action === 'End of Life' ? 'Marked as End of Life' : 'Update'}
                                                                             </span>
                                                                         </div>
-                                                                        <span className="text-[9px] text-gray-400 font-medium capitalize">
+                                                                        <span className="text-[calc(9px*var(--erp-ui))] text-gray-400 font-medium capitalize">
                                                                             {new Date(entry.date).toLocaleString()}
                                                                             {entry.action === 'Created' && (
                                                                                 <span className="ml-2 text-indigo-600 font-black lowercase tracking-widest bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
@@ -4454,10 +4454,10 @@ function AssetDetailsPageContent() {
                                                                     <div className="flex items-center gap-3">
                                                                         {entry.performedBy && (
                                                                             <div className="hidden sm:flex items-center gap-2 bg-white px-2 py-1 rounded-full border border-slate-100 shadow-sm">
-                                                                                <div className="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[9px] font-bold">
+                                                                                <div className="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[calc(9px*var(--erp-ui))] font-bold">
                                                                                     {getInitials(entry.performedBy.firstName || 'U')}
                                                                                 </div>
-                                                                                <span className="text-[9px] font-bold text-gray-700 pr-1">
+                                                                                <span className="text-[calc(9px*var(--erp-ui))] font-bold text-gray-700 pr-1">
                                                                                     {entry.performedBy.firstName}
                                                                                 </span>
                                                                             </div>
@@ -4469,7 +4469,7 @@ function AssetDetailsPageContent() {
                                                                 {isExpanded && (
                                                                     <div className="px-4 pb-4 animate-in fade-in slide-in-from-top-1 duration-200">
                                                                         <div className="h-px bg-slate-200/50 mb-3" />
-                                                                        <div className="text-[10px] text-gray-600 space-y-1">
+                                                                        <div className="text-[calc(10px*var(--erp-ui))] text-gray-600 space-y-1">
                                                                             {entry.assignedTo && entry.action === 'Assigned' && (
                                                                                 <p className="flex items-center gap-1">
                                                                                     To:{' '}
@@ -4490,8 +4490,8 @@ function AssetDetailsPageContent() {
                                                                                 <div className="mt-3 grid grid-cols-2 gap-2">
                                                                                     {getServiceHistoryDetailRows(entry.details).map((row) => (
                                                                                         <div key={row.label} className="bg-white/60 p-2 rounded border border-slate-100">
-                                                                                            <span className="text-[8px] font-black text-slate-400 uppercase block">{row.label}</span>
-                                                                                            <span className="text-[10px] font-bold text-slate-700">{row.value}</span>
+                                                                                            <span className="text-[calc(8px*var(--erp-ui))] font-black text-slate-400 uppercase block">{row.label}</span>
+                                                                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-700">{row.value}</span>
                                                                                         </div>
                                                                                     ))}
                                                                                 </div>
@@ -4501,7 +4501,7 @@ function AssetDetailsPageContent() {
                                                                                 {entry.file && (
                                                                                     <button
                                                                                         onClick={() => openFilePreview(entry.file, 'Attachment')}
-                                                                                        className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-bold hover:bg-slate-200 transition-colors border border-slate-200"
+                                                                                        className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[calc(10px*var(--erp-ui))] font-bold hover:bg-slate-200 transition-colors border border-slate-200"
                                                                                     >
                                                                                         <FileText size={12} /> Attachment
                                                                                     </button>
@@ -4512,7 +4512,7 @@ function AssetDetailsPageContent() {
                                                                                             setSelectedHistoryItem(entry);
                                                                                             setShowHistoryDetailModal(true);
                                                                                         }}
-                                                                                        className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-bold hover:bg-blue-700 transition-colors shadow-sm"
+                                                                                        className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-bold hover:bg-blue-700 transition-colors shadow-sm"
                                                                                     >
                                                                                         <FileText size={12} /> Handover Details
                                                                                     </button>
@@ -4787,7 +4787,7 @@ function AssetDetailsPageContent() {
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="gap-2">
-                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">Cancel</AlertDialogCancel>
                                 <AlertDialogAction
                                     disabled={!!assignmentResponseBusy}
                                     onClick={async (e) => {
@@ -4803,8 +4803,8 @@ function AssetDetailsPageContent() {
                                     }}
                                     className={
                                         confirmDialog.title === 'Unassign Asset'
-                                            ? 'bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-rose-100'
-                                            : 'bg-slate-800 hover:bg-slate-900 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl'
+                                            ? 'bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-rose-100'
+                                            : 'bg-slate-800 hover:bg-slate-900 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl'
                                     }
                                 >
                                     Confirm
@@ -4826,7 +4826,7 @@ function AssetDetailsPageContent() {
                                             </div>
                                             <div>
                                                 <h2 className="text-lg font-bold text-gray-900">Historical Record</h2>
-                                                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                                     Snapshot from {new Date(selectedHistoryItem.date).toLocaleDateString()}
                                                 </p>
                                             </div>
@@ -4835,7 +4835,7 @@ function AssetDetailsPageContent() {
                                             <button
                                                 onClick={() => downloadHistoryPdf(selectedHistoryItem._id)}
                                                 disabled={isDownloadingHistory}
-                                                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-md shadow-blue-100 disabled:opacity-50"
+                                                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-md shadow-blue-100 disabled:opacity-50"
                                             >
                                                 {isDownloadingHistory ? <RotateCw size={12} className="animate-spin" /> : <Download size={12} />}
                                                 Download PDF
@@ -4857,26 +4857,26 @@ function AssetDetailsPageContent() {
                                         {/* Metadata Summary */}
                                         <div className="w-full max-w-[210mm] mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
                                             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Status at time</p>
-                                                <p className="text-[11px] font-bold text-blue-600">{selectedHistoryItem.details.status}</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider mb-1">Status at time</p>
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-blue-600">{selectedHistoryItem.details.status}</p>
                                             </div>
                                             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Assignment Type</p>
-                                                <p className="text-[11px] font-bold text-gray-900">{selectedHistoryItem.details.assignmentType || 'N/A'}</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider mb-1">Assignment Type</p>
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-gray-900">{selectedHistoryItem.details.assignmentType || 'N/A'}</p>
                                             </div>
                                             {selectedHistoryItem.details.assignedDays && (
                                                 <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Duration</p>
-                                                    <p className="text-[11px] font-bold text-gray-900">{selectedHistoryItem.details.assignedDays} Days</p>
+                                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider mb-1">Duration</p>
+                                                    <p className="text-[calc(11px*var(--erp-ui))] font-bold text-gray-900">{selectedHistoryItem.details.assignedDays} Days</p>
                                                 </div>
                                             )}
                                             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Action Performed</p>
-                                                <p className="text-[11px] font-bold text-emerald-600">{selectedHistoryItem.action}</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider mb-1">Action Performed</p>
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-emerald-600">{selectedHistoryItem.action}</p>
                                             </div>
                                             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Performed By</p>
-                                                <p className="text-[9px] font-bold text-gray-900 truncate">
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-wider mb-1">Performed By</p>
+                                                <p className="text-[calc(9px*var(--erp-ui))] font-bold text-gray-900 truncate">
                                                     {selectedHistoryItem.performedBy?.firstName} {selectedHistoryItem.performedBy?.lastName}
                                                 </p>
                                             </div>
@@ -4924,10 +4924,10 @@ function AssetDetailsPageContent() {
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="gap-2">
-                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">Cancel</AlertDialogCancel>
                                 <AlertDialogAction
                                     onClick={handleReturnAsset}
-                                    className="bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-rose-100"
+                                    className="bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-rose-100"
                                 >
                                     Confirm Return
                                 </AlertDialogAction>
@@ -4946,7 +4946,7 @@ function AssetDetailsPageContent() {
                                     Add extra service days for this asset.
                                 </AlertDialogDescription>
                                 <div className="mt-3">
-                                    <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider">Extension Days (1-30)</label>
+                                    <label className="text-[calc(11px*var(--erp-ui))] font-bold text-gray-600 uppercase tracking-wider">Extension Days (1-30)</label>
                                     <input
                                         type="number"
                                         min={1}
@@ -4958,7 +4958,7 @@ function AssetDetailsPageContent() {
                                         }}
                                         className="mt-2 w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"
                                     />
-                                    <label className="mt-3 text-[11px] font-bold text-gray-600 uppercase tracking-wider block">Reason (required)</label>
+                                    <label className="mt-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-600 uppercase tracking-wider block">Reason (required)</label>
                                     <textarea
                                         rows={3}
                                         value={serviceExtensionReason}
@@ -4969,7 +4969,7 @@ function AssetDetailsPageContent() {
                                 </div>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="gap-2">
-                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">
+                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">
                                     Cancel
                                 </AlertDialogCancel>
                                 <AlertDialogAction
@@ -4978,7 +4978,7 @@ function AssetDetailsPageContent() {
                                         handleExtendService();
                                     }}
                                     disabled={isExtendingService}
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-indigo-100"
+                                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-indigo-100"
                                 >
                                     {isExtendingService ? 'Processing...' : 'Confirm Extend'}
                                 </AlertDialogAction>
@@ -4999,10 +4999,10 @@ function AssetDetailsPageContent() {
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="gap-2">
-                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+                                <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">Cancel</AlertDialogCancel>
                                 <AlertDialogAction
                                     onClick={handleDeleteImage}
-                                    className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-red-100"
+                                    className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-red-100"
                                 >
                                     Delete Forever
                                 </AlertDialogAction>
@@ -5032,7 +5032,7 @@ function AssetDetailsPageContent() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block ml-1">Caption</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-gray-400 block ml-1">Caption</label>
                                         <input
                                             type="text"
                                             placeholder="Enter image caption..."
@@ -5043,7 +5043,7 @@ function AssetDetailsPageContent() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block ml-1">Date</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-gray-400 block ml-1">Date</label>
                                         <input
                                             type="date"
                                             value={imageUploadModal.date}
@@ -5113,7 +5113,7 @@ function AssetDetailsPageContent() {
 
                                 <div className="space-y-4">
                                     <div className="text-left">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block pl-1 mb-2">Reason for Rejection</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest block pl-1 mb-2">Reason for Rejection</label>
                                         <textarea
                                             value={approvalComment}
                                             onChange={(e) => setApprovalComment(e.target.value)}
@@ -5133,7 +5133,7 @@ function AssetDetailsPageContent() {
                                         </button>
                                         <button
                                             onClick={() => setShowRejectDialog(false)}
-                                            className="w-full py-3 text-slate-400 text-[10px] font-black uppercase tracking-widest hover:text-slate-600 transition-all"
+                                            className="w-full py-3 text-slate-400 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:text-slate-600 transition-all"
                                         >
                                             Keep Pending
                                         </button>
@@ -5199,14 +5199,14 @@ function AssetDetailsPageContent() {
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="px-6 py-6 flex gap-3">
-                                <AlertDialogCancel className="rounded-xl border-slate-200 font-bold uppercase text-[10px] tracking-widest">
+                                <AlertDialogCancel className="rounded-xl border-slate-200 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">
                                     Cancel
                                 </AlertDialogCancel>
                                 <button
                                     type="button"
                                     disabled={accessoryDeleteConfirm.loading}
                                     onClick={() => executeDeleteAccessory()}
-                                    className="inline-flex h-10 items-center justify-center rounded-xl bg-rose-600 px-6 text-white font-bold uppercase text-[10px] tracking-widest hover:bg-rose-700 disabled:opacity-50"
+                                    className="inline-flex h-10 items-center justify-center rounded-xl bg-rose-600 px-6 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest hover:bg-rose-700 disabled:opacity-50"
                                 >
                                     {accessoryDeleteConfirm.loading ? 'Removing…' : 'Delete'}
                                 </button>
@@ -5234,7 +5234,7 @@ function AssetDetailsPageContent() {
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <div className="px-6 py-5">
-                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">
+                                <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest mb-2">
                                     Reason (optional)
                                 </label>
                                 <textarea
@@ -5294,7 +5294,7 @@ function AssetDetailsPageContent() {
                                     );
                                 })()}
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">
+                                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest mb-2">
                                         Rejection Reason
                                     </label>
                                     <textarea
@@ -5369,7 +5369,7 @@ function AssetDetailsPageContent() {
                                     );
                                 })()}
                                 <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
+                                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest ml-1">
                                         Description / Comment (Optional)
                                     </label>
                                     <textarea
@@ -5381,7 +5381,7 @@ function AssetDetailsPageContent() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
+                                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest ml-1">
                                         Internal Attachment
                                     </label>
                                     <div className="relative">
@@ -5411,7 +5411,7 @@ function AssetDetailsPageContent() {
                                             className={`w-full h-12 rounded-xl border-2 border-dashed flex items-center justify-center gap-2 cursor-pointer transition-all ${accAcceptDialog.attachment ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-400 hover:border-emerald-400 hover:bg-emerald-50'}`}
                                         >
                                             <Paperclip size={14} />
-                                            <span className="text-[10px] font-black uppercase tracking-widest">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest">
                                                 {accAcceptDialog.attachment ? 'File Attached ✔' : 'Upload Attachment'}
                                             </span>
                                         </label>
@@ -5558,11 +5558,11 @@ function AssetDetailsPageContent() {
                                                             />
                                                             <div>
                                                                 <p className="text-sm font-black text-slate-800">{row.name || '-'}</p>
-                                                                <p className="text-[11px] font-mono text-slate-500">{row.assetId}</p>
+                                                                <p className="text-[calc(11px*var(--erp-ui))] font-mono text-slate-500">{row.assetId}</p>
                                                             </div>
                                                         </label>
                                                         <div className="flex items-center gap-2">
-                                                            <span className="text-[10px] px-2 py-1 rounded-full bg-slate-100 text-slate-600 font-black uppercase">{row.status || '-'}</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] px-2 py-1 rounded-full bg-slate-100 text-slate-600 font-black uppercase">{row.status || '-'}</span>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setBulkCreationSelectedIds((prev) => prev.filter((id) => id !== rid))}
@@ -5576,10 +5576,10 @@ function AssetDetailsPageContent() {
 
                                                     {Array.isArray(row.accessories) && row.accessories.length > 0 && (
                                                         <div className="mt-3 pt-3 border-t border-slate-200">
-                                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Accessories</p>
+                                                            <p className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest mb-2">Accessories</p>
                                                             <div className="flex flex-wrap gap-1.5">
                                                                 {row.accessories.map((acc, idx) => (
-                                                                    <span key={`${rid}-acc-${idx}`} className="text-[10px] px-2 py-1 rounded bg-blue-50 text-blue-700 border border-blue-100 font-bold">
+                                                                    <span key={`${rid}-acc-${idx}`} className="text-[calc(10px*var(--erp-ui))] px-2 py-1 rounded bg-blue-50 text-blue-700 border border-blue-100 font-bold">
                                                                         {acc.name || 'Accessory'} {acc.accessoryId ? `(${acc.accessoryId})` : ''}
                                                                     </span>
                                                                 ))}
@@ -5625,7 +5625,7 @@ function AssetDetailsPageContent() {
                             <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
                                 <div className="min-w-0">
                                     <h3 className="text-lg font-black text-slate-900 tracking-tight">Review bulk request</h3>
-                                    <p className="text-[11px] font-black text-amber-800 uppercase tracking-wide mt-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-800 uppercase tracking-wide mt-1">
                                         {asset.pendingAction === 'End of Life' ? 'Asset end of life' : 'Asset leave'}
                                     </p>
                                     {bulkTransferReviewAssets.length > 0 && (
@@ -5633,7 +5633,7 @@ function AssetDetailsPageContent() {
                                             {`${asset.pendingAction === 'End of Life' ? 'Bulk end of life' : 'Bulk leave'} (${bulkTransferReviewAssets.length} assets): ${bulkTransferReviewAssets.map((r) => `${r.assetId} — ${r.name || ''}`.trim()).join('; ')}`}
                                         </p>
                                     )}
-                                    <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-[11px] text-amber-900">
+                                    <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-[calc(11px*var(--erp-ui))] text-amber-900">
                                         <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                                         <span>
                                             Checked assets will be <strong>approved</strong>{' '}
@@ -5662,7 +5662,7 @@ function AssetDetailsPageContent() {
                                     </div>
                                 ) : (
                                     <>
-                                        <div className="flex gap-3 text-[10px] font-bold uppercase tracking-wider">
+                                        <div className="flex gap-3 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider">
                                             <button
                                                 type="button"
                                                 onClick={checkAllBulkTransferDispositions}
@@ -5705,13 +5705,13 @@ function AssetDetailsPageContent() {
                                                                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                                                                         <Package size={16} className="text-slate-400 shrink-0" />
                                                                         <span className="font-bold text-slate-900">{row.name || '—'}</span>
-                                                                        <span className="text-[10px] font-mono text-slate-400">{row.assetId}</span>
+                                                                        <span className="text-[calc(10px*var(--erp-ui))] font-mono text-slate-400">{row.assetId}</span>
                                                                     </div>
                                                                     <Link
                                                                         href={detailHref}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="inline-flex items-center gap-1 shrink-0 text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                                                                        className="inline-flex items-center gap-1 shrink-0 text-[calc(11px*var(--erp-ui))] font-bold text-blue-600 hover:text-blue-800 hover:underline"
                                                                         onClick={(e) => e.stopPropagation()}
                                                                     >
                                                                         View asset
@@ -5719,7 +5719,7 @@ function AssetDetailsPageContent() {
                                                                     </Link>
                                                                 </div>
                                                                 {row.pendingAction && (
-                                                                    <p className="text-[10px] font-semibold text-rose-600">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-rose-600">
                                                                         Pending: {row.pendingAction}
                                                                     </p>
                                                                 )}
@@ -5738,7 +5738,7 @@ function AssetDetailsPageContent() {
                                     type="button"
                                     onClick={() => setBulkTransferReviewOpen(false)}
                                     disabled={isProcessingApproval}
-                                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-[11px] font-black uppercase text-slate-600 bg-white hover:bg-slate-50 disabled:opacity-50"
+                                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-[calc(11px*var(--erp-ui))] font-black uppercase text-slate-600 bg-white hover:bg-slate-50 disabled:opacity-50"
                                 >
                                     Cancel
                                 </button>
@@ -5749,7 +5749,7 @@ function AssetDetailsPageContent() {
                                         await handleApproveAction(true);
                                     }}
                                     disabled={isProcessingApproval}
-                                    className="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-[11px] font-black uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2"
+                                    className="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2"
                                 >
                                     {isProcessingApproval ? <Loader2 className="animate-spin" size={16} /> : null}
                                     Confirm selection
@@ -5766,7 +5766,7 @@ function AssetDetailsPageContent() {
                             <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
                                 <div className="min-w-0">
                                     <h3 className="text-lg font-black text-slate-900 tracking-tight">Review bulk request</h3>
-                                    <p className="text-[11px] font-black text-amber-800 uppercase tracking-wide mt-1">Asset return</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-800 uppercase tracking-wide mt-1">Asset return</p>
                                     {bulkReturnReviewAssets.length > 0 && (
                                         <p className="text-sm text-slate-600 mt-2 break-words">
                                             {`Bulk return (${bulkReturnReviewAssets.length} assets): ${bulkReturnReviewAssets.map((r) => `${r.assetId} — ${r.name || ''}`.trim()).join('; ')}`}
@@ -5790,7 +5790,7 @@ function AssetDetailsPageContent() {
                                     </div>
                                 ) : (
                                     <>
-                                        <div className="flex gap-3 text-[10px] font-bold uppercase tracking-wider">
+                                        <div className="flex gap-3 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider">
                                             <button
                                                 type="button"
                                                 onClick={checkAllBulkReturnSelection}
@@ -5830,13 +5830,13 @@ function AssetDetailsPageContent() {
                                                                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                                                                         <Package size={16} className="text-slate-400 shrink-0" />
                                                                         <span className="font-bold text-slate-900">{row.name || '—'}</span>
-                                                                        <span className="text-[10px] font-mono text-slate-400">{row.assetId}</span>
+                                                                        <span className="text-[calc(10px*var(--erp-ui))] font-mono text-slate-400">{row.assetId}</span>
                                                                     </div>
                                                                     <Link
                                                                         href={detailHref}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="inline-flex items-center gap-1 shrink-0 text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                                                                        className="inline-flex items-center gap-1 shrink-0 text-[calc(11px*var(--erp-ui))] font-bold text-blue-600 hover:text-blue-800 hover:underline"
                                                                         onClick={(e) => e.stopPropagation()}
                                                                     >
                                                                         View asset
@@ -5844,7 +5844,7 @@ function AssetDetailsPageContent() {
                                                                     </Link>
                                                                 </div>
                                                                 {row.pendingAction && (
-                                                                    <p className="text-[10px] font-semibold text-rose-600">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-rose-600">
                                                                         Pending: {row.pendingAction}
                                                                     </p>
                                                                 )}
@@ -5863,7 +5863,7 @@ function AssetDetailsPageContent() {
                                     type="button"
                                     onClick={() => setBulkReturnReviewOpen(false)}
                                     disabled={isProcessingApproval}
-                                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-[11px] font-black uppercase text-slate-600 bg-white hover:bg-slate-50 disabled:opacity-50"
+                                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-[calc(11px*var(--erp-ui))] font-black uppercase text-slate-600 bg-white hover:bg-slate-50 disabled:opacity-50"
                                 >
                                     Cancel
                                 </button>
@@ -5874,7 +5874,7 @@ function AssetDetailsPageContent() {
                                         await handleApproveAction(true);
                                     }}
                                     disabled={isProcessingApproval}
-                                    className="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-[11px] font-black uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2"
+                                    className="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2"
                                 >
                                     {isProcessingApproval ? <Loader2 className="animate-spin" size={16} /> : null}
                                     Confirm selection
@@ -5921,13 +5921,13 @@ function AssetDetailsPageContent() {
                         </AlertDialogHeader>
 
                         <AlertDialogFooter className="gap-2">
-                            <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest cursor-pointer">Cancel</AlertDialogCancel>
+                            <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest cursor-pointer">Cancel</AlertDialogCancel>
                             <AlertDialogAction
                                 onClick={(e) => {
                                     e.preventDefault();
                                     handleDeleteAsset();
                                 }}
-                                className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-red-100 cursor-pointer"
+                                className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-red-100 cursor-pointer"
                                 disabled={isDeleting}
                             >
                                 {isDeleting ? 'Deleting...' : 'Confirm Delete'}

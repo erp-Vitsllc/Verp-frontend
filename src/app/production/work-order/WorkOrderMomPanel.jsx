@@ -559,13 +559,13 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="text-[15px] font-semibold text-slate-800">MOM</h2>
+                <h2 className="text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">MOM</h2>
                 <div className="flex items-center gap-2">
                     <button
                         type="button"
                         onClick={printPdf}
                         disabled={printing}
-                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#e5edf6] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
                     >
                         <Printer size={14} />
                         {printing ? 'Preparing…' : 'Print'}
@@ -581,7 +581,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                 </div>
             </div>
             <div className="max-w-full overflow-auto">
-                <table className="w-full min-w-[1100px] table-fixed border-collapse text-left text-[12px] leading-snug text-slate-700">
+                <table className="w-full min-w-[1100px] table-fixed border-collapse text-left text-[calc(12px*var(--erp-ui))] leading-snug text-slate-700">
                     <colgroup>
                         <col className="w-9" />
                         <col />
@@ -593,7 +593,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                         <col className="w-[148px]" />
                     </colgroup>
                     <thead>
-                        <tr className="bg-[#f4f7fb] text-[10px] uppercase tracking-wide text-slate-500">
+                        <tr className="bg-[#f4f7fb] text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-500">
                             <th className={head} aria-label="Drag row" />
                             <th className={head}>Name</th>
                             <th className={head}>Assignee</th>
@@ -630,7 +630,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                     aria-label="Row actions"
                                     aria-expanded={menu?.id === `row:${index}`}
                                     onClick={(event) => openMenu(event, index)}
-                                    className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#2f6fed] bg-white text-[12px] font-bold leading-none text-[#2f6fed] hover:bg-[#e8f1ff]"
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#2f6fed] bg-white text-[calc(12px*var(--erp-ui))] font-bold leading-none text-[#2f6fed] hover:bg-[#e8f1ff]"
                                 >
                                     +
                                 </button>
@@ -658,7 +658,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                             return next;
                                                         });
                                                     }}
-                                                    className="min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-slate-800 outline-none"
+                                                    className="min-w-0 flex-1 bg-transparent text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800 outline-none"
                                                     aria-label="Header name"
                                                 />
                                                 {plusButton}
@@ -692,7 +692,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                     return next;
                                                 });
                                             }}
-                                            className="w-full bg-transparent px-0.5 py-1 text-[12px] text-slate-800 outline-none"
+                                            className="w-full bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none"
                                         />
                                     </td>
                                     <td className={cell}>
@@ -707,7 +707,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                     assigneeName: person?.name || '',
                                                 });
                                             }}
-                                            className="w-full cursor-pointer bg-transparent px-0.5 py-1 text-[12px] text-slate-800 outline-none"
+                                            className="w-full cursor-pointer bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none"
                                         >
                                             <option value="">Select</option>
                                             {row.assigneeId && !known ? (
@@ -723,22 +723,22 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                             value={row.completionDate}
                                             onChange={(completionDate) => patchRow(row.id, { completionDate: completionDate || '' })}
                                             placeholder="dd/MM/yyyy"
-                                            className="h-8 w-full justify-start rounded-none border-0 bg-transparent px-0.5 text-[12px] font-normal shadow-none hover:bg-transparent"
+                                            className="h-8 w-full justify-start rounded-none border-0 bg-transparent px-0.5 text-[calc(12px*var(--erp-ui))] font-normal shadow-none hover:bg-transparent"
                                         />
                                     </td>
                                     <td className={cell}>
-                                        <p className={`px-0.5 py-1 text-[12px] font-medium ${row.taskStatus === 'rejected' ? 'text-rose-700' : row.taskStatus === 'completed' ? 'text-emerald-700' : row.taskStatus === 'pending' ? 'text-amber-800' : 'text-slate-700'}`}>
+                                        <p className={`px-0.5 py-1 text-[calc(12px*var(--erp-ui))] font-medium ${row.taskStatus === 'rejected' ? 'text-rose-700' : row.taskStatus === 'completed' ? 'text-emerald-700' : row.taskStatus === 'pending' ? 'text-amber-800' : 'text-slate-700'}`}>
                                             {momStatusLabel(row.taskStatus)}
                                         </p>
                                         {row.taskStatus === 'rejected' && row.rejectReason ? (
-                                            <p className="px-0.5 text-[11px] leading-4 text-rose-700">{row.rejectReason}</p>
+                                            <p className="px-0.5 text-[calc(11px*var(--erp-ui))] leading-4 text-rose-700">{row.rejectReason}</p>
                                         ) : null}
                                     </td>
                                     <td className={cell}>
-                                        <p className="px-0.5 py-1 text-right text-[12px] tabular-nums text-slate-800">{momAging(row.completionDate)}</p>
+                                        <p className="px-0.5 py-1 text-right text-[calc(12px*var(--erp-ui))] tabular-nums text-slate-800">{momAging(row.completionDate)}</p>
                                     </td>
                                     <td className={cell}>
-                                        <p className="px-0.5 py-1 text-[12px] text-slate-800">{momPendingWith(row) || '—'}</p>
+                                        <p className="px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800">{momPendingWith(row) || '—'}</p>
                                     </td>
                                     <td className={`${cell} text-center`}>
                                         <div className="flex items-center justify-center gap-1">
@@ -751,7 +751,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                         ? (order?.viewerIsProjectManager ? 'Mark this task completed' : 'Send this task to the project manager')
                                                         : 'Available on the completion date'}
                                                     onClick={() => completeRow(row.id)}
-                                                    className={`inline-flex h-6 items-center rounded border border-[#2f6fed] bg-white px-1.5 text-[11px] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 ${FOCUS}`}
+                                                    className={`inline-flex h-6 items-center rounded border border-[#2f6fed] bg-white px-1.5 text-[calc(11px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:bg-[#e8f1ff] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 ${FOCUS}`}
                                                 >
                                                     Complete
                                                 </button>
@@ -763,20 +763,20 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                     <tr className="bg-[#f8fafc]">
                                         <td colSpan={8} className={`${cell} px-3 py-2`}>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <p className="text-[12px] text-slate-600">Approve this task, or reject it with a reason.</p>
+                                                <p className="text-[calc(12px*var(--erp-ui))] text-slate-600">Approve this task, or reject it with a reason.</p>
                                                 {rowRejectId === row.id ? (
                                                     <input
                                                         value={rowReason}
                                                         onChange={(event) => setRowReason(event.target.value)}
                                                         placeholder="Reason for rejection"
-                                                        className="h-8 min-w-[220px] flex-1 rounded-lg border border-[#e5edf6] px-2 text-[12px] outline-none"
+                                                        className="h-8 min-w-[220px] flex-1 rounded-lg border border-[#e5edf6] px-2 text-[calc(12px*var(--erp-ui))] outline-none"
                                                     />
                                                 ) : null}
                                                 <button
                                                     type="button"
                                                     disabled={busy}
                                                     onClick={() => decideRow(row.id, 'approve')}
-                                                    className={`inline-flex h-8 items-center rounded-lg bg-emerald-600 px-3 text-[12px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 ${FOCUS}`}
+                                                    className={`inline-flex h-8 items-center rounded-lg bg-emerald-600 px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 ${FOCUS}`}
                                                 >
                                                     Approve
                                                 </button>
@@ -785,7 +785,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                         type="button"
                                                         disabled={busy}
                                                         onClick={() => decideRow(row.id, 'reject')}
-                                                        className={`inline-flex h-8 items-center rounded-lg border border-rose-200 px-3 text-[12px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60 ${FOCUS}`}
+                                                        className={`inline-flex h-8 items-center rounded-lg border border-rose-200 px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60 ${FOCUS}`}
                                                     >
                                                         Confirm reject
                                                     </button>
@@ -797,7 +797,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                                             setRowRejectId(row.id);
                                                             setRowReason('');
                                                         }}
-                                                        className={`inline-flex h-8 items-center rounded-lg border border-rose-200 px-3 text-[12px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60 ${FOCUS}`}
+                                                        className={`inline-flex h-8 items-center rounded-lg border border-rose-200 px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60 ${FOCUS}`}
                                                     >
                                                         Reject
                                                     </button>
@@ -896,7 +896,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
             {menu && typeof document !== 'undefined' ? createPortal(
                 <div
                     data-mom-menu=""
-                    className="fixed z-[70] w-[156px] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-left text-[12px] text-slate-700 shadow-lg"
+                    className="fixed z-[70] w-[156px] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-left text-[calc(12px*var(--erp-ui))] text-slate-700 shadow-lg"
                     style={{ top: menu.top, left: menu.left }}
                 >
                     <button type="button" onClick={() => addUnder(menu.rowIndex)} className="block w-full px-3 py-1.5 text-left hover:bg-[#f4f7fb]">Add row</button>

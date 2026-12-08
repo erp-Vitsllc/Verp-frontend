@@ -105,7 +105,7 @@ export default function VehicleCarWashRequestTable({
         <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse min-w-[1040px]">
                 <thead className="bg-slate-50 border-b border-slate-200">
-                    <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                    <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                         {CAR_WASH_COLUMNS.map((column) => (
                             <VehicleServiceRequestSortHeader
                                 key={column.key}
@@ -176,14 +176,14 @@ export default function VehicleCarWashRequestTable({
                             </td>
                             <td className="px-4 py-2.5">
                                 <span
-                                    className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide ${serviceAmountStatusBadgeClass(entry.amountStatusTone)}`}
+                                    className={`inline-flex items-center px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${serviceAmountStatusBadgeClass(entry.amountStatusTone)}`}
                                 >
                                     {entry.amountStatus || '—'}
                                 </span>
                             </td>
                             <td className="px-4 py-2.5">
                                 <span
-                                    className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide ${statusBadgeClass(entry.statusTone)}`}
+                                    className={`inline-flex items-center px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${statusBadgeClass(entry.statusTone)}`}
                                 >
                                     {entry.status || 'Pending'}
                                 </span>

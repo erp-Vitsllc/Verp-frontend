@@ -196,7 +196,7 @@ export default function PurchasesVendorsPage() {
                                             {COLUMNS.map((column) => (
                                                 <th
                                                     key={column.key}
-                                                    className={`px-3 sm:px-4 py-2 sm:py-3 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] text-slate-500 ${
+                                                    className={`px-3 sm:px-4 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold tracking-[0.08em] text-slate-500 ${
                                                         column.align === 'right' ? 'text-right' : ''
                                                     }`}
                                                 >

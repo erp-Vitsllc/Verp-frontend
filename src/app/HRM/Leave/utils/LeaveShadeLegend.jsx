@@ -1,6 +1,6 @@
 export function LeaveShadeLegend({ className = '' }) {
     return (
-        <div className={`flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 ${className}`}>
+        <div className={`flex flex-wrap gap-x-3 gap-y-1 text-[calc(11px*var(--erp-ui))] text-slate-500 ${className}`}>
             <span className="inline-flex items-center gap-1.5">
                 <span className="h-3 w-3 rounded-md border border-slate-300 bg-slate-200" />
                 Closed

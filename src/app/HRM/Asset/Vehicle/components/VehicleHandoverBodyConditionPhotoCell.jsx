@@ -59,7 +59,7 @@ export default function VehicleHandoverBodyConditionPhotoCell({
                             onError={resolved.retry}
                         />
                     ) : photoFailed ? (
-                        <span className="px-2 text-center text-[10px] font-semibold leading-snug text-amber-700">
+                        <span className="px-2 text-center text-[calc(10px*var(--erp-ui))] font-semibold leading-snug text-amber-700">
                             Photo file is missing from storage.
                         </span>
                     ) : (
@@ -91,7 +91,7 @@ export default function VehicleHandoverBodyConditionPhotoCell({
                             onError={resolved.retry}
                         />
                     ) : photoFailed ? (
-                        <span className="px-2 text-center text-[10px] font-semibold leading-snug text-amber-700">
+                        <span className="px-2 text-center text-[calc(10px*var(--erp-ui))] font-semibold leading-snug text-amber-700">
                             Photo file is missing from storage. Use Change to upload it again.
                         </span>
                     ) : uploading ? (
@@ -111,7 +111,7 @@ export default function VehicleHandoverBodyConditionPhotoCell({
                     ) : (
                         <>
                             <ImageIcon size={20} strokeWidth={1.5} />
-                            <span className="text-[10px] font-semibold text-gray-500">No photo yet</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold text-gray-500">No photo yet</span>
                         </>
                     )}
                 </div>
@@ -121,7 +121,7 @@ export default function VehicleHandoverBodyConditionPhotoCell({
                 type="button"
                 onClick={onOpenPicker}
                 disabled={uploading}
-                className="absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-gray-700 shadow-sm ring-1 ring-gray-200 transition-colors hover:bg-white disabled:opacity-50"
+                className="absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-700 shadow-sm ring-1 ring-gray-200 transition-colors hover:bg-white disabled:opacity-50"
             >
                 {hasPhoto ? (
                     <>
@@ -160,14 +160,14 @@ export function BodyConditionPhotoPickerOverlay({
     return (
         <>
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-xl bg-white/85 p-4 backdrop-blur-sm">
-                <p className="text-center text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                <p className="text-center text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-600">
                     Choose photo source
                 </p>
                 <button
                     type="button"
                     onClick={onChoosePrevious}
                     disabled={!hasPreviousPhoto || previousPhotoLoading}
-                    className="w-full max-w-[220px] rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="w-full max-w-[220px] rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-800 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {previousPhotoLoading ? (
                         <span className="inline-flex items-center justify-center gap-1.5">
@@ -181,19 +181,19 @@ export function BodyConditionPhotoPickerOverlay({
                 <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full max-w-[220px] rounded-lg border border-red-300 bg-red-50 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wide text-red-800 transition-colors hover:bg-red-100"
+                    className="w-full max-w-[220px] rounded-lg border border-red-300 bg-red-50 px-3 py-2.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-red-800 transition-colors hover:bg-red-100"
                 >
                     New image
                 </button>
                 {showNewImageFineHint ? (
-                    <p className="max-w-[220px] text-center text-[9px] font-medium leading-snug text-red-600">
+                    <p className="max-w-[220px] text-center text-[calc(9px*var(--erp-ui))] font-medium leading-snug text-red-600">
                         A new image may result in a fine for you.
                     </p>
                 ) : null}
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="mt-1 text-[10px] font-semibold text-slate-500 hover:text-slate-700"
+                    className="mt-1 text-[calc(10px*var(--erp-ui))] font-semibold text-slate-500 hover:text-slate-700"
                 >
                     Cancel
                 </button>

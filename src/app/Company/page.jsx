@@ -650,7 +650,7 @@ function CompanyContent() {
                             >
                                 <Bell size={18} />
                                 {myRequestCount > 0 && (
-                                    <span className="absolute -top-2 -right-2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                                    <span className="absolute -top-2 -right-2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-white">
                                         {myRequestCount > 99 ? '99+' : myRequestCount}
                                     </span>
                                 )}
@@ -708,7 +708,7 @@ function CompanyContent() {
                                         onClick={item.onClick}
                                         className={`flex-1 bg-gray-50 rounded-lg border border-gray-100 flex flex-col items-center justify-center text-center p-2 min-h-[72px] sm:min-h-0 hover:bg-white hover:shadow-md transition-all duration-300 ${item.onClick ? 'cursor-pointer active:scale-95' : ''}`}
                                     >
-                                        <span className="text-[8px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{item.label}</span>
+                                        <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest mb-1">{item.label}</span>
                                         <span className="text-2xl sm:text-3xl lg:text-4xl font-black" style={{ color: '#dc2626' }}>
                                             <AnimatedCounter value={item.value || 0} />
                                         </span>
@@ -718,7 +718,7 @@ function CompanyContent() {
 
                             {/* Document Expiry Bar Chart */}
                             <div className="flex-1 flex flex-col min-w-0">
-                                <h3 className="text-[10px] sm:text-[11px] font-bold text-gray-400 text-center uppercase tracking-[0.2em] mb-2 sm:mb-4">Document Expiry</h3>
+                                <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 text-center uppercase tracking-[0.2em] mb-2 sm:mb-4">Document Expiry</h3>
                                 <RechartsBox height={200} minHeight={140} className="flex-1">
                                         <BarChart
                                             data={stats.docExpiryChartData || []}
@@ -764,7 +764,7 @@ function CompanyContent() {
                                                 <LabelList
                                                     dataKey="value"
                                                     position="top"
-                                                    style={{ fill: '#dc2626', fontSize: '12px', fontWeight: '900' }}
+                                                    style={{ fill: '#dc2626', fontSize: 'calc(12px * var(--erp-ui))', fontWeight: '900' }}
                                                     offset={8}
                                                 />
                                                 {(stats.docExpiryChartData || []).map((entry, index) => (
@@ -786,7 +786,7 @@ function CompanyContent() {
                         <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col md:flex-row p-3 sm:p-4 lg:p-6 gap-3 sm:gap-4 lg:gap-6 overflow-hidden min-h-0 min-w-0">
                             {/* Grouped Bar Chart: Nationality by Company */}
                             <div className="flex-1 md:flex-[2] flex flex-col pt-1 sm:pt-2 min-w-0">
-                                <h3 className="text-[10px] sm:text-[11px] font-bold text-gray-500 text-center uppercase tracking-[0.3em] mb-2 sm:mb-4 border-b border-gray-50 pb-2">NATIONALITY</h3>
+                                <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold text-gray-500 text-center uppercase tracking-[0.3em] mb-2 sm:mb-4 border-b border-gray-50 pb-2">NATIONALITY</h3>
                                 <RechartsBox height={200} minHeight={140} className="flex-1">
                                         <BarChart
                                             data={stats.nationalityBarData || []}
@@ -812,7 +812,7 @@ function CompanyContent() {
                                             />
                                             <CartesianGrid vertical={false} stroke="#F1F5F9" strokeDasharray="3 3" />
                                             <RechartsTooltip
-                                                contentStyle={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: '8px', fontSize: '11px' }}
+                                                contentStyle={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: '8px', fontSize: 'calc(11px * var(--erp-ui))' }}
                                             />
                                             {(stats.uniqueCompanyNames || []).map((name, i) => (
                                                 <Bar
@@ -828,7 +828,7 @@ function CompanyContent() {
                                                     }}
                                                     className="cursor-pointer"
                                                 >
-                                                    <LabelList dataKey={name} position="top" style={{ fill: '#dc2626', fontSize: '10px', fontWeight: '900' }} offset={4} />
+                                                    <LabelList dataKey={name} position="top" style={{ fill: '#dc2626', fontSize: 'calc(10px * var(--erp-ui))', fontWeight: '900' }} offset={4} />
                                                 </Bar>
                                             ))}
                                             <defs>
@@ -864,7 +864,7 @@ function CompanyContent() {
                                     {(stats.uniqueCompanyNames || []).map((name, i) => (
                                         <div key={name} className="flex items-center gap-1">
                                             <div className="w-2.5 h-2.5 rounded-sm" style={{ background: ['#7C4DFF', '#22C55E', '#3B82F6', '#EF4444', '#14B8A6', '#6366F1'][i % 6] }}></div>
-                                            <span className="text-[9px] sm:text-[10px] font-extrabold text-gray-500 uppercase">{name}</span>
+                                            <span className="text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-extrabold text-gray-500 uppercase">{name}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -872,7 +872,7 @@ function CompanyContent() {
 
                             {/* Pie Chart: Nationality Distribution */}
                             <div className="w-full md:flex-[0.6] flex flex-col items-center justify-center min-w-0 md:min-w-[140px] lg:min-w-[160px] shrink-0">
-                                <h3 className="text-[10px] sm:text-[11px] font-bold text-[#1E293B] uppercase tracking-[0.2em] mb-2 sm:mb-4">Nationality</h3>
+                                <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold text-[#1E293B] uppercase tracking-[0.2em] mb-2 sm:mb-4">Nationality</h3>
                                 <div className="flex-1 w-full min-h-[160px] max-h-[190px] flex items-center justify-center">
                                     <Pie
                                         data={stats.nationalityPieData}
@@ -915,12 +915,12 @@ function CompanyContent() {
                         <table className="w-full min-w-[640px] sm:min-w-[780px] lg:min-w-0 text-left text-xs sm:text-sm">
                             <thead className="bg-gray-50 border-b border-gray-100">
                                 <tr>
-                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Sl No</th>
-                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Company ID</th>
-                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Company Name</th>
-                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Employees</th>
-                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Sl No</th>
+                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Company ID</th>
+                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Company Name</th>
+                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Employees</th>
+                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -952,7 +952,7 @@ function CompanyContent() {
                                                 {String(index + 1).padStart(2, '0')}
                                             </td>
                                             <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4">
-                                                <div className="text-[10px] sm:text-sm font-mono font-bold text-teal-600 bg-teal-50 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded inline-block">
+                                                <div className="text-[calc(10px*var(--erp-ui))] sm:text-sm font-mono font-bold text-teal-600 bg-teal-50 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded inline-block">
                                                     {company.companyId}
                                                 </div>
                                             </td>
@@ -978,7 +978,7 @@ function CompanyContent() {
                                                 </Link>
                                             </td>
                                             <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4">
-                                                <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${company.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                                                <span className={`px-3 py-1 rounded-full text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider ${company.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
                                                     }`}>
                                                     {company.status || 'Active'}
                                                 </span>
@@ -1075,10 +1075,10 @@ function CompanyContent() {
                             <table className="w-full text-left border-collapse">
                                 <thead className="sticky top-0 bg-white z-10 shadow-sm">
                                     <tr>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Sl No</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Employee Name</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Company</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Designation</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Sl No</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Employee Name</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Company</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Designation</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
@@ -1094,10 +1094,10 @@ function CompanyContent() {
                                                 <div className="font-bold text-gray-800 group-hover:text-blue-600 transition-colors">
                                                     {emp.firstName} {emp.lastName}
                                                 </div>
-                                                <div className="text-[10px] text-gray-400 font-mono">{emp.employeeId}</div>
+                                                <div className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">{emp.employeeId}</div>
                                             </td>
                                             <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4">
-                                                <span className="inline-flex items-center px-2 py-1 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black uppercase tracking-wider">
+                                                <span className="inline-flex items-center px-2 py-1 rounded-md bg-teal-50 text-teal-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider">
                                                     {emp.companyName || emp.companyNickName || companyMap[emp.company?._id || emp.company] || 'N/A'}
                                                 </span>
                                             </td>
@@ -1112,7 +1112,7 @@ function CompanyContent() {
 
                         {/* Modal Footer */}
                         <div className="p-4 bg-gray-50 border-t border-gray-100 rounded-b-2xl text-center">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">End of List</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest">End of List</span>
                         </div>
                     </div>
                 </div>
@@ -1139,11 +1139,11 @@ function CompanyContent() {
                             <table className="w-full text-left border-collapse">
                                 <thead className="sticky top-0 bg-white z-10 shadow-sm">
                                     <tr>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Sl No</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Company Name</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Doc Type</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 text-center">Expiry Date</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 text-right">Remaining</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Sl No</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Company Name</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Doc Type</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 text-center">Expiry Date</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 text-right">Remaining</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
@@ -1191,7 +1191,7 @@ function CompanyContent() {
                                                 }}
                                                 title="Open company — tab for this document"
                                             >
-                                                <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-bold uppercase">{doc.name}</span>
+                                                <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[calc(10px*var(--erp-ui))] font-bold uppercase">{doc.name}</span>
                                             </td>
                                             <td
                                                 className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs sm:text-sm font-medium text-gray-600 text-center cursor-pointer"
@@ -1213,7 +1213,7 @@ function CompanyContent() {
                                                     navigateFromList(router, docPath);
                                                 }}
                                             >
-                                                <span className={`text-[11px] font-black px-2 py-1 rounded-full ${doc.daysRemaining < 0 ? 'bg-red-600 text-white shadow-sm' : doc.daysRemaining <= 7 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'}`}>
+                                                <span className={`text-[calc(11px*var(--erp-ui))] font-black px-2 py-1 rounded-full ${doc.daysRemaining < 0 ? 'bg-red-600 text-white shadow-sm' : doc.daysRemaining <= 7 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'}`}>
                                                     {doc.daysRemaining < 0
                                                         ? `Expired (${Math.abs(doc.daysRemaining)} Days)`
                                                         : `${doc.daysRemaining} Days`
@@ -1251,10 +1251,10 @@ function CompanyContent() {
                             <table className="w-full text-left border-collapse">
                                 <thead className="sticky top-0 bg-white z-10 shadow-sm">
                                     <tr>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Sl No</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Employee Name</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Company</th>
-                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Designation</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Sl No</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Employee Name</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Company</th>
+                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Designation</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
@@ -1275,10 +1275,10 @@ function CompanyContent() {
                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-xs font-bold text-gray-400">{String(idx + 1).padStart(2, '0')}</td>
                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4">
                                                     <div className="font-bold text-gray-800 group-hover:text-teal-600 transition-colors">{emp.firstName} {emp.lastName}</div>
-                                                    <div className="text-[10px] text-gray-400 font-mono">{emp.employeeId}</div>
+                                                    <div className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono">{emp.employeeId}</div>
                                                 </td>
                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4">
-                                                    <span className="inline-flex items-center px-2 py-1 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black uppercase tracking-wider">
+                                                    <span className="inline-flex items-center px-2 py-1 rounded-md bg-teal-50 text-teal-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider">
                                                         {emp.companyName || emp.companyNickName || 'N/A'}
                                                     </span>
                                                 </td>

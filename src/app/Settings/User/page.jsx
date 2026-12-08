@@ -257,28 +257,28 @@ function UserPageContent() {
                                         <table className="w-full min-w-[720px] table-auto text-xs sm:text-sm">
                                             <thead className="bg-gray-50 border-b border-gray-200">
                                                 <tr>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         SL.NO
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         USER NAME
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         ACCOUNT NAME
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         STATUS
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         EMPLOYEE ID
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         GROUP
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">
                                                         LOGIN THROUGH
                                                     </th>
-                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">ACTIONS</th>
+                                                    <th className="px-3 sm:px-6 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 uppercase tracking-wider">ACTIONS</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="bg-white divide-y divide-gray-200">
@@ -306,7 +306,7 @@ function UserPageContent() {
                                                                 </a>
                                                             </td>
                                                             <td className="px-3 sm:px-6 py-2.5 sm:py-4 whitespace-nowrap">
-                                                                <span className={`px-2 py-1 text-[10px] sm:text-xs font-semibold rounded-full ${user.status === 'Active'
+                                                                <span className={`px-2 py-1 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold rounded-full ${user.status === 'Active'
                                                                     ? 'bg-green-100 text-green-800'
                                                                     : user.status === 'Inactive'
                                                                         ? 'bg-gray-100 text-gray-800'
@@ -320,7 +320,7 @@ function UserPageContent() {
                                                             </td>
                                                             <td className="px-3 sm:px-6 py-2.5 sm:py-4 whitespace-nowrap text-gray-900">
                                                                 {user.isAdministrator ? (
-                                                                    <span className="px-2 py-1 text-[10px] sm:text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                                                    <span className="px-2 py-1 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
                                                                         Administrator
                                                                     </span>
                                                                 ) : (
@@ -329,7 +329,7 @@ function UserPageContent() {
                                                             </td>
                                                             <td className="px-3 sm:px-6 py-2.5 sm:py-4 whitespace-nowrap text-gray-900">
                                                                 <div className="flex items-center gap-3">
-                                                                    <label className="inline-flex items-center gap-1 text-[11px] text-gray-700">
+                                                                    <label className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] text-gray-700">
                                                                         <input
                                                                             type="checkbox"
                                                                             checked={Boolean(user.loginThrough?.portalApp)}
@@ -339,7 +339,7 @@ function UserPageContent() {
                                                                         />
                                                                         App
                                                                     </label>
-                                                                    <label className="inline-flex items-center gap-1 text-[11px] text-gray-700">
+                                                                    <label className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] text-gray-700">
                                                                         <input
                                                                             type="checkbox"
                                                                             checked={Boolean(user.loginThrough?.web)}

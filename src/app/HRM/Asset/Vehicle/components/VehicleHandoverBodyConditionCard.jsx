@@ -139,13 +139,13 @@ function ViewCellEditor({
                         {view.label}
                     </h5>
                     {visuals.badgeLabel ? (
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[8px] font-bold uppercase ${visuals.badge}`}>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[calc(8px*var(--erp-ui))] font-bold uppercase ${visuals.badge}`}>
                             {visuals.badgeLabel}
                         </span>
                     ) : null}
                 </div>
 
-                <p className="mt-2 text-[9px] font-bold uppercase tracking-wider text-gray-400">
+                <p className="mt-2 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-400">
                     Comment{' '}
                     {commentRequired ? (
                         <span className="text-red-500">*</span>
@@ -154,7 +154,7 @@ function ViewCellEditor({
                     )}
                 </p>
                 {readOnly ? (
-                    <p className="mt-1 min-h-[32px] rounded-lg border border-gray-100 bg-gray-50 px-2 py-1.5 text-[11px] leading-snug text-gray-600">
+                    <p className="mt-1 min-h-[32px] rounded-lg border border-gray-100 bg-gray-50 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] leading-snug text-gray-600">
                         {row?.comment || '—'}
                     </p>
                 ) : (
@@ -165,7 +165,7 @@ function ViewCellEditor({
                         disabled={saving || uploading || pickerOpen}
                         rows={1}
                         placeholder={commentRequired ? 'Comment required for new image…' : 'Add comment...'}
-                        className={`mt-1 min-h-[32px] w-full resize-none rounded-lg border bg-white px-2 py-1.5 text-[11px] text-gray-700 outline-none focus:ring-1 ${
+                        className={`mt-1 min-h-[32px] w-full resize-none rounded-lg border bg-white px-2 py-1.5 text-[calc(11px*var(--erp-ui))] text-gray-700 outline-none focus:ring-1 ${
                             commentMissing
                                 ? 'border-red-300 focus:border-red-400 focus:ring-red-200'
                                 : 'border-gray-200 focus:border-violet-400 focus:ring-violet-200'
@@ -173,10 +173,10 @@ function ViewCellEditor({
                     />
                 )}
                 {commentMissing && !readOnly ? (
-                    <p className="mt-0.5 text-[9px] font-medium text-red-600">Comment required for new image</p>
+                    <p className="mt-0.5 text-[calc(9px*var(--erp-ui))] font-medium text-red-600">Comment required for new image</p>
                 ) : null}
 
-                <p className="mt-2 text-[9px] font-bold uppercase tracking-wider text-gray-400">
+                <p className="mt-2 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-400">
                     Photo <span className="text-red-500">*</span>
                 </p>
                 <div className={`mt-1 shrink-0 rounded-lg ${visuals.frame}`}>
@@ -201,7 +201,7 @@ function ViewCellEditor({
                     <button
                         type="button"
                         onClick={onCompare}
-                        className={`mt-2 w-full rounded-lg border bg-white px-2 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                        className={`mt-2 w-full rounded-lg border bg-white px-2 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide transition-colors ${
                             visualStatus === 'serviceReplaced'
                                 ? 'border-orange-300 text-orange-800 hover:bg-orange-50'
                                 : 'border-red-300 text-red-700 hover:bg-red-50'
@@ -223,7 +223,7 @@ function ViewCellEditor({
                     />
                 ) : null}
 
-                <p className="mt-1 min-h-[24px] text-[9px] font-medium leading-snug">
+                <p className="mt-1 min-h-[24px] text-[calc(9px*var(--erp-ui))] font-medium leading-snug">
                     {photoMissing && !readOnly ? (
                         <span className="text-amber-600">Photo required</span>
                     ) : row?.pendingServicePhotoReview && hasPhoto ? (

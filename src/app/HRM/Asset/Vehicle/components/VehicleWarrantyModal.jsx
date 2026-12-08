@@ -437,7 +437,7 @@ export default function VehicleWarrantyModal({
         (opt) => !excludedCoverageSet.has(opt.id) || opt.id === coverageValue,
     );
 
-    const fieldLabel = 'text-[11px] font-black text-slate-500 uppercase tracking-widest';
+    const fieldLabel = 'text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest';
     const fieldInput =
         'w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-800 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all';
 
@@ -446,7 +446,7 @@ export default function VehicleWarrantyModal({
             <div className="absolute inset-0 bg-black/40" />
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[720px] max-h-[90dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200 shrink-0">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         {isRenew ? 'Renew Warranty' : 'Warranty Details'}
                     </h3>
                     <button
@@ -464,7 +464,7 @@ export default function VehicleWarrantyModal({
                     className="space-y-5 px-1 md:px-2 pt-5 pb-2 flex-1 overflow-y-auto modal-scroll"
                 >
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">
                             Warranty By <span className="text-red-500">*</span>
                         </label>
                         <ZohoVendorSelect
@@ -479,12 +479,12 @@ export default function VehicleWarrantyModal({
                             enabled={isOpen}
                         />
                         {errors.warrantyBy && (
-                            <p className="text-[11px] font-medium text-red-500 mt-1">{errors.warrantyBy}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.warrantyBy}</p>
                         )}
                     </div>
 
                     <div className="space-y-4">
-                        <p className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">
+                        <p className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">
                             Warranty Covered
                         </p>
 
@@ -521,7 +521,7 @@ export default function VehicleWarrantyModal({
                                     className={`w-full h-11 border-slate-200 bg-white text-slate-800 ${errors.startDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                                 />
                                 {errors.startDate && (
-                                    <p className="text-[11px] font-medium text-red-500">{errors.startDate}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500">{errors.startDate}</p>
                                 )}
                             </div>
                             <div className="space-y-1.5">
@@ -535,7 +535,7 @@ export default function VehicleWarrantyModal({
                                     className={`w-full h-11 border-slate-200 bg-white text-slate-800 ${errors.endDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                                 />
                                 {errors.endDate && (
-                                    <p className="text-[11px] font-medium text-red-500">{errors.endDate}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500">{errors.endDate}</p>
                                 )}
                             </div>
                         </div>
@@ -570,7 +570,7 @@ export default function VehicleWarrantyModal({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide block">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide block">
                             Warranty Certificate{' '}
                             <span className="text-slate-400 font-semibold normal-case">(Optional)</span>
                         </label>
@@ -592,7 +592,7 @@ export default function VehicleWarrantyModal({
                                     type="button"
                                     onClick={removeCertificate}
                                     disabled={loading}
-                                    className="h-11 px-4 rounded-xl border border-rose-200 text-rose-600 text-[11px] font-bold uppercase tracking-wide hover:bg-rose-50"
+                                    className="h-11 px-4 rounded-xl border border-rose-200 text-rose-600 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-rose-50"
                                 >
                                     Remove
                                 </button>
@@ -603,14 +603,14 @@ export default function VehicleWarrantyModal({
                     {/* Extra documents */}
                     <div className="pt-4 border-t border-slate-100 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                            <p className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">
+                            <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-500 uppercase tracking-wide">
                                 Additional documents
                             </p>
                             <button
                                 type="button"
                                 onClick={addExtraRow}
                                 disabled={loading}
-                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 flex items-center gap-1.5"
                             >
                                 <Plus size={14} /> Add More
                             </button>
@@ -628,7 +628,7 @@ export default function VehicleWarrantyModal({
                                         onChange={(e) => handleExtraChange(idx, { description: e.target.value })}
                                         placeholder="Document name"
                                         disabled={loading}
-                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] font-bold outline-none"
+                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[calc(13px*var(--erp-ui))] font-bold outline-none"
                                     />
                                 </div>
                                 <div className="flex-1 space-y-1">
@@ -662,14 +662,14 @@ export default function VehicleWarrantyModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                            className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg disabled:opacity-60 min-w-[120px]"
+                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg disabled:opacity-60 min-w-[120px]"
                         >
                             {loading ? 'Saving...' : 'OK'}
                         </button>

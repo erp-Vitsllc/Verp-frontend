@@ -32,13 +32,13 @@ const selectStyles = {
         borderColor: state.isFocused ? '#3b82f6' : '#d1d5db',
         boxShadow: state.isFocused ? '0 0 0 1px #3b82f6' : 'none',
         backgroundColor: '#fff',
-        fontSize: '13px',
+        fontSize: 'calc(13px * var(--erp-ui))',
         '&:hover': { borderColor: state.isFocused ? '#3b82f6' : '#9ca3af' },
     }),
     menuPortal: (base) => ({ ...base, zIndex: 100000 }),
     option: (base, state) => ({
         ...base,
-        fontSize: '13px',
+        fontSize: 'calc(13px * var(--erp-ui))',
         backgroundColor: state.isSelected ? '#2563eb' : state.isFocused ? '#eff6ff' : '#fff',
         color: state.isSelected ? '#fff' : '#111827',
     }),
@@ -859,10 +859,10 @@ export default function FineCompanyRefundModal({
         }
     };
 
-    const labelClass = 'block text-[13px] font-semibold text-red-600 mb-1.5';
-    const labelMuted = 'block text-[13px] font-semibold text-gray-700 mb-1.5';
+    const labelClass = 'block text-[calc(13px*var(--erp-ui))] font-semibold text-red-600 mb-1.5';
+    const labelMuted = 'block text-[calc(13px*var(--erp-ui))] font-semibold text-gray-700 mb-1.5';
     const inputClass =
-        'w-full h-[38px] px-3 border border-gray-300 rounded text-[13px] text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500';
+        'w-full h-[38px] px-3 border border-gray-300 rounded text-[calc(13px*var(--erp-ui))] text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500';
 
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/45">
@@ -873,7 +873,7 @@ export default function FineCompanyRefundModal({
             />
             <div className="relative w-full max-w-[560px] max-h-[92dvh] bg-white rounded-md shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200 shrink-0">
-                    <h2 className="text-[16px] font-semibold text-gray-800">Expense Refund</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold text-gray-800">Expense Refund</h2>
                     <button
                         type="button"
                         onClick={() => !saving && onClose?.()}
@@ -938,7 +938,7 @@ export default function FineCompanyRefundModal({
                             menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                             menuPosition="fixed"
                         />
-                        <p className="text-[11px] text-gray-400 mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                             Full Zoho Chart of Accounts
                             {flatFromAccounts.length ? ` · ${flatFromAccounts.length} accounts` : ''}.
                         </p>
@@ -952,13 +952,13 @@ export default function FineCompanyRefundModal({
                             onChange={(e) => setDate(e.target.value)}
                             className={inputClass}
                         />
-                        <p className="text-[11px] text-gray-400 mt-1">{formatDisplayDate(date)}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">{formatDisplayDate(date)}</p>
                     </div>
 
                     <div>
                         <label className={labelClass}>Amount*</label>
                         <div className="flex gap-2">
-                            <div className="w-[88px] shrink-0 h-[38px] px-2 border border-gray-300 rounded text-[13px] text-gray-700 bg-gray-50 flex items-center justify-center font-medium">
+                            <div className="w-[88px] shrink-0 h-[38px] px-2 border border-gray-300 rounded text-[calc(13px*var(--erp-ui))] text-gray-700 bg-gray-50 flex items-center justify-center font-medium">
                                 AED
                             </div>
                             <input
@@ -990,7 +990,7 @@ export default function FineCompanyRefundModal({
                             menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                             menuPosition="fixed"
                         />
-                        <p className="text-[11px] text-gray-400 mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                             From Zoho Books → Payment Modes
                             {receivedViaOptions.length
                                 ? ` · ${receivedViaOptions.length} modes`
@@ -1018,7 +1018,7 @@ export default function FineCompanyRefundModal({
                             menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                             menuPosition="fixed"
                         />
-                        <p className="text-[11px] text-gray-400 mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                             Full Zoho Vendors list
                             {vendorOptions.length ? ` · ${vendorOptions.length} vendors` : ''}.
                         </p>
@@ -1027,7 +1027,7 @@ export default function FineCompanyRefundModal({
                     <div>
                         <label className={labelClass}>Bank*</label>
                         {(bankingNeedsReconnect || (!loadingBanks && !bankOptions.length)) && (
-                            <div className="mb-2 rounded border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900">
+                            <div className="mb-2 rounded border border-amber-200 bg-amber-50 px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-amber-900">
                                 Reconnect Zoho with <strong>banking.READ</strong> +{' '}
                                 <strong>banking.CREATE</strong>, then Refresh.
                             </div>
@@ -1088,7 +1088,7 @@ export default function FineCompanyRefundModal({
                                 )}
                             </button>
                         </div>
-                        <p className="text-[11px] text-gray-400 mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                             Full Zoho Banking list
                             {bankOptions.length ? ` · ${bankOptions.length} accounts` : ''}.
                         </p>
@@ -1149,7 +1149,7 @@ export default function FineCompanyRefundModal({
                     <div>
                         <label className={labelMuted}>Amount Is</label>
                         <div className="flex items-center gap-5 h-[38px]">
-                            <label className="inline-flex items-center gap-2 text-[13px] text-gray-800 cursor-pointer">
+                            <label className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] text-gray-800 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="refund-tax-mode"
@@ -1159,7 +1159,7 @@ export default function FineCompanyRefundModal({
                                 />
                                 Tax Inclusive
                             </label>
-                            <label className="inline-flex items-center gap-2 text-[13px] text-gray-800 cursor-pointer">
+                            <label className="inline-flex items-center gap-2 text-[calc(13px*var(--erp-ui))] text-gray-800 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="refund-tax-mode"
@@ -1191,7 +1191,7 @@ export default function FineCompanyRefundModal({
                             rows={3}
                             maxLength={500}
                             placeholder="Max. 500 characters"
-                            className="w-full px-3 py-2 border border-gray-300 rounded text-[13px] text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-y min-h-[72px]"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-[calc(13px*var(--erp-ui))] text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-y min-h-[72px]"
                         />
                     </div>
 
@@ -1202,7 +1202,7 @@ export default function FineCompanyRefundModal({
                                 type="button"
                                 disabled={saving || attachments.length >= MAX_ATTACHMENTS}
                                 onClick={() => fileInputRef.current?.click()}
-                                className="inline-flex items-center gap-2 h-[36px] px-3 rounded border border-gray-300 bg-white text-[13px] font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                                className="inline-flex items-center gap-2 h-[36px] px-3 rounded border border-gray-300 bg-white text-[calc(13px*var(--erp-ui))] font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                             >
                                 <CloudUpload size={15} className="text-gray-500" />
                                 Upload File
@@ -1218,7 +1218,7 @@ export default function FineCompanyRefundModal({
                                     e.target.value = '';
                                 }}
                             />
-                            <p className="mt-2 text-[11px] text-gray-500">
+                            <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-gray-500">
                                 Up to {MAX_ATTACHMENTS} files — PDF max 5 MB or JPEG max 2 MB each
                             </p>
                             {attachments.length > 0 ? (
@@ -1226,7 +1226,7 @@ export default function FineCompanyRefundModal({
                                     {attachments.map((file) => (
                                         <li
                                             key={file.key}
-                                            className="flex items-center justify-between gap-2 rounded border border-gray-200 bg-white px-2.5 py-1.5 text-[12px] text-gray-700"
+                                            className="flex items-center justify-between gap-2 rounded border border-gray-200 bg-white px-2.5 py-1.5 text-[calc(12px*var(--erp-ui))] text-gray-700"
                                         >
                                             <span className="truncate" title={file.name}>
                                                 {file.name}
@@ -1257,7 +1257,7 @@ export default function FineCompanyRefundModal({
                     <div>
                         <label className={labelClass}>Select a payment*</label>
                         <div className="border border-gray-200 rounded overflow-hidden">
-                            <table className="w-full text-[12px]">
+                            <table className="w-full text-[calc(12px*var(--erp-ui))]">
                                 <thead>
                                     <tr className="bg-gray-50 text-left text-gray-500 border-b border-gray-200">
                                         <th className="px-3 py-2 font-semibold w-8" />
@@ -1320,7 +1320,7 @@ export default function FineCompanyRefundModal({
                         type="button"
                         disabled={saving}
                         onClick={handleSave}
-                        className="min-w-[88px] h-9 px-5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[13px] font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                        className="min-w-[88px] h-9 px-5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[calc(13px*var(--erp-ui))] font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-2"
                     >
                         {saving ? <Loader2 size={14} className="animate-spin" /> : null}
                         Save
@@ -1329,7 +1329,7 @@ export default function FineCompanyRefundModal({
                         type="button"
                         disabled={saving}
                         onClick={() => onClose?.()}
-                        className="min-w-[88px] h-9 px-5 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 text-[13px] font-semibold disabled:opacity-60"
+                        className="min-w-[88px] h-9 px-5 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 text-[calc(13px*var(--erp-ui))] font-semibold disabled:opacity-60"
                     >
                         Cancel
                     </button>

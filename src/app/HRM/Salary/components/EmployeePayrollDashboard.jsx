@@ -24,7 +24,7 @@ const tooltipStyle = {
     border: '1px solid #E8EDF3',
     background: '#ffffff',
     boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
-    fontSize: '12px',
+    fontSize: 'calc(12px * var(--erp-ui))',
     color: '#334155',
 };
 
@@ -51,9 +51,9 @@ function ChartCard({ title, total, totalColor, children }) {
         <div className={chartCardClass}>
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="min-w-0">
-                    <h3 className="text-[15px] font-bold text-[#1E293B] leading-snug">{title}</h3>
+                    <h3 className="text-[calc(15px*var(--erp-ui))] font-bold text-[#1E293B] leading-snug">{title}</h3>
                     {total ? (
-                        <p className="text-[13px] font-bold mt-0.5" style={{ color: totalColor || PAYROLL_COLORS.blue }}>
+                        <p className="text-[calc(13px*var(--erp-ui))] font-bold mt-0.5" style={{ color: totalColor || PAYROLL_COLORS.blue }}>
                             Total: {total}
                         </p>
                     ) : null}
@@ -81,8 +81,8 @@ function SummaryCard({ title, value, icon: Icon, iconBg, iconColor }) {
                 <Icon size={22} style={{ color: iconColor }} strokeWidth={2} />
             </div>
             <div className="min-w-0">
-                <p className="text-[13px] text-[#64748B] font-medium">{title}</p>
-                <p className="text-[22px] leading-tight font-bold text-[#0F172A] tabular-nums mt-0.5">{value}</p>
+                <p className="text-[calc(13px*var(--erp-ui))] text-[#64748B] font-medium">{title}</p>
+                <p className="text-[calc(22px*var(--erp-ui))] leading-tight font-bold text-[#0F172A] tabular-nums mt-0.5">{value}</p>
             </div>
         </div>
     );
@@ -335,7 +335,7 @@ export default function EmployeePayrollDashboard({ data }) {
                                 </PieChart>
                             </RechartsBox>
                             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                                <p className="text-[13px] font-bold text-[#0F172A] text-center leading-tight">
+                                <p className="text-[calc(13px*var(--erp-ui))] font-bold text-[#0F172A] text-center leading-tight">
                                     Total
                                     <br />
                                     {summary.leaveUsedDays || 0} Days
@@ -344,7 +344,7 @@ export default function EmployeePayrollDashboard({ data }) {
                         </div>
                         <div className="shrink-0 pr-1 space-y-2">
                             {leaveByType.map((row) => (
-                                <div key={row.name} className="flex items-center gap-2 text-[12px] text-[#334155]">
+                                <div key={row.name} className="flex items-center gap-2 text-[calc(12px*var(--erp-ui))] text-[#334155]">
                                     <span className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: row.color }} />
                                     <span>
                                         {row.name} {row.value} Days

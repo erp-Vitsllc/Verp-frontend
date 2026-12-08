@@ -315,7 +315,7 @@ export default function VisaModal({
                     <div className="space-y-3">
                         {isRenewing && typeof onVisaTypeChange === 'function' ? (
                             <div className="flex flex-row items-start gap-3 border border-gray-100 rounded-xl px-4 py-2.5 bg-white">
-                                <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 pt-2">
+                                <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 pt-2">
                                     Visa Type <span className="text-red-500">*</span>
                                 </label>
                                 <div className="w-full md:flex-1">
@@ -341,7 +341,7 @@ export default function VisaModal({
                         ) : null}
                         {inputs.map((input) => (
                             <div key={`${selectedVisaType}-${input.field}`} className="flex flex-row items-start gap-3 border border-gray-100 rounded-xl px-4 py-2.5 bg-white">
-                                <label className="text-[14px] font-medium text-[#555555] w-full md:w-1/3 pt-2">
+                                <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555] w-full md:w-1/3 pt-2">
                                     {input.label} {input.required && <span className="text-red-500">*</span>}
                                 </label>
                                 <div className="w-full md:flex-1 flex flex-col gap-1">

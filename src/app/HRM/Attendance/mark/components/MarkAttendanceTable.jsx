@@ -1673,7 +1673,7 @@ function EmployeeRow({
                     shortEmployeeName(employee.name)
                 )}
                 {workingFrom ? (
-                    <span className="ml-1.5 text-[11px] font-semibold text-slate-500">({workingFrom})</span>
+                    <span className="ml-1.5 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500">({workingFrom})</span>
                 ) : null}
             </td>
             <td className="px-3 py-3 text-sm text-gray-600 tabular-nums align-middle">{employee.empNo}</td>
@@ -1682,7 +1682,7 @@ function EmployeeRow({
                     <span>
                         {shownIn}
                         {punchShift && timeIn && timeIn !== '—' ? (
-                            <span className="mt-0.5 block text-[10px] font-medium text-slate-400">UAE {String(timeIn).slice(0, 5)}</span>
+                            <span className="mt-0.5 block text-[calc(10px*var(--erp-ui))] font-medium text-slate-400">UAE {String(timeIn).slice(0, 5)}</span>
                         ) : null}
                     </span>
                 )}
@@ -1692,7 +1692,7 @@ function EmployeeRow({
                     <span>
                         <NextDayCheckoutTime time={shownOut} nextDay={checkoutNextDay} />
                         {punchShift && timeOut && timeOut !== '—' ? (
-                            <span className="mt-0.5 block text-[10px] font-medium text-slate-400">UAE {String(timeOut).slice(0, 5)}</span>
+                            <span className="mt-0.5 block text-[calc(10px*var(--erp-ui))] font-medium text-slate-400">UAE {String(timeOut).slice(0, 5)}</span>
                         ) : null}
                     </span>
                 )}
@@ -1704,7 +1704,7 @@ function EmployeeRow({
                     <span>
                         {duration}
                         {lateMinutes > 0 ? (
-                            <span className="mt-0.5 block text-[11px] font-medium text-amber-600">
+                            <span className="mt-0.5 block text-[calc(11px*var(--erp-ui))] font-medium text-amber-600">
                                 {lateMinutes} minute{lateMinutes === 1 ? '' : 's'} late
                             </span>
                         ) : null}
@@ -1718,7 +1718,7 @@ function EmployeeRow({
                         statusTitle={[pendingLeaveLabel ? `${pendingLeaveLabel} pending` : statusFull, mark?.reason, adjustTitle, rowDecision ? `Pending: ${rowDecision.title}` : '']
                             .filter(Boolean)
                             .join(' — ')}
-                        className={`inline-flex w-fit cursor-pointer border-0 text-left text-[11px] font-medium px-2 py-1 rounded max-w-full truncate ${
+                        className={`inline-flex w-fit cursor-pointer border-0 text-left text-[calc(11px*var(--erp-ui))] font-medium px-2 py-1 rounded max-w-full truncate ${
                             pendingLeaveLabel
                                 ? 'text-amber-800 bg-amber-50'
                                 : statusChipClass(shownMark, statusText)
@@ -1727,7 +1727,7 @@ function EmployeeRow({
                         {pendingLeaveLabel || statusText}
                     </StatusApprovalTip>
                     {pendingLeaveLabel ? (
-                        <span className="text-[10px] font-semibold text-amber-700 whitespace-nowrap" title={pendingLeaveLabel}>
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-700 whitespace-nowrap" title={pendingLeaveLabel}>
                             {pendingLeaveLabel} pending
                             {mark?.leaveDeductionChoice === 'waived'
                                 ? ' · Waive off'
@@ -1740,36 +1740,36 @@ function EmployeeRow({
                             decision={rowDecision}
                             mark={mark}
                             onOpen={onOpenRequest}
-                            className="max-w-[220px] text-left text-[10px]"
+                            className="max-w-[220px] text-left text-[calc(10px*var(--erp-ui))]"
                         />
                     ) : rowDecision ? (
-                        <span className="text-[10px] font-semibold text-blue-700 whitespace-nowrap" title={rowDecision.title}>
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold text-blue-700 whitespace-nowrap" title={rowDecision.title}>
                             {rowDecision.title} pending
                         </span>
                     ) : null}
                     {mark?.pendingChange?.rejectReason ? (
                         <span
-                            className="text-[10px] font-semibold text-rose-700 max-w-[180px] truncate"
+                            className="text-[calc(10px*var(--erp-ui))] font-semibold text-rose-700 max-w-[180px] truncate"
                             title={mark.pendingChange.rejectReason}
                         >
                             Rejected: {mark.pendingChange.rejectReason}
                         </span>
                     ) : null}
                     {adjustLines.map((line) => (
-                        <span key={line} className="text-[10px] font-semibold text-violet-700 whitespace-nowrap" title={line}>
+                        <span key={line} className="text-[calc(10px*var(--erp-ui))] font-semibold text-violet-700 whitespace-nowrap" title={line}>
                             {line}
                         </span>
                     ))}
                     {mark?.deductionWaived ? (
                         <span
-                            className="text-[10px] font-semibold text-emerald-700 whitespace-nowrap"
+                            className="text-[calc(10px*var(--erp-ui))] font-semibold text-emerald-700 whitespace-nowrap"
                             title={mark.deductionWaiveReason || 'Deduction waived'}
                         >
                             Deduction waived
                         </span>
                     ) : null}
                     {shownMark?.reason && !(syntheticOtReason && adjustLines.length) && !(countsAsOnTime(mark) && /no punch-in or punch-out/i.test(String(shownMark.reason))) ? (
-                        <span className="text-[10px] text-gray-500 max-w-[180px] truncate" title={shownMark.reason}>
+                        <span className="text-[calc(10px*var(--erp-ui))] text-gray-500 max-w-[180px] truncate" title={shownMark.reason}>
                             {shownMark.reason}
                         </span>
                     ) : null}
@@ -1793,7 +1793,7 @@ function EmployeeRow({
                         return (
                             <>
                                 {requestReason && !reasonAlreadyShown ? (
-                                    <span className="text-[10px] text-gray-500 max-w-[180px] truncate" title={requestReason}>
+                                    <span className="text-[calc(10px*var(--erp-ui))] text-gray-500 max-w-[180px] truncate" title={requestReason}>
                                         {requestReason}
                                     </span>
                                 ) : null}
@@ -1808,7 +1808,7 @@ function EmployeeRow({
                                             date: mark?.date || '',
                                             name: attachment,
                                         })}
-                                        className="max-w-[220px] truncate text-left text-[11px] font-bold text-blue-700 underline"
+                                        className="max-w-[220px] truncate text-left text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 underline"
                                     >
                                         Open {attachment}
                                     </button>
@@ -1820,7 +1820,7 @@ function EmployeeRow({
                         <button
                             type="button"
                             onClick={() => onSettleCompOff?.(employee)}
-                            className="w-fit text-[11px] font-semibold text-violet-700 hover:underline"
+                            className="w-fit text-[calc(11px*var(--erp-ui))] font-semibold text-violet-700 hover:underline"
                         >
                             Settle comp-off
                         </button>
@@ -1855,7 +1855,7 @@ function EmployeeRow({
                     <button
                         type="button"
                         onClick={() => onRequestOt?.(employee, mark)}
-                        className="rounded-lg border border-blue-200 px-2 py-1 text-[11px] font-bold text-blue-700"
+                        className="rounded-lg border border-blue-200 px-2 py-1 text-[calc(11px*var(--erp-ui))] font-bold text-blue-700"
                     >
                         Review
                     </button>
@@ -1877,7 +1877,7 @@ function EmployeeRow({
                                 onClick={() => {
                                     if (canRequestOt) onRequestOt?.(employee, requestMark, 'next-day');
                                 }}
-                                className="rounded-lg border border-blue-200 px-2 py-1 text-[11px] font-bold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-lg border border-blue-200 px-2 py-1 text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 {showCompOff ? 'Comp Off' : 'Next day present'}
                             </button>
@@ -1897,7 +1897,7 @@ function EmployeeRow({
                             onClick={() => {
                                 if (canRequestOt) onRequestOt?.(employee, requestMark, 'apply');
                             }}
-                            className="rounded-lg border border-blue-200 px-2 py-1 text-[11px] font-bold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-lg border border-blue-200 px-2 py-1 text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             {otButtonLabel}
                         </button>
@@ -1913,7 +1913,7 @@ function EmployeeRow({
                             decision={rowDecision}
                             mark={mark}
                             onOpen={onOpenRequest}
-                            className="whitespace-nowrap text-right text-[11px]"
+                            className="whitespace-nowrap text-right text-[calc(11px*var(--erp-ui))]"
                         />
                     ) : rowDecision ? (
                         <>
@@ -1923,7 +1923,7 @@ function EmployeeRow({
                                 title={`Reject ${rowDecision.title}`}
                                 aria-label={`Reject ${rowDecision.title} for ${employee.name}`}
                                 onClick={() => onOpenRequest?.('reject')}
-                                className="h-7 whitespace-nowrap rounded-md border border-red-200 bg-white px-2 text-[11px] font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-7 whitespace-nowrap rounded-md border border-red-200 bg-white px-2 text-[calc(11px*var(--erp-ui))] font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Reject
                             </button>
@@ -1933,7 +1933,7 @@ function EmployeeRow({
                                 title={`Open ${rowDecision.title}`}
                                 aria-label={`${mark?.pendingChange?.rejectReason ? 'Reapply' : 'Approve'} ${rowDecision.title} for ${employee.name}`}
                                 onClick={() => onOpenRequest?.(rowDecision.kind === 'hour' ? 'approve' : undefined)}
-                                className="h-7 whitespace-nowrap rounded-md bg-blue-600 px-2 text-[11px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-7 whitespace-nowrap rounded-md bg-blue-600 px-2 text-[calc(11px*var(--erp-ui))] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {mark?.pendingChange?.rejectReason ? 'Reapply' : 'Approve'}
                             </button>
@@ -1950,7 +1950,7 @@ function EmployeeRow({
                             if (menuOpen) closeMenu();
                             else openMenu();
                         }}
-                        className="h-7 px-2 rounded-md bg-[#EA3D2F] text-white text-[11px] font-semibold whitespace-nowrap transition-colors hover:bg-[#d43528] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[#EA3D2F]"
+                        className="h-7 px-2 rounded-md bg-[#EA3D2F] text-white text-[calc(11px*var(--erp-ui))] font-semibold whitespace-nowrap transition-colors hover:bg-[#d43528] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[#EA3D2F]"
                     >
                         Mark
                     </button>
@@ -3037,7 +3037,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Emp Name"
@@ -3046,7 +3046,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Emp No"
@@ -3055,7 +3055,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Time In"
@@ -3064,7 +3064,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Time Out"
@@ -3073,7 +3073,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Duration"
@@ -3082,7 +3082,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Status"
@@ -3091,7 +3091,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Location"
@@ -3101,7 +3101,7 @@ export default function MarkAttendanceTable({
                                 onSort={handleColumnSort}
                                 align="center"
                                 colSpan={2}
-                                className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500 border-l border-gray-200"
+                                className="px-3 py-2 text-center text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500 border-l border-gray-200"
                             />
                             <SortableTh
                                 label="Type"
@@ -3110,7 +3110,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500 border-l border-gray-200"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500 border-l border-gray-200"
                             />
                             <SortableTh
                                 label="Shift"
@@ -3120,7 +3120,7 @@ export default function MarkAttendanceTable({
                                 onSort={handleColumnSort}
                                 align="center"
                                 rowSpan={2}
-                                className="px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-center text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="OT"
@@ -3129,7 +3129,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 rowSpan={2}
-                                className="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-left text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                             <SortableTh
                                 label="Action"
@@ -3139,7 +3139,7 @@ export default function MarkAttendanceTable({
                                 onSort={handleColumnSort}
                                 align="right"
                                 rowSpan={2}
-                                className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                                className="px-3 py-3 text-right text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500"
                             />
                         </tr>
                         <tr className="bg-gray-50 border-b border-gray-200">
@@ -3150,7 +3150,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 align="center"
-                                className="px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wider text-gray-500 border-l border-t border-gray-200"
+                                className="px-3 py-2 text-center text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500 border-l border-t border-gray-200"
                             />
                             <SortableTh
                                 label="Check-out"
@@ -3159,7 +3159,7 @@ export default function MarkAttendanceTable({
                                 sortDirection={sortDirection}
                                 onSort={handleColumnSort}
                                 align="center"
-                                className="px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wider text-gray-500 border-t border-gray-200"
+                                className="px-3 py-2 text-center text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500 border-t border-gray-200"
                             />
                         </tr>
                     </thead>

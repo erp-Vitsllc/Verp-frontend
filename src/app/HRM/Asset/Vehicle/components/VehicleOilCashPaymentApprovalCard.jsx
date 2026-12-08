@@ -57,7 +57,7 @@ function SegmentedToggle({ options, value, onChange, disabled, selectedFallback 
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-[11px] font-bold transition-all sm:text-xs ${
+                    className={`min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-[calc(11px*var(--erp-ui))] font-bold transition-all sm:text-xs ${
                         selected === opt.id
                             ? 'bg-white text-sky-700 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'
@@ -834,7 +834,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                                             >
                                                 Upload PDF
                                             </button>
-                                            <span className="text-[11px] font-medium text-amber-700">
+                                            <span className="text-[calc(11px*var(--erp-ui))] font-medium text-amber-700">
                                                 No invoice yet — upload here or in Complete Service
                                             </span>
                                         </div>
@@ -897,13 +897,13 @@ export default function VehicleOilCashPaymentApprovalCard({
                                             type="button"
                                             onClick={addLine}
                                             disabled={busy}
-                                            className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700"
+                                            className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[calc(11px*var(--erp-ui))] font-bold text-blue-700"
                                         >
                                             <Plus size={12} /> Add line
                                         </button>
                                     ) : null}
                                 </div>
-                                <div className="mb-1.5 hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_72px_110px_36px] gap-2 px-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-400 lg:grid">
+                                <div className="mb-1.5 hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_72px_110px_36px] gap-2 px-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400 lg:grid">
                                     <span>Description</span>
                                     <span>Payable (Chart of Accounts)</span>
                                     <span>Qty</span>
@@ -1044,7 +1044,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                         </p>
 
                         <div className="mt-4 space-y-2">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                 Quotations
                             </span>
                             {quoteRows.length === 0 ? (
@@ -1142,7 +1142,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                         </div>
 
                         <div className="mt-4">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                 Description (optional)
                             </span>
                             <textarea
@@ -1157,7 +1157,7 @@ export default function VehicleOilCashPaymentApprovalCard({
 
                         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     Amount (AED)
                                 </span>
                                 {canActOnHr ? (
@@ -1186,7 +1186,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                                 )}
                             </div>
                             <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     Payment type
                                 </span>
                                 <p className="mt-1 text-sm font-bold text-gray-900">
@@ -1238,7 +1238,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                     >
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     Amount (AED)
                                 </span>
                                 <p className="mt-1 text-sm font-bold text-gray-900">
@@ -1246,7 +1246,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                                 </p>
                             </div>
                             <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     Selected quotation
                                 </span>
                                 <p className="mt-1 text-sm font-bold text-gray-900">{quoteLabel || '—'}</p>
@@ -1264,7 +1264,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                                 ) : null}
                             </div>
                             <div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5 sm:col-span-1">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     Payment type
                                 </span>
                                 {canActOnAccountsQuote ? (
@@ -1293,7 +1293,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                                 )}
                             </div>
                             <div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5 sm:col-span-1">
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                     Payment method
                                 </span>
                                 {canActOnAccountsQuote ? (
@@ -1321,7 +1321,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                         </div>
 
                         <div className="mt-4">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                 Description (optional)
                             </span>
                             {canActOnAccountsQuote ? (

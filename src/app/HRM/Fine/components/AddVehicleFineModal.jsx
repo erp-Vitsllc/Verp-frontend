@@ -822,7 +822,7 @@ export default function AddVehicleFineModal({
                         <button onClick={onBack} className="text-gray-400 hover:text-gray-600 transition-colors mr-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                         </button>
-                        <h3 className="text-[20px] font-semibold text-gray-800">
+                        <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">
                             {modalTitle}
                         </h3>
                     </div>
@@ -1044,7 +1044,7 @@ export default function AddVehicleFineModal({
                                 {errors.amountMismatch ? (
                                     <p className="text-xs text-red-500 col-span-full ml-1 font-medium bg-red-50 p-2 rounded-lg border border-red-100">{errors.amountMismatch}</p>
                                 ) : parseFloat(formData.serviceCharge || 0) > 0 ? (
-                                    <p className="text-[11px] text-gray-400 col-span-full">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 col-span-full">
                                         Employee + Company amounts already include service charge and must equal Fine Amount + Service Charge.
                                     </p>
                                 ) : null}
@@ -1108,7 +1108,7 @@ export default function AddVehicleFineModal({
                                 {errors.companyDescription ? (
                                     <p className="text-xs text-red-500 ml-1">{errors.companyDescription}</p>
                                 ) : (
-                                    <p className="text-[11px] text-gray-400 ml-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 ml-1">
                                         Required when company pays — at least {VEHICLE_FINE_LIMITS.minCompanyDescriptionLength} characters
                                         (separate from Description above).
                                     </p>
@@ -1220,7 +1220,7 @@ export default function AddVehicleFineModal({
                                                     />
                                                 ) : null}
                                                 <div
-                                                    className={`h-full w-full items-center justify-center px-1 text-[9px] text-gray-500 text-center leading-tight ${item.url ? 'hidden' : 'flex'}`}
+                                                    className={`h-full w-full items-center justify-center px-1 text-[calc(9px*var(--erp-ui))] text-gray-500 text-center leading-tight ${item.url ? 'hidden' : 'flex'}`}
                                                 >
                                                     {item.name}
                                                 </div>
@@ -1272,7 +1272,7 @@ export default function AddVehicleFineModal({
                                         accept={ERP_JPEG_ACCEPT}
                                     />
                                 </div>
-                                <p className="text-[11px] text-gray-500">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-500">
                                     JPEG max 2 MB each — up to {VEHICLE_FINE_LIMITS.maxImageAttachments} images. Scroll horizontally to see more.
                                 </p>
                             </>
@@ -1294,7 +1294,7 @@ export default function AddVehicleFineModal({
                                         accept={ERP_ATTACHMENT_ACCEPT}
                                     />
                                 </div>
-                                <p className="text-[11px] text-gray-500">PDF max 5 MB or JPEG max 2 MB</p>
+                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-500">PDF max 5 MB or JPEG max 2 MB</p>
                             </>
                         )}
                         {errors.attachment ? <p className="text-xs text-red-500 ml-1">{errors.attachment}</p> : null}
@@ -1303,7 +1303,7 @@ export default function AddVehicleFineModal({
                     {/* Total Summary */}
                     <div className="flex items-center justify-between p-4 bg-gray-50/80 rounded-2xl border border-gray-100 shadow-sm mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-0.5">Summary</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-gray-500 mb-0.5">Summary</span>
                             <span className="text-xs text-gray-600 font-medium italic">
                                 Total payable = Fine Amount + Service Charge − Discount
                             </span>
@@ -1319,7 +1319,7 @@ export default function AddVehicleFineModal({
                                     maximumFractionDigits: 2,
                                 })}
                             </span>
-                            <span className="text-[11px] font-bold text-gray-700 uppercase">AED</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-gray-700 uppercase">AED</span>
                         </div>
                     </div>
                     </ApprovedFineScheduleEditShell>

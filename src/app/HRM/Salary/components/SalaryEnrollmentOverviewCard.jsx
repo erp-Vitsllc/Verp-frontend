@@ -29,7 +29,7 @@ function employeesForCompany(employees, company) {
 function StatusBadge({ enrolled }) {
     return (
         <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                 enrolled ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
             }`}
         >
@@ -68,7 +68,7 @@ function CompanyEmployeesModal({ company, mode, employees, onClose }) {
             <div className="relative w-full max-w-2xl max-h-[85dvh] flex flex-col rounded-xl bg-white shadow-2xl border border-gray-100">
                 <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-gray-100">
                     <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                        <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.14em] text-slate-400">
                             {company?.name || 'Company'}
                         </p>
                         <h2 className="mt-1 text-base sm:text-lg font-bold text-slate-800">{title}</h2>
@@ -89,16 +89,16 @@ function CompanyEmployeesModal({ company, mode, employees, onClose }) {
                     <table className="w-full text-xs sm:text-sm">
                         <thead className="sticky top-0 bg-gray-50 border-b border-gray-200">
                             <tr>
-                                <th className="px-3 sm:px-4 py-2.5 text-left text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-gray-600 w-14">
+                                <th className="px-3 sm:px-4 py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-gray-600 w-14">
                                     SL
                                 </th>
-                                <th className="px-3 sm:px-4 py-2.5 text-left text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                <th className="px-3 sm:px-4 py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">
                                     Name
                                 </th>
-                                <th className="px-3 sm:px-4 py-2.5 text-left text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                <th className="px-3 sm:px-4 py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">
                                     ID
                                 </th>
-                                <th className="px-3 sm:px-4 py-2.5 text-left text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">
+                                <th className="px-3 sm:px-4 py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">
                                     Status
                                 </th>
                             </tr>
@@ -170,7 +170,7 @@ function EnrollmentBox({ company, onOpenList, onSelectCompany, active }) {
         >
             <button
                 type="button"
-                className="text-[8px] sm:text-[10px] font-bold text-gray-500 uppercase tracking-wide leading-tight w-full px-0.5 line-clamp-2 hover:text-teal-700"
+                className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-gray-500 uppercase tracking-wide leading-tight w-full px-0.5 line-clamp-2 hover:text-teal-700"
                 title={`Filter salary by ${company.name}`}
                 onClick={() => onSelectCompany?.(company.name)}
             >
@@ -195,7 +195,7 @@ function EnrollmentBox({ company, onOpenList, onSelectCompany, active }) {
                     {total}
                 </button>
             </span>
-            <span className="mt-0.5 text-[8px] sm:text-[9px] font-semibold text-slate-400 uppercase tracking-wide">
+            <span className="mt-0.5 text-[calc(8px*var(--erp-ui))] sm:text-[calc(9px*var(--erp-ui))] font-semibold text-slate-400 uppercase tracking-wide">
                 Enrolled / Active
             </span>
         </div>

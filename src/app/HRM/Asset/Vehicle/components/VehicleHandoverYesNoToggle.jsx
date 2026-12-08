@@ -1,7 +1,7 @@
 'use client';
 
 export default function VehicleHandoverYesNoToggle({ value, onChange, disabled = false, size = 'sm' }) {
-    const padClass = size === 'sm' ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-xs';
+    const padClass = size === 'sm' ? 'px-2.5 py-1 text-[calc(10px*var(--erp-ui))]' : 'px-3 py-1.5 text-xs';
 
     const handleSelect = (nextValue, event) => {
         event.preventDefault();

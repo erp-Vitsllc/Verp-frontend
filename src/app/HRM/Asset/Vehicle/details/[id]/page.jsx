@@ -2072,7 +2072,7 @@ function VehicleDetailsPageContent() {
                     <button
                         type="button"
                         onClick={() => openFilePreview(a.accidentReportAttachment, 'Accident report')}
-                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[12px] ml-auto"
+                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(12px*var(--erp-ui))] ml-auto"
                     >
                         View
                     </button>
@@ -2092,7 +2092,7 @@ function VehicleDetailsPageContent() {
                     <button
                         type="button"
                         onClick={() => openFilePreview(a.invoiceFile, 'Invoice')}
-                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[12px] ml-auto"
+                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(12px*var(--erp-ui))] ml-auto"
                     >
                         View
                     </button>
@@ -2176,7 +2176,7 @@ function VehicleDetailsPageContent() {
                         Warranty Details
                         {warrantyCards.length > 1 ? ` #${cardIdx + 1}` : ''}
                         {isExpired ? (
-                            <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-rose-600">
+                            <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-600">
                                 Expired
                             </span>
                         ) : null}
@@ -2277,8 +2277,8 @@ function VehicleDetailsPageContent() {
                             key={row.label}
                             className={`flex items-center justify-between gap-3 py-3 ${idx !== arr.length - 1 || doc?.attachment || cardAttachments.length > 0 ? (isExpired ? 'border-b border-rose-100' : 'border-b border-slate-100') : ''}`}
                         >
-                            <span className={`text-[13px] shrink-0 ${highlightExpired ? 'text-rose-600' : 'text-slate-500'}`}>{row.label}</span>
-                            <span className={`text-[13px] font-semibold text-right break-words ml-auto ${highlightExpired ? 'text-rose-700' : 'text-slate-700'}`}>{row.value}</span>
+                            <span className={`text-[calc(13px*var(--erp-ui))] shrink-0 ${highlightExpired ? 'text-rose-600' : 'text-slate-500'}`}>{row.label}</span>
+                            <span className={`text-[calc(13px*var(--erp-ui))] font-semibold text-right break-words ml-auto ${highlightExpired ? 'text-rose-700' : 'text-slate-700'}`}>{row.value}</span>
                         </div>
                         );
                     })}
@@ -2288,7 +2288,7 @@ function VehicleDetailsPageContent() {
                             className={`mt-4 pt-4 ${isExpired ? 'border-t border-rose-100' : 'border-t border-slate-50'}`}
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Warranty Documents</h4>
+                            <h4 className="text-[calc(11px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-3">Warranty Documents</h4>
                             <div className="space-y-2">
                                 {doc?.attachment && (
                                     <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-slate-50/50 border border-slate-100">
@@ -2297,14 +2297,14 @@ function VehicleDetailsPageContent() {
                                                 <FileText size={16} />
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-[12px] font-bold text-slate-700 truncate">Warranty Certificate</p>
-                                                <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
+                                                <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">Warranty Certificate</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
                                             </div>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => openFilePreview(doc.attachment, doc?.type || 'Document')}
-                                            className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                            className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                         >
                                             <Eye size={12} /> View
                                         </button>
@@ -2317,13 +2317,13 @@ function VehicleDetailsPageContent() {
                                                 <FileText size={16} />
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-[12px] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Document')}</p>
+                                                <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Document')}</p>
                                             </div>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => openFilePreview(att.attachment, att?.name || 'Attachment')}
-                                            className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                            className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                         >
                                             <Eye size={12} /> View
                                         </button>
@@ -3261,7 +3261,7 @@ function VehicleDetailsPageContent() {
             <div className="flex-1 flex flex-col min-w-0">
                 <Navbar />
                 {asset?._fromListCache ? (
-                    <div className="px-4 sm:px-8 py-1.5 bg-teal-50 border-b border-teal-100 text-[11px] font-semibold text-teal-800 flex items-center gap-2">
+                    <div className="px-4 sm:px-8 py-1.5 bg-teal-50 border-b border-teal-100 text-[calc(11px*var(--erp-ui))] font-semibold text-teal-800 flex items-center gap-2">
                         <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                         Refreshing full vehicle details…
                     </div>
@@ -3329,15 +3329,15 @@ function VehicleDetailsPageContent() {
                                             <AlertCircle size={20} />
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-[11px] font-black text-rose-600 uppercase tracking-widest leading-none mb-1">Not approved</p>
-                                            <p className="text-[13px] font-bold text-rose-950 leading-snug">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-black text-rose-600 uppercase tracking-widest leading-none mb-1">Not approved</p>
+                                            <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-950 leading-snug">
                                                 This vehicle was returned to draft. Update details if needed, then publish to the fleet list.
                                             </p>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => handleSubmitDraftForApproval()}
-                                            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                         >
                                             Publish vehicle
                                         </button>
@@ -3352,8 +3352,8 @@ function VehicleDetailsPageContent() {
                                             <Plus size={20} />
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Draft</p>
-                                            <p className="text-[13px] font-bold text-slate-900 leading-snug">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Draft</p>
+                                            <p className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-900 leading-snug">
                                                 Saved as draft — not on the fleet list yet. Use <strong>Publish vehicle</strong> when
                                                 ready, then complete the profile and submit for activation.
                                             </p>
@@ -3361,7 +3361,7 @@ function VehicleDetailsPageContent() {
                                         <button
                                             type="button"
                                             onClick={() => handleSubmitDraftForApproval()}
-                                            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shrink-0"
+                                            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shrink-0"
                                         >
                                             Publish vehicle
                                         </button>
@@ -3383,8 +3383,8 @@ function VehicleDetailsPageContent() {
                                             <Plus size={20} />
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-[11px] font-black text-amber-500 uppercase tracking-widest leading-none mb-1">Vehicle creation approval</p>
-                                            <p className="text-[13px] font-bold text-amber-900 leading-snug">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-500 uppercase tracking-widest leading-none mb-1">Vehicle creation approval</p>
+                                            <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-900 leading-snug">
                                                 {asset?.status === 'Submitted for Approval'
                                                     ? `Submitted for approval — awaiting HR${approverName ? ` (${approverName})` : ''}. On approve, the vehicle stays inactive until profile activation.`
                                                     : asset?.status === 'Draft'
@@ -3397,7 +3397,7 @@ function VehicleDetailsPageContent() {
                                                 type="button"
                                                 disabled={!!creationDecisionBusy}
                                                 onClick={() => handleAssetCreationResponse('Approve')}
-                                                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md inline-flex items-center justify-center gap-2 min-w-[7.5rem]"
+                                                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md inline-flex items-center justify-center gap-2 min-w-[7.5rem]"
                                             >
                                                 {creationDecisionBusy === 'Approve' ? (
                                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3409,7 +3409,7 @@ function VehicleDetailsPageContent() {
                                                 type="button"
                                                 disabled={!!creationDecisionBusy}
                                                 onClick={() => handleAssetCreationResponse('Reject')}
-                                                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md inline-flex items-center justify-center gap-2 min-w-[7.5rem]"
+                                                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md inline-flex items-center justify-center gap-2 min-w-[7.5rem]"
                                             >
                                                 {creationDecisionBusy === 'Reject' ? (
                                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3425,8 +3425,8 @@ function VehicleDetailsPageContent() {
                                 <div className="flex items-center gap-4 px-6 py-4 bg-amber-50/50 border border-amber-100 rounded-2xl">
                                     <RefreshCw size={18} className="text-amber-600 shrink-0" />
                                     <div>
-                                        <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest">Pending approval</p>
-                                        <p className="text-[13px] font-bold text-amber-900">
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-black text-amber-500 uppercase tracking-widest">Pending approval</p>
+                                        <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-900">
                                             Awaiting HR{approverName ? ` — ${approverName}` : ''}…
                                         </p>
                                     </div>
@@ -3439,10 +3439,10 @@ function VehicleDetailsPageContent() {
                                     <ShieldCheck size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-black text-sky-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-sky-600 uppercase tracking-widest leading-none mb-1">
                                         Vehicle profile — Admin review
                                     </p>
-                                    <p className="text-[13px] font-bold text-sky-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-sky-950 leading-snug">
                                         Profile awaiting <strong>Admin Officer / Asset Controller</strong> approval.
                                         {vehicleProfileActivationFlowchartAdminName ? (
                                             <>
@@ -3453,7 +3453,7 @@ function VehicleDetailsPageContent() {
                                             <> Approve to forward to HR (email + dashboard task).</>
                                         )}
                                         {canReviewVehicleProfileActivationAdmin ? (
-                                            <span className="block mt-1.5 text-[12px] font-semibold text-sky-900">
+                                            <span className="block mt-1.5 text-[calc(12px*var(--erp-ui))] font-semibold text-sky-900">
                                                 Use <strong>Approve</strong> to send to HR, or <strong>Reject</strong> with a reason.
                                             </span>
                                         ) : null}
@@ -3464,14 +3464,14 @@ function VehicleDetailsPageContent() {
                                         <button
                                             type="button"
                                             onClick={openQuickApproveVehicleProfileActivation}
-                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md"
+                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md"
                                         >
                                             Approve
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setShowVehicleActivationReviewModal(true)}
-                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm"
+                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-sm"
                                         >
                                             Reject
                                         </button>
@@ -3481,7 +3481,7 @@ function VehicleDetailsPageContent() {
                                         type="button"
                                         disabled
                                         title="Waiting for Admin Officer, Asset Controller, or superuser."
-                                        className="px-5 py-2.5 rounded-xl border border-sky-200 bg-white text-sky-900 text-[10px] font-black uppercase tracking-widest shrink-0 cursor-default opacity-90 max-w-[220px] sm:max-w-none text-center leading-tight"
+                                        className="px-5 py-2.5 rounded-xl border border-sky-200 bg-white text-sky-900 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest shrink-0 cursor-default opacity-90 max-w-[220px] sm:max-w-none text-center leading-tight"
                                     >
                                         {vehicleProfileActivationFlowchartAdminName
                                             ? `Awaiting ${vehicleProfileActivationFlowchartAdminName}`
@@ -3496,10 +3496,10 @@ function VehicleDetailsPageContent() {
                                     <ShieldCheck size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-black text-emerald-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-emerald-600 uppercase tracking-widest leading-none mb-1">
                                         Vehicle profile review
                                     </p>
-                                    <p className="text-[13px] font-bold text-emerald-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-emerald-950 leading-snug">
                                         Profile submitted for <strong>HR</strong> review (flowchart).
                                         {vehicleProfileActivationHrName ? (
                                             <>
@@ -3511,7 +3511,7 @@ function VehicleDetailsPageContent() {
                                             <>Only the flowchart <strong>HR</strong> assignee sees the dashboard task.</>
                                         )}
                                         {canReviewVehicleProfileActivation ? (
-                                            <span className="block mt-1.5 text-[12px] font-semibold text-emerald-900">
+                                            <span className="block mt-1.5 text-[calc(12px*var(--erp-ui))] font-semibold text-emerald-900">
                                                 Use <strong>Approve</strong> when the profile is ready, or{' '}
                                                 <strong>Reject</strong> with a reason.
                                             </span>
@@ -3523,14 +3523,14 @@ function VehicleDetailsPageContent() {
                                         <button
                                             type="button"
                                             onClick={openQuickApproveVehicleProfileActivation}
-                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md"
+                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md"
                                         >
                                             Approve
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setShowVehicleActivationReviewModal(true)}
-                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm"
+                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-sm"
                                         >
                                             Reject
                                         </button>
@@ -3544,7 +3544,7 @@ function VehicleDetailsPageContent() {
                                                 ? `Waiting for ${vehicleProfileActivationHrName} (HR).`
                                                 : 'Only flowchart HR can complete this review.'
                                         }
-                                        className="px-5 py-2.5 rounded-xl border border-emerald-200 bg-white text-emerald-900 text-[10px] font-black uppercase tracking-widest shrink-0 cursor-default opacity-90 max-w-[220px] sm:max-w-none text-center leading-tight"
+                                        className="px-5 py-2.5 rounded-xl border border-emerald-200 bg-white text-emerald-900 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest shrink-0 cursor-default opacity-90 max-w-[220px] sm:max-w-none text-center leading-tight"
                                     >
                                         {vehicleProfileActivationHrName
                                             ? `Awaiting ${vehicleProfileActivationHrName}`
@@ -3559,10 +3559,10 @@ function VehicleDetailsPageContent() {
                                     <ShieldCheck size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-black text-violet-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-violet-600 uppercase tracking-widest leading-none mb-1">
                                         Profile edit review
                                     </p>
-                                    <p className="text-[13px] font-bold text-violet-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-violet-950 leading-snug">
                                         A user submitted changes to basic details, registration, insurance, or profile
                                         photo on this <strong>active</strong> vehicle. HR approval is required before
                                         changes apply.
@@ -3576,27 +3576,27 @@ function VehicleDetailsPageContent() {
                                                 setVehicleProfileEditModalReadOnly(true);
                                                 setShowVehicleProfileEditSubmitModal(true);
                                             }}
-                                            className="px-5 py-2.5 border-2 border-violet-600 bg-white text-violet-700 hover:bg-violet-50 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm"
+                                            className="px-5 py-2.5 border-2 border-violet-600 bg-white text-violet-700 hover:bg-violet-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-sm"
                                         >
                                             View changes
                                         </button>
                                         <button
                                             type="button"
                                             onClick={openApproveVehicleProfileEdit}
-                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md"
+                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md"
                                         >
                                             Approve
                                         </button>
                                         <button
                                             type="button"
                                             onClick={openRejectVehicleProfileEdit}
-                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm"
+                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-sm"
                                         >
                                             Reject
                                         </button>
                                     </div>
                                 ) : (
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-violet-800 shrink-0">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-violet-800 shrink-0">
                                         Awaiting HR
                                     </span>
                                 )}
@@ -3605,10 +3605,10 @@ function VehicleDetailsPageContent() {
                         {asset && showVehicleProfileEditDraftBanner && (
                             <div className="flex flex-wrap items-center gap-4 px-6 py-3 bg-violet-50/80 border border-violet-100 rounded-2xl shadow-sm mt-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-black text-violet-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-violet-600 uppercase tracking-widest leading-none mb-1">
                                         Profile edits saved
                                     </p>
-                                    <p className="text-[13px] font-bold text-violet-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-violet-950 leading-snug">
                                         You have unsent changes to mandatory profile cards. Progress stays below 100%
                                         until HR approves. Submit when all edits are ready.
                                     </p>
@@ -3619,7 +3619,7 @@ function VehicleDetailsPageContent() {
                                         setVehicleProfileEditModalReadOnly(false);
                                         setShowVehicleProfileEditSubmitModal(true);
                                     }}
-                                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md shrink-0"
+                                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md shrink-0"
                                 >
                                     Submit for HR approval
                                 </button>
@@ -3631,7 +3631,7 @@ function VehicleDetailsPageContent() {
                             !isFlowchartHr && (
                                 <div className="flex items-center gap-4 px-6 py-4 bg-violet-50/60 border border-violet-100 rounded-2xl mt-3">
                                     <RefreshCw size={18} className="text-violet-600 shrink-0" />
-                                    <p className="text-[13px] font-bold text-violet-900">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-violet-900">
                                         Your profile edit request is awaiting HR approval. Live data is unchanged until
                                         approved.
                                     </p>
@@ -3640,10 +3640,10 @@ function VehicleDetailsPageContent() {
                         {asset && vehicleDeletePendingHr && (
                             <div className="flex flex-wrap items-center gap-4 px-6 py-3 bg-rose-50 border border-rose-200 rounded-2xl shadow-sm mt-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-black text-rose-700 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-rose-700 uppercase tracking-widest leading-none mb-1">
                                         Vehicle delete request
                                     </p>
-                                    <p className="text-[13px] font-bold text-rose-950">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-950">
                                         {isFlowchartHr || canAdminDeleteVehicleRecords
                                             ? 'HR review required — approve to permanently delete, or reject.'
                                             : 'Your delete request is awaiting HR approval.'}
@@ -3654,14 +3654,14 @@ function VehicleDetailsPageContent() {
                                         <button
                                             type="button"
                                             onClick={handleRejectVehicleDelete}
-                                            className="px-4 py-2 rounded-xl border border-rose-200 bg-white text-rose-700 text-[10px] font-black uppercase tracking-widest hover:bg-rose-50"
+                                            className="px-4 py-2 rounded-xl border border-rose-200 bg-white text-rose-700 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-rose-50"
                                         >
                                             Reject
                                         </button>
                                         <button
                                             type="button"
                                             onClick={handleDeleteVehicle}
-                                            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black uppercase tracking-widest shadow-sm"
+                                            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest shadow-sm"
                                         >
                                             Approve delete
                                         </button>
@@ -3672,10 +3672,10 @@ function VehicleDetailsPageContent() {
                         {asset && showDispositionReviewControl && (
                             <div className="flex flex-wrap items-center gap-4 px-6 py-3 bg-amber-50 border border-amber-200 rounded-2xl shadow-sm mt-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-black text-amber-700 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-amber-700 uppercase tracking-widest leading-none mb-1">
                                         Vehicle disposition — {dispositionTargetLabel}
                                     </p>
-                                    <p className="text-[13px] font-bold text-amber-950">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-950">
                                         {canReviewDispositionHr
                                             ? 'HR review required (Accept / Reject).'
                                             : dispositionWorkflowStage === 'pending_finance'
@@ -3693,7 +3693,7 @@ function VehicleDetailsPageContent() {
                                         else setDispositionReviewMode('management');
                                         setShowDispositionReviewModal(true);
                                     }}
-                                    className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md shrink-0"
+                                    className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md shrink-0"
                                 >
                                     Review request
                                 </button>
@@ -3705,10 +3705,10 @@ function VehicleDetailsPageContent() {
                                     <AlertCircle size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">
                                         Reassign request pending
                                     </p>
-                                    <p className="text-[13px] font-bold text-amber-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-950 leading-snug">
                                         Your reassign request was sent to HR (email + dashboard task). The vehicle
                                         stays assigned to you until HR approves or rejects.
                                     </p>
@@ -3721,10 +3721,10 @@ function VehicleDetailsPageContent() {
                                     <AlertCircle size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-black text-rose-500 uppercase tracking-widest leading-none mb-1">
                                         Vehicle {asset.pendingAction}
                                     </p>
-                                    <p className="text-[13px] font-bold text-rose-900 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-rose-900 leading-snug">
                                         {asset.pendingAction === 'Return Asset'
                                             ? 'An assigned employee requested to return this vehicle. HR approval is required.'
                                             : 'An assigned employee requested to reassign this vehicle. HR approval is required.'}
@@ -3735,7 +3735,7 @@ function VehicleDetailsPageContent() {
                                         type="button"
                                         onClick={() => handleFleetWorkflowApproval(true)}
                                         disabled={isProcessingFleetActionApproval}
-                                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100"
+                                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-emerald-100"
                                     >
                                         Approve
                                     </button>
@@ -3743,7 +3743,7 @@ function VehicleDetailsPageContent() {
                                         type="button"
                                         onClick={() => handleFleetWorkflowApproval(false)}
                                         disabled={isProcessingFleetActionApproval}
-                                        className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
+                                        className="px-6 py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-rose-100"
                                     >
                                         Reject
                                     </button>
@@ -3756,10 +3756,10 @@ function VehicleDetailsPageContent() {
                                     <FileText size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] font-black text-sky-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-black text-sky-600 uppercase tracking-widest leading-none mb-1">
                                         Vehicle inspection request
                                     </p>
-                                    <p className="text-[13px] font-bold text-sky-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-sky-950 leading-snug">
                                         A user requested to create the first vehicle inspection record. HR approval is
                                         required before the record is created.
                                     </p>
@@ -3770,7 +3770,7 @@ function VehicleDetailsPageContent() {
                                             type="button"
                                             onClick={openApproveVehicleInspection}
                                             disabled={isProcessingInspectionApproval}
-                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md"
+                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md"
                                         >
                                             Approve
                                         </button>
@@ -3778,13 +3778,13 @@ function VehicleDetailsPageContent() {
                                             type="button"
                                             onClick={openRejectVehicleInspection}
                                             disabled={isProcessingInspectionApproval}
-                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm"
+                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-sm"
                                         >
                                             Reject
                                         </button>
                                     </div>
                                 ) : (
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-sky-800 shrink-0">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-sky-800 shrink-0">
                                         Awaiting HR
                                     </span>
                                 )}
@@ -3797,7 +3797,7 @@ function VehicleDetailsPageContent() {
                             !isFlowchartHr && (
                                 <div className="flex items-center gap-4 px-6 py-4 bg-sky-50/60 border border-sky-100 rounded-2xl mt-3">
                                     <RefreshCw size={18} className="text-sky-600 shrink-0" />
-                                    <p className="text-[13px] font-bold text-sky-900">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-sky-900">
                                         Your vehicle inspection create request is awaiting HR approval.
                                     </p>
                                 </div>
@@ -3808,10 +3808,10 @@ function VehicleDetailsPageContent() {
                                     <CreditCard size={20} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] font-black text-violet-600 uppercase tracking-widest leading-none mb-1">
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-black text-violet-600 uppercase tracking-widest leading-none mb-1">
                                         Mortgage close request
                                     </p>
-                                    <p className="text-[13px] font-bold text-violet-950 leading-snug">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-violet-950 leading-snug">
                                         A user requested to close this vehicle mortgage. HR approval will archive it to
                                         Old Documents and remove live mortgage details.
                                     </p>
@@ -3822,7 +3822,7 @@ function VehicleDetailsPageContent() {
                                             type="button"
                                             onClick={openApproveVehicleMortgageClose}
                                             disabled={isProcessingMortgageCloseApproval}
-                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md"
+                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-md"
                                         >
                                             Approve
                                         </button>
@@ -3830,13 +3830,13 @@ function VehicleDetailsPageContent() {
                                             type="button"
                                             onClick={openRejectVehicleMortgageClose}
                                             disabled={isProcessingMortgageCloseApproval}
-                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm"
+                                            className="px-5 py-2.5 border-2 border-red-600 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl shadow-sm"
                                         >
                                             Reject
                                         </button>
                                     </div>
                                 ) : (
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-violet-800 shrink-0">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-violet-800 shrink-0">
                                         Awaiting HR
                                     </span>
                                 )}
@@ -3849,7 +3849,7 @@ function VehicleDetailsPageContent() {
                             !isFlowchartHr && (
                                 <div className="flex items-center gap-4 px-6 py-4 bg-violet-50/60 border border-violet-100 rounded-2xl mt-3">
                                     <RefreshCw size={18} className="text-violet-600 shrink-0" />
-                                    <p className="text-[13px] font-bold text-violet-900">
+                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-violet-900">
                                         Your mortgage close request is awaiting HR approval.
                                     </p>
                                 </div>
@@ -3925,7 +3925,7 @@ function VehicleDetailsPageContent() {
                         {/* Tab Headers */}
                         <div className="space-y-3">
                             <div className="bg-white border border-slate-200 rounded-2xl px-4">
-                                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12px] font-semibold">
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[calc(12px*var(--erp-ui))] font-semibold">
                                     {visibleVehicleDetailTabs.map((tab) => (
                                         <button
                                             key={tab.id}
@@ -3946,7 +3946,7 @@ function VehicleDetailsPageContent() {
                                         >
                                             {tab.label}
                                             {tab.id === 'service' && pendingServiceTotal > 0 ? (
-                                                <span className="ml-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums">
+                                                <span className="ml-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-red-600 tabular-nums">
                                                     {pendingServiceTotal}
                                                 </span>
                                             ) : null}
@@ -3960,7 +3960,7 @@ function VehicleDetailsPageContent() {
                                     <button
                                         type="button"
                                         onClick={() => setShowHandoverModal(true)}
-                                        className="px-4 py-2 bg-[#13c5c0] text-white rounded-lg text-[10px] font-bold uppercase tracking-wide hover:bg-[#0fb2ad] transition-all flex items-center gap-2"
+                                        className="px-4 py-2 bg-[#13c5c0] text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-[#0fb2ad] transition-all flex items-center gap-2"
                                     >
                                         <Printer size={14} /> Print
                                     </button>
@@ -3993,7 +3993,7 @@ function VehicleDetailsPageContent() {
                                                                     }
                                                                     setShowDispositionReviewModal(true);
                                                                 }}
-                                                                className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-widest shadow-sm"
+                                                                className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest shadow-sm"
                                                             >
                                                                 Review disposition
                                                             </button>
@@ -4036,8 +4036,8 @@ function VehicleDetailsPageContent() {
                                                                 key={`${row.label}-${idx}`}
                                                                 className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 ? 'border-b border-slate-100' : ''}`}
                                                             >
-                                                                <span className="text-[13px] text-slate-500">{row.label}</span>
-                                                                <span className="text-[13px] font-semibold text-slate-700 max-w-[60%] text-right break-words flex items-center justify-end gap-2">
+                                                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">{row.label}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700 max-w-[60%] text-right break-words flex items-center justify-end gap-2">
                                                                     {row.value != null && row.value !== '' ? (
                                                                         row.value
                                                                     ) : (
@@ -4066,7 +4066,7 @@ function VehicleDetailsPageContent() {
                                                         <h3 className={`text-base font-bold ${isInsuranceExpired ? 'text-rose-700' : 'text-slate-800'}`}>
                                                             Insurance Details
                                                             {isInsuranceExpired ? (
-                                                                <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-rose-600">
+                                                                <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-600">
                                                                     Expired
                                                                 </span>
                                                             ) : null}
@@ -4133,15 +4133,15 @@ function VehicleDetailsPageContent() {
                                                                 key={row.label}
                                                                 className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 || insuranceAttachments.length > 0 ? (isInsuranceExpired ? 'border-b border-rose-100' : 'border-b border-slate-100') : ''}`}
                                                             >
-                                                                <span className={`text-[13px] ${highlightExpired ? 'text-rose-600' : 'text-slate-500'}`}>{row.label}</span>
-                                                                <span className={`text-[13px] font-semibold max-w-[60%] text-right break-words ${highlightExpired ? 'text-rose-700' : 'text-slate-700'}`}>{row.value}</span>
+                                                                <span className={`text-[calc(13px*var(--erp-ui))] ${highlightExpired ? 'text-rose-600' : 'text-slate-500'}`}>{row.label}</span>
+                                                                <span className={`text-[calc(13px*var(--erp-ui))] font-semibold max-w-[60%] text-right break-words ${highlightExpired ? 'text-rose-700' : 'text-slate-700'}`}>{row.value}</span>
                                                             </div>
                                                             );
                                                         })}
 
                                                         {(insuranceDoc?.attachment || insuranceAttachments.length > 0) && (
                                                             <div className={`mt-4 pt-4 ${isInsuranceExpired ? 'border-t border-rose-100' : 'border-t border-slate-50'}`}>
-                                                                <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Insurance Documents</h4>
+                                                                <h4 className="text-[calc(11px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-3">Insurance Documents</h4>
                                                                 <div className="space-y-2">
                                                                     {insuranceDoc?.attachment && (
                                                                         <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-slate-50/50 border border-slate-100">
@@ -4150,14 +4150,14 @@ function VehicleDetailsPageContent() {
                                                                                     <FileText size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">Insurance Policy</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">Insurance Policy</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => openFilePreview(insuranceDoc.attachment, 'Insurance document')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4170,12 +4170,12 @@ function VehicleDetailsPageContent() {
                                                                                     <FileText size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Document')}</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Document')}</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(att.attachment, att?.name || 'Attachment')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4227,15 +4227,15 @@ function VehicleDetailsPageContent() {
                                                                 key={row.label}
                                                                 className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 || petrolDoc?.attachment || petrolAttachments.length > 0 ? 'border-b border-slate-100' : ''}`}
                                                             >
-                                                                <span className="text-[13px] text-slate-500">{row.label}</span>
-                                                                <span className="text-[13px] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">{row.label}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
                                                             </div>
                                                         ))}
 
                                                         {/* Petrol Documents */}
                                                         {(petrolDoc?.attachment || petrolAttachments.length > 0) && (
                                                             <div className="mt-4 pt-4 border-t border-slate-50">
-                                                                <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Petrol Documents</h4>
+                                                                <h4 className="text-[calc(11px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-3">Petrol Documents</h4>
                                                                 <div className="space-y-2">
                                                                     {petrolDoc?.attachment && (
                                                                         <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-slate-50/50 border border-slate-100">
@@ -4244,13 +4244,13 @@ function VehicleDetailsPageContent() {
                                                                                     <Fuel size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">Petrol Card</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">Petrol Card</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(petrolDoc.attachment, 'Petrol document')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4263,13 +4263,13 @@ function VehicleDetailsPageContent() {
                                                                                     <Fuel size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Petrol Attachment')}</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Additional Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Petrol Attachment')}</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Additional Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(att.attachment, att?.name || 'Attachment')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4293,7 +4293,7 @@ function VehicleDetailsPageContent() {
                                                 <div className="bg-white rounded-2xl border border-teal-100 shadow-sm overflow-hidden px-2 py-0">
                                                     <div className="px-5 py-4 flex items-center justify-between border-b border-teal-50">
                                                         <h3 className="text-base font-bold text-slate-800">GPS Info</h3>
-                                                        <span className="text-[10px] font-bold uppercase tracking-widest text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full ring-1 ring-teal-100">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full ring-1 ring-teal-100">
                                                             Locator
                                                         </span>
                                                     </div>
@@ -4305,14 +4305,14 @@ function VehicleDetailsPageContent() {
                                                                     key={row.label}
                                                                     className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 ? 'border-b border-slate-100' : ''}`}
                                                                 >
-                                                                    <span className="text-[13px] text-slate-500">{row.label}</span>
-                                                                    <span className="text-[13px] font-semibold text-slate-700 max-w-[60%] text-right break-words">
+                                                                    <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">{row.label}</span>
+                                                                    <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700 max-w-[60%] text-right break-words">
                                                                         {row.value}
                                                                     </span>
                                                                 </div>
                                                             ))
                                                         ) : (
-                                                            <div className="py-4 text-[13px] text-slate-500">
+                                                            <div className="py-4 text-[calc(13px*var(--erp-ui))] text-slate-500">
                                                                 GPS device is linked to this vehicle. Live Locator data is not available right now.
                                                             </div>
                                                         )}
@@ -4337,7 +4337,7 @@ function VehicleDetailsPageContent() {
                                                         <h3 className={`text-base font-bold ${isRegistrationExpired ? 'text-rose-700' : 'text-slate-800'}`}>
                                                             Mulkia (Registration)
                                                             {isRegistrationExpired ? (
-                                                                <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-rose-600">
+                                                                <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-600">
                                                                     Expired
                                                                 </span>
                                                             ) : null}
@@ -4409,8 +4409,8 @@ function VehicleDetailsPageContent() {
                                                                 key={row.label}
                                                                 className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 || registrationDoc?.attachment || registrationAttachments.length > 0 ? (isRegistrationExpired ? 'border-b border-rose-100' : 'border-b border-slate-100') : ''}`}
                                                             >
-                                                                <span className={`text-[13px] ${highlightExpired ? 'text-rose-600' : 'text-slate-500'}`}>{row.label}</span>
-                                                                <span className={`text-[13px] font-semibold max-w-[60%] text-right break-words ${highlightExpired ? 'text-rose-700' : 'text-slate-700'}`}>
+                                                                <span className={`text-[calc(13px*var(--erp-ui))] ${highlightExpired ? 'text-rose-600' : 'text-slate-500'}`}>{row.label}</span>
+                                                                <span className={`text-[calc(13px*var(--erp-ui))] font-semibold max-w-[60%] text-right break-words ${highlightExpired ? 'text-rose-700' : 'text-slate-700'}`}>
                                                                     {row.value || <span className="text-slate-300 font-semibold">—</span>}
                                                                 </span>
                                                             </div>
@@ -4419,7 +4419,7 @@ function VehicleDetailsPageContent() {
 
                                                         {(registrationDoc?.attachment || registrationAttachments.length > 0) && (
                                                             <div className={`mt-4 pt-4 ${isRegistrationExpired ? 'border-t border-rose-100' : 'border-t border-slate-50'}`}>
-                                                                <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Registration Documents</h4>
+                                                                <h4 className="text-[calc(11px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-3">Registration Documents</h4>
                                                                 <div className="space-y-2">
                                                                     {registrationDoc?.attachment && (
                                                                         <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-slate-50/50 border border-slate-100">
@@ -4428,13 +4428,13 @@ function VehicleDetailsPageContent() {
                                                                                     <FileText size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">Registration Card</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">Registration Card</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(registrationDoc.attachment, 'Registration document')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4447,13 +4447,13 @@ function VehicleDetailsPageContent() {
                                                                                     <FileText size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Registration Attachment')}</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Additional Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Registration Attachment')}</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Additional Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(att.attachment, att?.name || 'Attachment')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4505,15 +4505,15 @@ function VehicleDetailsPageContent() {
                                                                 key={row.label}
                                                                 className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 || tollDoc?.attachment || tollAttachments.length > 0 ? 'border-b border-slate-100' : ''}`}
                                                             >
-                                                                <span className="text-[13px] text-slate-500">{row.label}</span>
-                                                                <span className="text-[13px] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">{row.label}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
                                                             </div>
                                                         ))}
 
                                                         {/* Toll Documents */}
                                                         {(tollDoc?.attachment || tollAttachments.length > 0) && (
                                                             <div className="mt-4 pt-4 border-t border-slate-50">
-                                                                <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Toll Documents</h4>
+                                                                <h4 className="text-[calc(11px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-3">Toll Documents</h4>
                                                                 <div className="space-y-2">
                                                                     {tollDoc?.attachment && (
                                                                         <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-slate-50/50 border border-slate-100">
@@ -4522,13 +4522,13 @@ function VehicleDetailsPageContent() {
                                                                                     <CreditCard size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">Toll Card</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">Toll Card</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Primary Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(tollDoc.attachment, 'Toll document')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4541,13 +4541,13 @@ function VehicleDetailsPageContent() {
                                                                                     <CreditCard size={16} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[12px] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Toll Attachment')}</p>
-                                                                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Additional Document</p>
+                                                                                    <p className="text-[calc(12px*var(--erp-ui))] font-bold text-slate-700 truncate">{vehicleDocumentDescriptionLabel(att, 'Toll Attachment')}</p>
+                                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 uppercase tracking-wider">Additional Document</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 onClick={() => openFilePreview(att.attachment, att?.name || 'Attachment')}
-                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px] shrink-0 ml-4"
+                                                                                className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(11px*var(--erp-ui))] shrink-0 ml-4"
                                                                             >
                                                                                 <Eye size={12} /> View
                                                                             </button>
@@ -4649,14 +4649,14 @@ function VehicleDetailsPageContent() {
                                                                 key={row.label}
                                                                 className={`flex items-center justify-between py-3 ${idx !== arr.length - 1 || mortgageAttachmentRows.length > 0 ? 'border-b border-slate-100' : ''}`}
                                                             >
-                                                                <span className="text-[13px] text-slate-500">{row.label}</span>
-                                                                <span className="text-[13px] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">{row.label}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
                                                             </div>
                                                         ))}
 
                                                         {mortgageAttachmentRows.length > 0 && (
                                                             <div className="mt-6 pt-6 border-t border-slate-50">
-                                                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Mortgage Attachments</h4>
+                                                                <h4 className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Mortgage Attachments</h4>
                                                                 <div className="space-y-3">
                                                                     {mortgageAttachmentRows.map((row, idx) => (
                                                                         <div key={`${row.label}-${idx}`} className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/50 border border-slate-100 transition-all hover:bg-slate-50">
@@ -4665,13 +4665,13 @@ function VehicleDetailsPageContent() {
                                                                                     <FileText size={20} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="text-[13px] font-bold text-slate-800 truncate">{row.docName || row.label}</p>
+                                                                                    <p className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-800 truncate">{row.docName || row.label}</p>
                                                                                 </div>
                                                                             </div>
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => openFilePreview(row.file, row.docName || row.label || 'Attachment')}
-                                                                                className="flex items-center gap-2 px-4 py-2 rounded-xl text-blue-600 font-bold hover:bg-blue-50 transition-all text-[12px] shrink-0"
+                                                                                className="flex items-center gap-2 px-4 py-2 rounded-xl text-blue-600 font-bold hover:bg-blue-50 transition-all text-[calc(12px*var(--erp-ui))] shrink-0"
                                                                             >
                                                                                 <Eye size={16} /> View
                                                                             </button>
@@ -4768,7 +4768,7 @@ function VehicleDetailsPageContent() {
                                                     setIsPermitRenew(false);
                                                     setShowPermitModal(true);
                                                 }}
-                                                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-100 flex items-center gap-2"
+                                                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-100 flex items-center gap-2"
                                             >
                                                 <PlusCircle size={14} /> Add Permit
                                             </button>
@@ -4781,7 +4781,7 @@ function VehicleDetailsPageContent() {
                                                 <PenTool size={32} />
                                             </div>
                                             <h5 className="text-sm font-black text-slate-400 uppercase tracking-[.25em] mb-2">No Permits</h5>
-                                            <p className="text-[10px] text-slate-300 font-medium max-w-sm">Click “Add Permit” to create the first permit record.</p>
+                                            <p className="text-[calc(10px*var(--erp-ui))] text-slate-300 font-medium max-w-sm">Click “Add Permit” to create the first permit record.</p>
                                         </div>
                                     ) : (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
@@ -4842,8 +4842,8 @@ function VehicleDetailsPageContent() {
                                                                 key={row.label}
                                                                 className={`flex items-center justify-between py-3 ${rowIndex !== arr.length - 1 || doc.attachment || permitAttachmentsForDoc(doc, asset?.documents || []).length > 0 ? 'border-b border-slate-100' : ''}`}
                                                             >
-                                                                <span className="text-[13px] text-slate-500">{row.label}</span>
-                                                                <span className="text-[13px] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">{row.label}</span>
+                                                                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700 max-w-[60%] text-right break-words">{row.value}</span>
                                                             </div>
                                                         ))}
 
@@ -4853,7 +4853,7 @@ function VehicleDetailsPageContent() {
                                                             if (!doc.attachment && atts.length === 0) return null;
                                                             return (
                                                                 <div className="mt-6 pt-6 border-t border-slate-50">
-                                                                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Permit Documents</h4>
+                                                                    <h4 className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Permit Documents</h4>
                                                                     <div className="space-y-3">
                                                                         {doc.attachment && (
                                                                             <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/50 border border-slate-100 transition-all hover:bg-slate-50">
@@ -4862,13 +4862,13 @@ function VehicleDetailsPageContent() {
                                                                                         <FileText size={20} />
                                                                                     </div>
                                                                                     <div className="min-w-0">
-                                                                                        <p className="text-[13px] font-bold text-slate-800 truncate">Permit Certificate</p>
-                                                                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Primary Document</p>
+                                                                                        <p className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-800 truncate">Permit Certificate</p>
+                                                                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Primary Document</p>
                                                                                     </div>
                                                                                 </div>
                                                                                 <button
                                                                                     onClick={() => openFilePreview(doc.attachment, doc?.type || 'Document')}
-                                                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-blue-600 font-bold hover:bg-blue-50 transition-all text-[12px] shrink-0"
+                                                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-blue-600 font-bold hover:bg-blue-50 transition-all text-[calc(12px*var(--erp-ui))] shrink-0"
                                                                                 >
                                                                                     <Eye size={16} /> View
                                                                                 </button>
@@ -4881,13 +4881,13 @@ function VehicleDetailsPageContent() {
                                                                                         <FileText size={20} />
                                                                                     </div>
                                                                                     <div className="min-w-0">
-                                                                                        <p className="text-[13px] font-bold text-slate-800 truncate">{vehicleDocumentDescriptionLabel(att, 'Permit Attachment')}</p>
-                                                                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Additional Document</p>
+                                                                                        <p className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-800 truncate">{vehicleDocumentDescriptionLabel(att, 'Permit Attachment')}</p>
+                                                                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Additional Document</p>
                                                                                     </div>
                                                                                 </div>
                                                                                 <button
                                                                                     onClick={() => openFilePreview(att.attachment, att?.name || 'Attachment')}
-                                                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-blue-600 font-bold hover:bg-blue-50 transition-all text-[12px] shrink-0"
+                                                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-blue-600 font-bold hover:bg-blue-50 transition-all text-[calc(12px*var(--erp-ui))] shrink-0"
                                                                                 >
                                                                                     <Eye size={16} /> View
                                                                                 </button>
@@ -5059,14 +5059,14 @@ function VehicleDetailsPageContent() {
                                                             key={type}
                                                             type="button"
                                                             onClick={() => navigateToServiceInnerTab(type)}
-                                                            className={`relative px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${serviceInnerTab === type
+                                                            className={`relative px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest transition-all ${serviceInnerTab === type
                                                                 ? 'bg-white text-blue-600 border border-slate-200 shadow-sm'
                                                                 : 'text-slate-500 hover:text-slate-700'
                                                                 }`}
                                                         >
                                                             {type}
                                                             {count > 0 ? (
-                                                                <span className="ml-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums">
+                                                                <span className="ml-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-red-600 tabular-nums">
                                                                     {count}
                                                                 </span>
                                                             ) : null}
@@ -5097,7 +5097,7 @@ function VehicleDetailsPageContent() {
                                                             ? sameTypeVehicleServiceRequestBlockMessage(serviceInnerTab)
                                                             : undefined
                                                 }
-                                                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-2.5 text-white text-[10px] font-black uppercase tracking-widest shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors shrink-0 w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
+                                                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-2.5 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors shrink-0 w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
                                             >
                                                 {isOilServiceTab && creatingOilServiceRequest ? (
                                                     <Loader2 size={16} className="shrink-0 animate-spin" />
@@ -5726,7 +5726,7 @@ function VehicleDetailsPageContent() {
                                                                                     <td className="px-6 py-4 text-sm font-semibold text-gray-700">
                                                                                         Registration card
                                                                                         {documentInnerTab === 'old' && vehicleDocumentArchiveReasonLabel(doc) ? (
-                                                                                            <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                                                                                            <span className="mt-0.5 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-400">
                                                                                                 {vehicleDocumentArchiveReasonLabel(doc)}
                                                                                             </span>
                                                                                         ) : null}
@@ -5832,7 +5832,7 @@ function VehicleDetailsPageContent() {
                                                                                     <td className="px-6 py-4 text-sm text-gray-600">
                                                                                         {policy}
                                                                                         {documentInnerTab === 'old' && vehicleDocumentArchiveReasonLabel(doc) ? (
-                                                                                            <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                                                                                            <span className="mt-0.5 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-400">
                                                                                                 {vehicleDocumentArchiveReasonLabel(doc)}
                                                                                             </span>
                                                                                         ) : null}
@@ -6456,7 +6456,7 @@ function VehicleDetailsPageContent() {
                                 </div>
                                 <div>
                                     <h2 className="text-xl font-black text-slate-900 uppercase tracking-widest">Return Vehicle</h2>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                                         {asset.assetId} — {asset.name}
                                     </p>
                                 </div>
@@ -6478,7 +6478,7 @@ function VehicleDetailsPageContent() {
                             <button
                                 type="button"
                                 onClick={() => setShowReturnModal(false)}
-                                className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-white hover:border-slate-300 transition-all"
+                                className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-white hover:border-slate-300 transition-all"
                             >
                                 Cancel
                             </button>
@@ -6486,7 +6486,7 @@ function VehicleDetailsPageContent() {
                                 type="button"
                                 onClick={submitReturnAsset}
                                 disabled={isReturning}
-                                className="flex-[2] px-6 py-4 bg-amber-500 text-white rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-amber-200 hover:bg-amber-600 transition-all disabled:opacity-50 flex items-center justify-center gap-3"
+                                className="flex-[2] px-6 py-4 bg-amber-500 text-white rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-[0.2em] shadow-xl shadow-amber-200 hover:bg-amber-600 transition-all disabled:opacity-50 flex items-center justify-center gap-3"
                             >
                                 {isReturning ? (
                                     <Loader2 className="animate-spin" size={18} />
@@ -6521,7 +6521,7 @@ function VehicleDetailsPageContent() {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="pt-6 gap-3 sm:gap-3">
-                        <AlertDialogCancel className="rounded-2xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 font-bold uppercase text-[10px] tracking-widest h-12 px-6 m-0">
+                        <AlertDialogCancel className="rounded-2xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest h-12 px-6 m-0">
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
@@ -6533,7 +6533,7 @@ function VehicleDetailsPageContent() {
                                     setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
                                 }
                             }}
-                            className="rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[10px] tracking-[0.2em] h-12 px-8 shadow-xl shadow-blue-100 m-0"
+                            className="rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[calc(10px*var(--erp-ui))] tracking-[0.2em] h-12 px-8 shadow-xl shadow-blue-100 m-0"
                         >
                             Confirm
                         </AlertDialogAction>

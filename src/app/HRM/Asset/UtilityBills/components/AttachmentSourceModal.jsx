@@ -45,7 +45,7 @@ export default function AttachmentSourceModal({
                         className="w-full text-left px-4 py-3 rounded-xl border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                         <p className="text-sm font-semibold text-gray-800">Upload previous</p>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-0.5">
                             {previousLabel || 'Use file from the row above'}
                         </p>
                     </button>
@@ -59,7 +59,7 @@ export default function AttachmentSourceModal({
                             <Upload size={14} strokeWidth={2.25} />
                             Upload new
                         </p>
-                        <p className="text-[11px] text-teal-700/80 mt-0.5">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-teal-700/80 mt-0.5">
                             Pick a file from this device
                         </p>
                     </button>

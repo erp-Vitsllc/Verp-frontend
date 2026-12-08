@@ -127,7 +127,7 @@ export function WorkflowBoard({ actionId }) {
                                 </p>
                             )}
                         </div>
-                        <span className={`h-fit rounded-full px-2 py-0.5 text-[11px] font-semibold ${PILL[step.status] || PILL['Not Started']}`}>
+                        <span className={`h-fit rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${PILL[step.status] || PILL['Not Started']}`}>
                             {step.status}
                         </span>
                     </li>
@@ -149,7 +149,7 @@ export default function WorkflowProcessModal({ task, onClose }) {
             <section className="flex max-h-[90dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
                 <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
                     <div>
-                        <h2 className="text-[16px] font-semibold">Workflow Process</h2>
+                        <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">Workflow Process</h2>
                         <p className="text-xs text-white/80">{task.taskNumber ? `${task.taskNumber} · ` : ''}{task.taskName}</p>
                     </div>
                     <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 hover:bg-white/15">

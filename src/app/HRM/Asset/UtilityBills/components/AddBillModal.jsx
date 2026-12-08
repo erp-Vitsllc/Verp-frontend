@@ -1928,7 +1928,7 @@ export default function AddBillModal({
                                             {utilityType}
                                         </p>
                                     ) : null}
-                                    <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                                         View
                                     </span>
                                 </div>
@@ -1944,7 +1944,7 @@ export default function AddBillModal({
                                             {utilityType}
                                         </p>
                                     ) : null}
-                                    <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                                         {isRejectedResubmit ? 'Resend' : 'Edit'}
                                     </span>
                                 </div>
@@ -1979,7 +1979,7 @@ export default function AddBillModal({
                                 <p className="text-xs font-medium text-teal-700">{utilityType}</p>
                             ) : null}
                             {draftLoaded ? (
-                                <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                                <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
                                     Draft
                                 </span>
                             ) : null}
@@ -2068,7 +2068,7 @@ export default function AddBillModal({
                                         );
                                     })}
                                 </div>
-                                <p className="mt-2.5 text-[10px] text-gray-500 leading-relaxed">
+                                <p className="mt-2.5 text-[calc(10px*var(--erp-ui))] text-gray-500 leading-relaxed">
                                     Accounts appear only from the month they were created onward
                                     (e.g. created in Aug → not shown in Jul or earlier). Months with
                                     no eligible accounts, or fully billed months, are disabled.
@@ -2102,7 +2102,7 @@ export default function AddBillModal({
                         <div className="rounded-xl border border-gray-200 overflow-hidden">
                             <table className="min-w-[56rem] w-full text-sm table-fixed">
                                 <thead className="sticky top-0 z-10 bg-gray-50">
-                                    <tr className="border-b border-gray-200 text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                    <tr className="border-b border-gray-200 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                         <th className="w-12 px-3 py-3 text-center font-semibold">
                                             <input
                                                 type="checkbox"
@@ -2215,7 +2215,7 @@ export default function AddBillModal({
                                                         }`}
                                                     />
                                                     {row.selected && row.duplicateError ? (
-                                                        <p className="mt-1 text-[10px] leading-tight text-red-600">
+                                                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] leading-tight text-red-600">
                                                             {row.duplicateError}
                                                         </p>
                                                     ) : null}
@@ -2391,7 +2391,7 @@ export default function AddBillModal({
                                                             {resolved?.name ? 'Replace' : 'Upload'}
                                                         </button>
                                                         {row.selected && !resolved?.name ? (
-                                                            <span className="text-[10px] font-semibold text-red-500">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold text-red-500">
                                                                 Required
                                                             </span>
                                                         ) : null}
@@ -2402,7 +2402,7 @@ export default function AddBillModal({
                                                                 onClick={() =>
                                                                     openAttachmentView(resolved, toast)
                                                                 }
-                                                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                                                                className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-blue-600 hover:text-blue-700"
                                                                 title={resolved.name}
                                                             >
                                                                 <Eye size={12} />
@@ -2412,7 +2412,7 @@ export default function AddBillModal({
 
                                                         {row.attachmentMode === 'above' &&
                                                         !resolved?.name ? (
-                                                            <span className="text-[10px] text-gray-400">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-400">
                                                                 No file above
                                                             </span>
                                                         ) : null}
@@ -2439,7 +2439,7 @@ export default function AddBillModal({
                                                                 setLineItemsRowIndex(index);
                                                                 setError('');
                                                             }}
-                                                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-800 disabled:opacity-40"
+                                                            className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-teal-700 hover:text-teal-800 disabled:opacity-40"
                                                             title="Zoho-style item table"
                                                         >
                                                             <Plus size={12} />
@@ -2514,7 +2514,7 @@ export default function AddBillModal({
                                             Array.isArray(r.lineItems) &&
                                             r.lineItems.length,
                                     ) ? (
-                                        <span className="text-[10px] font-medium text-emerald-600 normal-case">
+                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium text-emerald-600 normal-case">
                                             (lines set)
                                         </span>
                                     ) : null}

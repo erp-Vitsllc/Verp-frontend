@@ -441,7 +441,7 @@ export default function AnnualLeaveFilterModal({
                     <h3 className="mb-4 text-center text-base font-bold text-gray-900">{modalTitle}</h3>
                 )}
                 {note ? (
-                    <p className="mb-3 text-center text-[11px] leading-snug text-[#6B7280]">{note}</p>
+                    <p className="mb-3 text-center text-[calc(11px*var(--erp-ui))] leading-snug text-[#6B7280]">{note}</p>
                 ) : null}
                 {requestedLeaveLabel ? (
                     <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] px-3 py-2">
@@ -451,22 +451,22 @@ export default function AnnualLeaveFilterModal({
                                 <span className="font-semibold text-[#111827]">{requestedLeaveLabel}</span>
                             </p>
                             {requestedDateLabel ? (
-                                <p className="mt-0.5 text-[11px] text-[#667085]">{requestedDateLabel}</p>
+                                <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#667085]">{requestedDateLabel}</p>
                             ) : null}
                             {requestReason ? (
-                                <p className="mt-1 text-[11px] text-[#344054]">
+                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-[#344054]">
                                     Reason: <span className="font-semibold">{requestReason}</span>
                                 </p>
                             ) : null}
                             {requestAttachmentName ? (
-                                <p className="mt-0.5 text-[11px] text-[#344054]">
+                                <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#344054]">
                                     Attachment: <span className="font-semibold">{requestAttachmentName}</span>
                                 </p>
                             ) : null}
                         </div>
                         {requestedOnLabel ? (
                             <div className="shrink-0 border-l border-[#E5E7EB] pl-3 text-right">
-                                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#667085]">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#667085]">
                                     Requested date
                                 </p>
                                 <p className="text-sm font-semibold text-[#111827]">{requestedOnLabel}</p>
@@ -566,7 +566,7 @@ export default function AnnualLeaveFilterModal({
                                 footer={shade ? <LeaveShadeLegend className="px-1" /> : null}
                             />
                             {employeeId && earliestStartDate && !shade ? (
-                                <p className="mt-1 text-[11px] text-slate-400">
+                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-400">
                                     Available from {formatDateLabel(earliestStartDate)}
                                 </p>
                             ) : null}
@@ -605,12 +605,12 @@ export default function AnnualLeaveFilterModal({
                     </div>
                     {shade ? <LeaveShadeLegend className="mt-2" /> : null}
                     {hrRevision ? (
-                        <p className="mt-2 text-left text-[11px] font-medium leading-snug text-[#1D4ED8]">
+                        <p className="mt-2 text-left text-[calc(11px*var(--erp-ui))] font-medium leading-snug text-[#1D4ED8]">
                             Flowchart HR can change this approved leave. Closed days and coworkers already on leave do not block it.
                         </p>
                     ) : null}
                     {validationLines.length ? (
-                        <div className="mt-2 space-y-1 text-left text-[11px] font-medium leading-snug">
+                        <div className="mt-2 space-y-1 text-left text-[calc(11px*var(--erp-ui))] font-medium leading-snug">
                             {validationLines.map((line) => (
                                 <p
                                     key={line.code}
@@ -624,7 +624,7 @@ export default function AnnualLeaveFilterModal({
                 </div>
 
                 {showAnnualEligibility && eligibilityLoading && !eligibility ? (
-                    <p className="mt-3 text-center text-[11px] text-slate-400">
+                    <p className="mt-3 text-center text-[calc(11px*var(--erp-ui))] text-slate-400">
                         Checking annual leave eligibility...
                     </p>
                 ) : null}
@@ -645,7 +645,7 @@ export default function AnnualLeaveFilterModal({
                             className="mt-0.5 h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
                         />
                         <span>
-                            <span className="block text-[12px] font-semibold leading-snug text-amber-800">
+                            <span className="block text-[calc(12px*var(--erp-ui))] font-semibold leading-snug text-amber-800">
                                 HR can override the calendar and these checks. Other users cannot.
                             </span>
                         </span>

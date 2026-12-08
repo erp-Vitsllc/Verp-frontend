@@ -689,10 +689,10 @@ function ProfileHeader({
                                 </h1>
                                 <div className="flex flex-col items-center gap-1.5">
                                     {subtitle && (
-                                        <p className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100 uppercase tracking-wider">{subtitle}</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100 uppercase tracking-wider">{subtitle}</p>
                                     )}
                                     {statusLabel && (
-                                        <p className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border shadow-sm mt-1
+                                        <p className={`text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider px-3 py-1 rounded-full border shadow-sm mt-1
                                         ${statusLabel.includes('Approved')
                                                 ? 'bg-green-50 text-green-700 border-green-200'
                                                 : 'bg-amber-50 text-amber-700 border-amber-200'}
@@ -737,7 +737,7 @@ function ProfileHeader({
                                                 <p className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100 uppercase tracking-wider w-fit">{subtitle}</p>
                                             )}
                                             {statusLabel && (
-                                                <p className={`text-[11px] font-black uppercase tracking-wider px-4 py-1.5 rounded-full border shadow-sm w-fit mt-1
+                                                <p className={`text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider px-4 py-1.5 rounded-full border shadow-sm w-fit mt-1
                                                 ${statusLabel.includes('Approved')
                                                         ? 'bg-green-50 text-green-700 border-green-200'
                                                         : 'bg-amber-50 text-amber-700 border-amber-200'}
@@ -1094,7 +1094,7 @@ function ProfileHeader({
                                     <div className="flex flex-col gap-2 mb-2">
                                         {pendingFields.slice(0, 3).map((item, idx) => (
                                             <div key={idx} className="flex flex-col">
-                                                <span className="font-medium text-gray-600 text-[11px] uppercase tracking-wide">{item.section}:</span>
+                                                <span className="font-medium text-gray-600 text-[calc(11px*var(--erp-ui))] uppercase tracking-wide">{item.section}:</span>
                                                 <span className="text-gray-500 pl-1 border-l-2 border-gray-200">{item.field}</span>
                                             </div>
                                         ))}

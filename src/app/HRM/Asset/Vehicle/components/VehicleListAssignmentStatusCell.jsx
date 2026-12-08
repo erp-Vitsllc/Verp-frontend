@@ -12,7 +12,7 @@ import VehicleProfilePendingStatusBadge from '@/app/HRM/Asset/Vehicle/components
 import { EmployeeAssignmentStatusLine } from '@/components/EmployeeNameLink';
 
 const LIST_TEXT =
-    'text-[12px] font-bold uppercase tracking-wide whitespace-nowrap leading-none';
+    'text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap leading-none';
 
 const pendingApprovalTextClass = `${LIST_TEXT} text-amber-800`;
 

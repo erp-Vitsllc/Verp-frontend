@@ -150,7 +150,7 @@ export default function LoanApprovedAttachmentsTab({ loan, loanRouteId }) {
                 <div className="px-6 py-3 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
                         <FileText size={16} className="text-blue-600 shrink-0" />
-                        <p className="text-[11px] font-semibold text-slate-600">
+                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-600">
                             {typeSlug} Acknowledgment &amp; Salary Deduction Authorization
                             {approvedOn ? ` — Approved on ${approvedOn}` : ''}
                         </p>
@@ -159,7 +159,7 @@ export default function LoanApprovedAttachmentsTab({ loan, loanRouteId }) {
                         type="button"
                         onClick={handleDownload}
                         disabled={loading || downloading || !!error}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[11px] font-bold hover:bg-slate-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold hover:bg-slate-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                     >
                         {downloading ? (
                             <Loader2 size={16} className="animate-spin" />

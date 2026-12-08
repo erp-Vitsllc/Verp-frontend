@@ -25,7 +25,7 @@ const selectStyles = {
         borderColor: state.isFocused ? '#059669' : '#d1d5db',
         boxShadow: state.isFocused ? '0 0 0 2px rgba(5, 150, 105, 0.2)' : 'none',
         backgroundColor: '#fff',
-        fontSize: '13px',
+        fontSize: 'calc(13px * var(--erp-ui))',
         '&:hover': { borderColor: state.isFocused ? '#059669' : '#9ca3af' },
     }),
     menuPortal: (base) => ({ ...base, zIndex: 100000 }),
@@ -331,8 +331,8 @@ export default function FineEmployeePayModal({
             <div className={`relative w-full bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden ${isGroupPay ? 'max-w-[720px]' : 'max-w-[560px]'}`}>
                 <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
                     <div>
-                        <h2 className="text-[16px] font-semibold text-gray-800">Pay by employee</h2>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
+                        <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold text-gray-800">Pay by employee</h2>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-0.5">
                             {fine?.fineId || 'Fine'}
                         </p>
                     </div>
@@ -350,10 +350,10 @@ export default function FineEmployeePayModal({
                     {isGroupPay ? (
                         <div>
                             <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)] gap-3 mb-2">
-                                <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500">
                                     Paid by <span className="text-red-500">*</span>
                                 </p>
-                                <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500">
                                     Amount to pay <span className="text-red-500">*</span>
                                 </p>
                             </div>
@@ -408,7 +408,7 @@ export default function FineEmployeePayModal({
                                                         }`}
                                                     />
                                                 </div>
-                                                <p className="text-[10px] text-gray-400 mt-1">
+                                                <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 mt-1">
                                                     {alreadyPaid
                                                         ? `${row.name} · already paid`
                                                         : `${row.name} · share AED ${row.remaining.toFixed(2)}`}
@@ -419,11 +419,11 @@ export default function FineEmployeePayModal({
                                 })}
                             </div>
                             {groupAmountMismatch ? (
-                                <p className="text-[11px] font-semibold text-rose-600 mt-2">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600 mt-2">
                                     Each Amount to pay must match that party’s remaining share.
                                 </p>
                             ) : (
-                                <p className="text-[11px] text-gray-400 mt-2">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-2">
                                     One row per employee and company on this fine. Shares are filled automatically.
                                 </p>
                             )}
@@ -431,7 +431,7 @@ export default function FineEmployeePayModal({
                     ) : (
                         <>
                             <div>
-                                <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                                <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                     Pay amount <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -440,11 +440,11 @@ export default function FineEmployeePayModal({
                                     value={payAmount > 0 ? payAmount.toFixed(2) : '0.00'}
                                     className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-sm font-bold text-gray-800"
                                 />
-                                <p className="text-[11px] text-gray-400 mt-1">Employee fine pay amount (AED)</p>
+                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">Employee fine pay amount (AED)</p>
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                                <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                     Amount pay <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -466,18 +466,18 @@ export default function FineEmployeePayModal({
                                     />
                                 </div>
                                 {amountMismatch ? (
-                                    <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600 mt-1">
                                         Amount Pay must equal Pay Amount (AED {payAmount.toFixed(2)}).
                                     </p>
                                 ) : (
-                                    <p className="text-[11px] text-gray-400 mt-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">
                                         Must match the employee fine pay amount exactly.
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                                <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                     Paid by <span className="text-red-500">*</span>
                                 </label>
                                 <Select
@@ -500,7 +500,7 @@ export default function FineEmployeePayModal({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                            <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                 Payment date <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -511,7 +511,7 @@ export default function FineEmployeePayModal({
                             />
                         </div>
                         <div>
-                            <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                            <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                                 Source <span className="text-red-500">*</span>
                             </label>
                             <Select
@@ -530,7 +530,7 @@ export default function FineEmployeePayModal({
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1">
+                        <label className="block text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-500 mb-1">
                             Attachment <span className="text-red-500">*</span>
                         </label>
                         <label className="flex items-center gap-2 px-3 py-2.5 rounded-lg border-2 border-dashed border-gray-200 hover:border-emerald-400 cursor-pointer bg-gray-50">
@@ -549,7 +549,7 @@ export default function FineEmployeePayModal({
                             <button
                                 type="button"
                                 onClick={() => setAttachment(null)}
-                                className="mt-1 text-[11px] font-semibold text-rose-600 hover:underline"
+                                className="mt-1 text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600 hover:underline"
                             >
                                 Remove file
                             </button>

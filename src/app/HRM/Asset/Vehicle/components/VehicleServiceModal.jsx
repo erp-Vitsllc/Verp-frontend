@@ -114,14 +114,14 @@ function BodyWorkEmployeeSearch({ employees, value, onChange, disabled, hasError
                                             className={`w-full px-4 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-teal-50/80 transition-colors ${active ? 'bg-teal-50 font-semibold text-[#00B5AD]' : 'text-gray-700'
                                                 }`}
                                         >
-                                            <span className="w-7 h-7 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold flex items-center justify-center shrink-0">
+                                            <span className="w-7 h-7 rounded-full bg-teal-100 text-teal-800 text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center shrink-0">
                                                 {(emp.firstName || 'E').charAt(0)}
                                             </span>
                                             <span className="min-w-0 truncate">
                                                 {[emp.firstName, emp.lastName].filter(Boolean).join(' ')}
                                             </span>
                                             {emp.employeeId ? (
-                                                <span className="ml-auto text-[10px] text-gray-400 font-mono shrink-0">{emp.employeeId}</span>
+                                                <span className="ml-auto text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono shrink-0">{emp.employeeId}</span>
                                             ) : null}
                                         </button>
                                     </li>
@@ -983,7 +983,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 <p className="text-sm font-semibold text-slate-900">
                                     {new Date(lastCompletedServiceDate).toLocaleString()}
                                 </p>
-                                <p className="text-[11px] text-slate-600 leading-snug">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-slate-600 leading-snug">
                                     Use this as reference when scheduling the next visit or entering current odometer.
                                 </p>
                             </div>
@@ -1008,7 +1008,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {isOilService && (
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                         <Settings size={11} /> Oil Service Type
                                     </label>
                                     <input
@@ -1018,12 +1018,12 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         placeholder="Enter oil service type"
                                         className={input(errors.oilServiceTypeText)}
                                     />
-                                    {errors.oilServiceTypeText && <p className="text-[10px] text-red-500 font-bold">{errors.oilServiceTypeText}</p>}
+                                    {errors.oilServiceTypeText && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.oilServiceTypeText}</p>}
                                 </div>
                             )}
 
                             <div className={`space-y-1.5 ${isOilService || isMechanicalWork || isBodyWork ? '' : 'md:col-span-2'}`}>
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                     <FileText size={11} /> Date
                                 </label>
                                 <DatePicker
@@ -1036,8 +1036,8 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     className={input(errors.date || errors.serviceType)}
                                     disabled={isAddServiceMode}
                                 />
-                                {errors.date && <p className="text-[10px] text-red-500 font-bold">{errors.date}</p>}
-                                {errors.serviceType && <p className="text-[10px] text-red-500 font-bold">{errors.serviceType}</p>}
+                                {errors.date && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.date}</p>}
+                                {errors.serviceType && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.serviceType}</p>}
                             </div>
                             {isMechanicalWork ? (
                                 <div className="space-y-1.5">
@@ -1068,14 +1068,14 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {isOilService ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                         Payment Type
                                     </label>
                                     <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
                                         <button
                                             type="button"
                                             onClick={() => set('amountMode', 'amount')}
-                                            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${formData.amountMode === 'amount'
+                                            className={`px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${formData.amountMode === 'amount'
                                                 ? 'bg-white text-[#00B5AD] shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-700'
                                                 }`}
@@ -1085,7 +1085,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         <button
                                             type="button"
                                             onClick={() => set('amountMode', 'warranty')}
-                                            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${formData.amountMode === 'warranty'
+                                            className={`px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${formData.amountMode === 'warranty'
                                                 ? 'bg-white text-[#00B5AD] shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-700'
                                                 }`}
@@ -1095,7 +1095,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     </div>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Supplier name</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Supplier name</label>
                                     <ZohoVendorSelect
                                         value={formData.vendorName}
                                         onChange={(nextValue) => set('vendorName', nextValue)}
@@ -1108,7 +1108,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         }
                                         enabled={isOpen}
                                     />
-                                    {errors.vendorName ? <p className="text-[10px] text-red-500 font-bold">{errors.vendorName}</p> : null}
+                                    {errors.vendorName ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.vendorName}</p> : null}
                                 </div>
                             </div>
                         ) : null}
@@ -1116,13 +1116,13 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {/* Row 2: Amount / Warranty (legacy non-oil; hidden for Oil, Tire, Body Work) */}
                         <div className={`grid grid-cols-2 gap-6 ${isOilService || isTireChange || isMechanicalWork || isBodyWork || isAccidentRepair || isCarWash ? 'hidden' : ''}`}>
                             <div className="space-y-2">
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest">Amount Type</label>
+                                <label className="block text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Amount Type</label>
                                 {allowWarranty ? (
                                     <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
                                         <button
                                             type="button"
                                             onClick={() => set('amountMode', 'amount')}
-                                            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${formData.amountMode === 'amount'
+                                            className={`px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${formData.amountMode === 'amount'
                                                 ? 'bg-white text-[#00B5AD] shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-700'
                                                 }`}
@@ -1132,7 +1132,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         <button
                                             type="button"
                                             onClick={() => set('amountMode', 'warranty')}
-                                            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${formData.amountMode === 'warranty'
+                                            className={`px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${formData.amountMode === 'warranty'
                                                 ? 'bg-white text-[#00B5AD] shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-700'
                                                 }`}
@@ -1141,13 +1141,13 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2 text-[11px] font-bold text-slate-600">
+                                    <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2 text-[calc(11px*var(--erp-ui))] font-bold text-slate-600">
                                         Amount
                                     </div>
                                 )}
                             </div>
                             <div className={`space-y-1.5 ${requiresThreeQuotations ? 'opacity-50' : ''}`}>
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                     <DollarSign size={11} /> Amount
                                 </label>
                                 <div className="relative">
@@ -1163,9 +1163,9 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     />
                                 </div>
                                 {requiresThreeQuotations ? (
-                                    <p className="text-[10px] text-slate-500">Use quotation-level amounts below.</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">Use quotation-level amounts below.</p>
                                 ) : errors.value ? (
-                                    <p className="text-[10px] text-red-500 font-bold">{errors.value}</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.value}</p>
                                 ) : null}
                             </div>
                         </div>
@@ -1173,7 +1173,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {isOilService || isTireChange ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                         {isTireChange ? 'Previous change KM' : 'Current KM'}
                                     </label>
                                     <input
@@ -1185,12 +1185,12 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         className={input(isTireChange ? errors.previousChangeKm : errors.currentKm)}
                                     />
                                     {isTireChange
-                                        ? (errors.previousChangeKm && <p className="text-[10px] text-red-500 font-bold">{errors.previousChangeKm}</p>)
-                                        : (errors.currentKm && <p className="text-[10px] text-red-500 font-bold">{errors.currentKm}</p>)}
+                                        ? (errors.previousChangeKm && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.previousChangeKm}</p>)
+                                        : (errors.currentKm && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.currentKm}</p>)}
                                 </div>
                                 {isOilService ? (
                                     <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
                                         <select
                                             value={formData.vehicleOwnerEmployeeId || ''}
                                             onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
@@ -1210,7 +1210,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     </div>
                                 ) : isTireChange ? (
                                     <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Previous change date</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Previous change date</label>
                                         <input
                                             type="text"
                                             readOnly
@@ -1225,7 +1225,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {isMechanicalWork ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
                                     <input
                                         type="number"
                                         min="0"
@@ -1234,10 +1234,10 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         placeholder="Current kilometer"
                                         className={input(errors.currentKm)}
                                     />
-                                    {errors.currentKm && <p className="text-[10px] text-red-500 font-bold">{errors.currentKm}</p>}
+                                    {errors.currentKm && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.currentKm}</p>}
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
                                     <select
                                         value={formData.vehicleOwnerEmployeeId || ''}
                                         onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
@@ -1261,7 +1261,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {isTireChange ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
                                     <select
                                         value={formData.vehicleOwnerEmployeeId || ''}
                                         onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
@@ -1280,7 +1280,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
                                     <input
                                         type="number"
                                         min="0"
@@ -1289,22 +1289,22 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         placeholder="Current kilometer"
                                         className={input(errors.currentKm)}
                                     />
-                                    {errors.currentKm && <p className="text-[10px] text-red-500 font-bold">{errors.currentKm}</p>}
+                                    {errors.currentKm && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.currentKm}</p>}
                                 </div>
                             </div>
                         ) : null}
 
                         {isTireChange ? (
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                     <Paperclip size={11} /> Upload tire condition <span className="text-red-500">*</span>
                                 </label>
                                 {formData.existingTireConditionUrl ? (
                                     <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2.5 mb-1 flex flex-wrap items-center justify-between gap-2">
                                         <div className="min-w-0">
-                                            <p className="text-[11px] font-bold text-teal-900">Tire condition file on record</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-bold text-teal-900">Tire condition file on record</p>
                                             {formData.tireConditionName ? (
-                                                <p className="text-[10px] text-teal-800/80 truncate max-w-[240px]">{formData.tireConditionName}</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] text-teal-800/80 truncate max-w-[240px]">{formData.tireConditionName}</p>
                                             ) : null}
                                         </div>
                                         <a
@@ -1331,18 +1331,18 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         {formData.tireConditionName ? (
                                             <div className="flex flex-col items-center gap-1">
                                                 <FileText className="text-[#00B5AD]" size={22} />
-                                                <p className="text-[10px] font-black text-gray-700 max-w-[180px] truncate mt-1">{formData.tireConditionName}</p>
-                                                <p className="text-[9px] text-[#00B5AD] font-bold uppercase tracking-widest">Change</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-gray-700 max-w-[180px] truncate mt-1">{formData.tireConditionName}</p>
+                                                <p className="text-[calc(9px*var(--erp-ui))] text-[#00B5AD] font-bold uppercase tracking-widest">Change</p>
                                             </div>
                                         ) : (
                                             <div className="flex flex-col items-center gap-1.5">
                                                 <Paperclip size={18} className="text-gray-300" />
-                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Upload</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Upload</p>
                                             </div>
                                         )}
                                     </div>
                                 </div>
-                                {errors.tireCondition ? <p className="text-[10px] text-red-500 font-bold">{errors.tireCondition}</p> : null}
+                                {errors.tireCondition ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.tireCondition}</p> : null}
                             </div>
                         ) : null}
 
@@ -1352,7 +1352,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {isBodyWork && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Payment Type</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Payment Type</label>
                                     <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
                                         <button
                                             type="button"
@@ -1360,7 +1360,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                 set('liableOn', 'company');
                                                 set('liablePersonId', '');
                                             }}
-                                            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${formData.liableOn === 'company'
+                                            className={`px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${formData.liableOn === 'company'
                                                 ? 'bg-white text-[#00B5AD] shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-700'
                                                 }`}
@@ -1370,7 +1370,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         <button
                                             type="button"
                                             onClick={() => set('liableOn', 'person')}
-                                            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${formData.liableOn === 'person'
+                                            className={`px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all ${formData.liableOn === 'person'
                                                 ? 'bg-white text-[#00B5AD] shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-700'
                                                 }`}
@@ -1380,7 +1380,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     </div>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Select employee</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Select employee</label>
                                     <BodyWorkEmployeeSearch
                                         employees={employees}
                                         value={formData.liablePersonId}
@@ -1389,9 +1389,9 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         hasError={!!errors.liablePersonId}
                                     />
                                     {formData.liableOn !== 'person' ? (
-                                        <p className="text-[10px] text-slate-500">Choose Employee as liable party to search and select a person.</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-slate-500">Choose Employee as liable party to search and select a person.</p>
                                     ) : errors.liablePersonId ? (
-                                        <p className="text-[10px] text-red-500 font-bold">{errors.liablePersonId}</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.liablePersonId}</p>
                                     ) : null}
                                 </div>
                             </div>
@@ -1400,7 +1400,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         {isBodyWork ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
                                     <input
                                         type="number"
                                         min="0"
@@ -1409,10 +1409,10 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         placeholder="Current kilometer"
                                         className={input(errors.currentKm)}
                                     />
-                                    {errors.currentKm && <p className="text-[10px] text-red-500 font-bold">{errors.currentKm}</p>}
+                                    {errors.currentKm && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.currentKm}</p>}
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
                                     <select
                                         value={formData.vehicleOwnerEmployeeId || ''}
                                         onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
@@ -1435,7 +1435,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
 
                         {isBodyWork ? (
                             <div className="space-y-1.5 order-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                     Upload images
                                 </label>
                                 <div className="relative rounded-xl border border-slate-200 bg-slate-50/90 max-w-full">
@@ -1484,7 +1484,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                             </button>
                                         </div>
                                     </div>
-                                    <p className="text-[10px] text-slate-500 px-2 pb-2 leading-snug">
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-500 px-2 pb-2 leading-snug">
                                         {(formData.existingBodyWorkImages || []).length + (formData.bodyWorkImages || []).length === 0
                                             ? 'Use + to add photos (JPEG, max 2 MB).'
                                             : 'Use the bar under the row to scroll. Tap a thumbnail to view full size.'}
@@ -1510,7 +1510,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                     <div className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                     <FileText size={11} /> R1 - Date
                                 </label>
                                 <DatePicker
@@ -1523,11 +1523,11 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     className={input(errors.date || errors.serviceType)}
                                     disabled={isAddServiceMode}
                                 />
-                                {errors.date && <p className="text-[10px] text-red-500 font-bold">{errors.date}</p>}
-                                {errors.serviceType && <p className="text-[10px] text-red-500 font-bold">{errors.serviceType}</p>}
+                                {errors.date && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.date}</p>}
+                                {errors.serviceType && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.serviceType}</p>}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                     Service date
                                 </label>
                                 <DatePicker
@@ -1536,13 +1536,13 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     placeholder="Select service date"
                                     className={input(errors.carWashServiceDate)}
                                 />
-                                {errors.carWashServiceDate ? <p className="text-[10px] text-red-500 font-bold">{errors.carWashServiceDate}</p> : null}
+                                {errors.carWashServiceDate ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.carWashServiceDate}</p> : null}
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Amount</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Amount</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-black text-gray-400 select-none">AED</span>
                                     <input
@@ -1555,10 +1555,10 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         className={`${input(errors.value)} pl-14`}
                                     />
                                 </div>
-                                {errors.value ? <p className="text-[10px] text-red-500 font-bold">{errors.value}</p> : null}
+                                {errors.value ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.value}</p> : null}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                     Previous service date
                                 </label>
                                 <input
@@ -1572,7 +1572,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
                                 <input
                                     type="number"
                                     min="0"
@@ -1581,10 +1581,10 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     placeholder="Current kilometer"
                                     className={input(errors.currentKm)}
                                 />
-                                {errors.currentKm ? <p className="text-[10px] text-red-500 font-bold">{errors.currentKm}</p> : null}
+                                {errors.currentKm ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.currentKm}</p> : null}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
                                 <select
                                     value={formData.vehicleOwnerEmployeeId || ''}
                                     onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
@@ -1605,7 +1605,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                 <AlignLeft size={11} /> Description <span className="font-semibold normal-case tracking-normal text-gray-400">(optional)</span>
                             </label>
                             <textarea
@@ -1615,7 +1615,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 rows={4}
                                 className={`${input(errors.serviceIssue)} resize-none`}
                             />
-                            {errors.serviceIssue ? <p className="text-[10px] text-red-500 font-bold">{errors.serviceIssue}</p> : null}
+                            {errors.serviceIssue ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.serviceIssue}</p> : null}
                         </div>
                     </div>
                 )}
@@ -1655,7 +1655,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                 {!isAccidentRepair && !isCarWash && (
                     <>
                         <div className="space-y-1.5 order-1">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                 <AlignLeft size={11} /> Description <span className="font-semibold normal-case tracking-normal text-gray-400">(optional)</span>
                             </label>
                             <textarea
@@ -1665,11 +1665,11 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 rows={4}
                                 className={`${input(errors.serviceIssue)} resize-none`}
                             />
-                            {errors.serviceIssue && <p className="text-[10px] text-red-500 font-bold">{errors.serviceIssue}</p>}
+                            {errors.serviceIssue && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.serviceIssue}</p>}
                         </div>
                         {isMechanicalWork ? (
                             <div className="space-y-1.5 max-w-sm">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                     Time duration (days)
                                 </label>
                                 <input
@@ -1681,7 +1681,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     placeholder="e.g. 3"
                                     className={input(errors.mechanicalDurationDays)}
                                 />
-                                {errors.mechanicalDurationDays ? <p className="text-[10px] text-red-500 font-bold">{errors.mechanicalDurationDays}</p> : null}
+                                {errors.mechanicalDurationDays ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.mechanicalDurationDays}</p> : null}
                             </div>
                         ) : null}
 
@@ -1692,14 +1692,14 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                         <>
                                             {embedMode && selectedQuotation ? (
                                                 <div className="space-y-1.5">
-                                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                                         Approved quotation
                                                     </label>
                                                     <div className="rounded-xl border border-teal-200 bg-teal-50/60 px-3 py-2.5 flex items-center justify-between gap-3">
                                                         <div className="min-w-0">
                                                             <p className="text-xs font-black text-slate-700">{selectedQuotation.label}</p>
                                                             {selectedQuotation.name ? (
-                                                                <p className="text-[11px] text-slate-600 truncate max-w-[280px]">{selectedQuotation.name}</p>
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-slate-600 truncate max-w-[280px]">{selectedQuotation.name}</p>
                                                             ) : null}
                                                         </div>
                                                         {selectedQuotation.url ? (
@@ -1720,10 +1720,10 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                             ) : (
                                                 <>
                                                     <div>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                                        <p className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                                             <Paperclip size={11} /> Quotations
                                                         </p>
-                                                        <p className="text-[11px] text-gray-500 mt-1">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-1">
                                                             {isOilService
                                                                 ? 'Quotations are optional for oil service. You may upload Quote 1–3 if available.'
                                                                 : (isTireChange || isMechanicalWork || isBodyWork)
@@ -1762,16 +1762,16 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                             },
                                                         ].map((slot) => (
                                                             <div key={slot.key} className="space-y-1.5">
-                                                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                                                     {slot.label}
                                                                     {slot.required ? <span className="text-red-500"> *</span> : null}
                                                                 </label>
                                                                 {slot.existingUrl ? (
                                                                     <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2.5 mb-1 flex flex-wrap items-center justify-between gap-2">
                                                                         <div className="min-w-0">
-                                                                            <p className="text-[11px] font-bold text-teal-900">File on record</p>
+                                                                            <p className="text-[calc(11px*var(--erp-ui))] font-bold text-teal-900">File on record</p>
                                                                             {slot.remarkName ? (
-                                                                                <p className="text-[10px] text-teal-800/80 truncate max-w-[200px]">{slot.remarkName}</p>
+                                                                                <p className="text-[calc(10px*var(--erp-ui))] text-teal-800/80 truncate max-w-[200px]">{slot.remarkName}</p>
                                                                             ) : null}
                                                                         </div>
                                                                         <a
@@ -1803,20 +1803,20 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                                         {slot.fileName ? (
                                                                             <div className="flex flex-col items-center gap-1">
                                                                                 <FileText className="text-[#00B5AD]" size={22} />
-                                                                                <p className="text-[10px] font-black text-gray-700 max-w-[160px] truncate mt-1">{slot.fileName}</p>
-                                                                                <p className="text-[9px] text-[#00B5AD] font-bold uppercase tracking-widest">Change</p>
+                                                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-gray-700 max-w-[160px] truncate mt-1">{slot.fileName}</p>
+                                                                                <p className="text-[calc(9px*var(--erp-ui))] text-[#00B5AD] font-bold uppercase tracking-widest">Change</p>
                                                                             </div>
                                                                         ) : (
                                                                             <div className="flex flex-col items-center gap-1.5">
                                                                                 <Paperclip size={18} className="text-gray-300" />
-                                                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Upload</p>
+                                                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Upload</p>
                                                                             </div>
                                                                         )}
                                                                     </div>
                                                                 </div>
                                                                 {showQuotationAmounts ? (
                                                                     <div className="space-y-1.5">
-                                                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                                                             Amount ({slot.label})
                                                                             {(formData.amountMode !== 'warranty' &&
                                                                                 (slot.key === 'q1' || (slot.key === 'q2' && (formData.quotation2Name || formData.existingQuotation2Url)) || (slot.key === 'q3' && (formData.quotation3Name || formData.existingQuotation3Url))))
@@ -1824,7 +1824,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                                                 : null}
                                                                         </label>
                                                                         <div className="relative">
-                                                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-gray-400">AED</span>
+                                                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[calc(10px*var(--erp-ui))] font-black text-gray-400">AED</span>
                                                                             <input
                                                                                 type="number"
                                                                                 min="0"
@@ -1851,15 +1851,15 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                                                 )} pl-12 ${formData.amountMode === 'warranty' ? 'opacity-60' : ''}`}
                                                                             />
                                                                         </div>
-                                                                        {slot.key === 'q1' && errors.quotation1Amount ? <p className="text-[10px] text-red-500 font-bold">{errors.quotation1Amount}</p> : null}
-                                                                        {slot.key === 'q2' && errors.quotation2Amount ? <p className="text-[10px] text-red-500 font-bold">{errors.quotation2Amount}</p> : null}
-                                                                        {slot.key === 'q3' && errors.quotation3Amount ? <p className="text-[10px] text-red-500 font-bold">{errors.quotation3Amount}</p> : null}
+                                                                        {slot.key === 'q1' && errors.quotation1Amount ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.quotation1Amount}</p> : null}
+                                                                        {slot.key === 'q2' && errors.quotation2Amount ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.quotation2Amount}</p> : null}
+                                                                        {slot.key === 'q3' && errors.quotation3Amount ? <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.quotation3Amount}</p> : null}
                                                                     </div>
                                                                 ) : null}
                                                             </div>
                                                         ))}
                                                     </div>
-                                                    {errors.attachment && <p className="text-[10px] text-red-500 font-bold">{errors.attachment}</p>}
+                                                    {errors.attachment && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.attachment}</p>}
                                                 </>
                                             )}
                                         </>
@@ -1868,7 +1868,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     {isHrApprovalStep ? (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                                             <div className="space-y-1.5 md:col-span-2">
-                                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                                     Select approved quotation {availableQuotations.length > 1 ? <span className="text-red-500">*</span> : null}
                                                 </label>
                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1877,12 +1877,12 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                         return (
                                                             <div key={q.key} className={`rounded-xl border p-3 ${active ? 'border-teal-400 bg-teal-50/50' : 'border-slate-200 bg-white'}`}>
                                                                 <p className="text-xs font-black text-slate-700">{q.label}</p>
-                                                                {q.name ? <p className="text-[10px] text-slate-500 truncate mt-1">{q.name}</p> : null}
+                                                                {q.name ? <p className="text-[calc(10px*var(--erp-ui))] text-slate-500 truncate mt-1">{q.name}</p> : null}
                                                                 <div className="mt-2 flex items-center gap-2">
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => set('approvedQuotationChoice', q.key)}
-                                                                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                                                                        className={`px-2.5 py-1 rounded-md text-[calc(11px*var(--erp-ui))] font-bold ${active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
                                                                     >
                                                                         {active ? 'Selected' : 'Select'}
                                                                     </button>
@@ -1891,7 +1891,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                                             href={q.url}
                                                                             target="_blank"
                                                                             rel="noopener noreferrer"
-                                                                            className="text-[11px] font-semibold text-teal-700 hover:underline"
+                                                                            className="text-[calc(11px*var(--erp-ui))] font-semibold text-teal-700 hover:underline"
                                                                         >
                                                                             Open
                                                                         </a>
@@ -1902,11 +1902,11 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                     })}
                                                 </div>
                                                 {errors.approvedQuotationChoice && (
-                                                    <p className="text-[10px] text-red-500 font-bold">{errors.approvedQuotationChoice}</p>
+                                                    <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.approvedQuotationChoice}</p>
                                                 )}
                                             </div>
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                                     Vendor <span className="text-red-500">*</span>
                                                 </label>
                                                 <ZohoVendorSelect
@@ -1916,7 +1916,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                     enabled={isOpen}
                                                 />
                                                 {errors.vendorName && (
-                                                    <p className="text-[10px] text-red-500 font-bold">{errors.vendorName}</p>
+                                                    <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.vendorName}</p>
                                                 )}
                                             </div>
                                         </div>
@@ -1925,7 +1925,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     {embedMode && !isHrApprovalStep && requiresThreeQuotations && (formData.vendorName || formData.approvedQuotationChoice) ? (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                                             <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Approved quotation</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Approved quotation</p>
                                                 <p className="text-sm font-semibold text-slate-800 mt-1">
                                                     {formData.approvedQuotationChoice === 'q1'
                                                         ? 'Quotation 1'
@@ -1937,7 +1937,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                 </p>
                                             </div>
                                             <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Vendor</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Vendor</p>
                                                 <p className="text-sm font-semibold text-slate-800 mt-1">{formData.vendorName || '—'}</p>
                                             </div>
                                         </div>
@@ -1945,21 +1945,21 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 </>
                             ) : (
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                                         <Paperclip size={11} /> {isTireChange ? 'Upload tire condition' : 'Attachment'}
                                         {usesSingleMandatoryAttachment ? <span className="text-red-500"> *</span> : null}
                                     </label>
                                     {usesSingleMandatoryAttachment ? (
-                                        <p className="text-[11px] text-gray-500">
+                                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500">
                                             One file is required. You may combine two quotations in a single PDF if needed.
                                         </p>
                                     ) : null}
                                     {formData.existingAttachmentUrl ? (
                                         <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2.5 mb-1 flex flex-wrap items-center justify-between gap-2">
                                             <div className="min-w-0">
-                                                <p className="text-[11px] font-bold text-teal-900">File on this request</p>
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-teal-900">File on this request</p>
                                                 {formData.remarkAttachmentName ? (
-                                                    <p className="text-[10px] text-teal-800/80 truncate max-w-[240px]">{formData.remarkAttachmentName}</p>
+                                                    <p className="text-[calc(10px*var(--erp-ui))] text-teal-800/80 truncate max-w-[240px]">{formData.remarkAttachmentName}</p>
                                                 ) : null}
                                             </div>
                                             <a
@@ -1990,7 +1990,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                 <div className="flex flex-col items-center gap-1">
                                                     <FileText className="text-[#00B5AD]" size={26} />
                                                     <p className="text-xs font-black text-gray-700 max-w-[300px] truncate mt-1">{formData.attachmentName}</p>
-                                                    <p className="text-[10px] text-[#00B5AD] font-bold uppercase tracking-widest">Click to change</p>
+                                                    <p className="text-[calc(10px*var(--erp-ui))] text-[#00B5AD] font-bold uppercase tracking-widest">Click to change</p>
                                                 </div>
                                             ) : (
                                                 <div className="flex flex-col items-center gap-2">
@@ -1998,14 +1998,14 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                                         <Paperclip size={20} />
                                                     </div>
                                                     <div>
-                                                        <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">Upload attachment</p>
-                                                        <p className="text-[10px] text-gray-300 text-center mt-0.5">PDF only · max 5 MB</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Upload attachment</p>
+                                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-300 text-center mt-0.5">PDF only · max 5 MB</p>
                                                     </div>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    {errors.attachment && <p className="text-[10px] text-red-500 font-bold">{errors.attachment}</p>}
+                                    {errors.attachment && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.attachment}</p>}
                                 </div>
                             )}
                         </div>
@@ -2014,12 +2014,12 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
 
                 {isAdminApprovalStep ? (
                     <div className="rounded-2xl border-2 border-violet-200 bg-violet-50/50 p-4 space-y-3">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-violet-900">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-violet-900">
                             Admin — in-shop service window
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                                     <Calendar size={11} /> Service date
                                 </label>
                                 <DatePicker
@@ -2029,11 +2029,11 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     className={input(errors.adminScheduledServiceDate)}
                                 />
                                 {errors.adminScheduledServiceDate ? (
-                                    <p className="text-[10px] text-red-500 font-bold">{errors.adminScheduledServiceDate}</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.adminScheduledServiceDate}</p>
                                 ) : null}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">
                                     Duration (calendar days)
                                 </label>
                                 <input
@@ -2046,11 +2046,11 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                     className={input(errors.adminServiceDurationDays)}
                                 />
                                 {errors.adminServiceDurationDays ? (
-                                    <p className="text-[10px] text-red-500 font-bold">{errors.adminServiceDurationDays}</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold">{errors.adminServiceDurationDays}</p>
                                 ) : null}
                             </div>
                         </div>
-                        <p className="text-[10px] text-slate-600">
+                        <p className="text-[calc(10px*var(--erp-ui))] text-slate-600">
                             Service date and duration are mandatory to Accept.
                         </p>
                     </div>
@@ -2078,7 +2078,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="px-10 py-2.5 rounded-2xl bg-[#00B5AD] hover:bg-[#00928C] text-white font-black text-[11px] uppercase tracking-widest flex items-center gap-2.5 shadow-lg shadow-teal-100 transition-all disabled:opacity-50"
+                                className="px-10 py-2.5 rounded-2xl bg-[#00B5AD] hover:bg-[#00928C] text-white font-black text-[calc(11px*var(--erp-ui))] uppercase tracking-widest flex items-center gap-2.5 shadow-lg shadow-teal-100 transition-all disabled:opacity-50"
                             >
                                 {loading ? (
                                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

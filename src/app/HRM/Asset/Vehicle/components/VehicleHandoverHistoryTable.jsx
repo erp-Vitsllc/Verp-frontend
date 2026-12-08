@@ -125,7 +125,7 @@ export default function VehicleHandoverHistoryTable({
     };
 
     const renderHeader = () => (
-        <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+        <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
             {TABLE_HEADERS.map((col) => (
                 <th key={col.key} className={`px-4 py-3 ${col.className}`}>
                     {col.label}
@@ -219,7 +219,7 @@ export default function VehicleHandoverHistoryTable({
                                     <td className="px-4 py-3 text-slate-800">{toLabel}</td>
                                     <td className="px-4 py-3">
                                         <span
-                                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${status.className}`}
+                                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide ${status.className}`}
                                         >
                                             {status.label}
                                         </span>

@@ -35,7 +35,7 @@ export default function ZohoOrganizationPicker({
             <div className={`flex flex-wrap items-center gap-2 ${className}`.trim()}>
                 <span
                     className={`rounded-full border px-2.5 py-1 font-bold tracking-wide ${
-                        compact ? 'text-[10px]' : 'text-xs'
+                        compact ? 'text-[calc(10px*var(--erp-ui))]' : 'text-xs'
                     } ${
                         isOnNnit
                             ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
@@ -57,14 +57,14 @@ export default function ZohoOrganizationPicker({
                         onChange?.(switchTarget.organizationId);
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800 shadow-sm transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-60 ${
-                        compact ? 'px-2.5 py-1.5 text-[11px]' : 'px-3 py-2 text-xs'
+                        compact ? 'px-2.5 py-1.5 text-[calc(11px*var(--erp-ui))]' : 'px-3 py-2 text-xs'
                     }`}
                 >
                     <ArrowLeftRight size={compact ? 13 : 14} />
                     {switchLabel}
                 </button>
                 {loading ? (
-                    <span className="text-[10px] text-slate-400">Loading…</span>
+                    <span className="text-[calc(10px*var(--erp-ui))] text-slate-400">Loading…</span>
                 ) : null}
             </div>
         );
@@ -75,7 +75,7 @@ export default function ZohoOrganizationPicker({
         <div className={`flex flex-wrap items-center gap-2 ${className}`.trim()}>
             <span
                 className={`font-semibold uppercase tracking-wide text-slate-500 ${
-                    compact ? 'text-[10px]' : 'text-xs'
+                    compact ? 'text-[calc(10px*var(--erp-ui))]' : 'text-xs'
                 }`}
             >
                 Zoho org
@@ -104,7 +104,7 @@ export default function ZohoOrganizationPicker({
                                 onChange?.(option.organizationId);
                             }}
                             className={`rounded-md px-2.5 font-semibold transition-colors ${
-                                compact ? 'py-1 text-[11px]' : 'py-1.5 text-xs'
+                                compact ? 'py-1 text-[calc(11px*var(--erp-ui))]' : 'py-1.5 text-xs'
                             } ${
                                 selected
                                     ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'

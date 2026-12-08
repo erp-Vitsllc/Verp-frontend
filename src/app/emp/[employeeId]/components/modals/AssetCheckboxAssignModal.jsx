@@ -92,7 +92,7 @@ export default function AssetCheckboxAssignModal({ isOpen, onClose, selectedAsse
                 <div className="flex items-center justify-between px-7 py-5 border-b border-gray-100 bg-gray-50/40">
                     <div>
                         <h2 className="text-lg font-black text-slate-900 uppercase tracking-wider">Assign Selected Assets</h2>
-                        <p className="text-[11px] text-slate-500 font-semibold mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-semibold mt-1">
                             Selected: {assignableAssets.length} asset{assignableAssets.length === 1 ? '' : 's'}
                         </p>
                     </div>
@@ -103,16 +103,16 @@ export default function AssetCheckboxAssignModal({ isOpen, onClose, selectedAsse
 
                 <div className="p-7 space-y-6 max-h-[70dvh] overflow-y-auto">
                     <div>
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block mb-2">
                             Clicked Assets
                         </label>
                         <div className="border border-slate-200 rounded-xl overflow-hidden">
                             <table className="w-full text-left">
                                 <thead className="bg-slate-50">
                                     <tr>
-                                        <th className="px-4 py-2 text-[10px] uppercase text-slate-500 font-black">Asset</th>
-                                        <th className="px-4 py-2 text-[10px] uppercase text-slate-500 font-black">Asset ID</th>
-                                        <th className="px-4 py-2 text-[10px] uppercase text-slate-500 font-black">Status</th>
+                                        <th className="px-4 py-2 text-[calc(10px*var(--erp-ui))] uppercase text-slate-500 font-black">Asset</th>
+                                        <th className="px-4 py-2 text-[calc(10px*var(--erp-ui))] uppercase text-slate-500 font-black">Asset ID</th>
+                                        <th className="px-4 py-2 text-[calc(10px*var(--erp-ui))] uppercase text-slate-500 font-black">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -136,7 +136,7 @@ export default function AssetCheckboxAssignModal({ isOpen, onClose, selectedAsse
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">Add User / Assign User</label>
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block">Add User / Assign User</label>
                         <Select
                             value={employees
                                 .map((emp) => ({ value: emp._id, label: `${emp.firstName} ${emp.lastName} (${emp.employeeId || '—'})` }))

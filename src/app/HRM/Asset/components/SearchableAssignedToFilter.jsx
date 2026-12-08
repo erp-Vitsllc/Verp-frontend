@@ -93,7 +93,7 @@ export default function SearchableAssignedToFilter({
                                 return (
                                     <li key={opt.value || 'all-assignees'}>
                                         {showGroup && (
-                                            <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                                            <div className="px-3 pt-2 pb-1 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                                 {opt.group}
                                             </div>
                                         )}

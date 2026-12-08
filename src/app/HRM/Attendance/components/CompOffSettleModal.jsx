@@ -12,7 +12,7 @@ function hoursLabel(value) {
 function Calculation({ before, deducted, after }) {
     return (
         <div className="rounded-xl border border-violet-100 bg-violet-50/70 px-3 py-3 text-sm text-slate-700">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700">Overtime calculation</p>
+            <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-violet-700">Overtime calculation</p>
             <p className="mt-1 tabular-nums">
                 {hoursLabel(before)} − {hoursLabel(deducted)} = <span className="font-semibold text-slate-900">{hoursLabel(after)}</span>
             </p>
@@ -98,7 +98,7 @@ export default function CompOffSettleModal({
             <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
                 <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
                     <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-600">Comp-off</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-violet-600">Comp-off</p>
                         <h2 className="text-lg font-semibold text-slate-900">{detail?.label || 'Comp Off Leave'}</h2>
                         <p className="text-sm text-slate-500 mt-0.5">
                             {detail?.employeeName || 'Employee'}
@@ -117,14 +117,14 @@ export default function CompOffSettleModal({
                         <>
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="rounded-xl border border-slate-200 px-3 py-3">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                         {detail.chargeMonthName || 'This month'} overtime
                                     </p>
                                     <p className="mt-1 text-xl font-semibold text-slate-900 tabular-nums">{hoursLabel(detail.overtimeHours)}</p>
                                     <p className="mt-1 text-xs text-slate-500">Overtime already counted as a full present day is not shown.</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 px-3 py-3">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                                         {detail.chargeMonthName || 'This month'} comp-off
                                     </p>
                                     <p className="mt-1 text-xl font-semibold text-slate-900 tabular-nums">{detail.compOffCount || 0}</p>

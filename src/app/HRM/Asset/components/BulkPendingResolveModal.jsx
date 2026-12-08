@@ -214,9 +214,9 @@ export default function BulkPendingResolveModal({ isOpen, row, onClose, onSucces
                 <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
                     <div>
                         <h3 className="text-lg font-black text-slate-900">Review bulk request</h3>
-                        <p className="text-[11px] font-bold text-amber-800 uppercase tracking-wide mt-1">{requestLabel}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] font-bold text-amber-800 uppercase tracking-wide mt-1">{requestLabel}</p>
                         {row.extra1 && <p className="text-sm text-slate-600 mt-2">{row.extra1}</p>}
-                        <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-[11px] text-amber-900">
+                        <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-[calc(11px*var(--erp-ui))] text-amber-900">
                             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                             <span>{helpText}</span>
                         </div>
@@ -234,13 +234,13 @@ export default function BulkPendingResolveModal({ isOpen, row, onClose, onSucces
 
                 <div className="flex-1 overflow-y-auto p-5 space-y-3">
                     {loadingList && (
-                        <div className="flex items-center gap-2 text-slate-500 text-[11px] font-semibold">
+                        <div className="flex items-center gap-2 text-slate-500 text-[calc(11px*var(--erp-ui))] font-semibold">
                             <Loader2 className="animate-spin" size={14} />
                             Syncing asset rows and accessories…
                         </div>
                     )}
 
-                    <div className="flex gap-3 text-[10px] font-bold uppercase tracking-wider">
+                    <div className="flex gap-3 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider">
                         <button type="button" onClick={selectAll} className="text-amber-700 hover:underline">
                             Check all
                         </button>
@@ -279,14 +279,14 @@ export default function BulkPendingResolveModal({ isOpen, row, onClose, onSucces
                                                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                                                         <Package size={16} className="text-slate-400 shrink-0" />
                                                         <span className="font-bold text-slate-900">{a.name}</span>
-                                                        <span className="text-[10px] font-mono text-slate-400">{a.assetId}</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-mono text-slate-400">{a.assetId}</span>
                                                     </div>
                                                     {canOpenAsset && (
                                                         <Link
                                                             href={assetDetailHref}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="inline-flex items-center gap-1 shrink-0 text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                                                            className="inline-flex items-center gap-1 shrink-0 text-[calc(11px*var(--erp-ui))] font-bold text-blue-600 hover:text-blue-800 hover:underline"
                                                             onClick={(e) => e.stopPropagation()}
                                                         >
                                                             View asset
@@ -295,19 +295,19 @@ export default function BulkPendingResolveModal({ isOpen, row, onClose, onSucces
                                                     )}
                                                 </div>
                                                 {a.pendingAction && (
-                                                    <p className="text-[10px] font-semibold text-rose-600">
+                                                    <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-rose-600">
                                                         Pending: {a.pendingAction}
                                                     </p>
                                                 )}
                                                 {accs.length > 0 && (
                                                     <div className="mt-2 pl-2 border-l-2 border-slate-200 space-y-1">
-                                                        <p className="text-[9px] font-black text-slate-500 uppercase">
+                                                        <p className="text-[calc(9px*var(--erp-ui))] font-black text-slate-500 uppercase">
                                                             Accessories
                                                         </p>
                                                         {accs.map((ac) => (
                                                             <div
                                                                 key={String(ac._id || ac.accessoryId)}
-                                                                className="text-[11px] text-slate-700"
+                                                                className="text-[calc(11px*var(--erp-ui))] text-slate-700"
                                                             >
                                                                 <span className="font-medium">{ac.name || '—'}</span>{' '}
                                                                 <span className="font-mono text-slate-400">{ac.accessoryId}</span>
@@ -338,7 +338,7 @@ export default function BulkPendingResolveModal({ isOpen, row, onClose, onSucces
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-[11px] font-black uppercase text-slate-600 bg-white"
+                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-[calc(11px*var(--erp-ui))] font-black uppercase text-slate-600 bg-white"
                     >
                         Cancel
                     </button>
@@ -346,7 +346,7 @@ export default function BulkPendingResolveModal({ isOpen, row, onClose, onSucces
                         type="button"
                         disabled={submitting || !canConfirm}
                         onClick={runSubmit}
-                        className="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-[11px] font-black uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2"
                     >
                         {submitting ? <Loader2 className="animate-spin" size={16} /> : null}
                         {selectedCount === 0

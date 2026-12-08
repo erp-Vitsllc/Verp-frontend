@@ -56,7 +56,7 @@ const EndOfLifeModal = ({ isOpen, onClose, assetName, onConfirm, type = "End of 
                         </div>
                         <div>
                             <h2 className="text-lg font-black text-rose-900 tracking-tight">{type} (Request Approval)</h2>
-                            <p className="text-[11px] font-bold text-rose-500 uppercase tracking-widest">{assetName}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-bold text-rose-500 uppercase tracking-widest">{assetName}</p>
                         </div>
                     </div>
                     <button
@@ -114,7 +114,7 @@ const EndOfLifeModal = ({ isOpen, onClose, assetName, onConfirm, type = "End of 
                                         ) : (
                                             <div>
                                                 <p className="font-bold text-slate-600 group-hover:text-rose-600 transition-colors">Click or drag file to upload</p>
-                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">PDF (max 5 MB) or JPEG (max 2 MB)</p>
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider mt-0.5">PDF (max 5 MB) or JPEG (max 2 MB)</p>
                                             </div>
                                         )}
                                     </div>

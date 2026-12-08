@@ -567,7 +567,7 @@ export default function AddProjectDamageModal({ isOpen, onClose, onSuccess, empl
                         <button onClick={onBack} className="text-gray-400 hover:text-gray-600 transition-colors mr-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                         </button>
-                        <h3 className="text-[20px] font-semibold text-gray-800">
+                        <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">
                             {isResubmitting ? 'Resubmit Project Damage' : (initialData?._id ? (scheduleOnlyEdit ? 'Edit Deduction Schedule' : 'Edit Project Damage') : 'Add Project Damage')}
                         </h3>
                     </div>
@@ -807,7 +807,7 @@ export default function AddProjectDamageModal({ isOpen, onClose, onSuccess, empl
                         <div className="space-y-2 max-h-40 overflow-y-auto">
                             {assignedEmployees.map((emp) => (
                                 <div key={emp.employeeId} className="flex items-center justify-between p-3 rounded-xl bg-purple-50 border border-purple-100">
-                                    <div className="flex flex-col"><span className="text-sm font-semibold">{emp.employeeName}</span><span className="text-[10px] text-gray-400">{emp.employeeId} | {emp.daysWorked} days</span></div>
+                                    <div className="flex flex-col"><span className="text-sm font-semibold">{emp.employeeName}</span><span className="text-[calc(10px*var(--erp-ui))] text-gray-400">{emp.employeeId} | {emp.daysWorked} days</span></div>
                                     <div className="flex items-center gap-3">
                                         <input type="number" value={emp.fineAmount} onChange={(e) => handleAmountChange(emp.employeeId, e.target.value)} className="w-20 px-2 py-1 rounded border border-purple-200 text-right outline-none text-sm font-bold" />
                                         <button type="button" onClick={() => handleRemoveEmployee(emp.employeeId)} className="text-gray-400 hover:text-red-500"><Trash2 size={16} /></button>
@@ -820,7 +820,7 @@ export default function AddProjectDamageModal({ isOpen, onClose, onSuccess, empl
                     {/* Total Summary */}
                     <div className="flex items-center justify-between p-4 bg-purple-50/50 rounded-2xl border border-purple-100 shadow-sm mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-purple-500 mb-0.5">Summary</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-purple-500 mb-0.5">Summary</span>
                             <span className="text-xs text-purple-600 font-medium italic">
                                 Total payable amount (Fine − Discount)
                             </span>
@@ -829,7 +829,7 @@ export default function AddProjectDamageModal({ isOpen, onClose, onSuccess, empl
                             <span className="text-2xl font-black text-purple-900">
                                 {applyFineDiscount(formData.deductionAmount, formData.discount).toLocaleString()}
                             </span>
-                            <span className="text-[11px] font-bold text-purple-700 uppercase">AED</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-purple-700 uppercase">AED</span>
                         </div>
                     </div>
                     </ApprovedFineScheduleEditShell>

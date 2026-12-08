@@ -4758,7 +4758,7 @@ function CompanyProfilePageContent() {
         return (
             <div className="space-y-1.5">
                 <div
-                    className={`text-[10px] font-bold uppercase tracking-wide ${
+                    className={`text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${
                         variant === 'blue' ? 'text-blue-700' : 'text-gray-600'
                     }`}
                 >
@@ -4782,7 +4782,7 @@ function CompanyProfilePageContent() {
                                                     name: row.label,
                                                 })
                                             }
-                                            className="shrink-0 text-[10px] font-semibold text-blue-700 hover:underline"
+                                            className="shrink-0 text-[calc(10px*var(--erp-ui))] font-semibold text-blue-700 hover:underline"
                                         >
                                             View
                                         </button>
@@ -5536,11 +5536,11 @@ function CompanyProfilePageContent() {
 
                                     <div className="flex items-start justify-between gap-2 mb-0.5 sm:mb-1">
                                         <div className="min-w-0 flex-1">
-                                            <h1 className="text-[11px] sm:text-sm md:text-base lg:text-lg xl:text-xl font-bold text-gray-800 leading-snug break-words min-w-0">
+                                            <h1 className="text-[calc(11px*var(--erp-ui))] sm:text-sm md:text-base lg:text-lg xl:text-xl font-bold text-gray-800 leading-snug break-words min-w-0">
                                                 {company.name}
                                             </h1>
                                             {company.nickName ? (
-                                                <p className="text-[10px] sm:text-xs text-gray-400 font-medium mt-0.5 break-words">
+                                                <p className="text-[calc(10px*var(--erp-ui))] sm:text-xs text-gray-400 font-medium mt-0.5 break-words">
                                                     ({company.nickName})
                                                 </p>
                                             ) : null}
@@ -5549,7 +5549,7 @@ function CompanyProfilePageContent() {
                                         {/* Badge beside name on small/medium so name keeps width and wraps cleanly */}
                                         <div className="xl:hidden shrink-0 max-w-[40%]">
                                             {isCompanyActivationComplete && (
-                                                <span className="inline-block px-1.5 sm:px-2 py-0.5 rounded-md text-[8px] sm:text-[10px] font-semibold bg-green-100 text-green-700 border border-green-200 whitespace-normal text-right leading-tight">
+                                                <span className="inline-block px-1.5 sm:px-2 py-0.5 rounded-md text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-semibold bg-green-100 text-green-700 border border-green-200 whitespace-normal text-right leading-tight">
                                                     Profile activated
                                                 </span>
                                             )}
@@ -5560,7 +5560,7 @@ function CompanyProfilePageContent() {
 
                                         <div className="flex items-center flex-wrap gap-1.5">
 
-                                            <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100 uppercase tracking-wider">
+                                            <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold bg-blue-50 text-blue-600 border border-blue-100 uppercase tracking-wider">
                                                 Registered Company
                                             </span>
 
@@ -5569,7 +5569,7 @@ function CompanyProfilePageContent() {
                                                     type="button"
                                                     disabled={activationSubmitting}
                                                     onClick={openActivationSubmitModal}
-                                                    className="xl:hidden px-2 py-0.5 rounded-md text-[8px] sm:text-[10px] font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                                                    className="xl:hidden px-2 py-0.5 rounded-md text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                                                 >
                                                     {activationSubmitting ? 'Activating...' : 'Activate company'}
                                                 </button>
@@ -5579,7 +5579,7 @@ function CompanyProfilePageContent() {
                                                     type="button"
                                                     disabled={activationSubmitting}
                                                     onClick={openActivationSubmitModal}
-                                                    className="xl:hidden px-2 py-0.5 rounded-md text-[8px] sm:text-[10px] font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                                                    className="xl:hidden px-2 py-0.5 rounded-md text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                                                 >
                                                     {activationSubmitting ? 'Submitting...' : activationSubmitLabel}
                                                 </button>
@@ -5589,18 +5589,18 @@ function CompanyProfilePageContent() {
                                                     type="button"
                                                     disabled={activationSubmitting}
                                                     onClick={openActivationSubmitModal}
-                                                    className="xl:hidden px-2 py-0.5 rounded-md text-[8px] sm:text-[10px] font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                                                    className="xl:hidden px-2 py-0.5 rounded-md text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                                                 >
                                                     {activationSubmitting ? 'Submitting...' : activationSubmitLabel}
                                                 </button>
                                             )}
                                             {cancelCompanyPendingButton(
-                                                'xl:hidden px-2 py-0.5 rounded-md text-[8px] sm:text-[10px] font-bold bg-white text-red-700 border border-red-200 hover:bg-red-50 whitespace-nowrap shadow-sm disabled:opacity-50 uppercase tracking-wide',
+                                                'xl:hidden px-2 py-0.5 rounded-md text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold bg-white text-red-700 border border-red-200 hover:bg-red-50 whitespace-nowrap shadow-sm disabled:opacity-50 uppercase tracking-wide',
                                             )}
 
                                         </div>
 
-                                        <div className="grid grid-cols-1 gap-y-1 text-gray-500 text-[9px] sm:text-[10px] lg:text-[11px] font-medium mt-0.5">
+                                        <div className="grid grid-cols-1 gap-y-1 text-gray-500 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] lg:text-[calc(11px*var(--erp-ui))] font-medium mt-0.5">
                                             <div className="flex items-start gap-1 sm:gap-1.5 min-w-0">
                                                 <Mail size={11} className="text-blue-500 flex-shrink-0 mt-0.5" />
                                                 <span className="break-words min-w-0">{company.email || '---'}</span>
@@ -5628,7 +5628,7 @@ function CompanyProfilePageContent() {
                                 {/* Activation actions / badge (top right) — xl+ only (small screens use inline badge above) */}
                                 <div className="hidden xl:flex shrink-0 pt-1 flex-col items-end gap-1.5">
                                     {isCompanyActivationComplete && (
-                                        <span className="px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-semibold bg-green-100 text-green-700 border border-green-200 whitespace-nowrap shadow-sm">
+                                        <span className="px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-md sm:rounded-lg text-[calc(9px*var(--erp-ui))] sm:text-xs font-semibold bg-green-100 text-green-700 border border-green-200 whitespace-nowrap shadow-sm">
                                             Profile activated
                                         </span>
                                     )}
@@ -5637,7 +5637,7 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             disabled={activationSubmitting}
                                             onClick={openActivationSubmitModal}
-                                            className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                                            className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                                         >
                                             {activationSubmitting ? 'Activating...' : 'Activate company'}
                                         </button>
@@ -5647,7 +5647,7 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             disabled={activationSubmitting}
                                             onClick={openActivationSubmitModal}
-                                            className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                                            className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                                         >
                                             {activationSubmitting ? 'Submitting...' : activationSubmitLabel}
                                         </button>
@@ -5657,13 +5657,13 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             disabled={activationSubmitting}
                                             onClick={openActivationSubmitModal}
-                                            className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                                            className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 whitespace-nowrap shadow-sm disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                                         >
                                             {activationSubmitting ? 'Submitting...' : activationSubmitLabel}
                                         </button>
                                     )}
                                     {cancelCompanyPendingButton(
-                                        'px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-bold bg-white text-red-700 border border-red-200 hover:bg-red-50 whitespace-nowrap shadow-sm disabled:opacity-50 uppercase tracking-wide',
+                                        'px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold bg-white text-red-700 border border-red-200 hover:bg-red-50 whitespace-nowrap shadow-sm disabled:opacity-50 uppercase tracking-wide',
                                     )}
                                 </div>
                             </div>
@@ -5672,8 +5672,8 @@ function CompanyProfilePageContent() {
 
                             <div className="w-full pt-1.5 sm:pt-2 mt-auto">
                                 <div className="flex items-center justify-between mb-1 sm:mb-2">
-                                    <span className="text-[11px] sm:text-sm font-medium text-gray-700">Profile Status</span>
-                                    <span className="text-[11px] sm:text-sm font-semibold text-gray-800">{companyActivationProgress?.percentage || 0}%</span>
+                                    <span className="text-[calc(11px*var(--erp-ui))] sm:text-sm font-medium text-gray-700">Profile Status</span>
+                                    <span className="text-[calc(11px*var(--erp-ui))] sm:text-sm font-semibold text-gray-800">{companyActivationProgress?.percentage || 0}%</span>
                                 </div>
                                 <div
                                     ref={progressBarRef}
@@ -5719,7 +5719,7 @@ function CompanyProfilePageContent() {
                                                         <div key={item.key} className="pl-2 border-l-2 border-gray-200">
                                                             <span className="text-gray-600">{item.label}</span>
                                                             {Array.isArray(item.blockers) && item.blockers.length > 0 ? (
-                                                                <p className="text-[11px] text-amber-800 mt-0.5 leading-snug">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-amber-800 mt-0.5 leading-snug">
                                                                     {item.blockers[0]}
                                                                 </p>
                                                             ) : null}
@@ -5799,13 +5799,13 @@ function CompanyProfilePageContent() {
                                                 (summaryPages[summaryPageIndex] || []).map((item, index) => (
                                                     <div key={`${item.text}-${index}`} className="flex items-start gap-2 sm:gap-3 min-w-0">
                                                         <div className={`w-3.5 sm:w-5 h-1.5 sm:h-2 rounded-full ${item.color} shadow-sm shrink-0 mt-1`} />
-                                                        <p className="text-white text-[11px] sm:text-xs lg:text-[13px] font-medium leading-snug break-words">{item.text}</p>
+                                                        <p className="text-white text-[calc(11px*var(--erp-ui))] sm:text-xs lg:text-[calc(13px*var(--erp-ui))] font-medium leading-snug break-words">{item.text}</p>
                                                     </div>
                                                 ))
                                             ) : (
                                                 <div className="flex items-center gap-2 sm:gap-3">
                                                     <div className="w-3.5 sm:w-5 h-1.5 sm:h-2 rounded-full bg-white/20 shadow-sm shrink-0" />
-                                                    <p className="text-white/60 text-[11px] sm:text-xs lg:text-[13px] font-medium">No expiring documents found</p>
+                                                    <p className="text-white/60 text-[calc(11px*var(--erp-ui))] sm:text-xs lg:text-[calc(13px*var(--erp-ui))] font-medium">No expiring documents found</p>
                                                 </div>
                                             )}
                                         </div>
@@ -5858,7 +5858,7 @@ function CompanyProfilePageContent() {
                                            s.includes('establishment') || cd.includes('establishment');
                                 }) && (
                                     <span
-                                        className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                        className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                         title="pending changes in this tab"
                                     >
                                         !
@@ -5880,7 +5880,7 @@ function CompanyProfilePageContent() {
                                 Owner Information
                                 {hasPendingOwnerDetailsChange && (
                                     <span
-                                        className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                        className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                         title="pending changes in this tab"
                                     >
                                         !
@@ -5953,7 +5953,7 @@ function CompanyProfilePageContent() {
                                            s.includes('insurance') || cd.includes('insurance');
                                 }) && (
                                     <span
-                                        className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                        className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                         title="pending changes in this tab"
                                     >
                                         !
@@ -6232,7 +6232,7 @@ function CompanyProfilePageContent() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleModalOpen('companyAddress')}
-                                                className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1 shadow-sm"
+                                                className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all flex items-center gap-1 shadow-sm"
                                             >
                                                 Company Address <Plus size={14} strokeWidth={3} className="text-white/80" />
                                             </button>
@@ -6440,11 +6440,11 @@ function CompanyProfilePageContent() {
                                                                     <div className="flex flex-col">
                                                                         <span className="text-sm font-medium text-gray-700">{owner.name}</span>
                                                                         {owner.ownerProfileId ? (
-                                                                            <span className="text-[10px] text-blue-500 font-semibold">ID: {owner.ownerProfileId}</span>
+                                                                            <span className="text-[calc(10px*var(--erp-ui))] text-blue-500 font-semibold">ID: {owner.ownerProfileId}</span>
                                                                         ) : null}
                                                                     </div>
 
-                                                                    <span className="text-[11px] font-semibold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100">
+                                                                    <span className="text-[calc(11px*var(--erp-ui))] font-semibold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100">
 
                                                                         {owner.sharePercentage || '0'}%
 
@@ -6947,7 +6947,7 @@ function CompanyProfilePageContent() {
                                             id="activation-tradeLicense"
                                             onClick={() => handleModalOpen('tradeLicense')}
 
-                                            className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1 shadow-sm"
+                                            className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all flex items-center gap-1 shadow-sm"
 
                                         >
 
@@ -6963,7 +6963,7 @@ function CompanyProfilePageContent() {
                                             id="activation-establishmentCard"
                                             onClick={() => handleModalOpen('establishmentCard')}
 
-                                            className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1 shadow-sm"
+                                            className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all flex items-center gap-1 shadow-sm"
 
                                         >
 
@@ -6986,7 +6986,7 @@ function CompanyProfilePageContent() {
 
                                         }}
 
-                                        className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1 shadow-sm"
+                                        className="bg-[#00B894] hover:bg-[#00A383] text-white px-5 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold transition-all flex items-center gap-1 shadow-sm"
 
                                     >
 
@@ -7506,7 +7506,7 @@ function CompanyProfilePageContent() {
                                     {companyAssetsCanManage && (
                                     <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
                                         {selectedCompanyAssetIds.length > 0 && (
-                                            <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                            <div className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-blue-600 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider shadow-sm">
                                                 {selectedCompanyAssetIds.length} Selected
                                             </div>
                                         )}
@@ -7514,7 +7514,7 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             onClick={handleCompanyBulkReturn}
                                             disabled={selectedCompanyAssetIds.length === 0 || companyBulkSubmitting}
-                                            className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[10px] font-black hover:bg-rose-600 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-rose-600 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                             title="Bulk return"
                                         >
                                             <Undo2 size={14} />
@@ -7524,7 +7524,7 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             onClick={handleCompanyTransferAsset}
                                             disabled={selectedCompanyAssetIds.length === 0 || companyBulkSubmitting || selectedCompanyAssetsBlockTransfer}
-                                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                             title={selectedCompanyAssetsBlockTransfer ? ZERO_ASSET_VALUE_TRANSFER_MESSAGE : 'Transfer asset'}
                                         >
                                             <ArrowRightLeft size={14} />
@@ -7534,7 +7534,7 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             onClick={handleCompanyBulkTransfer}
                                             disabled={selectedCompanyAssetIds.length === 0 || companyBulkSubmitting}
-                                            className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[10px] font-black hover:bg-amber-600 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                             title="Bulk transfer"
                                         >
                                             <ArrowRightLeft size={14} />
@@ -7544,7 +7544,7 @@ function CompanyProfilePageContent() {
                                             type="button"
                                             onClick={handleCompanyBulkEndOfServices}
                                             disabled={selectedCompanyAssetIds.length === 0 || companyBulkSubmitting}
-                                            className="px-4 py-2 bg-slate-700 text-white rounded-xl text-[10px] font-black hover:bg-slate-800 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="px-4 py-2 bg-slate-700 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-slate-800 transition-all shadow-md flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                             title="Bulk end of services"
                                         >
                                             <PackageX size={14} />
@@ -7751,7 +7751,7 @@ function CompanyProfilePageContent() {
 
                                                                 <td className="px-6 py-4">
 
-                                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusClass}`}>
+                                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider ${statusClass}`}>
 
                                                                         {asset.status || 'Assigned'}
 
@@ -9073,7 +9073,7 @@ function CompanyProfilePageContent() {
                                                         title={pendingRequest?.reason ? `Pending HR approval — ${pendingRequest.reason}` : 'Pending HR approval'}
                                                     >
                                                         <span
-                                                            className={`text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 ${isOldView ? 'text-gray-700' : 'text-amber-900'}`}
+                                                            className={`text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 ${isOldView ? 'text-gray-700' : 'text-amber-900'}`}
                                                         >
                                                             Pending
                                                         </span>
@@ -9150,8 +9150,8 @@ function CompanyProfilePageContent() {
                                             }}
                                             className={
                                                 isOldView
-                                                    ? "px-2.5 py-1 rounded-md border border-gray-200 bg-gray-50 text-[11px] font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
-                                                    : "px-2.5 py-1 rounded-md border border-blue-200 bg-blue-50 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+                                                    ? "px-2.5 py-1 rounded-md border border-gray-200 bg-gray-50 text-[calc(11px*var(--erp-ui))] font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                                                    : "px-2.5 py-1 rounded-md border border-blue-200 bg-blue-50 text-[calc(11px*var(--erp-ui))] font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
                                             }
                                         >
                                             {pagination.isExpanded ? 'Paginated View' : 'Expand All'}
@@ -9274,7 +9274,7 @@ function CompanyProfilePageContent() {
                                                                             {row.documentType}
                                                                             {row.isQueued && (
                                                                                 <span
-                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                                     title="waiting for hr approval"
                                                                                 >
                                                                                     !
@@ -9282,7 +9282,7 @@ function CompanyProfilePageContent() {
                                                                             )}
                                                                         </div>
                                                                         {row.documentNumber ? (
-                                                                            <div className="text-[11px] text-gray-400 font-medium">{row.documentNumber}</div>
+                                                                            <div className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium">{row.documentNumber}</div>
                                                                         ) : null}
                                                                     </td>
                                                                     <td className="px-6 py-3 text-sm text-gray-600">{row.description || '-'}</td>
@@ -9328,7 +9328,7 @@ function CompanyProfilePageContent() {
                                                                             {row.documentType || '—'}
                                                                             {row.isQueued && (
                                                                                 <span
-                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                                     title="waiting for hr approval"
                                                                                 >
                                                                                     !
@@ -9418,7 +9418,7 @@ function CompanyProfilePageContent() {
                                                                                     {row.documentType}
                                                                                     {row.isQueued && (
                                                                                         <span
-                                                                                            className={`inline-flex items-center justify-center w-4 h-4 ${isOldView ? 'bg-gray-200 text-gray-700' : 'bg-red-500 text-white'} text-[10px] font-bold rounded-full cursor-help animate-pulse`}
+                                                                                            className={`inline-flex items-center justify-center w-4 h-4 ${isOldView ? 'bg-gray-200 text-gray-700' : 'bg-red-500 text-white'} text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse`}
                                                                                             title="waiting for hr approval"
                                                                                         >
                                                                                             !
@@ -9553,7 +9553,7 @@ function CompanyProfilePageContent() {
                                                                             {row.documentType}
                                                                             {row.isQueued && (
                                                                                 <span
-                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                                     title="waiting for hr approval"
                                                                                 >
                                                                                     !
@@ -9604,7 +9604,7 @@ function CompanyProfilePageContent() {
                                                                             {row.documentType}
                                                                             {row.isQueued && (
                                                                                 <span
-                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full cursor-help animate-pulse"
+                                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
                                                                                     title="waiting for hr approval"
                                                                                 >
                                                                                     !
@@ -9808,13 +9808,13 @@ function CompanyProfilePageContent() {
                                                                             <table className="w-full text-left">
                                                                                 <thead className="bg-white border-b border-gray-100">
                                                                                     <tr>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight w-12">No</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Type</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Issued By</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Description</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Issued To</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Expiry</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight text-right">Control</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight w-12">No</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Type</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Issued By</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Description</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Issued To</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Expiry</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight text-right">Control</th>
                                                                                     </tr>
                                                                                 </thead>
                                                                                 <tbody className="divide-y divide-gray-50">
@@ -9881,13 +9881,13 @@ function CompanyProfilePageContent() {
                                                                             <table className="w-full text-left">
                                                                                 <thead className="bg-white border-b border-gray-100">
                                                                                     <tr>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight w-12">No</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Type</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Issued By</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Description</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Issued To</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight">Expiry</th>
-                                                                                        <th className="px-6 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-tight text-right">Control</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight w-12">No</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Type</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Issued By</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Description</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Issued To</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight">Expiry</th>
+                                                                                        <th className="px-6 py-3 text-[calc(11px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tight text-right">Control</th>
                                                                                     </tr>
                                                                                 </thead>
                                                                                 <tbody className="divide-y divide-gray-50">
@@ -10137,7 +10137,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.name && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.name}</p>}
+                                                    {modalErrors.name && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.name}</p>}
 
                                                 </div>
 
@@ -10195,7 +10195,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.email && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.email}</p>}
+                                                    {modalErrors.email && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.email}</p>}
 
                                                 </div>
 
@@ -10225,7 +10225,7 @@ function CompanyProfilePageContent() {
                                                         error={modalErrors.phone}
                                                     />
 
-                                                    {modalErrors.phone && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.phone}</p>}
+                                                    {modalErrors.phone && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.phone}</p>}
 
                                                 </div>
 
@@ -10247,7 +10247,7 @@ function CompanyProfilePageContent() {
                                                         onChange={(date) => setModalData({ ...modalData, establishedDate: date })}
                                                         className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.establishedDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                     />
-                                                    {modalErrors.establishedDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.establishedDate}</p>}
+                                                    {modalErrors.establishedDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.establishedDate}</p>}
 
                                                 </div>
 
@@ -10269,7 +10269,7 @@ function CompanyProfilePageContent() {
                                                         onChange={(date) => setModalData({ ...modalData, expiryDate: date })}
                                                         className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.expiryDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                     />
-                                                    {modalErrors.expiryDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -10294,7 +10294,7 @@ function CompanyProfilePageContent() {
                                                         placeholder="Building, Street, Area..."
                                                     />
                                                     {modalErrors.address && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.address}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.address}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -10318,7 +10318,7 @@ function CompanyProfilePageContent() {
                                                         placeholder="Select country..."
                                                     />
                                                     {modalErrors.country && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.country}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.country}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -10337,7 +10337,7 @@ function CompanyProfilePageContent() {
                                                         placeholder="Select state / emirate..."
                                                     />
                                                     {modalErrors.state && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.state}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.state}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -10353,7 +10353,7 @@ function CompanyProfilePageContent() {
                                                         placeholder="Optional"
                                                     />
                                                     {modalErrors.city && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.city}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.city}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -10369,7 +10369,7 @@ function CompanyProfilePageContent() {
                                                         placeholder="Optional"
                                                     />
                                                     {modalErrors.postalCode && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.postalCode}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.postalCode}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -10399,7 +10399,7 @@ function CompanyProfilePageContent() {
                                                         className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.type ? 'border-red-500' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all`}
                                                         placeholder="Document name"
                                                     />
-                                                    {modalErrors.type && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase">{modalErrors.type}</p>}
+                                                    {modalErrors.type && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase">{modalErrors.type}</p>}
                                                 </div>
                                             </div>
 
@@ -10415,7 +10415,7 @@ function CompanyProfilePageContent() {
                                                         onChange={(date) => setModalData({ ...modalData, issueDate: date })}
                                                         className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.issueDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all`}
                                                     />
-                                                    {modalErrors.issueDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase">{modalErrors.issueDate}</p>}
+                                                    {modalErrors.issueDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase">{modalErrors.issueDate}</p>}
                                                 </div>
                                             </div>
 
@@ -10436,7 +10436,7 @@ function CompanyProfilePageContent() {
                                                             <option key={cat} value={cat}>{cat}</option>
                                                         ))}
                                                     </select>
-                                                    {modalErrors.memoCategory && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase">{modalErrors.memoCategory}</p>}
+                                                    {modalErrors.memoCategory && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase">{modalErrors.memoCategory}</p>}
                                                 </div>
                                             </div>
 
@@ -10459,7 +10459,7 @@ function CompanyProfilePageContent() {
                                                         className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.description ? 'border-red-500' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all min-h-[120px]`}
                                                         placeholder="Enter memo description (minimum 10 characters)"
                                                     />
-                                                    {modalErrors.description && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase">{modalErrors.description}</p>}
+                                                    {modalErrors.description && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase">{modalErrors.description}</p>}
                                                 </div>
                                             </div>
 
@@ -10481,7 +10481,7 @@ function CompanyProfilePageContent() {
                                                         <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} accept={ERP_PDF_ACCEPT} />
                                                     </button>
                                                 )}
-                                                {modalErrors.attachment && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase text-center">{modalErrors.attachment}</p>}
+                                                {modalErrors.attachment && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase text-center">{modalErrors.attachment}</p>}
                                             </div>
                                         </div>
                                     )}
@@ -10534,10 +10534,10 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.number && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.number}</p>}
+                                                    {modalErrors.number && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.number}</p>}
 
                                                     {isRenewalModal ? (
-                                                        <p className="text-[11px] text-gray-500 mt-1">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-1">
                                                             Previous card number is kept for renewal.
                                                         </p>
                                                     ) : null}
@@ -10576,9 +10576,9 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
                                                     {!modalErrors.expiryDate && modalData.expiryDate && getExpiryVisualState(modalData.expiryDate).tag ? (
-                                                        <p className={`text-[11px] font-semibold mt-1 ${getExpiryVisualState(modalData.expiryDate).className}`}>
+                                                        <p className={`text-[calc(11px*var(--erp-ui))] font-semibold mt-1 ${getExpiryVisualState(modalData.expiryDate).className}`}>
                                                             {getExpiryVisualState(modalData.expiryDate).tag === 'Expired'
                                                                 ? 'This date is expired'
                                                                 : `Warning: ${getExpiryVisualState(modalData.expiryDate).tag}`}
@@ -10601,7 +10601,7 @@ function CompanyProfilePageContent() {
                                                         Attachment <span className="text-red-500">*</span>
                                                     </label>
 
-                                                    <span className="text-[10px] text-gray-400 font-medium">PDF only — max 5 MB</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium">PDF only — max 5 MB</span>
 
                                                 </div>
 
@@ -10666,7 +10666,7 @@ function CompanyProfilePageContent() {
 
                                                         </button>
 
-                                                        {modalErrors.attachment && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight text-center">{modalErrors.attachment}</p>}
+                                                        {modalErrors.attachment && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight text-center">{modalErrors.attachment}</p>}
 
                                                     </>
 
@@ -10728,10 +10728,10 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.number && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.number}</p>}
+                                                    {modalErrors.number && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.number}</p>}
 
                                                     {isRenewalModal ? (
-                                                        <p className="text-[11px] text-gray-500 mt-1">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-1">
                                                             License number stays the same when renewing.
                                                         </p>
                                                     ) : null}
@@ -10766,7 +10766,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.issueDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.issueDate}</p>}
+                                                    {modalErrors.issueDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.issueDate}</p>}
 
                                                 </div>
 
@@ -10802,7 +10802,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -10821,17 +10821,17 @@ function CompanyProfilePageContent() {
                                                         <label className="text-sm font-bold text-gray-500">Owners</label>
 
                                                         {isCompanyProfileActivated && !tradeLicenseOwnersEditable && (
-                                                            <p className="text-[10px] text-amber-700 font-semibold mt-1">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] text-amber-700 font-semibold mt-1">
                                                                 Owners are read-only here. Use Renew to add, remove, or change owner shares.
                                                             </p>
                                                         )}
                                                         {isCompanyProfileActivated && tradeLicenseOwnersEditable && isRenewalModal && (
-                                                            <p className="text-[10px] text-gray-400 font-bold italic mt-1">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-bold italic mt-1">
                                                                 Owner changes on renew are queued for HR approval before they apply.
                                                             </p>
                                                         )}
                                                         {tradeLicenseOwnersEditable && (modalData.owners || []).length > 1 ? (
-                                                            <p className="text-[10px] text-gray-400 font-medium mt-1">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1">
                                                                 Changing a share adjusts owners listed below only.
                                                             </p>
                                                         ) : null}
@@ -10879,10 +10879,10 @@ function CompanyProfilePageContent() {
                                                     ) : null}
 
                                                     {modalErrors.owners && (
-                                                        <p className="text-[11px] text-red-500 font-bold uppercase">{modalErrors.owners}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold uppercase">{modalErrors.owners}</p>
                                                     )}
                                                     {modalErrors.ownersTotal && (
-                                                        <p className="text-[11px] text-red-500 font-bold uppercase">{modalErrors.ownersTotal}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold uppercase">{modalErrors.ownersTotal}</p>
                                                     )}
 
                                                     {modalData.owners?.map((owner, index) => (
@@ -10892,7 +10892,7 @@ function CompanyProfilePageContent() {
 
                                                                 <div className="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
 
-                                                                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">
+                                                                    <label className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tighter">
                                                                         Owner Name
                                                                         {owner.ownerProfileId ? (
                                                                             <span className="ml-2 text-blue-500 normal-case">ID: {owner.ownerProfileId}</span>
@@ -10916,7 +10916,7 @@ function CompanyProfilePageContent() {
                                                                     />
 
                                                                     {modalErrors[`owner_${index}_name`] && (
-                                                                        <p className="text-[10px] text-red-500 font-bold mt-1">{modalErrors[`owner_${index}_name`]}</p>
+                                                                        <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{modalErrors[`owner_${index}_name`]}</p>
                                                                     )}
 
                                                                 </div>
@@ -10927,7 +10927,7 @@ function CompanyProfilePageContent() {
 
                                                                 <div className="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
 
-                                                                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter text-center block">Share %</label>
+                                                                    <label className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-tighter text-center block">Share %</label>
 
                                                                     <div className="relative mt-0.5">
 
@@ -10953,12 +10953,12 @@ function CompanyProfilePageContent() {
 
                                                                         />
 
-                                                                        <span className="absolute right-[-4px] top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-300">%</span>
+                                                                        <span className="absolute right-[-4px] top-1/2 -translate-y-1/2 text-[calc(10px*var(--erp-ui))] font-bold text-gray-300">%</span>
 
                                                                     </div>
 
                                                                     {modalErrors[`owner_${index}_share`] && (
-                                                                        <p className="text-[9px] text-red-500 font-bold mt-1 text-center">{modalErrors[`owner_${index}_share`]}</p>
+                                                                        <p className="text-[calc(9px*var(--erp-ui))] text-red-500 font-bold mt-1 text-center">{modalErrors[`owner_${index}_share`]}</p>
                                                                     )}
 
                                                                 </div>
@@ -11060,7 +11060,7 @@ function CompanyProfilePageContent() {
 
                                                         </button>
 
-                                                        {modalErrors.attachment && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight text-center">{modalErrors.attachment}</p>}
+                                                        {modalErrors.attachment && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight text-center">{modalErrors.attachment}</p>}
 
                                                     </>
 
@@ -11111,12 +11111,12 @@ function CompanyProfilePageContent() {
 
                                                 />
 
-                                                {modalErrors.number && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
+                                                {modalErrors.number && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
 
                                             </div>
 
                                             {isRenewalModal ? (
-                                                <p className="text-[11px] text-gray-500 px-1">
+                                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 px-1">
                                                     Labour card number stays the same when renewing.
                                                 </p>
                                             ) : null}
@@ -11141,7 +11141,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -11195,10 +11195,10 @@ function CompanyProfilePageContent() {
 
                                                                 </button>
 
-                                                                {modalErrors.attachment && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
+                                                                {modalErrors.attachment && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
 
                                                                 {!modalData.attachment && (
-                                                                    <p className="text-[10px] text-gray-400 font-medium mt-1 text-right">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1 text-right">
                                                                         PDF only, max 5 MB
                                                                     </p>
                                                                 )}
@@ -11254,7 +11254,7 @@ function CompanyProfilePageContent() {
 
                                                 />
 
-                                                {modalErrors.provider && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.provider}</p>}
+                                                {modalErrors.provider && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.provider}</p>}
 
                                             </div>
 
@@ -11289,12 +11289,12 @@ function CompanyProfilePageContent() {
 
                                                 />
 
-                                                {modalErrors.number && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
+                                                {modalErrors.number && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
 
                                             </div>
 
                                             {isRenewalModal ? (
-                                                <p className="text-[11px] text-gray-500 px-1">
+                                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 px-1">
                                                     Provider and policy number stay the same when renewing.
                                                 </p>
                                             ) : null}
@@ -11319,7 +11319,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.issueDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issueDate}</p>}
+                                                    {modalErrors.issueDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issueDate}</p>}
 
                                                 </div>
 
@@ -11351,7 +11351,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -11405,10 +11405,10 @@ function CompanyProfilePageContent() {
 
                                                                 </button>
 
-                                                                {modalErrors.attachment && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
+                                                                {modalErrors.attachment && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
 
                                                                 {!modalData.attachment && (
-                                                                    <p className="text-[10px] text-gray-400 font-medium mt-1 text-right">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1 text-right">
                                                                         PDF only, max 5 MB
                                                                     </p>
                                                                 )}
@@ -11464,12 +11464,12 @@ function CompanyProfilePageContent() {
 
                                                 />
 
-                                                {modalErrors.number && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
+                                                {modalErrors.number && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
 
                                             </div>
 
                                             {isRenewalModal ? (
-                                                <p className="text-[11px] text-gray-500 px-1">
+                                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 px-1">
                                                     License number and issuing country stay the same when renewing.
                                                 </p>
                                             ) : null}
@@ -11494,7 +11494,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.issueDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issueDate}</p>}
+                                                    {modalErrors.issueDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issueDate}</p>}
 
                                                 </div>
 
@@ -11526,7 +11526,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -11564,7 +11564,7 @@ function CompanyProfilePageContent() {
 
                                                     </select>
 
-                                                    {modalErrors.issuingCountry && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issuingCountry}</p>}
+                                                    {modalErrors.issuingCountry && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issuingCountry}</p>}
 
                                                 </div>
 
@@ -11618,10 +11618,10 @@ function CompanyProfilePageContent() {
 
                                                                 </button>
 
-                                                                {modalErrors.attachment && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
+                                                                {modalErrors.attachment && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
 
                                                                 {!modalData.attachment && (
-                                                                    <p className="text-[10px] text-gray-400 font-medium mt-1 text-right">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1 text-right">
                                                                         PDF only, max 5 MB
                                                                     </p>
                                                                 )}
@@ -11684,7 +11684,7 @@ function CompanyProfilePageContent() {
 
                                                 />
 
-                                                {modalErrors.number && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
+                                                {modalErrors.number && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.number}</p>}
 
                                             </div>
 
@@ -11710,7 +11710,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.issueDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issueDate}</p>}
+                                                    {modalErrors.issueDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.issueDate}</p>}
 
                                                 </div>
 
@@ -11742,7 +11742,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase absolute right-5 bottom-0">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -11796,10 +11796,10 @@ function CompanyProfilePageContent() {
 
                                                                 </button>
 
-                                                                {modalErrors.attachment && <p className="text-[10px] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
+                                                                {modalErrors.attachment && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase text-right">{modalErrors.attachment}</p>}
 
                                                                 {!modalData.attachment && (
-                                                                    <p className="text-[10px] text-gray-400 font-medium mt-1 text-right">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1 text-right">
                                                                         PDF only, max 5 MB
                                                                     </p>
                                                                 )}
@@ -11814,7 +11814,7 @@ function CompanyProfilePageContent() {
 
                                                 <div className="text-center w-full">
 
-                                                    <p className="text-[10px] text-gray-400 font-medium tracking-tight">
+                                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium tracking-tight">
                                                         Upload Emirates ID in PDF format only (max 5 MB)
                                                     </p>
 
@@ -11866,7 +11866,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.name && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.name}</p>}
+                                                    {modalErrors.name && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.name}</p>}
 
                                                 </div>
 
@@ -11905,7 +11905,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.email && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.email}</p>}
+                                                    {modalErrors.email && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.email}</p>}
 
                                                 </div>
 
@@ -12000,7 +12000,7 @@ function CompanyProfilePageContent() {
                                                     </select>
 
                                                     {modalErrors.nationality && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                             {modalErrors.nationality}
                                                         </p>
                                                     )}
@@ -12045,12 +12045,12 @@ function CompanyProfilePageContent() {
 
                                                     />
                                                     {(company?.owners || []).length > 1 ? (
-                                                        <p className="text-[10px] text-gray-400 font-medium mt-1">
+                                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1">
                                                             Owners listed below will adjust automatically to total 100%.
                                                         </p>
                                                     ) : null}
 
-                                                    {modalErrors.percentage && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.percentage}</p>}
+                                                    {modalErrors.percentage && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.percentage}</p>}
 
                                                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">%</span>
 
@@ -12119,7 +12119,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.number && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.number}</p>}
+                                                    {modalErrors.number && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.number}</p>}
 
                                                 </div>
 
@@ -12159,7 +12159,7 @@ function CompanyProfilePageContent() {
 
                                                         </select>
 
-                                                        {modalErrors.nationality && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.nationality}</p>}
+                                                        {modalErrors.nationality && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.nationality}</p>}
 
                                                     </div>
 
@@ -12193,7 +12193,7 @@ function CompanyProfilePageContent() {
 
                                                         />
 
-                                                        {modalErrors.issueDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.issueDate}</p>}
+                                                        {modalErrors.issueDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.issueDate}</p>}
 
                                                     </div>
 
@@ -12233,7 +12233,7 @@ function CompanyProfilePageContent() {
 
                                                     />
 
-                                                    {modalErrors.expiryDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
+                                                    {modalErrors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
 
                                                 </div>
 
@@ -12271,7 +12271,7 @@ function CompanyProfilePageContent() {
 
                                                         </select>
 
-                                                        {modalErrors.countryOfIssue && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.countryOfIssue}</p>}
+                                                        {modalErrors.countryOfIssue && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.countryOfIssue}</p>}
 
                                                     </div>
 
@@ -12311,7 +12311,7 @@ function CompanyProfilePageContent() {
 
                                                         />
 
-                                                        {modalErrors.sponsor && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.sponsor}</p>}
+                                                        {modalErrors.sponsor && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.sponsor}</p>}
 
                                                     </div>
 
@@ -12397,9 +12397,9 @@ function CompanyProfilePageContent() {
 
                                                             </button>
 
-                                                            {modalErrors.attachment && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight text-center">{modalErrors.attachment}</p>}
+                                                            {modalErrors.attachment && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight text-center">{modalErrors.attachment}</p>}
                                                             {(modalType === 'ownerPassport' || modalType === 'ownerVisa') && !modalData.attachment && (
-                                                                <p className="text-[10px] text-gray-400 font-medium mt-2 text-center">
+                                                                <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-2 text-center">
                                                                     PDF only, max 5 MB
                                                                 </p>
                                                             )}
@@ -12472,7 +12472,7 @@ function CompanyProfilePageContent() {
                                                         className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.type ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700`}
                                                     />
 
-                                                    {modalErrors.type && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.type}</p>}
+                                                    {modalErrors.type && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.type}</p>}
 
                                                 </div>
 
@@ -12500,7 +12500,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.description ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700 min-h-[100px]`}
                                                             />
                                                             {modalErrors.description && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.description}
                                                                 </p>
                                                             )}
@@ -12521,7 +12521,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.issueDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                             />
                                                             {modalErrors.issueDate && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.issueDate}
                                                                 </p>
                                                             )}
@@ -12555,7 +12555,7 @@ function CompanyProfilePageContent() {
                                                         </button>
                                                         </div>
                                                     {modalErrors.hasExpiry && (
-                                                        <p className="text-[11px] text-red-500 font-bold uppercase tracking-tight">{modalErrors.hasExpiry}</p>
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold uppercase tracking-tight">{modalErrors.hasExpiry}</p>
                                                     )}
                                                     </div>
                                                 </div>
@@ -12592,7 +12592,7 @@ function CompanyProfilePageContent() {
                                                             </button>
                                                         </div>
                                                         {modalErrors.hasValue && (
-                                                            <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.hasValue}</p>
+                                                            <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.hasValue}</p>
                                                         )}
                                                     </div>
                                                     {modalData.hasValue !== false && (
@@ -12614,7 +12614,7 @@ function CompanyProfilePageContent() {
                                                                     className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.value ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700`}
                                                                 />
                                                                 {modalErrors.value && (
-                                                                    <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                    <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                         {modalErrors.value}
                                                                     </p>
                                                                 )}
@@ -12641,7 +12641,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.description ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700 min-h-[100px]`}
                                                             />
                                                             {modalErrors.description && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.description}
                                                                 </p>
                                                             )}
@@ -12702,7 +12702,7 @@ function CompanyProfilePageContent() {
                                                                     className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.value ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700`}
                                                                 />
                                                                 {modalErrors.value && (
-                                                                    <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                    <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                         {modalErrors.value}
                                                                     </p>
                                                                 )}
@@ -12722,7 +12722,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.description ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700 min-h-[100px]`}
                                                             />
                                                             {modalErrors.description && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.description}
                                                                 </p>
                                                             )}
@@ -12743,7 +12743,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.issueDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                             />
                                                             {modalErrors.issueDate && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.issueDate}
                                                                 </p>
                                                             )}
@@ -12767,7 +12767,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.expiryDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                             />
                                                             {modalErrors.expiryDate && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.expiryDate}
                                                                 </p>
                                                             )}
@@ -12775,7 +12775,7 @@ function CompanyProfilePageContent() {
                                                                 modalData.expiryDate &&
                                                                 getExpiryVisualState(modalData.expiryDate).tag && (
                                                                     <p
-                                                                        className={`text-[11px] font-semibold mt-1 ${getExpiryVisualState(modalData.expiryDate).className}`}
+                                                                        className={`text-[calc(11px*var(--erp-ui))] font-semibold mt-1 ${getExpiryVisualState(modalData.expiryDate).className}`}
                                                                     >
                                                                         Warning: {getExpiryVisualState(modalData.expiryDate).tag}
                                                                     </p>
@@ -12845,7 +12845,7 @@ function CompanyProfilePageContent() {
                                                                     className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.value ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700`}
                                                                 />
                                                                 {modalErrors.value && (
-                                                                    <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                    <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                         {modalErrors.value}
                                                                     </p>
                                                                 )}
@@ -12863,7 +12863,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full px-4 py-3 bg-gray-50 border ${modalErrors.description ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-700 min-h-[100px]`}
                                                             />
                                                             {modalErrors.description && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.description}
                                                                 </p>
                                                             )}
@@ -12884,7 +12884,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.issueDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                             />
                                                             {modalErrors.issueDate && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.issueDate}
                                                                 </p>
                                                             )}
@@ -12908,7 +12908,7 @@ function CompanyProfilePageContent() {
                                                                 className={`w-full h-[46px] px-4 py-3 bg-gray-50 border ${modalErrors.expiryDate ? 'border-red-500 ring-2 ring-red-50' : 'border-gray-200'} rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-600`}
                                                             />
                                                             {modalErrors.expiryDate && (
-                                                                <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                                <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                                     {modalErrors.expiryDate}
                                                                 </p>
                                                             )}
@@ -12949,7 +12949,7 @@ function CompanyProfilePageContent() {
 
                                                         />
 
-                                                        {modalErrors.issueDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.issueDate}</p>}
+                                                        {modalErrors.issueDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.issueDate}</p>}
 
                                                     </div>
 
@@ -12996,7 +12996,7 @@ function CompanyProfilePageContent() {
 
                                                             />
 
-                                                            {modalErrors.expiryDate && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
+                                                            {modalErrors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.expiryDate}</p>}
 
                                                         </div>
 
@@ -13097,7 +13097,7 @@ function CompanyProfilePageContent() {
                                                     )}
 
                                                     {modalErrors.attachment && (
-                                                        <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">
                                                             {modalErrors.attachment}
                                                         </p>
                                                     )}
@@ -13106,7 +13106,7 @@ function CompanyProfilePageContent() {
                                                         !isMoaForm &&
                                                         !isLiveCompanyDocModal &&
                                                         ['companyDocument', 'addNewCategory', 'addInsurance'].includes(modalType) && (
-                                                        <p className="text-[10px] text-gray-400 font-medium mt-1">
+                                                        <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1">
                                                             PDF (max 5 MB) or JPEG (max 2 MB)
                                                         </p>
                                                     )}
@@ -13145,7 +13145,7 @@ function CompanyProfilePageContent() {
 
                                                 />
 
-                                                {modalErrors.category && <p className="text-[11px] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.category}</p>}
+                                                {modalErrors.category && <p className="text-[calc(11px*var(--erp-ui))] text-red-500 font-bold mt-1 uppercase tracking-tight">{modalErrors.category}</p>}
 
                                             </div>
 
@@ -13215,7 +13215,7 @@ function CompanyProfilePageContent() {
 
                                                 <div className="flex flex-col">
 
-                                                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Assigning for</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold text-blue-400 uppercase tracking-widest">Assigning for</span>
 
                                                     <span className="text-sm font-bold text-blue-700 capitalize">{selectedCategory?.replace(/([A-Z])/g, ' $1').trim()}</span>
 
@@ -13381,19 +13381,19 @@ function CompanyProfilePageContent() {
 
                                                                             {!hasCompanyEmail && !isAlreadyAssigned && (
 
-                                                                                <span className="text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded border border-red-100 uppercase">No Co. Email</span>
+                                                                                <span className="text-[calc(9px*var(--erp-ui))] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded border border-red-100 uppercase">No Co. Email</span>
 
                                                                             )}
 
                                                                             {!isSystemUser && !isAlreadyAssigned && (
 
-                                                                                <span className="text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 uppercase">Not a User</span>
+                                                                                <span className="text-[calc(9px*var(--erp-ui))] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 uppercase">Not a User</span>
 
                                                                             )}
 
                                                                         </div>
 
-                                                                        <span className="text-[11px] text-gray-400 font-medium">{emp.designation?.name || emp.designation || 'N/A'} • {emp.companyName}</span>
+                                                                        <span className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium">{emp.designation?.name || emp.designation || 'N/A'} • {emp.companyName}</span>
 
                                                                     </div>
 
@@ -13401,11 +13401,11 @@ function CompanyProfilePageContent() {
 
                                                                 {isAlreadyAssigned ? (
 
-                                                                    <span className="text-[10px] font-bold text-orange-400 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-100 uppercase tracking-wider">Already Assigned</span>
+                                                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold text-orange-400 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-100 uppercase tracking-wider">Already Assigned</span>
 
                                                                 ) : !isEligible ? (
 
-                                                                    <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-200 uppercase tracking-wider">Ineligible</span>
+                                                                    <span className="text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-200 uppercase tracking-wider">Ineligible</span>
 
                                                                 ) : (
 
@@ -13458,12 +13458,12 @@ function CompanyProfilePageContent() {
                                                 <div className="flex flex-col text-left">
                                                     <span className="text-sm font-bold text-gray-700">{opt.label}</span>
                                                     {opt.key === 'employmentVisa' && (
-                                                        <span className="text-[11px] text-gray-400 font-medium">
+                                                        <span className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium">
                                                             Requires sponsor; visa number must be unique
                                                         </span>
                                                     )}
                                                     {opt.key === 'spouseVisa' && (
-                                                        <span className="text-[11px] text-gray-400 font-medium">
+                                                        <span className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium">
                                                             Requires sponsor
                                                         </span>
                                                     )}
@@ -13556,8 +13556,8 @@ function CompanyProfilePageContent() {
                                                         </div>
                                                         <div className="flex flex-col text-left">
                                                             <span className="text-sm font-bold text-gray-700">{owner.name}</span>
-                                                            <span className="text-[11px] text-blue-500 font-semibold">ID: {resolveOwnerProfileId(owner)}</span>
-                                                            <span className="text-[11px] text-gray-400 font-medium">From: {owner.fromCompany}</span>
+                                                            <span className="text-[calc(11px*var(--erp-ui))] text-blue-500 font-semibold">ID: {resolveOwnerProfileId(owner)}</span>
+                                                            <span className="text-[calc(11px*var(--erp-ui))] text-gray-400 font-medium">From: {owner.fromCompany}</span>
                                                         </div>
                                                     </div>
                                                     <span className="text-xs font-bold text-gray-300 group-hover:text-blue-500">Pick</span>
@@ -13979,7 +13979,7 @@ function CompanyProfilePageContent() {
                                                                     {group.displayLabel}
                                                                 </span>
                                                                 <span
-                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full shrink-0"
+                                                                    className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full shrink-0"
                                                                     title="Submitted for HR approval"
                                                                 >
                                                                     !
@@ -14355,7 +14355,7 @@ function CompanyProfilePageContent() {
                                     }}
                                     className="text-sm w-full"
                                 />
-                                <p className="text-[10px] text-gray-400 font-medium mt-1">
+                                <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium mt-1">
                                     PDF (max 5 MB) or JPEG (max 2 MB)
                                 </p>
                             </div>

@@ -35,15 +35,15 @@ function BillRowsList({ rows = [], emptyLabel, variant = 'unpaid' }) {
                 const body = (
                     <>
                         <div className="min-w-0">
-                            <p className="truncate text-[11px] font-bold">{row.title}</p>
-                            <p className="truncate text-[9px] font-semibold uppercase tracking-wider opacity-70">
+                            <p className="truncate text-[calc(11px*var(--erp-ui))] font-bold">{row.title}</p>
+                            <p className="truncate text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-wider opacity-70">
                                 {row.type}
                                 {row.subtitle ? ` · ${row.subtitle}` : ''}
                             </p>
                         </div>
                         <div className="shrink-0 text-right">
-                            <p className="text-[11px] font-bold tabular-nums">{formatBillMoney(row.amount)}</p>
-                            <p className="text-[9px] font-semibold uppercase tracking-wider opacity-80">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-bold tabular-nums">{formatBillMoney(row.amount)}</p>
+                            <p className="text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-wider opacity-80">
                                 {row.status || (variant === 'paid' ? 'paid' : 'unpaid')}
                             </p>
                         </div>
@@ -71,10 +71,10 @@ export default function UtilityContractExpiryCard({ paidRows = [], unpaidRows = 
     return (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             <div className="flex min-h-0 flex-col">
-                <h3 className="mb-0.5 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 sm:text-[11px]">
+                <h3 className="mb-0.5 shrink-0 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.2em] text-gray-400 sm:text-[calc(11px*var(--erp-ui))]">
                     Paid Bills
                 </h3>
-                <p className="mb-2 shrink-0 text-[9px] font-semibold text-gray-400">
+                <p className="mb-2 shrink-0 text-[calc(9px*var(--erp-ui))] font-semibold text-gray-400">
                     Current &amp; previous month
                 </p>
                 <BillRowsList
@@ -85,10 +85,10 @@ export default function UtilityContractExpiryCard({ paidRows = [], unpaidRows = 
             </div>
 
             <div className="flex min-h-0 flex-col">
-                <h3 className="mb-0.5 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 sm:text-[11px]">
+                <h3 className="mb-0.5 shrink-0 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.2em] text-gray-400 sm:text-[calc(11px*var(--erp-ui))]">
                     Unpaid Bills
                 </h3>
-                <p className="mb-2 shrink-0 text-[9px] font-semibold text-gray-400">
+                <p className="mb-2 shrink-0 text-[calc(9px*var(--erp-ui))] font-semibold text-gray-400">
                     Pending or not created · current &amp; earlier months
                 </p>
                 <BillRowsList

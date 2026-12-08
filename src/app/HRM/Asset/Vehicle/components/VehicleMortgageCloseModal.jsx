@@ -100,7 +100,7 @@ export default function VehicleMortgageCloseModal({ isOpen, onClose, assetMongoI
                 </p>
 
                 <div className="space-y-2">
-                    <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                    <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                         Clearance letter <span className="text-slate-400 font-semibold normal-case">(optional)</span>
                     </label>
                     <input
@@ -110,7 +110,7 @@ export default function VehicleMortgageCloseModal({ isOpen, onClose, assetMongoI
                         className="w-full h-11 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none text-sm"
                     />
                     {clearanceFile?.name ? (
-                        <p className="text-[11px] text-slate-500">{clearanceFile.name}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">{clearanceFile.name}</p>
                     ) : null}
                 </div>
 
@@ -119,7 +119,7 @@ export default function VehicleMortgageCloseModal({ isOpen, onClose, assetMongoI
                         type="button"
                         onClick={onClose}
                         disabled={sending}
-                        className="px-5 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                        className="px-5 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
                     >
                         Cancel
                     </button>
@@ -127,7 +127,7 @@ export default function VehicleMortgageCloseModal({ isOpen, onClose, assetMongoI
                         type="button"
                         onClick={submit}
                         disabled={sending}
-                        className="px-6 h-11 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-[13px] font-black uppercase tracking-widest"
+                        className="px-6 h-11 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest"
                     >
                         {sending ? 'Sending…' : 'Send request'}
                     </button>

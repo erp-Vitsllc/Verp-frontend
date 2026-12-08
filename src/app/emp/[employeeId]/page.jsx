@@ -10192,7 +10192,7 @@ function EmployeeProfilePageContent() {
             <AlertDialog open={confirmDeleteEducation.open} onOpenChange={(open) => setConfirmDeleteEducation((prev) => ({ ...prev, open }))}>
                 <AlertDialogContent className="sm:max-w-[425px] rounded-[22px] border-gray-300 bg-white">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-[22px] font-semibold text-gray-900">Delete Education Record?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-900">Delete Education Record?</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm text-gray-600 mt-2">
                             Are you sure you want to delete this education record? This action cannot be undone.
                         </AlertDialogDescription>
@@ -10219,7 +10219,7 @@ function EmployeeProfilePageContent() {
             <AlertDialog open={confirmDeleteExperience.open} onOpenChange={(open) => setConfirmDeleteExperience((prev) => ({ ...prev, open }))}>
                 <AlertDialogContent className="sm:max-w-[425px] rounded-[22px] border-gray-300 bg-white">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-[22px] font-semibold text-gray-900">Delete Experience Record?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-900">Delete Experience Record?</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm text-gray-600 mt-2">
                             Are you sure you want to delete this experience record? This action cannot be undone.
                         </AlertDialogDescription>
@@ -10248,7 +10248,7 @@ function EmployeeProfilePageContent() {
             <AlertDialog open={confirmDeleteSalary.open} onOpenChange={(open) => setConfirmDeleteSalary((prev) => ({ ...prev, open }))}>
                 <AlertDialogContent className="sm:max-w-[425px] rounded-[22px] border-gray-300 bg-white">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-[22px] font-semibold text-gray-900">Delete Salary Record?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-900">Delete Salary Record?</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm text-gray-600 mt-2">
                             Are you sure you want to delete this salary record? This action cannot be undone.
                         </AlertDialogDescription>
@@ -10274,7 +10274,7 @@ function EmployeeProfilePageContent() {
             <AlertDialog open={confirmDeleteTraining.open} onOpenChange={(open) => setConfirmDeleteTraining((prev) => ({ ...prev, open }))}>
                 <AlertDialogContent className="sm:max-w-[425px] rounded-[22px] border-gray-300 bg-white">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-[22px] font-semibold text-gray-900">Delete Training Record?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-900">Delete Training Record?</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm text-gray-600 mt-2">
                             Are you sure you want to delete this training record? This action cannot be undone.
                         </AlertDialogDescription>
@@ -10301,7 +10301,7 @@ function EmployeeProfilePageContent() {
             <AlertDialog open={confirmDeleteDocument.open} onOpenChange={(open) => setConfirmDeleteDocument((prev) => ({ ...prev, open }))}>
                 <AlertDialogContent className="sm:max-w-[425px] rounded-[22px] border-gray-200">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-[22px] font-semibold text-gray-800">Delete Document?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">Delete Document?</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm text-[#6B6B6B] mt-2">
                             Are you sure you want to delete this document? This action cannot be undone.
                         </AlertDialogDescription>

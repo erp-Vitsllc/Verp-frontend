@@ -8,7 +8,7 @@ import NavButton, { getNavClickHandlers } from '@/components/NavButton';
 import { formatAed as formatAedMoney, salarySlipMonthHref } from './salarySlipEdit';
 
 const TH =
-    'whitespace-nowrap px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-gray-600 sm:px-4 sm:text-xs';
+    'whitespace-nowrap px-3 py-2.5 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wider text-gray-600 sm:px-4 sm:text-xs';
 const TD = 'whitespace-nowrap px-3 py-2.5 align-middle sm:px-4';
 
 const FIELD =
@@ -33,7 +33,7 @@ function typeTone(type) {
 }
 
 function FieldLabel({ children }) {
-    return <span className="mb-1.5 block text-[12px] font-medium text-[#64748B]">{children}</span>;
+    return <span className="mb-1.5 block text-[calc(12px*var(--erp-ui))] font-medium text-[#64748B]">{children}</span>;
 }
 
 function SlipField({ label, value, onChange, readOnly, type = 'text' }) {
@@ -55,7 +55,7 @@ function SlipField({ label, value, onChange, readOnly, type = 'text' }) {
 
 function SectionTitle({ children }) {
     return (
-        <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#64748B]">
+        <h4 className="mb-3 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.14em] text-[#64748B]">
             {children}
         </h4>
     );
@@ -719,7 +719,7 @@ export default function SalarySlipPreviewPanel({ employeeId }) {
                                         </td>
                                         <td className={`${TD} text-center`}>
                                             <span
-                                                className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${typeTone(row.type)}`}
+                                                className={`inline-flex rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${typeTone(row.type)}`}
                                             >
                                                 {row.type || 'Cash'}
                                             </span>

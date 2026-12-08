@@ -44,7 +44,7 @@ function formatCarWashMonthLabel(yyyyMm) {
 const fieldControl =
     'w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-800 outline-none transition-all focus:border-slate-400 focus:ring-2 focus:ring-slate-100 placeholder:text-slate-400';
 const fieldSelect = `${fieldControl} appearance-none pr-10`;
-const labelClass = 'text-[11px] font-semibold uppercase tracking-wider text-slate-500';
+const labelClass = 'text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wider text-slate-500';
 const metaCard =
     'rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 flex flex-col justify-center min-h-[72px] select-none';
 
@@ -53,7 +53,7 @@ function ReadOnlyMetaBox({ label, value, hint }) {
         <div className={metaCard}>
             <span className={labelClass}>{label}</span>
             <p className="mt-1.5 text-sm font-semibold text-slate-900 tabular-nums">{value}</p>
-            {hint ? <p className="text-[10px] text-slate-400 mt-1">{hint}</p> : null}
+            {hint ? <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1">{hint}</p> : null}
         </div>
     );
 }
@@ -102,7 +102,7 @@ function FormField({ label, error, children }) {
         <div className="space-y-2">
             <label className={labelClass}>{label}</label>
             {children}
-            {error ? <p className="text-[11px] text-red-600 font-medium">{error}</p> : null}
+            {error ? <p className="text-[calc(11px*var(--erp-ui))] text-red-600 font-medium">{error}</p> : null}
         </div>
     );
 }
@@ -889,7 +889,7 @@ export default function VehicleCarWashRequestModal({
                                 <Sparkles size={20} strokeWidth={1.75} />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.2em] text-slate-400">
                                     Vehicle Service
                                 </p>
                                 <h2
@@ -962,7 +962,7 @@ export default function VehicleCarWashRequestModal({
                                         {['Date', 'Type', 'KM', 'Amount'].map((col) => (
                                             <th
                                                 key={col}
-                                                className="px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                                                className="px-4 py-2.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-500"
                                             >
                                                 {col}
                                             </th>
@@ -1015,7 +1015,7 @@ export default function VehicleCarWashRequestModal({
                 >
                     <section className="space-y-4">
                         <div className="border-b border-slate-100 pb-2">
-                            <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                            <h3 className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.16em] text-slate-500">
                                 1. Car Wash Request
                             </h3>
                         </div>
@@ -1070,7 +1070,7 @@ export default function VehicleCarWashRequestModal({
                                     }`}
                                 />
                                 {!formReadOnly && !accountsFieldLocked ? (
-                                    <p className="text-[11px] text-slate-400">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400">
                                         {previousWashMonth
                                             ? `Must be after ${formatNextChangeMonthDisplay(previousWashMonth)}. Previous and earlier months are disabled. One wash per vehicle per month.`
                                             : 'One wash per vehicle per month.'}
@@ -1142,7 +1142,7 @@ export default function VehicleCarWashRequestModal({
                         <section className="space-y-4">
                             <div className="border-b border-slate-100 pb-2 flex flex-wrap items-end justify-between gap-3">
                                 <div>
-                                    <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                                    <h3 className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.16em] text-slate-500">
                                         2. Add Expense (Zoho)
                                     </h3>
                                     <p className="mt-1 text-sm text-slate-500">
@@ -1150,7 +1150,7 @@ export default function VehicleCarWashRequestModal({
                                     </p>
                                 </div>
                                 <div className="min-w-[220px]">
-                                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.16em] text-slate-500">
                                         Expense Account
                                     </p>
                                     <p className="mt-1 text-sm font-semibold text-slate-800">

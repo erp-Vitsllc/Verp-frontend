@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
                         priority
                         className="h-8 w-auto max-w-[46%] sm:h-10 md:h-12"
                     />
-                    <span className="text-right text-[10px] font-medium uppercase tracking-[0.12em] text-gray-400 sm:text-xs sm:tracking-[0.16em] md:text-sm">
+                    <span className="text-right text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-[0.12em] text-gray-400 sm:text-xs sm:tracking-[0.16em] md:text-sm">
                         Employee Portal
                     </span>
                 </div>

@@ -43,7 +43,7 @@ function AddedPhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled 
                     </span>
                 )}
             </button>
-            <p className="mt-1 truncate text-center text-[11px] font-semibold text-gray-800" title={label}>
+            <p className="mt-1 truncate text-center text-[calc(11px*var(--erp-ui))] font-semibold text-gray-800" title={label}>
                 {label}
             </p>
             {!disabled && onRemove ? (

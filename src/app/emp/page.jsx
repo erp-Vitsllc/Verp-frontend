@@ -1245,7 +1245,7 @@ function EmployeeContent() {
                                 >
                                     <Bell size={18} />
                                     {myRequestCount > 0 && (
-                                        <span className="absolute -top-2 -right-2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                                        <span className="absolute -top-2 -right-2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-white">
                                             {myRequestCount > 99 ? '99+' : myRequestCount}
                                         </span>
                                     )}
@@ -1391,7 +1391,7 @@ function EmployeeContent() {
                                     ].map((item, idx) => (
                                         item.isGenderBox ? (
                                             <div key={idx} className="bg-gray-100 p-2 sm:p-3 lg:p-4 rounded-lg border border-gray-100 flex flex-col items-center justify-center text-center transition-all duration-300 min-w-0">
-                                                <span className="text-[8px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">{item.label}</span>
+                                                <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">{item.label}</span>
                                                 <div className="flex items-center gap-1 sm:gap-2 text-xl sm:text-2xl lg:text-3xl font-black" style={{ color: '#dc2626' }}>
                                                     <span
                                                         className="cursor-pointer text-blue-600 underline decoration-blue-400/60 underline-offset-2 hover:scale-110 transition-transform"
@@ -1424,7 +1424,7 @@ function EmployeeContent() {
                                                 className="bg-gray-100 p-2 sm:p-3 lg:p-4 rounded-lg border border-gray-100 flex flex-col items-center justify-center text-center group hover:bg-white hover:shadow-md transition-all duration-300 cursor-pointer min-w-0"
                                                 onClick={item.onClick}
                                             >
-                                                <span className="text-[8px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">{item.label}</span>
+                                                <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-gray-400 uppercase tracking-widest mb-1 sm:mb-2">{item.label}</span>
                                                 <span
                                                     className="text-lg sm:text-2xl font-black text-blue-600 underline decoration-blue-400/60 underline-offset-2 group-hover:scale-110 transition-transform"
                                                     style={{ color: '#dc2626' }}
@@ -1465,7 +1465,7 @@ function EmployeeContent() {
                             <div className="bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-3 sm:gap-4 overflow-hidden min-w-0 min-h-0 h-auto xl:h-[320px]">
                                 {/* Bar Chart: Document Expiry */}
                                 <div className="flex-1 flex flex-col min-w-0">
-                                    <h3 className="text-[10px] sm:text-sm font-bold text-gray-500 text-center uppercase tracking-widest mb-2 sm:mb-4">Document Expiry</h3>
+                                    <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-sm font-bold text-gray-500 text-center uppercase tracking-widest mb-2 sm:mb-4">Document Expiry</h3>
                                     <div className="flex-1 min-h-[160px] sm:min-h-[180px] min-w-0">
                                         <RechartsBox height={180} minHeight={160} minWidth={200}>
                                             <BarChart
@@ -1504,7 +1504,7 @@ function EmployeeContent() {
                                                         setDocModalOpen(true);
                                                     }}
                                                 >
-                                                    <LabelList dataKey="value" position="top" style={{ fill: '#DC2626', fontSize: '11px', fontWeight: '800' }} />
+                                                    <LabelList dataKey="value" position="top" style={{ fill: '#DC2626', fontSize: 'calc(11px * var(--erp-ui))', fontWeight: '800' }} />
                                                     {(stats.docExpiryChartData || []).map((entry, index) => (
                                                         <Cell key={`cell-${index}`} fill={`url(#barGradient)`} cursor="pointer" />
                                                     ))}
@@ -1522,7 +1522,7 @@ function EmployeeContent() {
 
                                 {/* Pie Chart: Nationality */}
                                 <div className="w-full md:w-[220px] lg:w-[250px] flex flex-col items-center justify-center shrink-0">
-                                    <h3 className="text-[10px] sm:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2 sm:mb-4">Nationality</h3>
+                                    <h3 className="text-[calc(10px*var(--erp-ui))] sm:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2 sm:mb-4">Nationality</h3>
                                     <div className="flex-1 w-full min-h-[180px] sm:min-h-[230px] flex items-center justify-center">
                                         <Pie
                                             data={stats.nationalityChartData}
@@ -1820,34 +1820,34 @@ function EmployeeContent() {
                                 <table className="w-full min-w-[720px] sm:min-w-[900px] lg:min-w-0 table-auto text-xs sm:text-sm">
                                     <thead className="bg-gray-50 border-b border-gray-200">
                                         <tr>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider w-10 sm:w-14">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider w-10 sm:w-14">
                                                 Sl
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Employee Name
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 EMP ID
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Gender
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Nationality
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Company
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Contract Expiry
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Job Status
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Profile Status
                                             </th>
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider w-16 sm:w-24">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider w-16 sm:w-24">
                                             </th>
                                         </tr>
                                     </thead>

@@ -1772,7 +1772,7 @@ const AddPaymentModal = ({ isOpen, onClose, onSuccess, prefill = null }) => {
                                                                 : 'bg-red-50 border-red-500'
                                                     }`}
                                             >
-                                                <div className={`text-[11px] font-bold uppercase tracking-wider mb-2 relative z-10 flex items-center justify-between ${box.isPaid ? 'text-green-700' : box.isPartial ? 'text-amber-700' : 'text-red-700'
+                                                <div className={`text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider mb-2 relative z-10 flex items-center justify-between ${box.isPaid ? 'text-green-700' : box.isPartial ? 'text-amber-700' : 'text-red-700'
                                                     }`}>
                                                     {box.month}
                                                     {box.isPaid && (
@@ -1790,7 +1790,7 @@ const AddPaymentModal = ({ isOpen, onClose, onSuccess, prefill = null }) => {
                                                     {box.paidAmount.toFixed(2)} <span className="text-xs font-normal text-gray-500">/ {box.monthlyAmount.toFixed(2)} AED</span>
                                                 </div>
                                                 {!box.isPaid && (
-                                                    <div className={`text-[10px] font-medium relative z-10 mt-2 ${box.isPartial ? 'text-amber-600/80' : 'text-red-600/80'}`}>
+                                                    <div className={`text-[calc(10px*var(--erp-ui))] font-medium relative z-10 mt-2 ${box.isPartial ? 'text-amber-600/80' : 'text-red-600/80'}`}>
                                                         Remaining: {box.remaining.toFixed(2)} AED
                                                     </div>
                                                 )}
@@ -2148,7 +2148,7 @@ const AddPaymentModal = ({ isOpen, onClose, onSuccess, prefill = null }) => {
                                             </div>
                                         </div>
                                     )}
-                                    <p className="text-[11px] text-gray-400 mt-2">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-2">
                                         {isUtilityBillPayment
                                             ? 'Filename is recorded with the payment (large PDFs are not embedded — that froze the browser).'
                                             : paymentSource === 'Cash'

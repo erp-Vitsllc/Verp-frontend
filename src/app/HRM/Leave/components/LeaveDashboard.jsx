@@ -72,9 +72,9 @@ function LeaveAvailabilityRing({ taken, color, track, label, selected = false, s
             }`}
             style={selected ? { borderColor: color } : undefined}
         >
-            <div className="mb-1 text-[11px] font-medium text-[#9CA3AF]">Days taken</div>
+            <div className="mb-1 text-[calc(11px*var(--erp-ui))] font-medium text-[#9CA3AF]">Days taken</div>
             <div className="flex flex-1 items-center justify-between gap-2">
-                <div className="min-w-0 text-[13px] font-bold leading-tight text-[#111827] sm:text-[14px]">
+                <div className="min-w-0 text-[calc(13px*var(--erp-ui))] font-bold leading-tight text-[#111827] sm:text-[calc(14px*var(--erp-ui))]">
                     {label}
                 </div>
                 <div className="relative h-[76px] w-[76px] shrink-0">
@@ -267,7 +267,7 @@ function LeaveApprovalTable({
                 <td className="px-2 py-3 font-medium text-[#111827]">
                     <span className="block">{row.name}</span>
                     {row.annualLeaveNotEligible && statusKey === 'pending' ? (
-                        <span className="mt-1 block text-[11px] font-semibold text-red-600">
+                        <span className="mt-1 block text-[calc(11px*var(--erp-ui))] font-semibold text-red-600">
                             Not eligible for leave
                         </span>
                     ) : null}
@@ -293,7 +293,7 @@ function LeaveApprovalTable({
                         {row.status || 'Pending'}
                     </span>
                     {pendingWith ? (
-                        <span className="mt-1 block text-[11px] font-medium text-[#6B7280]">
+                        <span className="mt-1 block text-[calc(11px*var(--erp-ui))] font-medium text-[#6B7280]">
                             Pending with {pendingWith}
                         </span>
                     ) : null}
@@ -375,7 +375,7 @@ function LeaveApprovalTable({
                                         onReturn?.(row);
                                     }}
                                     onDoubleClick={(event) => event.stopPropagation()}
-                                    className="h-7 whitespace-nowrap rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2 text-[11px] font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] disabled:opacity-50"
+                                    className="h-7 whitespace-nowrap rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2 text-[calc(11px*var(--erp-ui))] font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] disabled:opacity-50"
                                     title="Put this leave back as a request"
                                 >
                                     Return to request
@@ -383,7 +383,7 @@ function LeaveApprovalTable({
                             ) : null}
                         </div>
                     ) : (
-                        <div className="text-center text-[11px] font-semibold text-[#6B7280]">
+                        <div className="text-center text-[calc(11px*var(--erp-ui))] font-semibold text-[#6B7280]">
                             {pendingWith ? `Pending with ${pendingWith}` : '—'}
                         </div>
                     )}
@@ -1153,7 +1153,7 @@ export default function LeaveDashboard({
             <section className="shrink-0 rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-sm sm:p-5">
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h3 className="text-[15px] font-semibold text-[#111827]">Leave Availability</h3>
+                        <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">Leave Availability</h3>
                         {displayEmployeeName ? (
                             <p className="mt-1 text-xs text-[#6B7280]">
                                 {yearLabel} days taken for{' '}
@@ -1209,7 +1209,7 @@ export default function LeaveDashboard({
                 <section className="flex min-h-[280px] flex-col rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-sm sm:p-5">
                     <div className="mb-4 flex shrink-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                            <h3 className="text-[15px] font-semibold text-[#111827]">Leave Approval</h3>
+                            <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">Leave Approval</h3>
                             {displayEmployeeName ? (
                                 <p className="mt-1 text-xs text-[#6B7280]">
                                     Selected employee:{' '}
@@ -1264,7 +1264,7 @@ export default function LeaveDashboard({
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[760px] text-left text-sm">
                             <thead className="sticky top-0 z-[1] bg-white">
-                                <tr className="border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+                                <tr className="border-b border-[#E5E7EB] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                                     <th className="px-2 py-2">Name</th>
                                     <th className="px-2 py-2">Leave Type</th>
                                     <th className="px-2 py-2">Requested Date</th>
@@ -1305,7 +1305,7 @@ export default function LeaveDashboard({
                     </div>
                     {categoryApprovalItems.length > APPROVAL_PAGE_SIZE ? (
                         <div className="mt-3 flex shrink-0 items-center justify-between gap-2">
-                            <p className="text-[11px] text-[#6B7280]">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-[#6B7280]">
                                 {approvalSafePage * APPROVAL_PAGE_SIZE + 1}
                                 –
                                 {Math.min(categoryApprovalItems.length, (approvalSafePage + 1) * APPROVAL_PAGE_SIZE)}
@@ -1326,7 +1326,7 @@ export default function LeaveDashboard({
                                         key={index}
                                         type="button"
                                         onClick={() => setApprovalPage(index)}
-                                        className={`h-7 min-w-7 rounded-lg px-1.5 text-[11px] font-semibold ${
+                                        className={`h-7 min-w-7 rounded-lg px-1.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                             index === approvalSafePage
                                                 ? 'bg-slate-900 text-white'
                                                 : 'border border-[#E5E7EB] text-[#6B7280]'
@@ -1363,9 +1363,9 @@ export default function LeaveDashboard({
                 >
                     <div className={`flex shrink-0 items-center justify-between gap-2 ${approveExpanded ? '' : 'mb-3'}`}>
                         <div className="min-w-0">
-                            <h3 className="text-[15px] font-semibold text-[#111827]">Team Leave Track</h3>
+                            <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">Team Leave Track</h3>
                             {approveExpanded ? null : (
-                            <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
+                            <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#9CA3AF]">
                                 {trackBucket === 'week'
                                     ? 'Sunday through today. Future leave is not included.'
                                     : !isAllMonth
@@ -1378,7 +1378,7 @@ export default function LeaveDashboard({
                             <button
                                 type="button"
                                 onClick={() => setRightFocus(approveExpanded ? 'track' : 'approve')}
-                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 py-1 text-[11px] font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 py-1 text-[calc(11px*var(--erp-ui))] font-semibold text-[#374151] hover:bg-[#F9FAFB]"
                             >
                                 {approveExpanded ? (
                                     <>
@@ -1554,7 +1554,7 @@ export default function LeaveDashboard({
                                     {focusedRow?.name || 'Request'}
                                     {focusedRow?.leaveType ? ` · ${focusedRow.leaveType}` : ''}
                                 </span>
-                                <span className="mt-0.5 block text-[11px] font-medium text-[#6B7280]">
+                                <span className="mt-0.5 block text-[calc(11px*var(--erp-ui))] font-medium text-[#6B7280]">
                                     {[
                                         focusedRow?.requestedDate ? `Requested ${focusedRow.requestedDate}` : '',
                                         focusedPendingWith ? `Pending with ${focusedPendingWith}` : 'Open this request',
@@ -1591,7 +1591,7 @@ export default function LeaveDashboard({
                         />
                         <div className="relative z-[101] flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl">
                             <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
-                                <h3 className="text-[15px] font-semibold text-[#111827]">{trackDetail.title}</h3>
+                                <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">{trackDetail.title}</h3>
                                 <button
                                     type="button"
                                     onClick={() => setTrackDetail(null)}
@@ -1604,7 +1604,7 @@ export default function LeaveDashboard({
                                 {trackDetail.items?.length ? (
                                     <table className="w-full text-left text-sm">
                                         <thead>
-                                            <tr className="border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+                                            <tr className="border-b border-[#E5E7EB] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                                                 <th className="px-2 py-2">Employee</th>
                                                 <th className="px-2 py-2">Leave type</th>
                                                 <th className="px-2 py-2">Date</th>

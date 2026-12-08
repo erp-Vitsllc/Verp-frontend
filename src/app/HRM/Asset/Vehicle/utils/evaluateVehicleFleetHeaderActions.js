@@ -1,7 +1,7 @@
 import { isAssetAssigned, hasPositiveAssetValue, ZERO_ASSET_VALUE_TRANSFER_MESSAGE } from '../../utils/canPerformAssetAction';
 
 const ACTION_BTN_BASE =
-    'min-h-[48px] rounded-2xl px-3 py-2.5 text-[11px] font-black uppercase tracking-wide text-center leading-snug transition-all break-words';
+    'min-h-[48px] rounded-2xl px-3 py-2.5 text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wide text-center leading-snug transition-all break-words';
 
 export { ACTION_BTN_BASE };
 

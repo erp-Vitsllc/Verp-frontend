@@ -173,7 +173,7 @@ function AccidentPartyToggle({ value, onChange, disabled }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`flex-1 rounded-md px-1 py-1.5 text-[10px] font-bold transition-all ${
+                    className={`flex-1 rounded-md px-1 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold transition-all ${
                         value === opt.id
                             ? 'bg-white text-blue-600 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'
@@ -199,7 +199,7 @@ function PaymentByToggle({ value, onChange, disabled }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`flex-1 rounded-md px-1 py-1.5 text-[10px] font-bold transition-all ${
+                    className={`flex-1 rounded-md px-1 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold transition-all ${
                         value === opt.id
                             ? 'bg-white text-blue-600 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'
@@ -1043,7 +1043,7 @@ export default function VehicleAccidentRepairDetailForm({
                     />
                 </label>
             ) : null}
-            {fileName ? <span className="text-[10px] text-gray-500 truncate">{fileName}</span> : null}
+            {fileName ? <span className="text-[calc(10px*var(--erp-ui))] text-gray-500 truncate">{fileName}</span> : null}
         </div>
     );
 
@@ -1081,7 +1081,7 @@ export default function VehicleAccidentRepairDetailForm({
                         />
                     </label>
                 ) : null}
-                {fileName ? <span className="text-[10px] text-gray-500 truncate">{fileName}</span> : null}
+                {fileName ? <span className="text-[calc(10px*var(--erp-ui))] text-gray-500 truncate">{fileName}</span> : null}
             </div>
         );
     };
@@ -1130,7 +1130,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 className={tireDatePickerClass}
                             />
                             {errors.accidentDate ? (
-                                <p className="text-[10px] text-red-500 font-bold mt-1">{errors.accidentDate}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentDate}</p>
                             ) : null}
                         </VehicleAccidentRepairFormFieldCell>
 
@@ -1183,7 +1183,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 {employeeOptions}
                             </select>
                             {errors.vehicleOwnerEmployeeId ? (
-                                <p className="text-[10px] text-red-500 font-bold mt-1">{errors.vehicleOwnerEmployeeId}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.vehicleOwnerEmployeeId}</p>
                             ) : null}
                         </VehicleAccidentRepairFormFieldCell>
 
@@ -1206,7 +1206,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 }}
                             />
                             {errors.carDrivenByEmployeeId ? (
-                                <p className="text-[10px] text-red-500 font-bold mt-1">{errors.carDrivenByEmployeeId}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.carDrivenByEmployeeId}</p>
                             ) : null}
                         </VehicleAccidentRepairFormFieldCell>
 
@@ -1235,7 +1235,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 disabled={fieldsDisabled}
                             />
                             {errors.accidentOwnerType ? (
-                                <p className="text-[10px] text-red-500 font-bold mt-1">{errors.accidentOwnerType}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentOwnerType}</p>
                             ) : null}
                         </VehicleAccidentRepairFormFieldCell>
 
@@ -1362,7 +1362,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 existingUrl={formData.existingAttachmentUrl}
                             />
                             {errors.attachment ? (
-                                <p className="text-[10px] text-red-500 font-bold mt-1">{errors.attachment}</p>
+                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.attachment}</p>
                             ) : null}
                         </VehicleAccidentRepairFormFieldCell>
 
@@ -1394,7 +1394,7 @@ export default function VehicleAccidentRepairDetailForm({
                     </div>
 
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                             Accident Photos
                         </span>
                         <div className="mt-2 flex flex-wrap gap-2 items-center">
@@ -1453,7 +1453,7 @@ export default function VehicleAccidentRepairDetailForm({
                             ) : null}
                         </div>
                         {errors.accidentImages ? (
-                            <p className="text-[10px] text-red-500 font-bold mt-1">{errors.accidentImages}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentImages}</p>
                         ) : null}
                     </div>
 
@@ -1475,7 +1475,7 @@ export default function VehicleAccidentRepairDetailForm({
                     </div>
 
                     <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                             Payment Details
                         </span>
 
@@ -1556,7 +1556,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 </div>
                             </div>
                             {errors.policeFineAmount ? (
-                                <p className="sm:col-span-2 -mt-1 text-[10px] font-bold text-red-500">
+                                <p className="sm:col-span-2 -mt-1 text-[calc(10px*var(--erp-ui))] font-bold text-red-500">
                                     {errors.policeFineAmount}
                                 </p>
                             ) : null}

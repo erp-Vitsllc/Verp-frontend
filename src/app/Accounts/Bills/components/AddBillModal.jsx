@@ -778,7 +778,7 @@ export default function AddBillModal({
                                                   : 'Select Vendor'}
                                         </button>
                                         {form.vendorId ? (
-                                            <p className="text-[11px] text-slate-400 sm:text-right">
+                                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 sm:text-right">
                                                 Click to open vendor side panel
                                             </p>
                                         ) : null}
@@ -790,7 +790,7 @@ export default function AddBillModal({
                                         <h3 className="text-sm font-semibold text-slate-800">
                                             Item Table
                                         </h3>
-                                        <span className="text-[11px] font-medium text-slate-500">
+                                        <span className="text-[calc(11px*var(--erp-ui))] font-medium text-slate-500">
                                             Tax Exclusive
                                         </span>
                                     </div>
@@ -798,7 +798,7 @@ export default function AddBillModal({
                                     <div className="overflow-x-auto">
                                         <table className="min-w-[900px] w-full text-sm">
                                             <thead>
-                                                <tr className="border-b border-slate-200 text-left text-[11px] uppercase tracking-wide text-slate-500">
+                                                <tr className="border-b border-slate-200 text-left text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-500">
                                                     <th className="px-3 py-2.5">Account</th>
                                                     <th className="px-3 py-2.5">Description</th>
                                                     <th className="px-3 py-2.5 w-24">Qty</th>
@@ -876,7 +876,7 @@ export default function AddBillModal({
                                                             </td>
                                                             <td className="px-3 py-2">
                                                                 <div className="flex h-10 rounded-lg border border-slate-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
-                                                                    <span className="inline-flex items-center border-r border-slate-200 bg-slate-50 px-2 text-[11px] font-semibold text-slate-600">
+                                                                    <span className="inline-flex items-center border-r border-slate-200 bg-slate-50 px-2 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-600">
                                                                         {form.currencyCode || 'AED'}
                                                                     </span>
                                                                     <input
@@ -971,14 +971,14 @@ export default function AddBillModal({
                                                     {attachmentName}
                                                 </span>
                                             ) : null}
-                                            <p className="text-[11px] text-slate-400">
+                                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-400">
                                                 PDF max 5 MB, JPEG max 2 MB. You can select a file
                                                 here for reference. Zoho bill attachments are not
                                                 uploaded by this form yet.
                                             </p>
                                         </div>
 
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">
                                             Additional Fields: Start adding custom fields for your
                                             bills by going to Settings - Accounts - Bills.
                                         </p>

@@ -74,7 +74,7 @@ export default function HandoverFormModal({ isOpen, onClose, asset, employee }) 
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">Handover Document</h2>
-                            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Preview & Download</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">Preview & Download</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">

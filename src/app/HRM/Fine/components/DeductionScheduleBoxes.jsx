@@ -19,9 +19,9 @@ function MonthBox({ box, variant }) {
             <p className={`text-xl font-bold ${box.isEos ? 'text-amber-700' : 'text-red-600'}`}>
                 {formatMoney(box.total)}
             </p>
-            <p className="text-[10px] text-gray-400 mt-0.5">AED</p>
+            <p className="text-[calc(10px*var(--erp-ui))] text-gray-400 mt-0.5">AED</p>
             {box.sourceLabel ? (
-                <span className="mt-2 inline-block text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+                <span className="mt-2 inline-block text-[calc(10px*var(--erp-ui))] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
                     {box.sourceLabel}
                 </span>
             ) : null}
@@ -59,7 +59,7 @@ export default function DeductionScheduleBoxes({ title, subtitle, boxes = [], eo
                 {hasEosBoxes ? (
                     <div>
                         {hasSalaryBoxes ? (
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-2">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-amber-700 mb-2">
                                 End of Service (separate payment)
                             </p>
                         ) : null}

@@ -57,10 +57,10 @@ export default function UtilityTypeDistributionChart({
                 </RechartsBox>
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <div className="px-1 text-center">
-                        <p className="text-[7px] font-bold uppercase leading-none tracking-wider text-rose-400 sm:text-[8px]">
+                        <p className="text-[calc(7px*var(--erp-ui))] font-bold uppercase leading-none tracking-wider text-rose-400 sm:text-[calc(8px*var(--erp-ui))]">
                             {centerLabel}
                         </p>
-                        <p className="mt-0.5 text-[10px] font-black tabular-nums leading-tight text-rose-700 sm:text-[11px]">
+                        <p className="mt-0.5 text-[calc(10px*var(--erp-ui))] font-black tabular-nums leading-tight text-rose-700 sm:text-[calc(11px*var(--erp-ui))]">
                             {formatBillMoney(centerTotal)}
                         </p>
                     </div>
@@ -70,7 +70,7 @@ export default function UtilityTypeDistributionChart({
                 {slices.map((slice, index) => (
                     <span
                         key={slice.name}
-                        className="inline-flex items-center gap-1 text-[8px] font-bold uppercase tracking-wider text-gray-500 sm:text-[9px]"
+                        className="inline-flex items-center gap-1 text-[calc(8px*var(--erp-ui))] font-bold uppercase tracking-wider text-gray-500 sm:text-[calc(9px*var(--erp-ui))]"
                     >
                         <span
                             className="h-2 w-2 shrink-0 rounded-full"

@@ -56,16 +56,16 @@ function PendingRow({ row, typeNames, onNavigate, showPeriodBadge = true }) {
                     <Icon size={12} strokeWidth={2.2} />
                 </span>
                 <div className="min-w-0 leading-none">
-                    <p className="truncate text-[10px] font-bold leading-tight text-[#1A2B48]">{row.title}</p>
-                    <p className="truncate text-[8px] font-medium leading-tight text-[#94A3B8]">{row.type}</p>
+                    <p className="truncate text-[calc(10px*var(--erp-ui))] font-bold leading-tight text-[#1A2B48]">{row.title}</p>
+                    <p className="truncate text-[calc(8px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8]">{row.type}</p>
                 </div>
             </div>
-            <p className="px-0.5 text-right text-[10px] font-bold tabular-nums text-[#1A2B48] sm:text-[11px]">
+            <p className="px-0.5 text-right text-[calc(10px*var(--erp-ui))] font-bold tabular-nums text-[#1A2B48] sm:text-[calc(11px*var(--erp-ui))]">
                 {formatAed(row.amount)}
             </p>
             {showPeriodBadge ? (
                 <span
-                    className={`inline-flex shrink-0 justify-self-end whitespace-nowrap rounded-full px-1.5 py-0.5 text-[8px] font-semibold leading-none sm:text-[9px] ${badge.className}`}
+                    className={`inline-flex shrink-0 justify-self-end whitespace-nowrap rounded-full px-1.5 py-0.5 text-[calc(8px*var(--erp-ui))] font-semibold leading-none sm:text-[calc(9px*var(--erp-ui))] ${badge.className}`}
                 >
                     {badge.label}
                 </span>
@@ -109,21 +109,21 @@ function PendingColumn({
     return (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1">
             <div className={`flex h-[46px] shrink-0 flex-col justify-center rounded-lg border px-2 py-1 ${headerClassName}`}>
-                <p className={`text-[8px] font-bold uppercase tracking-[0.08em] leading-none sm:text-[9px] ${titleClassName}`}>
+                <p className={`text-[calc(8px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] leading-none sm:text-[calc(9px*var(--erp-ui))] ${titleClassName}`}>
                     {title}
                 </p>
                 <div className="mt-0.5 flex items-baseline justify-between gap-2">
-                    <p className={`text-[13px] font-extrabold leading-none ${countClassName}`}>
+                    <p className={`text-[calc(13px*var(--erp-ui))] font-extrabold leading-none ${countClassName}`}>
                         {count} {count === 1 ? 'Bill' : 'Bills'}
                     </p>
-                    <p className={`text-[10px] font-bold tabular-nums leading-none ${amountClassName}`}>
+                    <p className={`text-[calc(10px*var(--erp-ui))] font-bold tabular-nums leading-none ${amountClassName}`}>
                         {formatAed(amount)}
                     </p>
                 </div>
             </div>
             {rows.length === 0 ? (
                 <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl border border-dashed border-[#E5EAF0] bg-[#F8FAFC] px-2">
-                    <p className="text-center text-[10px] leading-snug text-[#94A3B8]">{emptyLabel}</p>
+                    <p className="text-center text-[calc(10px*var(--erp-ui))] leading-snug text-[#94A3B8]">{emptyLabel}</p>
                 </div>
             ) : (
                 <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
@@ -183,7 +183,7 @@ function PendingBillsModal({
                 </div>
                 <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto px-4 py-3 sm:grid-cols-2 sm:px-5">
                     <div>
-                        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#C2410C]">
+                        <p className="mb-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-[#C2410C]">
                             {currentLabel} pending
                         </p>
                         {currentCount === 0 ? (
@@ -203,7 +203,7 @@ function PendingBillsModal({
                         )}
                     </div>
                     <div>
-                        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#E11D48]">
+                        <p className="mb-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-[0.08em] text-[#E11D48]">
                             Previous Bill Pending
                         </p>
                         {previousCount === 0 ? (
@@ -248,10 +248,10 @@ export default function UtilityBillPendingCard({ pending = {}, typeNames = [] })
     return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
             <div className="mb-1 flex shrink-0 items-baseline justify-between gap-2">
-                <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] leading-tight text-[#1A2B48] sm:text-[13px]">
+                <h3 className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-[0.12em] leading-tight text-[#1A2B48] sm:text-[calc(13px*var(--erp-ui))]">
                     Bill Pending
                 </h3>
-                <p className="shrink-0 text-[10px] font-medium leading-tight text-[#94A3B8] sm:text-[11px]">
+                <p className="shrink-0 text-[calc(10px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8] sm:text-[calc(11px*var(--erp-ui))]">
                     {currentLabel} and earlier
                 </p>
             </div>
@@ -286,14 +286,14 @@ export default function UtilityBillPendingCard({ pending = {}, typeNames = [] })
             </div>
 
             <div className="mt-1 flex shrink-0 items-center justify-between gap-2 pt-0">
-                <p className="text-[12px] font-bold text-[#1A2B48]">
+                <p className="text-[calc(12px*var(--erp-ui))] font-bold text-[#1A2B48]">
                     Total Pending:{' '}
                     <span className="tabular-nums">{formatAed(pending.totalAmount || 0)}</span>
                 </p>
                 <button
                     type="button"
                     onClick={() => setModalOpen(true)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
                 >
                     View All Pending Bills
                     <ArrowRight size={14} />

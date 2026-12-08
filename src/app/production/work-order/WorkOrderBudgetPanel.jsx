@@ -32,7 +32,7 @@ export default function WorkOrderBudgetPanel({ order }) {
 
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                 <Wallet size={16} className="text-[#2f6fed]" /> Budget
             </h2>
             {!order?.budgeted || rows.length === 0 ? (
@@ -53,36 +53,36 @@ export default function WorkOrderBudgetPanel({ order }) {
                                         <span className="ml-2 font-medium text-slate-500">{ACTION_LABEL[row.action] || 'Saved'}</span>
                                     </p>
                                     {latest ? (
-                                        <span className="rounded-full bg-[#e8f1ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#2f6fed]">Latest</span>
+                                        <span className="rounded-full bg-[#e8f1ff] px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold text-[#2f6fed]">Latest</span>
                                     ) : (
-                                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">Previous</span>
+                                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500">Previous</span>
                                     )}
                                 </div>
-                                <p className="mt-1 text-[12px] text-slate-500">
+                                <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-slate-500">
                                     {savedWhen(row.savedAt)}{row.savedByName ? ` · ${row.savedByName}` : ''}
                                 </p>
                                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                                     <div>
-                                        <dt className="text-[11px] uppercase tracking-wide text-slate-400">Quotation</dt>
+                                        <dt className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">Quotation</dt>
                                         <dd className="mt-1 font-semibold text-slate-800">{quote.number || order.quotationRef || '—'}</dd>
                                     </div>
                                     <div>
-                                        <dt className="text-[11px] uppercase tracking-wide text-slate-400">Date</dt>
+                                        <dt className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">Date</dt>
                                         <dd className="mt-1 font-medium text-slate-800">{formatWorkOrderDate(quote.date)}</dd>
                                     </div>
                                     <div>
-                                        <dt className="text-[11px] uppercase tracking-wide text-slate-400">Customer</dt>
+                                        <dt className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">Customer</dt>
                                         <dd className="mt-1 font-medium text-slate-800">{quote.customerName || '—'}</dd>
                                     </div>
                                     <div>
-                                        <dt className="text-[11px] uppercase tracking-wide text-slate-400">Total</dt>
+                                        <dt className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">Total</dt>
                                         <dd className="mt-1 font-semibold text-slate-900">{formatAed(quote.total)}</dd>
                                     </div>
                                 </dl>
                                 <div className="mt-3 overflow-x-auto">
-                                    <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+                                    <table className="w-full min-w-[640px] border-collapse text-left text-[calc(13px*var(--erp-ui))]">
                                         <thead>
-                                            <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                            <tr className="border-b border-slate-200 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                                                 {['#', 'Description', 'Qty', 'Rate', 'Amount'].map((column) => (
                                                     <th key={column} className={`px-2 py-2 font-semibold ${column === '#' || column === 'Description' ? '' : 'text-right'}`}>
                                                         {column}

@@ -415,7 +415,7 @@ export default function VehicleRegistrationModal({
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[75dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         {isRenew ? 'Renew Mulkia' : 'Mulkia (Registration) Details'}
                     </h3>
                     <button
@@ -435,7 +435,7 @@ export default function VehicleRegistrationModal({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Registration Date */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Registration Date <span className="text-red-500">*</span>
                             </label>
                             <DatePicker
@@ -444,12 +444,12 @@ export default function VehicleRegistrationModal({
                                 placeholder="Pick date"
                                 className={`w-full h-11 border-slate-200 bg-slate-50 text-slate-800 ${errors.registrationDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                             />
-                            {errors.registrationDate && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.registrationDate}</p>}
+                            {errors.registrationDate && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.registrationDate}</p>}
                         </div>
 
                         {/* Expiry Date */}
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                                 Expiry Date <span className="text-red-500">*</span>
                             </label>
                             <DatePicker
@@ -458,19 +458,19 @@ export default function VehicleRegistrationModal({
                                 placeholder="Pick date"
                                 className={`w-full h-11 border-slate-200 bg-slate-50 text-slate-800 ${errors.expiryDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                             />
-                            {errors.expiryDate && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.expiryDate}</p>}
+                            {errors.expiryDate && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.expiryDate}</p>}
                         </div>
                     </div>
 
                     {/* Registration Documents Section */}
                     <div className="mt-6 pt-6 border-t border-slate-100 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-widest">Registration Documents</h4>
+                            <h4 className="text-[calc(15px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-widest">Registration Documents</h4>
                             <button
                                 type="button"
                                 onClick={addRow}
                                 disabled={loading}
-                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
                             >
                                 <Plus size={14} /> Add More
                             </button>
@@ -480,7 +480,7 @@ export default function VehicleRegistrationModal({
                             {formData.rows.map((row, idx) => (
                                 <div key={idx} className="flex flex-col md:flex-row gap-2 p-3 rounded-xl bg-white border border-slate-100 shadow-sm relative group">
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">
                                             {idx === 0 ? 'Document Name' : 'Document Name'} {idx === 0 && <span className="text-red-500">*</span>}
                                         </label>
                                         <input
@@ -489,11 +489,11 @@ export default function VehicleRegistrationModal({
                                             onChange={(e) => handleRowChange(idx, { description: e.target.value })}
                                             placeholder={idx === 0 ? "Registration Card" : "e.g. Emission Test, Police Report..."}
                                             disabled={loading}
-                                            className={`w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none ${idx === 0 && errors.cardFile && !row.description ? 'border-red-400' : ''}`}
+                                            className={`w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[calc(13px*var(--erp-ui))] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none ${idx === 0 && errors.cardFile && !row.description ? 'border-red-400' : ''}`}
                                         />
                                     </div>
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">
                                             {idx === 0 ? 'Attachment' : 'Attachment'} {idx === 0 && <span className="text-red-500">*</span>}
                                         </label>
                                         <VehicleEditAttachmentField
@@ -522,13 +522,13 @@ export default function VehicleRegistrationModal({
                                     </div>
                                 </div>
                             ))}
-                            {errors.cardFile && <p className="text-[11px] font-medium text-red-500 px-1">{errors.cardFile}</p>}
+                            {errors.cardFile && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">{errors.cardFile}</p>}
                         </div>
                     </div>
 
                     {/* Registration Value */}
                     <div className="space-y-1.5 pt-4">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                             Registration Value
                         </label>
                         <div className="relative">
@@ -547,7 +547,7 @@ export default function VehicleRegistrationModal({
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">
                             Invoice Upload
                         </label>
                         <VehicleEditAttachmentField
@@ -560,7 +560,7 @@ export default function VehicleRegistrationModal({
                             emptyLabel="Click to upload PDF invoice"
                             onFileChange={handleInvoiceFileChange}
                         />
-                        <p className="text-[10px] font-medium text-slate-400 px-1">PDF only</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] font-medium text-slate-400 px-1">PDF only</p>
                     </div>
 
                     <div className="flex justify-end gap-3 pt-6 border-t border-slate-100 mt-4">
@@ -568,14 +568,14 @@ export default function VehicleRegistrationModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                            className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
+                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
                         >
                             {loading ? 'Saving...' : 'OK'}
                         </button>

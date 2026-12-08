@@ -158,7 +158,7 @@ export default function ZohoVendorSelect({
             />
 
             {showConnectHint && needsConnect ? (
-                <div className="flex flex-wrap items-center gap-2 text-[10px] text-amber-700">
+                <div className="flex flex-wrap items-center gap-2 text-[calc(10px*var(--erp-ui))] text-amber-700">
                     <span>Zoho Books is not connected.</span>
                     <button
                         type="button"
@@ -178,7 +178,7 @@ export default function ZohoVendorSelect({
             ) : null}
 
             {error && !needsConnect ? (
-                <div className="flex flex-wrap items-center gap-2 text-[10px] text-red-600">
+                <div className="flex flex-wrap items-center gap-2 text-[calc(10px*var(--erp-ui))] text-red-600">
                     <span>{error}</span>
                     <button
                         type="button"

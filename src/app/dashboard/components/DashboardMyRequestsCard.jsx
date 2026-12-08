@@ -36,13 +36,13 @@ function RequestRow({ item, onOpen }) {
             onClick={() => item.href && onOpen(item.href)}
             className="cursor-pointer border-b border-[#F1F5F9] last:border-0 hover:bg-sky-50 transition-colors duration-200"
         >
-            <td className="px-2 py-2 text-[12px] font-semibold whitespace-nowrap text-[#2563EB]">
+            <td className="px-2 py-2 text-[calc(12px*var(--erp-ui))] font-semibold whitespace-nowrap text-[#2563EB]">
                 {item.taskNo || '—'}
             </td>
-            <td className="px-2 py-2 text-[12px] text-[#64748B] whitespace-nowrap">
+            <td className="px-2 py-2 text-[calc(12px*var(--erp-ui))] text-[#64748B] whitespace-nowrap">
                 {formatDate(item.date) || '—'}
             </td>
-            <td className="px-2 py-2 text-[12px] text-[#334155]">
+            <td className="px-2 py-2 text-[calc(12px*var(--erp-ui))] text-[#334155]">
                 <p className="truncate" title={reason}>{reason}</p>
             </td>
         </tr>
@@ -116,7 +116,7 @@ export default function DashboardMyRequestsCard() {
                     <button
                         type="button"
                         onClick={openMyRequestsLog}
-                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#8792A6] hover:text-indigo-600 transition-colors duration-200"
+                        className="inline-flex items-center gap-1 text-[calc(12px*var(--erp-ui))] font-semibold text-[#8792A6] hover:text-indigo-600 transition-colors duration-200"
                     >
                         View All
                         <ArrowRight size={14} />
@@ -125,7 +125,7 @@ export default function DashboardMyRequestsCard() {
             />
             <div className="mt-2">
                 {loading ? (
-                    <p className="text-[12px] text-[#8792A6] py-3 text-center">Loading requests…</p>
+                    <p className="text-[calc(12px*var(--erp-ui))] text-[#8792A6] py-3 text-center">Loading requests…</p>
                 ) : isEmpty ? (
                     <EmptyState
                         icon={CheckCircle2}
@@ -138,7 +138,7 @@ export default function DashboardMyRequestsCard() {
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[28rem] table-fixed">
                                 <thead>
-                                    <tr className="border-b border-[#E7EBF1] text-left text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                                    <tr className="border-b border-[#E7EBF1] text-left text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-[#94A3B8]">
                                         <th className="w-[7.5rem] px-2 py-2 font-bold">Task no</th>
                                         <th className="w-[7.5rem] px-2 py-2 font-bold">Date</th>
                                         <th className="px-2 py-2 font-bold">Reason</th>
@@ -157,7 +157,7 @@ export default function DashboardMyRequestsCard() {
                         </div>
                         {requests.length > PAGE_SIZE ? (
                             <div className="mt-2 flex items-center justify-between gap-2">
-                                <p className="text-[11px] text-[#8792A6]">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-[#8792A6]">
                                     {safePage * PAGE_SIZE + 1}–{Math.min(requests.length, (safePage + 1) * PAGE_SIZE)} of {requests.length}
                                 </p>
                                 <div className="flex items-center gap-1">
@@ -175,7 +175,7 @@ export default function DashboardMyRequestsCard() {
                                             key={index}
                                             type="button"
                                             onClick={() => setPage(index)}
-                                            className={`h-7 min-w-7 rounded-lg px-1.5 text-[11px] font-semibold ${
+                                            className={`h-7 min-w-7 rounded-lg px-1.5 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                                 index === safePage
                                                     ? 'bg-slate-900 text-white'
                                                     : 'border border-[#E7EBF1] text-[#64748B]'

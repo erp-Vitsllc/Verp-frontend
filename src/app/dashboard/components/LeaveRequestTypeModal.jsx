@@ -70,7 +70,7 @@ export default function LeaveRequestTypeModal({ isOpen, submitting = false, icon
                     <div className="flex items-center gap-3 min-w-0">
                         {icon}
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Request</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">Request</p>
                             <h2 className="text-lg font-semibold text-slate-900 tracking-tight">Leave</h2>
                             <p className="text-sm text-slate-500 mt-1">Choose the type of leave request</p>
                         </div>

@@ -80,7 +80,7 @@ function DetailRows({ rows }) {
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {rows.map((row) => (
                 <div key={row.label} className={row.wide ? 'sm:col-span-2' : ''}>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{row.label}</dt>
+                    <dt className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">{row.label}</dt>
                     <dd className="mt-0.5 text-sm text-slate-800">{row.value || '—'}</dd>
                 </div>
             ))}
@@ -96,7 +96,7 @@ function RowTable({ columns, rows, empty, onOpen }) {
         <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
-                    <tr className="border-b border-slate-100 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    <tr className="border-b border-slate-100 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400">
                         {columns.map((col) => (
                             <th key={col} className="px-3 py-2 font-semibold">
                                 {col}

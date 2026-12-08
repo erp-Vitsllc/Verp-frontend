@@ -917,7 +917,7 @@ export default function SalaryPolicyFields({
                         placeholder="0"
                     />
                     <span className="text-sm text-slate-700">%</span>
-                    <span className="basis-full pl-8 text-[11px] leading-snug text-slate-500">
+                    <span className="basis-full pl-8 text-[calc(11px*var(--erp-ui))] leading-snug text-slate-500">
                         Applied per work location (Office, Site, …). Allowed people = group headcount × %.
                         Values below 1 still allow 1 person; 1.5 and 1.6 count as 1; 2 or above uses the whole number.
                     </span>

@@ -605,7 +605,7 @@ export default function AddVehicleModal({
                                             reader.readAsDataURL(file);
                                         }}
                                     />
-                                    <p className="text-[11px] text-gray-400">PDF only</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-gray-400">PDF only</p>
                                     {formData.invoiceFileName ? (
                                         <p className="text-xs text-gray-500">Attached: {formData.invoiceFileName}</p>
                                     ) : null}

@@ -78,9 +78,9 @@ export default function MarkAsLiveModal({ isOpen, onClose, onConfirm, assetName 
                             <CheckCircle size={16} />
                         </div>
                         <div>
-                            <h3 className="text-[15px] font-bold text-gray-900">Mark as Live</h3>
+                            <h3 className="text-[calc(15px*var(--erp-ui))] font-bold text-gray-900">Mark as Live</h3>
                             {assetName && (
-                                <p className="text-[11px] text-slate-400 font-normal">{assetName}</p>
+                                <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 font-normal">{assetName}</p>
                             )}
                         </div>
                     </div>

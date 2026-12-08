@@ -130,7 +130,7 @@ export default function TabNavigation({
                         >
                             Basic Details
                             {isBasicTabPending && (
-                                <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
+                                <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
                             )}
                         </button>
                         )}
@@ -143,7 +143,7 @@ export default function TabNavigation({
                         >
                             Work Details
                             {isWorkTabPending && (
-                                <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
+                                <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
                             )}
                         </button>
                         )}
@@ -156,7 +156,7 @@ export default function TabNavigation({
                             >
                                 Salary
                                 {isSalaryTabPending && (
-                                    <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
+                                    <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
                                 )}
                             </button>
                         )}
@@ -173,7 +173,7 @@ export default function TabNavigation({
                             >
                                 Personal Information
                                 {isPersonalTabPending && (
-                                    <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
+                                    <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
                                 )}
                             </button>
                         )}
@@ -186,7 +186,7 @@ export default function TabNavigation({
                             >
                                 Documents
                                 {isDocumentsTabPending && (
-                                    <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
+                                    <span className="ml-2 inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full animate-pulse" title="pending changes in this tab">!</span>
                                 )}
                             </button>
                         )}

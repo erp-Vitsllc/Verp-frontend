@@ -9,7 +9,7 @@ function Row({ label, value, showEmpty = false }) {
     if (empty && !showEmpty) return null;
     return (
         <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0">
-            <span className="text-[11px] font-semibold text-slate-500 shrink-0">{label}</span>
+            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">{label}</span>
             <span className="text-sm font-medium text-slate-800 text-right break-words max-w-[70%]">
                 {empty ? '—' : value}
             </span>
@@ -95,11 +95,11 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
             <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center gap-3">
                 <ClipboardList size={18} className="text-teal-600 shrink-0" />
                 <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Service details</p>
+                    <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">Service details</p>
                     <p className="text-xs text-slate-600 mt-0.5">{status.detail}</p>
                 </div>
                 <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wide border ${status.badgeClass}`}
+                    className={`inline-flex items-center px-3 py-1 rounded-full text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wide border ${status.badgeClass}`}
                 >
                     {status.badge}
                 </span>
@@ -107,7 +107,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
 
             <div className="px-4 py-3 space-y-4">
                 <div>
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                         <Settings size={14} />
                         Core
                     </h3>
@@ -155,7 +155,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
 
                 {isSchedule && (
                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                        <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                             <Gauge size={14} />
                             Oil / tire / wash schedule
                         </h3>
@@ -197,7 +197,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
 
                 {(serviceTypeLabel === 'Mechanical Work' || serviceTypeLabel === 'Body Work') && (
                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Liability</h3>
+                        <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Liability</h3>
                         <div className="rounded-xl border border-slate-100 px-3 bg-white">
                             <Row
                                 label="Liable on"
@@ -218,7 +218,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
 
                 {serviceTypeLabel === 'Accident Repair' && (
                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Accident</h3>
+                        <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Accident</h3>
                         <div className="rounded-xl border border-slate-100 px-3 bg-white">
                             <Row
                                 label="Accident date"
@@ -239,13 +239,13 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
                 )}
 
                 <div>
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                    <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                         <FileText size={14} />
                         Files (this row)
                     </h3>
                     <div className="rounded-xl border border-slate-100 px-3 bg-slate-50/60">
                         <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100">
-                            <span className="text-[11px] font-semibold text-slate-500 shrink-0">Quotation 1</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">Quotation 1</span>
                             {row.attachment ? (
                                 <a
                                     href={row.attachment}
@@ -260,7 +260,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
                             )}
                         </div>
                         <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100">
-                            <span className="text-[11px] font-semibold text-slate-500 shrink-0">Quotation 2</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">Quotation 2</span>
                             {row.quotation2 ? (
                                 <a
                                     href={row.quotation2}
@@ -275,7 +275,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
                             )}
                         </div>
                         <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100">
-                            <span className="text-[11px] font-semibold text-slate-500 shrink-0">Quotation 3</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">Quotation 3</span>
                             {row.quotation3 ? (
                                 <a
                                     href={row.quotation3}
@@ -290,7 +290,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
                             )}
                         </div>
                         <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100">
-                            <span className="text-[11px] font-semibold text-slate-500 shrink-0">
+                            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">
                                 Completion report
                             </span>
                             {row.serviceCompletionReport ? (
@@ -307,7 +307,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
                             )}
                         </div>
                         <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100">
-                            <span className="text-[11px] font-semibold text-slate-500 shrink-0">Shop invoice</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">Shop invoice</span>
                             {row.shopInvoice ? (
                                 <a
                                     href={row.shopInvoice}
@@ -322,7 +322,7 @@ export default function VehicleServiceRequestRecordDetails({ row }) {
                             )}
                         </div>
                         <div className="flex items-start justify-between gap-4 py-2.5">
-                            <span className="text-[11px] font-semibold text-slate-500 shrink-0">Invoice (legacy)</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 shrink-0">Invoice (legacy)</span>
                             {row.invoice ? (
                                 <a
                                     href={row.invoice}

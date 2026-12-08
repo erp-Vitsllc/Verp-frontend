@@ -13,7 +13,7 @@ export default function VehicleFuelPreviousToggle({ open, count = 0, onToggle })
                 if (!hasPrevious) return;
                 onToggle?.();
             }}
-            className={`inline-flex h-7 min-w-[3.85rem] items-center justify-center gap-0.5 rounded-md px-2 text-[10px] font-semibold uppercase tracking-wide ${
+            className={`inline-flex h-7 min-w-[3.85rem] items-center justify-center gap-0.5 rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide ${
                 hasPrevious
                     ? 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
                     : 'cursor-not-allowed text-slate-300'

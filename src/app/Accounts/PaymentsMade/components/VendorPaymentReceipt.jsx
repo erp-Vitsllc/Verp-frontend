@@ -99,7 +99,7 @@ export default function VendorPaymentReceipt({
         >
             {/* Status ribbon */}
             <div
-                className={`pointer-events-none absolute -left-10 top-5 w-40 -rotate-45 py-1 text-center text-[11px] font-bold uppercase tracking-wide text-white shadow ${
+                className={`pointer-events-none absolute -left-10 top-5 w-40 -rotate-45 py-1 text-center text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-white shadow ${
                     isPaid
                         ? 'bg-emerald-500'
                         : status.toLowerCase() === 'partial'
@@ -125,7 +125,7 @@ export default function VendorPaymentReceipt({
                                 V
                             </div>
                         )}
-                        <div className="min-w-0 text-[12px] leading-relaxed text-slate-600">
+                        <div className="min-w-0 text-[calc(12px*var(--erp-ui))] leading-relaxed text-slate-600">
                             <p className="text-sm font-bold text-slate-900">{companyName}</p>
                             {addressLines.map((line) => (
                                 <p key={line}>{line}</p>
@@ -180,7 +180,7 @@ export default function VendorPaymentReceipt({
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 text-left text-[11px] uppercase tracking-wide text-slate-500">
+                                    <tr className="border-b border-slate-200 text-left text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-500">
                                         <th className="py-2 pr-3">Date</th>
                                         <th className="py-2 pr-3">Reference</th>
                                         <th className="py-2 pr-3 text-right">Amount</th>

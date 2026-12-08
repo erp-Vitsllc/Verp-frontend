@@ -892,7 +892,7 @@ function VehicleHandoverAssignPageContent() {
 
                     {pendingPhotoReview ? (
                         <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 print:hidden">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-amber-800">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-amber-800">
                                 Assignment photo review
                             </p>
                             <p className="mt-1 text-sm font-semibold text-amber-950">

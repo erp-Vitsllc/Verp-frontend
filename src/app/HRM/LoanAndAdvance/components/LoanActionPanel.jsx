@@ -57,7 +57,7 @@ export default function LoanActionPanel({
 
     cells.push(
         <div key="status" className={`${compactBox} ${statusBoxClass}`}>
-            <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">
+            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">
                 Current Status
             </span>
             <span className="text-sm sm:text-lg font-bold truncate ml-2">{statusLabel}</span>
@@ -72,7 +72,7 @@ export default function LoanActionPanel({
             disabled={isProcessing}
             className={`${compactBox} border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100 disabled:opacity-50`}
         >
-            <span className="text-[10px] font-medium uppercase tracking-wide truncate">Download PDF</span>
+            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Download PDF</span>
             <Download className="w-5 h-5 shrink-0" />
         </button>
     );
@@ -80,7 +80,7 @@ export default function LoanActionPanel({
     if (isPostManagement) {
         cells.push(
             <div key="total" className={`${compactBox} bg-red-50 border-red-100`}>
-                <span className="text-[10px] text-red-600 font-medium uppercase tracking-wide truncate">
+                <span className="text-[calc(10px*var(--erp-ui))] text-red-600 font-medium uppercase tracking-wide truncate">
                     Total {typeLabel}
                 </span>
                 <span className="text-lg font-bold text-red-800 tabular-nums ml-2">
@@ -88,7 +88,7 @@ export default function LoanActionPanel({
                 </span>
             </div>,
             <div key="paidAmt" className={`${compactBox} bg-green-50 border-green-100`}>
-                <span className="text-[10px] text-green-600 font-medium uppercase tracking-wide truncate">
+                <span className="text-[calc(10px*var(--erp-ui))] text-green-600 font-medium uppercase tracking-wide truncate">
                     Amount Paid
                 </span>
                 <span className="text-lg font-bold text-green-800 tabular-nums ml-2">
@@ -96,7 +96,7 @@ export default function LoanActionPanel({
                 </span>
             </div>,
             <div key="remaining" className={`${compactBox} bg-amber-50 border-amber-100`}>
-                <span className="text-[10px] text-amber-600 font-medium uppercase tracking-wide truncate">
+                <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-medium uppercase tracking-wide truncate">
                     Remaining
                 </span>
                 <span className="text-lg font-bold text-amber-800 tabular-nums ml-2">
@@ -114,14 +114,14 @@ export default function LoanActionPanel({
                     disabled={isProcessing}
                     className={`${compactBox} border-teal-100 bg-teal-50 text-teal-700 hover:bg-teal-100 disabled:opacity-50`}
                 >
-                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Paid</span>
+                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Paid</span>
                     <Wallet className="w-5 h-5 shrink-0" />
                 </button>,
             );
         } else if (isPaid || remainingAmount <= 0.01) {
             cells.push(
                 <div key="done" className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-70`}>
-                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Workflow</span>
+                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Workflow</span>
                     <span className="text-lg font-bold flex items-center gap-1 ml-2">
                         <Check className="w-4 h-4" /> Completed
                     </span>
@@ -136,7 +136,7 @@ export default function LoanActionPanel({
                 onClick={onResubmit}
                 className={`${compactBox} border-orange-100 bg-orange-50 text-orange-600 hover:bg-orange-100`}
             >
-                <span className="text-[10px] font-medium uppercase tracking-wide">Edit & Resubmit</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">Edit & Resubmit</span>
                 <Edit className="w-5 h-5 shrink-0" />
             </button>
         );
@@ -146,7 +146,7 @@ export default function LoanActionPanel({
                     key={`pad-${cells.length}`}
                     className={`${compactBox} bg-gray-50 border-gray-100 text-gray-300 opacity-40`}
                 >
-                    <span className="text-[10px]">—</span>
+                    <span className="text-[calc(10px*var(--erp-ui))]">—</span>
                     <span>—</span>
                 </div>
             );
@@ -160,7 +160,7 @@ export default function LoanActionPanel({
                 disabled={isProcessing}
                 className={`${compactBox} border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100 disabled:opacity-50`}
             >
-                <span className="text-[10px] font-medium uppercase tracking-wide truncate">Submit</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Submit</span>
                 <Send className="w-5 h-5 shrink-0" />
             </button>,
             <button
@@ -170,14 +170,14 @@ export default function LoanActionPanel({
                 disabled={isProcessing}
                 className={`${compactBox} border-red-100 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50`}
             >
-                <span className="text-[10px] font-medium uppercase tracking-wide truncate">Cancel</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Cancel</span>
                 <Trash2 className="w-5 h-5 shrink-0" />
             </button>
         );
         while (cells.length < 6) {
             cells.push(
                 <div key={`lock-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Pending</span>
+                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Pending</span>
                     <Lock className="w-4 h-4 shrink-0" />
                 </div>
             );
@@ -191,7 +191,7 @@ export default function LoanActionPanel({
                 disabled={isProcessing}
                 className={`${compactBox} border-green-100 bg-green-50 text-green-600 hover:bg-green-100 disabled:opacity-50`}
             >
-                <span className="text-[10px] font-medium uppercase tracking-wide truncate">Approve</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Approve</span>
                 <Check className="w-5 h-5 shrink-0" />
             </button>,
             <button
@@ -201,14 +201,14 @@ export default function LoanActionPanel({
                 disabled={isProcessing}
                 className={`${compactBox} border-red-100 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50`}
             >
-                <span className="text-[10px] font-medium uppercase tracking-wide truncate">Reject</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Reject</span>
                 <X className="w-5 h-5 shrink-0" />
             </button>
         );
         while (cells.length < 6) {
             cells.push(
                 <div key={`lock-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Pending</span>
+                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Pending</span>
                     <Lock className="w-4 h-4 shrink-0" />
                 </div>
             );
@@ -216,7 +216,7 @@ export default function LoanActionPanel({
     } else if (isFinalized) {
         cells.push(
             <div key="done-a" className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-70`}>
-                <span className="text-[10px] font-medium uppercase tracking-wide">Workflow</span>
+                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">Workflow</span>
                 <span className="text-lg font-bold flex items-center gap-1">
                     <Check className="w-4 h-4" /> Completed
                 </span>
@@ -225,7 +225,7 @@ export default function LoanActionPanel({
         while (cells.length < 6) {
             cells.push(
                 <div key={`pad-f-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 opacity-30`}>
-                    <span className="text-[10px]">—</span>
+                    <span className="text-[calc(10px*var(--erp-ui))]">—</span>
                 </div>
             );
         }
@@ -233,7 +233,7 @@ export default function LoanActionPanel({
         while (cells.length < 6) {
             cells.push(
                 <div key={`lock-all-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Locked</span>
+                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Locked</span>
                     <Lock className="w-4 h-4 shrink-0" />
                 </div>
             );

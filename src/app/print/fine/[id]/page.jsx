@@ -169,7 +169,7 @@ export default function FinePrintPage() {
                     ) : (
                         <div className="text-right">
                             <h1 className="text-2xl font-bold text-blue-900 uppercase tracking-wider">VEGA</h1>
-                            <p className="text-[10px] text-gray-600 font-bold tracking-widest">DIGITAL IT SOLUTIONS LLC</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-gray-600 font-bold tracking-widest">DIGITAL IT SOLUTIONS LLC</p>
                         </div>
                     )}
                     <div className="text-right text-xs font-bold text-gray-800">FINE FORM</div>
@@ -210,7 +210,7 @@ export default function FinePrintPage() {
                                 <td className="border border-black bg-gray-100 p-1.5 font-bold text-xs">Fine Amount</td>
                                 <td className="border border-black p-1.5 font-semibold text-red-700">
                                     {Number(fine.fineAmount || 0).toLocaleString()}{' '}
-                                    <span className="text-black text-[10px] font-normal">AED</span>
+                                    <span className="text-black text-[calc(10px*var(--erp-ui))] font-normal">AED</span>
                                 </td>
                                 <td className="border border-black bg-gray-100 p-1.5 font-bold text-xs">Service Charge</td>
                                 <td className="border border-black p-1.5">{Number(fine.serviceCharge || 0).toFixed(2)}</td>
@@ -235,7 +235,7 @@ export default function FinePrintPage() {
                     )}
                 </div>
 
-                <div className="mb-4 text-[11px] text-justify leading-relaxed">
+                <div className="mb-4 text-[calc(11px*var(--erp-ui))] text-justify leading-relaxed">
                     I <span className="font-bold underline px-1">{displayName}</span> acknowledge that the fine mentioned above has been
                     committed due to my responsibility. I understand and accept that I am accountable for this charge. I hereby authorize
                     the deduction of the specified amount from my upcoming salary, as per the schedule outlined below:
@@ -414,7 +414,7 @@ export default function FinePrintPage() {
                 <div className="mb-2 text-xs font-bold uppercase underline">Acknowledged By:</div>
                 <FineFormSignatureRow signatures={signatureState} isCompanyFine={isCompanyFine} />
 
-                <div className="mt-8 flex justify-between items-end border-t-2 border-gray-300 pt-3 text-[10px] text-gray-500 leading-tight">
+                <div className="mt-8 flex justify-between items-end border-t-2 border-gray-300 pt-3 text-[calc(10px*var(--erp-ui))] text-gray-500 leading-tight">
                     <div>
                         <p><strong>T:</strong> +971 4 340 99 88</p>
                         <p><strong>E:</strong> hello@vitsllc.com</p>

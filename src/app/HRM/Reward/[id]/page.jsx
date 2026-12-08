@@ -914,27 +914,27 @@ export default function RewardDetailsPage() {
                                             <div className="mt-3 space-y-3 w-full">
                                                 <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full min-w-0">
                                                     <div className="bg-blue-50 p-2 rounded-lg border border-blue-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0">
-                                                        <span className="text-[10px] text-blue-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Total Count</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-blue-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Total Count</span>
                                                         <span className="text-sm sm:text-lg font-bold text-blue-800 shrink-0 tabular-nums">{rewardStats.totalCount || 0}</span>
                                                     </div>
                                                     <div className="bg-green-50 p-2 rounded-lg border border-green-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0">
-                                                        <span className="text-[10px] text-green-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Cash</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-green-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Cash</span>
                                                         <span className="text-sm sm:text-lg font-bold text-green-800 shrink-0 tabular-nums">{rewardStats.cashCount || 0}</span>
                                             </div>
                                                     <div className="bg-purple-50 p-2 rounded-lg border border-purple-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0">
-                                                        <span className="text-[10px] text-purple-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Gift</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-purple-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Gift</span>
                                                         <span className="text-sm sm:text-lg font-bold text-purple-800 shrink-0 tabular-nums">{rewardStats.giftCount || 0}</span>
                                         </div>
                                                     <div className="bg-amber-50 p-2 rounded-lg border border-amber-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0">
-                                                        <span className="text-[10px] text-amber-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Certificate</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Certificate</span>
                                                         <span className="text-sm sm:text-lg font-bold text-amber-800 shrink-0 tabular-nums">{rewardStats.certificateCount || 0}</span>
                                                     </div>
                                                     <div className="bg-gray-50 p-2 rounded-lg border border-gray-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0">
-                                                        <span className="text-[10px] text-gray-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Other</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-gray-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Other</span>
                                                         <span className="text-sm sm:text-lg font-bold text-gray-800 shrink-0 tabular-nums">{rewardStats.otherCount || 0}</span>
                                                     </div>
                                                     <div className="bg-teal-50 p-2 rounded-lg border border-teal-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0">
-                                                        <span className="text-[10px] text-teal-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Total Amount</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-teal-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Total Amount</span>
                                                         <span className="text-sm sm:text-lg font-bold text-teal-800 shrink-0 tabular-nums">{(rewardStats.totalAmount || 0).toLocaleString()}</span>
                                                     </div>
                                             </div>
@@ -952,7 +952,7 @@ export default function RewardDetailsPage() {
 
                                                 return (
                                                         <div className="w-full">
-                                                            <span className="text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center bg-amber-50 text-amber-700 border-amber-200">
+                                                            <span className="text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center bg-amber-50 text-amber-700 border-amber-200">
                                                             {label}
                                                         </span>
                                                     </div>
@@ -998,7 +998,7 @@ export default function RewardDetailsPage() {
                                     if (!isApprovedState) {
                                         cells.push(
                                             <div key="status" className={`${compactBox} ${status === 'Pending Accounts' ? 'bg-green-50 border-green-100 text-green-700' : statusBoxClass}`}>
-                                                <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">Current Status</span>
+                                                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">Current Status</span>
                                                 <span className="text-sm font-bold truncate ml-2">{statusLabel || 'Unknown'}</span>
                                             </div>
                                         );
@@ -1009,7 +1009,7 @@ export default function RewardDetailsPage() {
                                                     key="payment-status-active"
                                                     className={`${compactBox} ${paymentBilled ? 'bg-emerald-50 border-emerald-100 text-emerald-700' : 'bg-amber-50 border-amber-100 text-amber-700'}`}
                                                 >
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">Payment Status</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">Payment Status</span>
                                                     <span className="text-sm font-bold truncate ml-2">{paymentLabel}</span>
                                                 </div>
                                             );
@@ -1023,7 +1023,7 @@ export default function RewardDetailsPage() {
                                             onClick={handleDownloadCertificate}
                                             className={`${compactBox} border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100`}
                                         >
-                                            <span className="text-[10px] font-medium uppercase tracking-wide truncate">Download PDF</span>
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Download PDF</span>
                                             <Download className="w-5 h-5 shrink-0" />
                                         </button>
                                     );
@@ -1032,22 +1032,22 @@ export default function RewardDetailsPage() {
                                         if (totalAmount > 0) {
                                             cells.push(
                                                 <div key="total" className={`${compactBox} bg-red-50 border-red-100`}>
-                                                    <span className="text-[10px] text-red-600 font-medium uppercase tracking-wide truncate">Total</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-red-600 font-medium uppercase tracking-wide truncate">Total</span>
                                                     <span className="text-lg font-bold text-red-800 tabular-nums ml-2">{totalAmount.toLocaleString()}</span>
                                                 </div>,
                                                 <div key="paid" className={`${compactBox} bg-green-50 border-green-100`}>
-                                                    <span className="text-[10px] text-green-600 font-medium uppercase tracking-wide truncate">Paid</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-green-600 font-medium uppercase tracking-wide truncate">Paid</span>
                                                     <span className="text-lg font-bold text-green-800 tabular-nums ml-2">{paidAmount.toLocaleString()}</span>
                                                 </div>,
                                                 <div key="remaining" className={`${compactBox} bg-amber-50 border-amber-100`}>
-                                                    <span className="text-[10px] text-amber-600 font-medium uppercase tracking-wide truncate">Remaining</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-medium uppercase tracking-wide truncate">Remaining</span>
                                                     <span className="text-lg font-bold text-amber-800 tabular-nums ml-2">{remainingAmount.toLocaleString()}</span>
                                                                             </div>
                                             );
                                         }
                                         cells.push(
                                             <div key="done" className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-70`}>
-                                                <span className="text-[10px] font-medium uppercase tracking-wide truncate">Workflow</span>
+                                                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Workflow</span>
                                                 <span className="text-sm font-bold flex items-center gap-1 ml-2">
                                                     <Check className="w-4 h-4" /> Completed
                                                                                                 </span>
@@ -1060,7 +1060,7 @@ export default function RewardDetailsPage() {
                                                     key="payment-status"
                                                     className={`${compactBox} ${paymentBilled ? 'bg-emerald-50 border-emerald-100 text-emerald-700' : 'bg-amber-50 border-amber-100 text-amber-700'}`}
                                                 >
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">Payment Status</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">Payment Status</span>
                                                     <span className="text-sm font-bold truncate ml-2">{paymentLabel}</span>
                                                 </div>
                                             );
@@ -1068,7 +1068,7 @@ export default function RewardDetailsPage() {
                                     } else if (status === 'Rejected' && canResubmit) {
                                         cells.push(
                                             <button key="resubmit" type="button" onClick={() => setIsResubmittingModal(true)} className={`${compactBox} border-orange-100 bg-orange-50 text-orange-600 hover:bg-orange-100`}>
-                                                <span className="text-[10px] font-medium uppercase tracking-wide">Edit & Resubmit</span>
+                                                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">Edit & Resubmit</span>
                                                 <Edit className="w-5 h-5 shrink-0" />
                                             </button>
                                         );
@@ -1076,22 +1076,22 @@ export default function RewardDetailsPage() {
                                         if (isDraft) {
                                             cells.push(
                                                 <button key="submit" type="button" onClick={() => handleUpdateStatus(getTargetStatus())} className={`${compactBox} border-green-100 bg-green-50 text-green-600 hover:bg-green-100`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Send for Approval</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Send for Approval</span>
                                                     <Send className="w-5 h-5 shrink-0" />
                                                 </button>,
                                                 <button key="cancel" type="button" onClick={() => handleUpdateStatus('Cancelled')} className={`${compactBox} border-red-100 bg-red-50 text-red-600 hover:bg-red-100`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Cancel</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Cancel</span>
                                                     <Trash2 className="w-5 h-5 shrink-0" />
                                                 </button>
                                             );
                                         } else {
                                             cells.push(
                                                 <button key="approve" type="button" onClick={() => handleUpdateStatus(getTargetStatus())} className={`${compactBox} border-green-100 bg-green-50 text-green-600 hover:bg-green-100`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">{getBtnLabel()}</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">{getBtnLabel()}</span>
                                                     <Check className="w-5 h-5 shrink-0" />
                                                 </button>,
                                                 <button key="reject" type="button" onClick={() => handleUpdateStatus('Rejected')} className={`${compactBox} border-red-100 bg-red-50 text-red-600 hover:bg-red-100`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Reject</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Reject</span>
                                                     <X className="w-5 h-5 shrink-0" />
                                                 </button>
                                             );
@@ -1099,7 +1099,7 @@ export default function RewardDetailsPage() {
                                         while (cells.length < 6) {
                                             cells.push(
                                                 <div key={`lock-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Pending</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Pending</span>
                                                     <Lock className="w-4 h-4 shrink-0" />
                                                                     </div>
                                                                 );
@@ -1107,7 +1107,7 @@ export default function RewardDetailsPage() {
                                     } else if (isFinalized) {
                                         cells.push(
                                             <div key="done-a" className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-70`}>
-                                                <span className="text-[10px] font-medium uppercase tracking-wide">Workflow</span>
+                                                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">Workflow</span>
                                                 <span className="text-sm font-bold flex items-center gap-1"><Check className="w-4 h-4" /> Completed</span>
                                                         </div>
                                                     );
@@ -1115,7 +1115,7 @@ export default function RewardDetailsPage() {
                                         while (cells.length < 6) {
                                             cells.push(
                                                 <div key={`lock-all-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate">Locked</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Locked</span>
                                                     <Lock className="w-4 h-4 shrink-0" />
                                             </div>
                                             );
@@ -1125,7 +1125,7 @@ export default function RewardDetailsPage() {
                                     while (cells.length < 6) {
                                         cells.push(
                                             <div key={`pad-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-300 opacity-40`}>
-                                                <span className="text-[10px]">—</span>
+                                                <span className="text-[calc(10px*var(--erp-ui))]">—</span>
                                                 <span>—</span>
                                             </div>
                                                 );

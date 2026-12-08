@@ -292,7 +292,7 @@ export default function TransferAssetModal({
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">Return Asset to Store</h2>
-                            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                 Current Assignee:{' '}
                                 <span className="text-indigo-600 font-bold">{assigneeName}</span>
                             </p>
@@ -350,7 +350,7 @@ export default function TransferAssetModal({
                             </div>
                             <div>
                                 <p className="text-sm font-bold text-slate-800">{primaryAsset?.name}</p>
-                                <p className="text-[11px] font-bold text-slate-400 font-mono mt-0.5">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 font-mono mt-0.5">
                                     {primaryAsset?.assetId}
                                 </p>
                             </div>
@@ -368,7 +368,7 @@ export default function TransferAssetModal({
                                     />
                                     {!hasPreset && (
                                         <details className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
-                                            <summary className="cursor-pointer text-[11px] font-black uppercase tracking-wider text-indigo-700">
+                                            <summary className="cursor-pointer text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-indigo-700">
                                                 Adjust selection
                                             </summary>
                                             <div className="mt-2 max-h-[160px] overflow-y-auto space-y-1">
@@ -380,7 +380,7 @@ export default function TransferAssetModal({
                                                         checked={allBulkSelected}
                                                         onChange={toggleSelectAllBulk}
                                                     />
-                                                    <span className="text-[10px] font-black text-indigo-700 uppercase tracking-wider">
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-wider">
                                                         Select all ({allBulkAssetIds.length})
                                                     </span>
                                                 </label>
@@ -420,7 +420,7 @@ export default function TransferAssetModal({
                                                             <p className="text-sm font-bold text-slate-700 truncate">
                                                                 {other.name}
                                                             </p>
-                                                            <p className="text-[10px] font-bold text-slate-400 font-mono">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
                                                                 {other.assetId}
                                                             </p>
                                                         </div>
@@ -441,11 +441,11 @@ export default function TransferAssetModal({
                                             <p className="text-sm font-bold text-slate-800 truncate">
                                                 {primaryAsset?.name}
                                             </p>
-                                            <p className="text-[11px] font-bold text-slate-400 font-mono mt-0.5">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 font-mono mt-0.5">
                                                 {primaryAsset?.assetId}
                                             </p>
                                         </div>
-                                        <div className="ml-auto px-3 py-1 bg-indigo-100 text-indigo-700 text-[10px] font-bold uppercase rounded-lg shrink-0">
+                                        <div className="ml-auto px-3 py-1 bg-indigo-100 text-indigo-700 text-[calc(10px*var(--erp-ui))] font-bold uppercase rounded-lg shrink-0">
                                             Primary
                                         </div>
                                     </div>
@@ -453,7 +453,7 @@ export default function TransferAssetModal({
                                     {!hasPreset && (
                                         <>
                                             <div className="flex items-center justify-between gap-3 pl-1 pr-1">
-                                                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                                <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                                     <ListChecks size={14} /> Other Assigned Assets
                                                 </label>
                                                 {!loadingAssets &&
@@ -466,7 +466,7 @@ export default function TransferAssetModal({
                                                                 checked={allBulkSelected}
                                                                 onChange={toggleSelectAllBulk}
                                                             />
-                                                            <span className="text-[10px] font-black text-indigo-700 uppercase tracking-wider">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-wider">
                                                                 Select all ({allBulkAssetIds.length})
                                                             </span>
                                                         </label>
@@ -520,7 +520,7 @@ export default function TransferAssetModal({
                                                                     <p className="text-sm font-bold text-slate-700 truncate">
                                                                         {other.name}
                                                                     </p>
-                                                                    <p className="text-[10px] font-bold text-slate-400 font-mono">
+                                                                    <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
                                                                         {other.assetId}
                                                                     </p>
                                                                 </div>
@@ -528,7 +528,7 @@ export default function TransferAssetModal({
                                                         ))}
                                                         {selectedAssetIds.length > 0 && (
                                                             <div className="mt-2 pt-2 border-t border-slate-200 px-3 py-2 bg-indigo-50 rounded-lg">
-                                                                <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">
+                                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-indigo-700 uppercase tracking-wider">
                                                                     {selectedAssetIds.length} asset
                                                                     {selectedAssetIds.length > 1
                                                                         ? 's'
@@ -557,7 +557,7 @@ export default function TransferAssetModal({
                                                         <p className="text-sm font-bold text-slate-700 truncate">
                                                             {other.name}
                                                         </p>
-                                                        <p className="text-[10px] font-bold text-slate-400 font-mono">
+                                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
                                                             {other.assetId}
                                                         </p>
                                                     </div>
@@ -573,7 +573,7 @@ export default function TransferAssetModal({
                     <div className="h-px bg-slate-100 w-full" />
 
                     <div className="space-y-3">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest pl-1">
+                        <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest pl-1">
                             Action Option
                         </label>
                         <div
@@ -592,7 +592,7 @@ export default function TransferAssetModal({
                                     }`}
                                 >
                                     <CalendarClock size={28} className="mb-2" />
-                                    <span className="text-[12px] font-bold uppercase tracking-wide">
+                                    <span className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-wide">
                                         Leave
                                     </span>
                                 </button>
@@ -609,7 +609,7 @@ export default function TransferAssetModal({
                                     }`}
                                 >
                                     <PackageX size={28} className="mb-2" />
-                                    <span className="text-[12px] font-bold uppercase tracking-wide">
+                                    <span className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-wide">
                                         End of Services
                                     </span>
                                 </button>
@@ -619,7 +619,7 @@ export default function TransferAssetModal({
 
                     {actionOption === 'Leave' && (
                         <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                            <label className="text-[11px] font-black text-amber-600 uppercase tracking-widest pl-1">
+                            <label className="text-[calc(11px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-widest pl-1">
                                 Duration (Days)
                             </label>
                             <input
@@ -635,7 +635,7 @@ export default function TransferAssetModal({
                     )}
 
                     <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest pl-1">
+                        <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest pl-1">
                             Description <span className="text-rose-500">*</span>
                         </label>
                         <textarea
@@ -652,7 +652,7 @@ export default function TransferAssetModal({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest pl-1">
+                        <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest pl-1">
                             Attachment (Optional)
                         </label>
                         <div className="relative group">
@@ -687,7 +687,7 @@ export default function TransferAssetModal({
                                     ) : (
                                         <div>
                                             <p className="font-bold text-slate-600">Click or drag file to upload</p>
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
                                                 PDF (max 5 MB) or JPEG (max 2 MB)
                                             </p>
                                         </div>
@@ -702,7 +702,7 @@ export default function TransferAssetModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                        className="flex-1 px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                     >
                         Cancel
                     </button>
@@ -732,7 +732,7 @@ export default function TransferAssetModal({
                             }
                             setConfirmTransfer(true);
                         }}
-                        className={`flex-[2] flex justify-center items-center gap-2 px-4 py-3.5 rounded-xl text-[11px] font-black uppercase tracking-widest text-white shadow-lg transition-all ${actionOption === 'Leave'
+                        className={`flex-[2] flex justify-center items-center gap-2 px-4 py-3.5 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-white shadow-lg transition-all ${actionOption === 'Leave'
                                 ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-200'
                                 : 'bg-rose-500 hover:bg-rose-600 shadow-rose-200'
                             }`}
@@ -780,7 +780,7 @@ export default function TransferAssetModal({
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="gap-2">
-                        <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest">
+                        <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest">
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
@@ -791,7 +791,7 @@ export default function TransferAssetModal({
                             className={`${actionOption === 'Leave'
                                     ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-200'
                                     : 'bg-rose-500 hover:bg-rose-600 shadow-rose-200'
-                                } text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg`}
+                                } text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg`}
                         >
                             {submitting ? 'Processing...' : 'Confirm'}
                         </AlertDialogAction>

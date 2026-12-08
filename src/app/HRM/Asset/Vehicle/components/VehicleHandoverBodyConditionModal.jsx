@@ -34,7 +34,7 @@ function ViewFieldEditor({ fieldKey, label, row, error, saving, onCommentChange,
         >
             <p className="truncate text-xs font-semibold text-gray-800">{label}</p>
 
-            <label className="mt-2 block text-[9px] font-bold uppercase tracking-wide text-gray-400">
+            <label className="mt-2 block text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400">
                 Comment <span className="font-normal normal-case text-gray-400">(optional)</span>
             </label>
             <textarea
@@ -43,10 +43,10 @@ function ViewFieldEditor({ fieldKey, label, row, error, saving, onCommentChange,
                 disabled={saving}
                 rows={1}
                 placeholder="Add comment..."
-                className="mt-1 min-h-[32px] w-full resize-none rounded-lg border border-gray-200 px-2 py-1.5 text-[11px] text-gray-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-200"
+                className="mt-1 min-h-[32px] w-full resize-none rounded-lg border border-gray-200 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] text-gray-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-200"
             />
 
-            <p className="mt-2 text-[9px] font-bold uppercase tracking-wide text-gray-400">
+            <p className="mt-2 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400">
                 Photo <span className="text-red-500">*</span>
             </p>
             <div className="mt-1">

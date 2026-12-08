@@ -26,7 +26,7 @@ function employeeLabel(emp) {
 function FilterSelect({ label, value, onChange, ariaLabel, children }) {
     return (
         <label className="block min-w-0">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <span className="mb-1.5 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {label}
             </span>
             <div className="relative">
@@ -73,7 +73,7 @@ function EmployeeNameSelect({ employees, value, onChange }) {
 
     return (
         <label className="block min-w-0">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <span className="mb-1.5 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Employee
             </span>
             <div ref={ref} className="relative">
@@ -153,7 +153,7 @@ function EmployeeNameSelect({ employees, value, onChange }) {
                                             <span className="block truncate text-sm font-medium">
                                                 {emp.name || emp.employeeId}
                                             </span>
-                                            <span className="mt-0.5 block truncate text-[11px] text-slate-400">
+                                            <span className="mt-0.5 block truncate text-[calc(11px*var(--erp-ui))] text-slate-400">
                                                 {[emp.employeeId, emp.companyName].filter(Boolean).join(' · ')}
                                             </span>
                                         </button>

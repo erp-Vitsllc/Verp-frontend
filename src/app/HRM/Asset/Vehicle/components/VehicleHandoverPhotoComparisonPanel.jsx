@@ -22,14 +22,14 @@ function ComparisonPhotoBox({ label, photoUrl, tone, caption }) {
 
     return (
         <div className="flex min-w-0 flex-col gap-1">
-            <p className={`text-[9px] font-bold uppercase tracking-wider ${labelClass}`}>{caption}</p>
+            <p className={`text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wider ${labelClass}`}>{caption}</p>
             <div
                 className={`h-[100px] min-h-[100px] max-h-[100px] w-full shrink-0 overflow-hidden rounded-lg border-2 ${borderClass}`}
             >
                 {photoUrl ? (
                     <img src={photoUrl} alt={`${label} ${caption}`} className="h-full w-full object-cover" />
                 ) : (
-                    <div className="flex h-full items-center justify-center text-[10px] text-gray-400">No photo</div>
+                    <div className="flex h-full items-center justify-center text-[calc(10px*var(--erp-ui))] text-gray-400">No photo</div>
                 )}
             </div>
         </div>
@@ -48,12 +48,12 @@ function AssessmentComparisonCard({ row, onPreview }) {
             <div className="mb-2 flex items-center justify-between gap-2">
                 <h5 className="truncate text-sm font-bold text-gray-900">{row.label}</h5>
                 {row.changed ? (
-                    <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase text-red-700">
+                    <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[calc(9px*var(--erp-ui))] font-bold uppercase text-red-700">
                         Changed
                     </span>
                 ) : null}
             </div>
-            <div className="mb-2 grid grid-cols-2 gap-2 text-[10px] text-gray-600">
+            <div className="mb-2 grid grid-cols-2 gap-2 text-[calc(10px*var(--erp-ui))] text-gray-600">
                 <div>
                     <span className="font-semibold text-emerald-700">Previous:</span> {yesNo(row.previous.present)}
                 </div>
@@ -93,7 +93,7 @@ function BodyComparisonCard({ row, onPreview }) {
             <div className="mb-1 flex items-center justify-between gap-1">
                 <h5 className="truncate text-xs font-bold text-gray-900">{row.label}</h5>
                 {row.changed ? (
-                    <span className="shrink-0 rounded-full bg-red-100 px-1.5 py-0.5 text-[8px] font-bold uppercase text-red-700">
+                    <span className="shrink-0 rounded-full bg-red-100 px-1.5 py-0.5 text-[calc(8px*var(--erp-ui))] font-bold uppercase text-red-700">
                         Changed
                     </span>
                 ) : null}

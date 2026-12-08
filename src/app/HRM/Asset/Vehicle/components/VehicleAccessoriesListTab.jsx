@@ -22,7 +22,7 @@ function AccessoryStatusBadge({ status }) {
     const isLive = status === 'Live';
     return (
         <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
+            className={`inline-flex rounded-full px-2.5 py-1 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${
                 isLive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
             }`}
         >
@@ -34,7 +34,7 @@ function AccessoryStatusBadge({ status }) {
 function AccessoryImageCell({ row, onPreview }) {
     if (!hasStoredAssessmentPhoto(row.photo)) {
         return (
-            <div className="flex h-[115px] max-w-[220px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-400">
+            <div className="flex h-[115px] max-w-[220px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">
                 No image
             </div>
         );
@@ -57,7 +57,7 @@ function AccessoryImageCell({ row, onPreview }) {
                 />
             </button>
             {row.status === 'Old' ? (
-                <span className="absolute left-1.5 top-1.5 rounded bg-slate-800/75 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                <span className="absolute left-1.5 top-1.5 rounded bg-slate-800/75 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-white">
                     Previous
                 </span>
             ) : null}
@@ -226,7 +226,7 @@ export default function VehicleAccessoriesListTab({
                                 type="button"
                                 onClick={() => setShowAddModal(true)}
                                 disabled={saving}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50"
                             >
                                 <Plus size={14} />
                                 Add accessory
@@ -287,13 +287,13 @@ export default function VehicleAccessoriesListTab({
                         <table className="min-w-full border-collapse text-left">
                             <thead>
                                 <tr className="border-b border-slate-100 bg-slate-50/80">
-                                    <th className="min-w-[140px] border-r border-slate-100 px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-slate-700">
+                                    <th className="min-w-[140px] border-r border-slate-100 px-4 py-3 text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-700">
                                         Type
                                     </th>
-                                    <th className="min-w-[160px] border-r border-slate-100 px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-slate-700">
+                                    <th className="min-w-[160px] border-r border-slate-100 px-4 py-3 text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-700">
                                         Image
                                     </th>
-                                    <th className="min-w-[100px] px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-slate-700">
+                                    <th className="min-w-[100px] px-4 py-3 text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-700">
                                         Status
                                     </th>
                                 </tr>

@@ -872,13 +872,13 @@ export default function VehicleServiceAccountsZohoBillingCard({
                         type="button"
                         onClick={onAdd}
                         disabled={busy}
-                        className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700"
+                        className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[calc(11px*var(--erp-ui))] font-bold text-blue-700"
                     >
                         <Plus size={12} /> Add line
                     </button>
                 ) : null}
             </div>
-            <div className="mb-1.5 hidden grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_140px_36px] gap-2 px-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-400 sm:grid">
+            <div className="mb-1.5 hidden grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_140px_36px] gap-2 px-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400 sm:grid">
                 <span>Company / Employee</span>
                 <span>Chart of Accounts</span>
                 <span>Amount</span>
@@ -1004,11 +1004,11 @@ export default function VehicleServiceAccountsZohoBillingCard({
                     ) : null}
                 </div>
                 {hasFileHint ? (
-                    <span className="mt-1 block text-[11px] font-medium text-emerald-700">
+                    <span className="mt-1 block text-[calc(11px*var(--erp-ui))] font-medium text-emerald-700">
                         {fileLabel}
                     </span>
                 ) : (
-                    <span className="mt-1 block text-[11px] font-medium text-amber-700">
+                    <span className="mt-1 block text-[calc(11px*var(--erp-ui))] font-medium text-amber-700">
                         No garage invoice yet — upload here or from garage / return details
                     </span>
                 )}
@@ -1123,7 +1123,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                         <span className="text-xs font-bold uppercase tracking-wide text-gray-500">
                                             Zoho Bills (from cost payments)
                                         </span>
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">
                                             One Zoho bill per cost line (Insurance Excess, Police Fine,
                                             Other Fine). Payable parties are the same on every bill;
                                             amounts start equalized and stay editable. Each bill&apos;s
@@ -1180,7 +1180,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                         </span>
                                                     </div>
                                                     {!payableMatches && canAct ? (
-                                                        <p className="text-[11px] font-medium text-amber-700">
+                                                        <p className="text-[calc(11px*var(--erp-ui))] font-medium text-amber-700">
                                                             Payable total (AED{' '}
                                                             {payableSum.toLocaleString(undefined, {
                                                                 minimumFractionDigits: 2,

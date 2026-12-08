@@ -64,7 +64,7 @@ export default function VehicleAccessMenuModal({
                         <h2 className="text-lg font-black text-slate-900 uppercase tracking-widest">
                             Vehicle Details
                         </h2>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
                             Access handover, fine, service, and fuel
                         </p>
                     </div>
@@ -121,7 +121,7 @@ export default function VehicleAccessMenuModal({
                                         </span>
                                         {pendingCount > 0 ? (
                                             <span
-                                                className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums"
+                                                className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-red-600 tabular-nums"
                                                 title={`${pendingCount} ${pendingLabel}`}
                                             >
                                                 {pendingCount}

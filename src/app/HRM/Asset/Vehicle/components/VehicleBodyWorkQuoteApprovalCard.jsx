@@ -49,7 +49,7 @@ function PaymentByToggle({ value, onChange, disabled }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`flex-1 rounded-md px-1 py-1.5 text-[10px] font-bold transition-all ${
+                    className={`flex-1 rounded-md px-1 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold transition-all ${
                         value === opt.id
                             ? 'bg-white text-emerald-700 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'
@@ -752,7 +752,7 @@ export default function VehicleBodyWorkQuoteApprovalCard({
                 )}
 
                 <div className="mb-4 space-y-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                         Quotations
                     </span>
                     {quoteRows.length === 0 ? (
@@ -939,7 +939,7 @@ export default function VehicleBodyWorkQuoteApprovalCard({
                 ) : null}
 
                 <div className="mt-4 border-t border-gray-100 pt-4">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                         Description (optional)
                     </span>
                     <textarea

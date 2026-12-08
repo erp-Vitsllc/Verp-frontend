@@ -115,7 +115,7 @@ function emptyForm(defaults = {}) {
 
 function RequiredLabel({ children }) {
     return (
-        <span className="text-[13px] text-slate-700">
+        <span className="text-[calc(13px*var(--erp-ui))] text-slate-700">
             {children}
             <span className="ml-0.5 text-red-500">*</span>
         </span>
@@ -123,7 +123,7 @@ function RequiredLabel({ children }) {
 }
 
 function FieldLabel({ children }) {
-    return <span className="text-[13px] text-slate-700">{children}</span>;
+    return <span className="text-[calc(13px*var(--erp-ui))] text-slate-700">{children}</span>;
 }
 
 function FieldRow({ label, children, alignTop = false }) {
@@ -759,7 +759,7 @@ export default function NewExpensePage() {
                                                         <div className="overflow-x-auto rounded border border-slate-200">
                                                             <table className="min-w-[640px] w-full border-collapse text-sm">
                                                                 <thead>
-                                                                    <tr className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                                                    <tr className="bg-slate-50 text-left text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                                                                         <th className="px-2 py-2">
                                                                             Expense Account
                                                                         </th>
@@ -1096,7 +1096,7 @@ export default function NewExpensePage() {
                                                             placeholder="Max. 500 characters"
                                                             className="w-full rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                                                         />
-                                                        <div className="mt-1 text-right text-[11px] text-slate-400">
+                                                        <div className="mt-1 text-right text-[calc(11px*var(--erp-ui))] text-slate-400">
                                                             {form.notes.length}/{MAX_NOTES}
                                                         </div>
                                                     </div>
@@ -1177,7 +1177,7 @@ export default function NewExpensePage() {
                                                                 {selectedTagChips.map((chip) => (
                                                                     <span
                                                                         key={chip.tagId}
-                                                                        className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700"
+                                                                        className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-medium text-blue-700"
                                                                     >
                                                                         {chip.tagName}: {chip.optionName}
                                                                         <button

@@ -214,7 +214,7 @@ function HandoverTable({ rows, onOpenRow, router, listReturnHref = VEHICLE_LIST_
         <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse min-w-[980px]">
                 <thead className="bg-slate-50 border-b border-slate-200">
-                    <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                    <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                         {HANDOVER_COLUMNS.map((column) => (
                             <VehicleServiceRequestSortHeader
                                 key={column.key}
@@ -275,7 +275,7 @@ function HandoverTable({ rows, onOpenRow, router, listReturnHref = VEHICLE_LIST_
                                 </td>
                                 <td className="px-4 py-3">
                                     <span
-                                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${statusBadge.className}`}
+                                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide ${statusBadge.className}`}
                                     >
                                         {statusBadge.label}
                                     </span>
@@ -432,7 +432,7 @@ export default function VehicleAccessHandoverPanel({
                             Access Handover
                         </h2>
                         {!countsLoading && totalPending > 0 ? (
-                            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums">
+                            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-red-600 tabular-nums">
                                 {totalPending} pending
                             </span>
                         ) : null}
@@ -463,7 +463,7 @@ export default function VehicleAccessHandoverPanel({
             </div>
 
             <div className="p-3 sm:p-4">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">
+                <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 mb-2">
                     Handover statuses
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -490,7 +490,7 @@ export default function VehicleAccessHandoverPanel({
                                 <span className="min-w-0">
                                     <span className="flex items-center gap-1">
                                         <span
-                                            className={`block text-[10px] font-black uppercase tracking-wide leading-tight ${
+                                            className={`block text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide leading-tight ${
                                                 isActive ? 'text-teal-900' : 'text-slate-800 group-hover:text-teal-800'
                                             }`}
                                         >
@@ -498,7 +498,7 @@ export default function VehicleAccessHandoverPanel({
                                         </span>
                                         {!countsLoading && count > 0 ? (
                                             <span
-                                                className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-black tabular-nums ${
+                                                className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black tabular-nums ${
                                                     status.pending
                                                         ? 'bg-red-100 text-red-600'
                                                         : 'bg-teal-100 text-teal-700'
@@ -508,7 +508,7 @@ export default function VehicleAccessHandoverPanel({
                                             </span>
                                         ) : null}
                                     </span>
-                                    <span className="block text-[10px] text-slate-500 mt-0.5 tabular-nums leading-tight">
+                                    <span className="block text-[calc(10px*var(--erp-ui))] text-slate-500 mt-0.5 tabular-nums leading-tight">
                                         {countsLoading
                                             ? 'Loading…'
                                             : count > 0

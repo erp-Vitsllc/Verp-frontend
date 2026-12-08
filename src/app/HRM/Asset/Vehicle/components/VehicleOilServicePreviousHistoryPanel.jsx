@@ -45,7 +45,7 @@ export default function VehicleOilServicePreviousHistoryPanel({
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[420px] border-collapse text-sm">
                         <thead className="border-b border-slate-200 bg-slate-50">
-                            <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                            <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                 <th className="whitespace-nowrap px-3 py-2.5">Oil type</th>
                                 <th className="whitespace-nowrap px-3 py-2.5">Last change date</th>
                                 <th className="whitespace-nowrap px-3 py-2.5">Last km</th>
@@ -58,7 +58,7 @@ export default function VehicleOilServicePreviousHistoryPanel({
                                     <td className="px-3 py-2.5 font-medium text-slate-800">
                                         <span>{entry.oilType}</span>
                                         {entry.isCurrent ? (
-                                            <span className="ml-2 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200">
+                                            <span className="ml-2 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200">
                                                 Current
                                             </span>
                                         ) : null}
@@ -71,7 +71,7 @@ export default function VehicleOilServicePreviousHistoryPanel({
                                         {entry.detailHref ? (
                                             <Link
                                                 href={entry.detailHref}
-                                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-teal-700 transition-colors hover:border-teal-200 hover:bg-teal-50 hover:text-teal-900"
+                                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-teal-700 transition-colors hover:border-teal-200 hover:bg-teal-50 hover:text-teal-900"
                                             >
                                                 View
                                                 <ExternalLink size={12} className="opacity-70" />

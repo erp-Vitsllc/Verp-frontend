@@ -104,7 +104,7 @@ function DeliveryMark({ message }) {
         <span
             title={label}
             aria-label="Not sent or received on this WhatsApp"
-            className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold leading-none text-white"
+            className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-red-600 text-[calc(10px*var(--erp-ui))] font-bold leading-none text-white"
         >
             !
         </span>
@@ -321,7 +321,7 @@ export default function WhatsAppMessagesPage() {
                                     <MessageCircle size={18} />
                                     <h1 className="text-base font-semibold">WhatsApp Messages</h1>
                                 </div>
-                                <p className="mt-1 text-[11px] text-white/80">
+                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-white/80">
                                     Who sent, who received, history, and auto send
                                 </p>
                             </div>
@@ -348,7 +348,7 @@ export default function WhatsAppMessagesPage() {
                                         key={item.id}
                                         type="button"
                                         onClick={() => setFilter(item.id)}
-                                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                                        className={`rounded-full px-2.5 py-1 text-[calc(11px*var(--erp-ui))] font-semibold ${
                                             filter === item.id
                                                 ? 'bg-[#008069] text-white'
                                                 : 'bg-white text-slate-600 border border-slate-200'
@@ -388,7 +388,7 @@ export default function WhatsAppMessagesPage() {
                                                         <span className="truncate text-sm font-semibold text-slate-800">
                                                             {row.contactName || `+${row.phone}`}
                                                         </span>
-                                                        <span className="shrink-0 text-[10px] text-slate-400">
+                                                        <span className="shrink-0 text-[calc(10px*var(--erp-ui))] text-slate-400">
                                                             {formatTime(last.occurredAt)}
                                                         </span>
                                                     </span>
@@ -402,17 +402,17 @@ export default function WhatsAppMessagesPage() {
                                                     </span>
                                                     <span className="mt-1 flex flex-wrap gap-1">
                                                         {row.inboundCount > 0 ? (
-                                                            <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700">
+                                                            <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-sky-700">
                                                                 {row.inboundCount} received
                                                             </span>
                                                         ) : null}
                                                         {row.outboundCount > 0 ? (
-                                                            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                                            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-emerald-700">
                                                                 {row.outboundCount} sent
                                                             </span>
                                                         ) : null}
                                                         {row.autoCount > 0 ? (
-                                                            <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                                            <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold text-amber-800">
                                                                 {row.autoCount} auto
                                                             </span>
                                                         ) : null}
@@ -434,7 +434,7 @@ export default function WhatsAppMessagesPage() {
                                         </span>
                                         <div className="min-w-0">
                                             <p className="truncate font-semibold">{headerName}</p>
-                                            <p className="truncate text-[11px] text-white/80">{headerMeta}</p>
+                                            <p className="truncate text-[calc(11px*var(--erp-ui))] text-white/80">{headerMeta}</p>
                                         </div>
                                     </header>
                                     <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
@@ -457,7 +457,7 @@ export default function WhatsAppMessagesPage() {
                                                                     : 'bg-white text-slate-800'
                                                             }`}
                                                         >
-                                                            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-500">
                                                                 {outgoing
                                                                     ? [
                                                                           `Sent by ${message.sentByName || 'ERP'}`,
@@ -507,9 +507,9 @@ export default function WhatsAppMessagesPage() {
                                                                 {message.body || message.templateName || '—'}
                                                             </p>
                                                             {message.error ? (
-                                                                <p className="mt-1 text-[11px] text-red-600">{message.error}</p>
+                                                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-red-600">{message.error}</p>
                                                             ) : null}
-                                                            <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500">
+                                                            <div className="mt-1 flex items-center justify-end gap-1 text-[calc(10px*var(--erp-ui))] text-slate-500">
                                                                 <span>{formatTime(message.occurredAt)}</span>
                                                                 <DeliveryMark message={message} />
                                                             </div>
@@ -521,10 +521,10 @@ export default function WhatsAppMessagesPage() {
                                         {inboundMissing ? (
                                             <div className="mx-auto max-w-md rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
                                                 <p className="font-semibold">Received replies are not in ERP yet</p>
-                                                <p className="mt-1 text-[13px] leading-relaxed text-amber-800">
+                                                <p className="mt-1 text-[calc(13px*var(--erp-ui))] leading-relaxed text-amber-800">
                                                     Phone messages such as “hi” and “hy” stay on WhatsApp until Meta POSTs
                                                     them to{' '}
-                                                    <span className="font-mono text-[12px]">
+                                                    <span className="font-mono text-[calc(12px*var(--erp-ui))]">
                                                         {webhookStatus?.webhookPath || '/api/whatsapp/webhook'}
                                                     </span>
                                                     . Sent bubbles appear because ERP saves them when it sends.

@@ -41,7 +41,7 @@
 
 .tad-title {
     margin: 0;
-    font-size: 27px;
+    font-size: calc(27px * var(--erp-ui));
     line-height: 32px;
     font-weight: 700;
     letter-spacing: -0.4px;
@@ -50,7 +50,7 @@
 
 .tad-subtitle {
     margin: 3px 0 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 400;
     line-height: 18px;
     color: #6f7580;
@@ -58,7 +58,7 @@
 
 .tad-error {
     margin: 4px 0 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     color: #ff4a4a;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .tad-filter-label {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: #344054;
     overflow: hidden;
@@ -109,7 +109,7 @@
     height: 100%;
     opacity: 0;
     cursor: pointer;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
 }
 
 .tad-filter-chevron {
@@ -165,7 +165,7 @@
 
 .tad-card-title {
     margin: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
     font-weight: 600;
     line-height: 18px;
     color: #161a21;
@@ -190,7 +190,7 @@
 }
 
 .tad-metric-blue {
-    font-size: 25px;
+    font-size: calc(25px * var(--erp-ui));
     font-weight: 700;
     line-height: 1;
     color: #0877f9;
@@ -198,14 +198,14 @@
 }
 
 .tad-metric-unit {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 400;
     color: #667085;
     margin-left: 4px;
 }
 
 .tad-metric-dark {
-    font-size: 22px;
+    font-size: calc(22px * var(--erp-ui));
     font-weight: 700;
     line-height: 1;
     color: #151a23;
@@ -215,7 +215,7 @@
 .tad-metric-red {
     display: flex;
     align-items: baseline;
-    font-size: 25px;
+    font-size: calc(25px * var(--erp-ui));
     font-weight: 700;
     line-height: 1;
     color: #ff4a4a;
@@ -226,7 +226,7 @@
 .tad-metric-teal {
     display: flex;
     align-items: baseline;
-    font-size: 24px;
+    font-size: calc(24px * var(--erp-ui));
     font-weight: 700;
     line-height: 1;
     color: #10afa3;
@@ -235,7 +235,7 @@
 }
 
 .tad-metric-fuel {
-    font-size: 24px;
+    font-size: calc(24px * var(--erp-ui));
     font-weight: 700;
     line-height: 1;
     color: #0877f9;
@@ -243,14 +243,14 @@
 }
 
 .tad-metric-fuel-unit {
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
     font-weight: 500;
     color: #6b7280;
     margin-left: 4px;
 }
 
 .tad-metric-fuel-cost {
-    font-size: 18px;
+    font-size: calc(18px * var(--erp-ui));
     font-weight: 700;
     line-height: 1;
     color: #151a23;
@@ -258,21 +258,21 @@
 }
 
 .tad-metric-fuel-cost-prefix {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     color: #667085;
     margin-right: 4px;
 }
 
 .tad-metric-prefix {
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
     font-weight: 600;
     margin-right: 5px;
 }
 
 .tad-caption {
     margin-top: 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 400;
     line-height: 14px;
     color: #697386;
@@ -292,7 +292,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 500;
     color: #5f6671;
 }
@@ -333,7 +333,7 @@
 .tad-tab {
     height: 24px;
     padding: 0 10px;
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 500;
     line-height: 1;
     border-radius: 4px;
@@ -356,7 +356,7 @@
     justify-content: center;
     text-align: center;
     padding: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     color: #8795aa;
 }
 
@@ -389,14 +389,14 @@
 }
 
 .tad-donut-kicker {
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 400;
     color: #8992a3;
     line-height: 12px;
 }
 
 .tad-donut-count {
-    font-size: 20px;
+    font-size: calc(20px * var(--erp-ui));
     font-weight: 700;
     color: #121722;
     line-height: 22px;
@@ -404,14 +404,14 @@
 }
 
 .tad-donut-sub {
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 400;
     color: #667085;
     line-height: 12px;
 }
 
 .tad-donut-value {
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 700;
     color: #151a23;
     line-height: 14px;
@@ -460,7 +460,7 @@
 }
 
 .tad-cat-name {
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 500;
     color: #25334a;
     overflow: hidden;
@@ -482,7 +482,7 @@
 }
 
 .tad-cat-qty {
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 700;
     color: #202936;
     text-align: right;
@@ -490,7 +490,7 @@
 }
 
 .tad-cat-val {
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 700;
     color: #202936;
     text-align: right;
@@ -514,20 +514,20 @@
 }
 
 .tad-assign-label {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     line-height: 16px;
 }
 
 .tad-assign-count {
-    font-size: 25px;
+    font-size: calc(25px * var(--erp-ui));
     font-weight: 700;
     line-height: 28px;
     font-variant-numeric: tabular-nums;
 }
 
 .tad-assign-pct {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     line-height: 16px;
     color: #667085;
@@ -574,7 +574,7 @@
 }
 
 .tad-approve-label {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     color: #36465d;
     overflow: hidden;
@@ -596,7 +596,7 @@
 }
 
 .tad-approve-count {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 700;
     color: #161b22;
     text-align: right;
@@ -609,7 +609,7 @@
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 10px;
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 500;
     color: #5f6671;
 }
@@ -654,7 +654,7 @@
 }
 
 .tad-pending-name {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     color: #36465d;
     overflow: hidden;
@@ -676,7 +676,7 @@
 }
 
 .tad-pending-amt {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 600;
     color: #161b22;
     text-align: right;
@@ -695,13 +695,13 @@
 }
 
 .tad-pending-total-label {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: #667085;
 }
 
 .tad-pending-total-value {
-    font-size: 18px;
+    font-size: calc(18px * var(--erp-ui));
     font-weight: 700;
     color: #0877f9;
     font-variant-numeric: tabular-nums;
@@ -721,7 +721,7 @@
 }
 
 .tad-month-filter span {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     color: #344054;
     overflow: hidden;
@@ -758,7 +758,7 @@
     border-radius: 999px;
     padding: 8px 14px;
     box-shadow: var(--card-shadow);
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: var(--text-secondary);
 }
@@ -801,6 +801,6 @@
     }
 
     .tad-title {
-        font-size: 24px;
+        font-size: calc(24px * var(--erp-ui));
     }
 }

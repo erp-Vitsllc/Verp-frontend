@@ -608,7 +608,7 @@ function UtilityBillsPageContent() {
         return (
             <th
                 key={key}
-                className={`px-2 sm:px-4 lg:px-6 py-2 sm:py-3 ${alignClass} text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap`}
+                className={`px-2 sm:px-4 lg:px-6 py-2 sm:py-3 ${alignClass} text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap`}
             >
                 <button
                     type="button"
@@ -1119,7 +1119,7 @@ function UtilityBillsPageContent() {
                             >
                                 <Bell size={20} />
                                 {pendingInboxCount > 0 ? (
-                                    <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                    <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                         {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                     </span>
                                 ) : null}
@@ -1295,7 +1295,7 @@ function UtilityBillsPageContent() {
                                                         <span className="inline-flex items-center gap-1.5">
                                                             {tab.label}
                                                             <span
-                                                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                                                                className={`px-1.5 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-bold tabular-nums ${
                                                                     listStatusTab === tab.id
                                                                         ? 'bg-blue-100 text-blue-600'
                                                                         : 'bg-gray-100 text-gray-500'
@@ -1379,7 +1379,7 @@ function UtilityBillsPageContent() {
                                                     <table className="w-full min-w-[640px] sm:min-w-[780px] lg:min-w-0 table-auto text-xs sm:text-sm">
                                                         <thead>
                                                             <tr className="bg-gray-50 border-b border-gray-200">
-                                                                <th className="px-2 sm:px-3 lg:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-12 sm:w-14">
+                                                                <th className="px-2 sm:px-3 lg:px-4 py-2 sm:py-3 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-12 sm:w-14">
                                                                     Sl No
                                                                 </th>
                                                                 {tableColumns.map((col) =>
@@ -1390,7 +1390,7 @@ function UtilityBillsPageContent() {
                                                                     ? renderSortableHeader('assignment', 'Assignment')
                                                                     : null}
                                                                 {canAdminDelete ? (
-                                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                                                                         Actions
                                                                     </th>
                                                                 ) : null}
@@ -1578,7 +1578,7 @@ function UtilityBillsPageContent() {
                                                                     })}
                                                                     <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 align-middle whitespace-nowrap">
                                                                         <span
-                                                                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${entryStatusBadgeClass(entry.status)}`}
+                                                                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${entryStatusBadgeClass(entry.status)}`}
                                                                         >
                                                                             {entryLifecycleStatus(entry)}
                                                                         </span>

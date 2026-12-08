@@ -1346,7 +1346,7 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
                         <button onClick={onBack} className="text-gray-400 hover:text-gray-600 transition-colors mr-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                         </button>
-                        <h3 className="text-[20px] font-semibold text-gray-800">
+                        <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">
                             {isInitialRequest
                                 ? 'Request Loss & Damage'
                                 : isResubmitting
@@ -1364,7 +1364,7 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
 
                     {isInitialRequest && (selectedAssetId || initialData?.assetId) && (
                         <div className="rounded-xl border border-amber-100 bg-amber-50/60 px-4 py-3 space-y-1">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-amber-700">Asset</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-amber-700">Asset</p>
                             <p className="text-sm font-bold text-gray-900">
                                 {selectedAssetName || initialData?.assetName || 'Selected asset'}
                                 <span className="ml-2 font-mono text-xs font-semibold text-gray-500">
@@ -1447,7 +1447,7 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
                                         </div>
                                         <div className="rounded-xl border border-gray-200 overflow-hidden">
                                             <table className="w-full text-sm">
-                                                <thead className="bg-gray-50 text-[10px] font-black uppercase tracking-wider text-gray-500">
+                                                <thead className="bg-gray-50 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider text-gray-500">
                                                     <tr>
                                                         <th className="text-left px-3 py-2">Name</th>
                                                         <th className="text-right px-3 py-2">Amount (AED)</th>
@@ -1617,7 +1617,7 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
                                         {errors.amountMismatch ? (
                                             <p className="text-xs text-red-500 col-span-full">{errors.amountMismatch}</p>
                                         ) : parseFloat(formData.serviceCharge || 0) > 0 ? (
-                                            <p className="text-[11px] text-gray-400 col-span-full">
+                                            <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 col-span-full">
                                                 Employee + Company portions already include service charge and must equal Total Fine Value.
                                             </p>
                                         ) : null}
@@ -1760,7 +1760,7 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
                     {!isInitialRequest && (
                     <div className="flex items-center justify-between p-4 bg-red-50/50 rounded-2xl border border-red-100 shadow-sm mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-red-500 mb-0.5">Summary</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-red-500 mb-0.5">Summary</span>
                             <span className="text-xs text-red-600 font-medium italic">
                                 {breakdownTotals.accSum > 0
                                     ? `Asset ${breakdownTotals.assetVal.toFixed(2)} + accessories ${breakdownTotals.accSum.toFixed(2)} + service ${breakdownTotals.sc.toFixed(2)} − depreciation ${breakdownTotals.dep.toFixed(2)} − discount ${(breakdownTotals.disc || 0).toFixed(2)}`
@@ -1771,7 +1771,7 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
                             <span className="text-2xl font-black text-red-900">
                                 {(parseFloat(formData.fineAmount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </span>
-                            <span className="text-[11px] font-bold text-red-700 uppercase">AED</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-red-700 uppercase">AED</span>
                         </div>
                     </div>
                     )}

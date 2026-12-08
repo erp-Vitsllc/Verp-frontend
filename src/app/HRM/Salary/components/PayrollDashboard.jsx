@@ -49,7 +49,7 @@ const tooltipStyle = {
     borderRadius: '8px',
     boxShadow: '0 4px 12px rgba(0,0,0,.08)',
     padding: '8px 10px',
-    fontSize: '12px',
+    fontSize: 'calc(12px * var(--erp-ui))',
     color: '#334155',
 };
 

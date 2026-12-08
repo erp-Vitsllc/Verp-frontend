@@ -4,9 +4,9 @@ import { formatVehicleProfilePendingStatusText } from '../utils/resolveVehiclePr
 
 const SIZE_CLASS = {
     /** Match GPS Status / Status / Service Status list pills. */
-    list: 'inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-center ring-1 whitespace-nowrap',
+    list: 'inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-center ring-1 whitespace-nowrap',
     default:
-        'inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-center ring-1 whitespace-nowrap',
+        'inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-center ring-1 whitespace-nowrap',
 };
 
 function badgeClassForKind(kind, size = 'default') {

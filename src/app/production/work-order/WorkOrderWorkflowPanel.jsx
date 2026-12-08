@@ -20,23 +20,23 @@ function daysTakenText(days) {
 function Value({ value }) {
     const text = String(value || '').trim();
     if (!text || text === '—') {
-        return <span className="text-[13.5px] text-slate-400">—</span>;
+        return <span className="text-[calc(13.5px*var(--erp-ui))] text-slate-400">—</span>;
     }
-    return <span className="text-[13.5px] font-medium text-slate-800">{text}</span>;
+    return <span className="text-[calc(13.5px*var(--erp-ui))] font-medium text-slate-800">{text}</span>;
 }
 
 function StatusBadge({ done, label }) {
     const text = label || (done ? 'Completed' : 'Pending');
     if (done) {
         return (
-            <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-[#e8f8ee] px-2.5 py-1 text-[12.5px] font-semibold leading-none text-[#1b9b56]">
+            <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-[#e8f8ee] px-2.5 py-1 text-[calc(12.5px*var(--erp-ui))] font-semibold leading-none text-[#1b9b56]">
                 <CheckCircle2 size={14} strokeWidth={2.25} className="text-[#22c55e]" />
                 {text}
             </span>
         );
     }
     return (
-            <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-[#fff4e5] px-2.5 py-1 text-[12.5px] font-semibold leading-none text-[#e3941a]">
+            <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-[#fff4e5] px-2.5 py-1 text-[calc(12.5px*var(--erp-ui))] font-semibold leading-none text-[#e3941a]">
             <Clock size={13} strokeWidth={2.25} />
             {text}
         </span>
@@ -86,13 +86,13 @@ export default function WorkOrderWorkflowPanel({ order, onSaved }) {
 
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                 <Share2 size={16} className="text-[#2f6fed]" aria-hidden="true" />
                 Workflow
             </h2>
             <div className="overflow-x-auto">
                 <div className="min-w-[740px]">
-                    <div className={`${COLS} items-center rounded-xl bg-[#f4f7fb] px-3 py-3 text-[13px] font-medium text-slate-400`}>
+                    <div className={`${COLS} items-center rounded-xl bg-[#f4f7fb] px-3 py-3 text-[calc(13px*var(--erp-ui))] font-medium text-slate-400`}>
                         <span className="pl-[34px]">Step</span>
                         <ColumnLabel icon={Calendar}>Completed on</ColumnLabel>
                         <ColumnLabel icon={UserRound}>Completed by</ColumnLabel>
@@ -128,25 +128,25 @@ export default function WorkOrderWorkflowPanel({ order, onSaved }) {
                                             )}
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="text-[14px] font-semibold leading-5 text-slate-800">{point.taskName || '—'}</p>
+                                            <p className="text-[calc(14px*var(--erp-ui))] font-semibold leading-5 text-slate-800">{point.taskName || '—'}</p>
                                             {point.id === 'sales' && pending ? (
                                                 <button
                                                     type="button"
                                                     disabled={busy || !momApproved}
                                                     title={momApproved ? 'Complete sales kick off' : 'Complete is available after the project manager approves the MOM'}
                                                     onClick={complete}
-                                                    className={`mt-2 inline-flex h-8 w-fit items-center rounded-lg bg-[#2f6fed] px-3 text-[12px] font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 ${FOCUS}`}
+                                                    className={`mt-2 inline-flex h-8 w-fit items-center rounded-lg bg-[#2f6fed] px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 ${FOCUS}`}
                                                 >
                                                     {busy ? 'Saving…' : 'Complete'}
                                                 </button>
                                             ) : null}
                                             {point.id === 'sales' && kick.status === 'unassigned' ? (
-                                                <p className="mt-1 text-[11px] leading-4 text-slate-500">
+                                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] leading-4 text-slate-500">
                                                     Not assigned. No active Project Coordinator is set on the flowchart.
                                                 </p>
                                             ) : null}
                                             {point.id === 'sales' && pending && !momApproved ? (
-                                                <p className="mt-1 text-[11px] leading-4 text-slate-500">
+                                                <p className="mt-1 text-[calc(11px*var(--erp-ui))] leading-4 text-slate-500">
                                                     Complete is available after the MOM is submitted and the project manager approves it.
                                                 </p>
                                             ) : null}

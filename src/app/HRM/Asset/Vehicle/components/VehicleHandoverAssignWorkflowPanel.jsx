@@ -137,7 +137,7 @@ export default function VehicleHandoverAssignWorkflowPanel({
             !handoverFullyApproved &&
             !handoverRejected ? (
                 <div className="mt-4 border-t border-slate-100 pt-4">
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    <p className="mb-2 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                         HR approval
                     </p>
                     <VehicleHandoverAssignActions

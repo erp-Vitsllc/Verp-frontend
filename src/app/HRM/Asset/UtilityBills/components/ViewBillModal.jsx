@@ -191,11 +191,11 @@ export default function ViewBillModal({
 
                 <div className="px-4 sm:px-5 py-4 overflow-y-auto space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-gray-50 text-gray-700 border-gray-200">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-gray-50 text-gray-700 border-gray-200">
                             {billDisplayStatus(bill)}
                         </span>
                         {formatZohoDocumentNumber(bill) !== '—' ? (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 bg-teal-50 text-teal-700 rounded border border-teal-100/70">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold px-2 py-0.5 bg-teal-50 text-teal-700 rounded border border-teal-100/70">
                                 Zoho {formatZohoDocumentNumber(bill)}
                             </span>
                         ) : null}
@@ -207,7 +207,7 @@ export default function ViewBillModal({
                                 <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">
                                     Documents
                                 </p>
-                                <p className="text-[11px] text-indigo-600/80 truncate">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-indigo-600/80 truncate">
                                     {billFile?.name
                                         ? `Invoice: ${billFile.name}`
                                         : 'No bill invoice'}
@@ -255,7 +255,7 @@ export default function ViewBillModal({
                     <div className="overflow-x-auto rounded-lg border border-gray-200">
                         <table className="w-full min-w-[36rem] text-sm">
                             <thead>
-                                <tr className="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
+                                <tr className="bg-gray-50 text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-gray-500">
                                     <th className="px-3 py-2.5 text-center font-semibold">
                                         Account No
                                     </th>
@@ -309,7 +309,7 @@ export default function ViewBillModal({
                                                 const parties = getBillAllocationParties(bill);
                                                 if (!parties.length) return null;
                                                 return (
-                                                    <p className="text-[10px] text-gray-500">
+                                                    <p className="text-[calc(10px*var(--erp-ui))] text-gray-500">
                                                         {parties
                                                             .map(
                                                                 (p) =>
@@ -328,7 +328,7 @@ export default function ViewBillModal({
                                                     <button
                                                         type="button"
                                                         onClick={openBillFile}
-                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                                                        className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-blue-600 hover:text-blue-700"
                                                         title={billFile.name}
                                                     >
                                                         <Eye size={12} />
@@ -337,7 +337,7 @@ export default function ViewBillModal({
                                                     <button
                                                         type="button"
                                                         onClick={downloadBillFile}
-                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-800"
+                                                        className="inline-flex items-center gap-1 text-[calc(11px*var(--erp-ui))] font-semibold text-slate-600 hover:text-slate-800"
                                                         title={`Download ${billFile.name}`}
                                                     >
                                                         <Download size={12} />
@@ -345,7 +345,7 @@ export default function ViewBillModal({
                                                     </button>
                                                 </div>
                                                 <p
-                                                    className="text-[10px] text-gray-500 truncate max-w-[8rem]"
+                                                    className="text-[calc(10px*var(--erp-ui))] text-gray-500 truncate max-w-[8rem]"
                                                     title={billFile.name}
                                                 >
                                                     {billFile.name}

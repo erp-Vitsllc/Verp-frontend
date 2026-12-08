@@ -8,7 +8,7 @@ import UtilityTypeMonthChart from './UtilityTypeMonthChart';
 
 const SELECT_WRAP = 'relative shrink-0';
 const SELECT_CLASS =
-    'h-8 appearance-none rounded-lg border border-[#E5EAF0] bg-white pl-2.5 pr-7 text-[12px] font-medium text-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400';
+    'h-8 appearance-none rounded-lg border border-[#E5EAF0] bg-white pl-2.5 pr-7 text-[calc(12px*var(--erp-ui))] font-medium text-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400';
 
 function periodLabel(month, year) {
     if (month === ALL_MONTHS) return String(year || '');
@@ -58,10 +58,10 @@ export default function UtilityTypeOverviewCard({
         <div className="flex h-full min-h-0 flex-col overflow-visible">
             <div className="relative z-20 mb-1 flex shrink-0 items-center justify-between gap-2">
                 <div className="min-w-0">
-                    <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] leading-tight text-[#1A2B48] sm:text-[13px]">
+                    <h3 className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-[0.12em] leading-tight text-[#1A2B48] sm:text-[calc(13px*var(--erp-ui))]">
                         Utility Overview
                     </h3>
-                    <p className="mt-0 text-[10px] font-medium leading-tight text-[#94A3B8] sm:text-[11px]">
+                    <p className="mt-0 text-[calc(10px*var(--erp-ui))] font-medium leading-tight text-[#94A3B8] sm:text-[calc(11px*var(--erp-ui))]">
                         Monthly amount and bill quantity
                         {periodLabel(month, year) ? ` • ${periodLabel(month, year)}` : ''}
                     </p>
@@ -138,17 +138,17 @@ export default function UtilityTypeOverviewCard({
                                             <Icon size={13} strokeWidth={2.2} />
                                         </span>
                                         <div className="min-w-0 flex-1 leading-none">
-                                            <p className="truncate text-[9px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                                            <p className="truncate text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                                                 {item.label}
                                             </p>
                                             <div className="mt-0.5 flex items-baseline justify-between gap-2">
                                                 <p
-                                                    className="truncate text-[13px] font-extrabold tabular-nums leading-tight"
+                                                    className="truncate text-[calc(13px*var(--erp-ui))] font-extrabold tabular-nums leading-tight"
                                                     style={{ color }}
                                                 >
                                                     {formatAed(typeAmount(item))}
                                                 </p>
-                                                <p className="shrink-0 text-[9px] font-medium leading-tight text-[#64748B]">
+                                                <p className="shrink-0 text-[calc(9px*var(--erp-ui))] font-medium leading-tight text-[#64748B]">
                                                     {count} {count === 1 ? 'Bill' : 'Bills'}
                                                 </p>
                                             </div>

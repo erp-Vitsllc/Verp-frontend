@@ -277,7 +277,7 @@ export default function VehicleHandoverAssessmentPhotoViewer({
                     </div>
 
                     <div className="mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-slate-200/80 bg-white/60 px-4 py-3 sm:px-5">
-                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                        <span className="shrink-0 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-400">
                             Zoom
                         </span>
                         <input
@@ -294,7 +294,7 @@ export default function VehicleHandoverAssessmentPhotoViewer({
                             {zoomPercent}%
                         </span>
                     </div>
-                    <p className="mt-1 text-center text-[10px] text-slate-400">
+                    <p className="mt-1 text-center text-[calc(10px*var(--erp-ui))] text-slate-400">
                         Scroll to zoom · drag the image to move when zoomed in
                     </p>
                 </div>
@@ -313,7 +313,7 @@ export default function VehicleHandoverAssessmentPhotoViewer({
                         <button
                             type="button"
                             onClick={() => onCompare(current)}
-                            className={`inline-flex items-center justify-center justify-self-center rounded-lg border px-3 py-2 text-[11px] font-bold uppercase tracking-wide transition-colors sm:px-4 sm:text-xs ${
+                            className={`inline-flex items-center justify-center justify-self-center rounded-lg border px-3 py-2 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide transition-colors sm:px-4 sm:text-xs ${
                                 current.compare.changed
                                     ? 'border-red-300 bg-white text-red-700 hover:bg-red-50'
                                     : 'border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50'

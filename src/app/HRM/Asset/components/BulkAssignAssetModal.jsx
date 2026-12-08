@@ -590,7 +590,7 @@ export default function BulkAssignAssetModal({
                                 {isReassignMode ? 'Bulk Reassign' : 'Bulk Assignment'}
                             </h2>
                             {isReassignMode && sourceHolderLabel ? (
-                                <p className="text-[11px] font-semibold text-slate-500 mt-1">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 mt-1">
                                     Assigned assets of {sourceHolderLabel}
                                 </p>
                             ) : null}
@@ -607,11 +607,11 @@ export default function BulkAssignAssetModal({
 
                         {/* Row 1: Employee vs Company + target (same pattern as single Assign Asset modal) */}
                         <div className="space-y-3">
-                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                                 {isReassignMode ? 'Reassign To' : 'Assign To'}
                             </label>
                             {stagedAssignments.length > 0 && (
-                                <p className="text-[9px] font-semibold text-slate-500 leading-snug pl-1">
+                                <p className="text-[calc(9px*var(--erp-ui))] font-semibold text-slate-500 leading-snug pl-1">
                                     One target per batch. Remove all staged rows below to change employee/company or type.
                                 </p>
                             )}
@@ -626,7 +626,7 @@ export default function BulkAssignAssetModal({
                                             assignedTo: ''
                                         }))
                                     }
-                                    className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-60 ${
+                                    className={`py-3 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest transition-all disabled:opacity-60 ${
                                         formState.assignedToType === 'Employee'
                                             ? 'bg-white text-blue-600 shadow-sm'
                                             : 'text-slate-500 hover:text-slate-700'
@@ -651,7 +651,7 @@ export default function BulkAssignAssetModal({
                                               'Configure Assigned User or Admin in Flowchart first'
                                             : undefined
                                     }
-                                    className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-60 ${
+                                    className={`py-3 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest transition-all disabled:opacity-60 ${
                                         formState.assignedToType === 'Company'
                                             ? 'bg-white text-blue-600 shadow-sm'
                                             : 'text-slate-500 hover:text-slate-700'
@@ -661,7 +661,7 @@ export default function BulkAssignAssetModal({
                                 </button>
                             </div>
                             {!companyAllocationAllowed && (
-                                <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 leading-snug">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 leading-snug">
                                     {companyAllocationMessage ||
                                         'Company allocation requires an Assigned User or Admin in Flowchart. The coordinator will accept before assets appear on company tabs.'}
                                 </p>
@@ -718,7 +718,7 @@ export default function BulkAssignAssetModal({
                         {/* Row 2: filter by type → category */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">Type</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Type</label>
                                 <Select
                                     value={typeOptions.find((opt) => opt.value === formState.filterTypeKey) || null}
                                     onChange={(selectedOption) =>
@@ -741,7 +741,7 @@ export default function BulkAssignAssetModal({
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">Category</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Category</label>
                                 <Select
                                     value={categoryOptions.find((opt) => opt.value === formState.filterCategoryKey) || null}
                                     onChange={(selectedOption) =>
@@ -766,8 +766,8 @@ export default function BulkAssignAssetModal({
                         {/* Row 3: pick asset + duration, then stage to the assignee above */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start md:items-end">
                             <div className="space-y-2 md:col-span-5">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">Select Asset</label>
-                                <p className="text-[9px] font-semibold text-slate-400 pl-1">
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Select Asset</label>
+                                <p className="text-[calc(9px*var(--erp-ui))] font-semibold text-slate-400 pl-1">
                                     {isReassignMode
                                         ? 'Assigned status only (filters by type & category if selected).'
                                         : 'Unassigned or Returned only (filters by type & category if selected).'}
@@ -830,19 +830,19 @@ export default function BulkAssignAssetModal({
                             </div>
 
                             <div className="space-y-2 md:col-span-4">
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">Duration</label>
+                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Duration</label>
                                 <div className="flex gap-2">
                                     <button
                                         type="button"
                                         onClick={() => setFormState({ ...formState, assignmentType: 'Permanent', assignedDays: '' })}
-                                        className={`flex-1 py-3 rounded-xl border text-[10px] font-black uppercase transition-all ${formState.assignmentType === 'Permanent' ? 'bg-blue-600 border-blue-600 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'}`}
+                                        className={`flex-1 py-3 rounded-xl border text-[calc(10px*var(--erp-ui))] font-black uppercase transition-all ${formState.assignmentType === 'Permanent' ? 'bg-blue-600 border-blue-600 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'}`}
                                     >
                                         Permanent
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setFormState({ ...formState, assignmentType: 'Temporary' })}
-                                        className={`flex-1 py-3 rounded-xl border text-[10px] font-black uppercase transition-all ${formState.assignmentType === 'Temporary' ? 'bg-amber-500 border-amber-500 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'}`}
+                                        className={`flex-1 py-3 rounded-xl border text-[calc(10px*var(--erp-ui))] font-black uppercase transition-all ${formState.assignmentType === 'Temporary' ? 'bg-amber-500 border-amber-500 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'}`}
                                     >
                                         Temp
                                     </button>
@@ -878,8 +878,8 @@ export default function BulkAssignAssetModal({
                                     <div className="flex items-center gap-4">
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-2">
-                                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
-                                                    Asset Condition Photo <span className="text-[9px] text-slate-400 font-bold ml-1">(Optional)</span>
+                                                <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                                                    Asset Condition Photo <span className="text-[calc(9px*var(--erp-ui))] text-slate-400 font-bold ml-1">(Optional)</span>
                                                 </label>
                                             </div>
                                             <label className="relative group cursor-pointer block">
@@ -888,8 +888,8 @@ export default function BulkAssignAssetModal({
                                                         <div className="relative flex items-center gap-4 w-full">
                                                             <img src={formState.assetPhoto} className="h-16 w-24 object-cover rounded-xl shadow-sm border border-white" />
                                                             <div className="flex-1">
-                                                                <p className="text-[10px] font-black text-emerald-600 uppercase">Photo Attached Successfully</p>
-                                                                <p className="text-[8px] text-slate-400 uppercase mt-0.5">Click to replace photo</p>
+                                                                <p className="text-[calc(10px*var(--erp-ui))] font-black text-emerald-600 uppercase">Photo Attached Successfully</p>
+                                                                <p className="text-[calc(8px*var(--erp-ui))] text-slate-400 uppercase mt-0.5">Click to replace photo</p>
                                                             </div>
                                                         </div>
                                                     ) : (
@@ -897,7 +897,7 @@ export default function BulkAssignAssetModal({
                                                             <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 group-hover:scale-110 transition-transform">
                                                                 <Camera size={20} strokeWidth={2.5} />
                                                             </div>
-                                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Upload Asset Handover Photo</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Upload Asset Handover Photo</span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -924,7 +924,7 @@ export default function BulkAssignAssetModal({
                                         {formState.assetPhoto && (
                                             <button
                                                 onClick={() => setFormState({ ...formState, assetPhoto: '' })}
-                                                className="px-4 py-3 text-rose-500 hover:bg-rose-50 rounded-xl border border-rose-100 transition-all font-black text-[9px] uppercase tracking-widest mt-6"
+                                                className="px-4 py-3 text-rose-500 hover:bg-rose-50 rounded-xl border border-rose-100 transition-all font-black text-[calc(9px*var(--erp-ui))] uppercase tracking-widest mt-6"
                                             >
                                                 Remove
                                             </button>
@@ -944,7 +944,7 @@ export default function BulkAssignAssetModal({
                                         <User size={16} strokeWidth={2.5} />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Assigned to (all rows)</p>
+                                        <p className="text-[calc(9px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">Assigned to (all rows)</p>
                                         <p className="text-sm font-bold text-slate-900 truncate">
                                             {stagedAssignments[0].employee.firstName} {stagedAssignments[0].employee.lastName}
                                             {stagedAssignments[0].employee.employeeId ? (
@@ -962,7 +962,7 @@ export default function BulkAssignAssetModal({
                                         <Building2 size={16} strokeWidth={2.5} />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Company (all rows)</p>
+                                        <p className="text-[calc(9px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">Company (all rows)</p>
                                         <p className="text-sm font-bold text-slate-900 truncate">
                                             {stagedAssignments[0].company.name || 'Company'}
                                             {stagedAssignments[0].company.companyId ? (
@@ -977,11 +977,11 @@ export default function BulkAssignAssetModal({
                             <table className="w-full text-left">
                                 <thead className="bg-slate-50/80 border-b border-slate-50 font-sans">
                                     <tr>
-                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset Details</th>
-                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</th>
-                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
-                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Duration</th>
-                                        <th className="px-6 py-4 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Action</th>
+                                        <th className="px-6 py-4 text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Asset Details</th>
+                                        <th className="px-6 py-4 text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Type</th>
+                                        <th className="px-6 py-4 text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Category</th>
+                                        <th className="px-6 py-4 text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Duration</th>
+                                        <th className="px-6 py-4 text-center text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
@@ -1001,26 +1001,26 @@ export default function BulkAssignAssetModal({
                                             <tr key={s.id} className="group hover:bg-slate-50 transition-colors">
                                                 <td className="px-6 py-4 font-bold text-sm text-slate-900">
                                                     <div>{s.asset.name}</div>
-                                                    <div className="text-[10px] text-blue-600 font-mono tracking-tighter">{s.asset.assetId}</div>
+                                                    <div className="text-[calc(10px*var(--erp-ui))] text-blue-600 font-mono tracking-tighter">{s.asset.assetId}</div>
                                                     {isReassignMode && s.asset.status ? (
-                                                        <div className="text-[9px] font-black uppercase text-emerald-600 mt-0.5">
+                                                        <div className="text-[calc(9px*var(--erp-ui))] font-black uppercase text-emerald-600 mt-0.5">
                                                             {s.asset.status}
                                                         </div>
                                                     ) : null}
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <span className="text-[10px] font-black text-slate-500 uppercase">{s.asset.type || 'Standard'}</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase">{s.asset.type || 'Standard'}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <span className="text-[10px] font-black text-slate-500 uppercase">{s.asset.category || 'Asset'}</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase">{s.asset.category || 'Asset'}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex flex-col gap-1">
-                                                        <span className={`px-2 py-1 rounded-md text-[9px] font-black uppercase w-fit ${s.assignmentType === 'Permanent' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'}`}>
+                                                        <span className={`px-2 py-1 rounded-md text-[calc(9px*var(--erp-ui))] font-black uppercase w-fit ${s.assignmentType === 'Permanent' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'}`}>
                                                             {s.assignmentType} {s.assignedDays ? `(${s.assignedDays}D)` : ''}
                                                         </span>
                                                         {s.assetPhoto && (
-                                                            <div className="flex items-center gap-1 text-[8px] font-black text-emerald-600 uppercase tracking-tighter">
+                                                            <div className="flex items-center gap-1 text-[calc(8px*var(--erp-ui))] font-black text-emerald-600 uppercase tracking-tighter">
                                                                 <ImageIcon size={10} /> Photo Attached
                                                             </div>
                                                         )}

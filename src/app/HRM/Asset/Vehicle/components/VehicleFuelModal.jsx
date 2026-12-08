@@ -396,7 +396,7 @@ export default function VehicleFuelModal({
                                 <h2 className="text-lg font-black text-slate-900 uppercase tracking-widest">
                                     {isEditEntry ? 'Edit Fuel' : isUpdate ? 'Update Fuel' : 'Add Fuel'}
                                 </h2>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                                     {isEditEntry
                                         ? 'Change this fuel entry without adding a new one'
                                         : isUpdate
@@ -417,7 +417,7 @@ export default function VehicleFuelModal({
 
                 <div className={isInline ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' : 'px-6 py-5 space-y-4'}>
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             Vehicle
                         </label>
                         {vehicleLocked ? (
@@ -426,7 +426,7 @@ export default function VehicleFuelModal({
                                     {lockedVehicleName || '—'}
                                 </div>
                                 {lockedOwnerName ? (
-                                    <p className="text-[11px] text-slate-400 mt-1">Owner: {lockedOwnerName}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">Owner: {lockedOwnerName}</p>
                                 ) : null}
                             </>
                         ) : (
@@ -445,15 +445,15 @@ export default function VehicleFuelModal({
                                     ))}
                                 </select>
                                 {selectedVehicle?.owner ? (
-                                    <p className="text-[11px] text-slate-400 mt-1">Owner: {selectedVehicle.owner}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">Owner: {selectedVehicle.owner}</p>
                                 ) : null}
-                                {errors.vehicleId && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.vehicleId}</p>}
+                                {errors.vehicleId && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.vehicleId}</p>}
                             </>
                         )}
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             Select the month
                         </label>
                         <MonthPicker
@@ -462,31 +462,31 @@ export default function VehicleFuelModal({
                             disabled={Boolean(existingBill?._id)}
                             className={errors.monthKey ? 'border-red-400' : ''}
                         />
-                        {errors.monthKey && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.monthKey}</p>}
+                        {errors.monthKey && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.monthKey}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             GPS running KM
                         </label>
                         <div className="w-full min-h-11 px-4 py-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-800 font-semibold tabular-nums">
                             {formatGpsKm(gpsStats?.kmRun)}
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1">{gpsRangeCaption(gpsStats)}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">{gpsRangeCaption(gpsStats)}</p>
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             GPS idle time
                         </label>
                         <div className="w-full min-h-11 px-4 py-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-800 font-semibold tabular-nums">
                             {gpsStats?.idleTimeLabel || '00:00:00 Hrs'}
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1">{gpsRangeCaption(gpsStats)}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">{gpsRangeCaption(gpsStats)}</p>
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             Monthly limit
                         </label>
                         <input
@@ -499,14 +499,14 @@ export default function VehicleFuelModal({
                             placeholder="0.00"
                             className={`w-full h-11 px-4 rounded-xl border bg-slate-100 text-slate-800 outline-none disabled:text-slate-500 disabled:cursor-not-allowed ${errors.monthlyLimit ? 'border-red-400' : 'border-slate-200'}`}
                         />
-                        <p className="text-[11px] text-slate-400 mt-1">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">
                             Monthly limit is set from Monthly Limit and cannot be changed here.
                         </p>
-                        {errors.monthlyLimit && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.monthlyLimit}</p>}
+                        {errors.monthlyLimit && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.monthlyLimit}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             Enter the amount
                         </label>
                         <input
@@ -519,16 +519,16 @@ export default function VehicleFuelModal({
                             placeholder="0.00"
                             className={`w-full h-11 px-4 rounded-xl border bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:text-slate-400 disabled:cursor-not-allowed ${errors.amount ? 'border-red-400' : 'border-slate-200'}`}
                         />
-                        {errors.amount && <p className="text-[11px] font-medium text-red-500 mt-1">{errors.amount}</p>}
+                        {errors.amount && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.amount}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                             Attachment <span className="text-slate-300 normal-case tracking-normal">(optional)</span>
                         </label>
                         <label className="flex items-center justify-between w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
                             <span className="text-sm text-slate-600 truncate">{fileName || ERP_ATTACHMENT_HINT}</span>
-                            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Browse</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-emerald-700">Browse</span>
                             <input type="file" accept={ERP_ATTACHMENT_ACCEPT} className="hidden" onChange={handleFile} />
                         </label>
                     </div>
@@ -545,7 +545,7 @@ export default function VehicleFuelModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2.5 rounded-xl border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-white"
+                            className="px-4 py-2.5 rounded-xl border border-slate-200 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-600 hover:bg-white"
                         >
                             Cancel
                         </button>
@@ -554,7 +554,7 @@ export default function VehicleFuelModal({
                         type="button"
                         disabled={!canSave}
                         onClick={handleSave}
-                        className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-widest disabled:opacity-50"
+                        className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest disabled:opacity-50"
                     >
                         {saving ? 'Saving…' : isEditEntry ? 'Save' : isUpdate ? 'Update' : 'Create'}
                     </button>
@@ -572,7 +572,7 @@ export default function VehicleFuelModal({
                             <button
                                 type="button"
                                 onClick={() => setConfirmClose(false)}
-                                className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                                className="px-4 py-2 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
                             >
                                 Cancel
                             </button>
@@ -580,7 +580,7 @@ export default function VehicleFuelModal({
                                 type="button"
                                 disabled={closing}
                                 onClick={handleCloseBill}
-                                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest"
+                                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest"
                             >
                                 {closing ? 'Closing…' : 'Confirm'}
                             </button>

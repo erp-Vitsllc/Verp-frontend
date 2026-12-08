@@ -214,7 +214,7 @@ function Card({ title, action, children, className = '' }) {
         <section className={`min-w-0 rounded-xl border border-[#E6EDF5] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${className}`}>
             {title ? (
                 <div className="mb-3 flex items-center justify-between gap-3">
-                    <h3 className="text-[13px] font-semibold text-slate-800">{title}</h3>
+                    <h3 className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">{title}</h3>
                     {action || null}
                 </div>
             ) : null}
@@ -224,19 +224,19 @@ function Card({ title, action, children, className = '' }) {
 }
 
 function ViewAll({ href }) {
-    return <Link href={href} className="text-[12px] font-medium text-blue-600 hover:underline">View All</Link>;
+    return <Link href={href} className="text-[calc(12px*var(--erp-ui))] font-medium text-blue-600 hover:underline">View All</Link>;
 }
 
 function StatusPill({ status }) {
     return (
-        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_CLASS[status] || 'bg-slate-100 text-slate-600'}`}>
+        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold ${STATUS_CLASS[status] || 'bg-slate-100 text-slate-600'}`}>
             {status}
         </span>
     );
 }
 
 function EmptyNote({ children }) {
-    return <p className="flex h-[168px] items-center justify-center text-center text-[12px] text-slate-400">{children}</p>;
+    return <p className="flex h-[168px] items-center justify-center text-center text-[calc(12px*var(--erp-ui))] text-slate-400">{children}</p>;
 }
 
 function Donut({ data, center, caption, empty }) {
@@ -254,13 +254,13 @@ function Donut({ data, center, caption, empty }) {
                     </PieChart>
                 </RechartsBox>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-center text-[13px] font-bold leading-tight text-slate-800">{center}</span>
-                    {caption ? <span className="text-[10px] text-slate-400">{caption}</span> : null}
+                    <span className="text-center text-[calc(13px*var(--erp-ui))] font-bold leading-tight text-slate-800">{center}</span>
+                    {caption ? <span className="text-[calc(10px*var(--erp-ui))] text-slate-400">{caption}</span> : null}
                 </div>
             </div>
             <ul className="min-w-0 flex-1 space-y-1.5">
                 {data.map((item) => (
-                    <li key={item.name} className="flex items-center gap-2 text-[11px] text-slate-600">
+                    <li key={item.name} className="flex items-center gap-2 text-[calc(11px*var(--erp-ui))] text-slate-600">
                         <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
                         <span className="min-w-0 flex-1 truncate">{item.name}</span>
                         <span className="shrink-0 font-medium text-slate-700">{item.label}</span>
@@ -282,8 +282,8 @@ function QuantityGraph({ icon: Icon, iconClass, title, subtitle, rows, totalLabe
                     <Icon size={18} />
                 </span>
                 <div className="min-w-0">
-                    <h3 className="text-[14px] font-semibold text-slate-800">{title}</h3>
-                    <p className="text-[12px] text-slate-400">{subtitle}</p>
+                    <h3 className="text-[calc(14px*var(--erp-ui))] font-semibold text-slate-800">{title}</h3>
+                    <p className="text-[calc(12px*var(--erp-ui))] text-slate-400">{subtitle}</p>
                 </div>
             </div>
             {list.length ? (
@@ -293,24 +293,24 @@ function QuantityGraph({ icon: Icon, iconClass, title, subtitle, rows, totalLabe
                         const width = max > 0 && amount > 0 ? (amount / max) * 100 : 0;
                         return (
                             <li key={row.name} className="grid grid-cols-[minmax(0,7.2rem)_minmax(0,1fr)_auto] items-center gap-3">
-                                <span className="truncate text-[13px] font-normal text-slate-600" title={row.name}>{row.name}</span>
+                                <span className="truncate text-[calc(13px*var(--erp-ui))] font-normal text-slate-600" title={row.name}>{row.name}</span>
                                 <span className="h-[18px] overflow-hidden rounded-[4px] bg-[#F1F5F9]">
                                     <span
                                         className="block h-full rounded-[4px]"
                                         style={{ width: `${width}%`, backgroundColor: accent }}
                                     />
                                 </span>
-                                <span className="min-w-[4.75rem] text-right text-[13px] font-normal tabular-nums text-slate-500">{formatMoney(amount)}</span>
+                                <span className="min-w-[4.75rem] text-right text-[calc(13px*var(--erp-ui))] font-normal tabular-nums text-slate-500">{formatMoney(amount)}</span>
                             </li>
                         );
                     })}
                 </ul>
             ) : (
-                <p className="flex min-h-[140px] flex-1 items-center justify-center text-center text-[12px] text-slate-400">No categories yet.</p>
+                <p className="flex min-h-[140px] flex-1 items-center justify-center text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No categories yet.</p>
             )}
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <span className="text-[13px] font-semibold text-slate-800">{totalLabel}</span>
-                <span className="text-[18px] font-bold tabular-nums" style={{ color: accent }}>{formatMoney(total)}</span>
+                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">{totalLabel}</span>
+                <span className="text-[calc(18px*var(--erp-ui))] font-bold tabular-nums" style={{ color: accent }}>{formatMoney(total)}</span>
             </div>
         </section>
     );
@@ -328,7 +328,7 @@ function AgeDots() {
                     >
                         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: dot.color }} />
                     </button>
-                    <span className={`pointer-events-none absolute bottom-full z-30 mb-1 hidden items-center gap-4 whitespace-nowrap rounded-lg border border-[#E6EDF5] bg-white px-3 py-2 text-[12px] shadow-md group-hover:flex group-focus-within:flex ${index < 2 ? 'left-0' : 'right-0'}`}>
+                    <span className={`pointer-events-none absolute bottom-full z-30 mb-1 hidden items-center gap-4 whitespace-nowrap rounded-lg border border-[#E6EDF5] bg-white px-3 py-2 text-[calc(12px*var(--erp-ui))] shadow-md group-hover:flex group-focus-within:flex ${index < 2 ? 'left-0' : 'right-0'}`}>
                         <span className="inline-flex items-center gap-2 font-semibold text-slate-800">
                             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: dot.color }} />
                             {dot.range}
@@ -348,12 +348,12 @@ function NonMovingPanel({ report, onOpen }) {
         <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[#E6EDF5] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                    <p className="text-[13px] text-slate-500">Non-Moving Quantity</p>
-                    <p className="mt-1 text-[22px] font-bold leading-tight text-red-500">{formatCount(report?.quantity)} Units</p>
+                    <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Non-Moving Quantity</p>
+                    <p className="mt-1 text-[calc(22px*var(--erp-ui))] font-bold leading-tight text-red-500">{formatCount(report?.quantity)} Units</p>
                 </div>
                 <div className="rounded-xl border border-[#E6EDF5] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                    <p className="text-[13px] text-slate-500">Non-Moving Stock Value</p>
-                    <p className="mt-1 text-[22px] font-bold leading-tight text-red-500">{formatMoney(report?.value)}</p>
+                    <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Non-Moving Stock Value</p>
+                    <p className="mt-1 text-[calc(22px*var(--erp-ui))] font-bold leading-tight text-red-500">{formatMoney(report?.value)}</p>
                 </div>
             </div>
             <section className="rounded-xl border border-[#E6EDF5] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -367,20 +367,20 @@ function NonMovingPanel({ report, onOpen }) {
                                     className="grid w-full grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_3.2rem] items-center gap-3 rounded-lg px-1 py-1 text-left hover:bg-slate-50"
                                     aria-label={`Open non-moving items in ${row.name}`}
                                 >
-                                    <span className="truncate text-[13px] text-slate-700" title={row.name}>{row.name}</span>
+                                    <span className="truncate text-[calc(13px*var(--erp-ui))] text-slate-700" title={row.name}>{row.name}</span>
                                     <span className="h-3 overflow-hidden rounded-full bg-slate-100">
                                         <span
                                             className="block h-full rounded-full bg-red-500"
                                             style={{ width: `${max ? Math.max((Number(row.value) / max) * 100, 3) : 0}%` }}
                                         />
                                     </span>
-                                    <span className="text-right text-[13px] font-semibold tabular-nums text-red-500">{formatCount(row.value)}</span>
+                                    <span className="text-right text-[calc(13px*var(--erp-ui))] font-semibold tabular-nums text-red-500">{formatCount(row.value)}</span>
                                 </button>
                             </li>
                         ))}
                     </ul>
                 ) : (
-                    <p className="py-8 text-center text-[12px] text-slate-400">No stock has been idle for more than 28 days.</p>
+                    <p className="py-8 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No stock has been idle for more than 28 days.</p>
                 )}
                 <AgeDots />
             </section>
@@ -408,8 +408,8 @@ function NonMovingList({ category, items, onClose }) {
             >
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div>
-                        <h3 id="non-moving-title" className="text-[16px] font-semibold text-slate-900">Non-Moving Material List</h3>
-                        <p className="mt-0.5 text-[12px] text-slate-400">{category} category · Over 28 days</p>
+                        <h3 id="non-moving-title" className="text-[calc(16px*var(--erp-ui))] font-semibold text-slate-900">Non-Moving Material List</h3>
+                        <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-slate-400">{category} category · Over 28 days</p>
                     </div>
                     <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
                         <X size={16} />
@@ -418,7 +418,7 @@ function NonMovingList({ category, items, onClose }) {
                 <div className="overflow-auto px-5 py-2">
                     <table className="w-full text-left">
                         <thead className="sticky top-0 bg-white">
-                            <tr className="text-[12px] text-slate-400">
+                            <tr className="text-[calc(12px*var(--erp-ui))] text-slate-400">
                                 <th className="py-2 font-medium">Model No.</th>
                                 <th className="py-2 font-medium">Stock Qty.</th>
                                 <th className="py-2 font-medium">Last Delivery</th>
@@ -428,7 +428,7 @@ function NonMovingList({ category, items, onClose }) {
                         </thead>
                         <tbody>
                             {rows.map((row) => (
-                                <tr key={row.id} className="border-t border-slate-100 text-[13px] text-slate-700">
+                                <tr key={row.id} className="border-t border-slate-100 text-[calc(13px*var(--erp-ui))] text-slate-700">
                                     <td className="py-3 pr-3 font-medium text-slate-800">
                                         <Link href={`/inventory/item-master/${row.id}`} className="hover:text-blue-600 hover:underline">{row.model}</Link>
                                     </td>
@@ -440,7 +440,7 @@ function NonMovingList({ category, items, onClose }) {
                             ))}
                             {!rows.length ? (
                                 <tr>
-                                    <td colSpan={5} className="py-8 text-center text-[12px] text-slate-400">No non-moving items in this category.</td>
+                                    <td colSpan={5} className="py-8 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No non-moving items in this category.</td>
                                 </tr>
                             ) : null}
                         </tbody>
@@ -455,7 +455,7 @@ function ChartTooltip({ active, payload, label, money = false }) {
     if (!active || !payload?.length) return null;
     const value = payload[0]?.value;
     return (
-        <div className="rounded-lg border border-[#E6EDF5] bg-white px-2.5 py-1.5 text-[12px] shadow-sm">
+        <div className="rounded-lg border border-[#E6EDF5] bg-white px-2.5 py-1.5 text-[calc(12px*var(--erp-ui))] shadow-sm">
             <p className="text-slate-500">{label}</p>
             <p className="font-semibold text-slate-800">{money ? formatMoney(value) : formatCount(value)}</p>
         </div>
@@ -589,13 +589,13 @@ export default function InventoryDashboard() {
             <main className="flex-1 space-y-4 bg-[#F4F7FB] p-4 text-slate-800 lg:p-5">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div>
-                        <h2 className="text-[22px] font-bold tracking-tight text-slate-900">
+                        <h2 className="text-[calc(22px*var(--erp-ui))] font-bold tracking-tight text-slate-900">
                             Welcome back{name ? `, ${name}` : ''}!
                         </h2>
-                        <p className="text-[13px] text-slate-500">Here&apos;s what&apos;s happening with your inventory.</p>
+                        <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Here&apos;s what&apos;s happening with your inventory.</p>
                     </div>
                     <div className="flex flex-col items-stretch gap-2 sm:items-end">
-                        <div className="flex items-center gap-4 self-start rounded-xl border border-[#E6EDF5] bg-white px-4 py-2.5 text-[12px] text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:self-end">
+                        <div className="flex items-center gap-4 self-start rounded-xl border border-[#E6EDF5] bg-white px-4 py-2.5 text-[calc(12px*var(--erp-ui))] text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:self-end">
                             <span className="inline-flex items-center gap-2">
                                 <Calendar size={14} className="text-blue-500" />
                                 {clock.day || '—'}
@@ -612,7 +612,7 @@ export default function InventoryDashboard() {
                                         key={option.id}
                                         type="button"
                                         onClick={() => setMode(option.id)}
-                                        className={`rounded-md px-3 py-1.5 text-[12px] font-semibold ${mode === option.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+                                        className={`rounded-md px-3 py-1.5 text-[calc(12px*var(--erp-ui))] font-semibold ${mode === option.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
                                     >
                                         {option.label}
                                     </button>
@@ -620,18 +620,18 @@ export default function InventoryDashboard() {
                             </div>
                             {mode === 'custom' ? (
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <input aria-label="Start date" type="date" value={start} onChange={(event) => setStart(event.target.value)} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[12px] text-slate-700" />
-                                    <span className="text-[12px] text-slate-400">to</span>
-                                    <input aria-label="End date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[12px] text-slate-700" />
+                                    <input aria-label="Start date" type="date" value={start} onChange={(event) => setStart(event.target.value)} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700" />
+                                    <span className="text-[calc(12px*var(--erp-ui))] text-slate-400">to</span>
+                                    <input aria-label="End date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700" />
                                 </div>
                             ) : (
-                                <select aria-label="Year" value={year} onChange={(event) => setYear(Number(event.target.value))} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[12px] text-slate-700">
+                                <select aria-label="Year" value={year} onChange={(event) => setYear(Number(event.target.value))} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700">
                                     {yearOptions.map((option) => (
                                         <option key={option} value={option}>{option}</option>
                                     ))}
                                 </select>
                             )}
-                            {loading && data ? <span className="text-[11px] text-slate-400">Updating…</span> : null}
+                            {loading && data ? <span className="text-[calc(11px*var(--erp-ui))] text-slate-400">Updating…</span> : null}
                         </div>
                         {mode === 'months' ? (
                             <div className="flex max-w-full flex-wrap justify-end gap-1">
@@ -644,7 +644,7 @@ export default function InventoryDashboard() {
                                             type="button"
                                             aria-pressed={selected}
                                             onClick={() => toggleMonth(month)}
-                                            className={`rounded-md px-2 py-1 text-[11px] font-semibold ${selected ? 'bg-blue-600 text-white' : 'border border-[#E6EDF5] bg-white text-slate-500'}`}
+                                            className={`rounded-md px-2 py-1 text-[calc(11px*var(--erp-ui))] font-semibold ${selected ? 'bg-blue-600 text-white' : 'border border-[#E6EDF5] bg-white text-slate-500'}`}
                                         >
                                             {label}
                                         </button>
@@ -655,9 +655,9 @@ export default function InventoryDashboard() {
                     </div>
                 </div>
 
-                {rangeError ? <p className="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[12px] text-amber-700">{rangeError}</p> : null}
-                {error ? <p className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[12px] text-red-600">{error}</p> : null}
-                {!data && loading ? <p className="text-[13px] text-slate-500">Loading inventory…</p> : null}
+                {rangeError ? <p className="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[calc(12px*var(--erp-ui))] text-amber-700">{rangeError}</p> : null}
+                {error ? <p className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[calc(12px*var(--erp-ui))] text-red-600">{error}</p> : null}
+                {!data && loading ? <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Loading inventory…</p> : null}
 
                 {data ? (
                 <>
@@ -677,11 +677,11 @@ export default function InventoryDashboard() {
                                     <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}>
                                         <Icon size={16} />
                                     </span>
-                                    {change ? <span className={`text-[11px] font-semibold ${changeClass(stat, change)}`}>{change}</span> : <span />}
+                                    {change ? <span className={`text-[calc(11px*var(--erp-ui))] font-semibold ${changeClass(stat, change)}`}>{change}</span> : <span />}
                                 </div>
-                                <p className="break-words text-[15px] font-bold leading-tight tracking-tight text-slate-900">{value}</p>
-                                <p className="mt-0.5 text-[11px] font-medium leading-tight text-slate-600">{stat.label}</p>
-                                <p className="mt-0.5 min-h-[28px] text-[10px] leading-snug text-slate-400">{stat.sub}</p>
+                                <p className="break-words text-[calc(15px*var(--erp-ui))] font-bold leading-tight tracking-tight text-slate-900">{value}</p>
+                                <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-slate-600">{stat.label}</p>
+                                <p className="mt-0.5 min-h-[28px] text-[calc(10px*var(--erp-ui))] leading-snug text-slate-400">{stat.sub}</p>
                             </Link>
                         );
                     })}
@@ -723,7 +723,7 @@ export default function InventoryDashboard() {
                     <Card title="Low Stock Items" action={<ViewAll href="/inventory/item-master?status=Low%20Stock" />}>
                         <table className="w-full text-left">
                             <thead>
-                                <tr className="text-[10px] uppercase tracking-wide text-slate-400">
+                                <tr className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
                                     <th className="pb-2 font-medium">#</th>
                                     <th className="pb-2 font-medium">Item</th>
                                     <th className="pb-2 font-medium">Available</th>
@@ -734,7 +734,7 @@ export default function InventoryDashboard() {
                             </thead>
                             <tbody>
                                 {(data?.lowStock || []).map((row, index) => (
-                                    <tr key={row.id} className="border-t border-slate-100 text-[11px] text-slate-700">
+                                    <tr key={row.id} className="border-t border-slate-100 text-[calc(11px*var(--erp-ui))] text-slate-700">
                                         <td className="py-2 text-slate-400">{index + 1}</td>
                                         <td className="py-2 pr-2 font-medium">
                                             <Link href={`/inventory/item-master/${row.id}`} className="hover:text-blue-600 hover:underline">{row.item}</Link>
@@ -747,7 +747,7 @@ export default function InventoryDashboard() {
                                 ))}
                                 {data && !data.lowStock?.length ? (
                                     <tr>
-                                        <td colSpan={6} className="py-6 text-center text-[12px] text-slate-400">No low or out-of-stock items.</td>
+                                        <td colSpan={6} className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No low or out-of-stock items.</td>
                                     </tr>
                                 ) : null}
                             </tbody>
@@ -756,7 +756,7 @@ export default function InventoryDashboard() {
                     <Card title="Recent Purchases" action={<ViewAll href="/inventory/bills" />}>
                         <table className="w-full text-left">
                             <thead>
-                                <tr className="text-[10px] uppercase tracking-wide text-slate-400">
+                                <tr className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
                                     <th className="pb-2 font-medium">Bill No</th>
                                     <th className="pb-2 font-medium">Vendor</th>
                                     <th className="pb-2 font-medium">Amount</th>
@@ -766,7 +766,7 @@ export default function InventoryDashboard() {
                             </thead>
                             <tbody>
                                 {(data?.purchases || []).map((row) => (
-                                    <tr key={row.id} className="border-t border-slate-100 text-[11px] text-slate-700">
+                                    <tr key={row.id} className="border-t border-slate-100 text-[calc(11px*var(--erp-ui))] text-slate-700">
                                         <td className="py-2 font-medium text-slate-800">
                                             <Link href="/inventory/bills" className="hover:text-blue-600 hover:underline">{row.billNo}</Link>
                                         </td>
@@ -782,7 +782,7 @@ export default function InventoryDashboard() {
                                 ))}
                                 {data && !data.purchases?.length ? (
                                     <tr>
-                                        <td colSpan={5} className="py-6 text-center text-[12px] text-slate-400">No purchases in this period.</td>
+                                        <td colSpan={5} className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No purchases in this period.</td>
                                     </tr>
                                 ) : null}
                             </tbody>
@@ -791,7 +791,7 @@ export default function InventoryDashboard() {
                     <Card title="Recent Price Changes" action={<ViewAll href="/inventory/bills" />}>
                         <table className="w-full text-left">
                             <thead>
-                                <tr className="text-[10px] uppercase tracking-wide text-slate-400">
+                                <tr className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
                                     <th className="pb-2 font-medium">Product</th>
                                     <th className="pb-2 font-medium">Vendor</th>
                                     <th className="pb-2 font-medium">Old Price</th>
@@ -801,7 +801,7 @@ export default function InventoryDashboard() {
                             </thead>
                             <tbody>
                                 {(data?.priceChanges || []).map((row) => (
-                                    <tr key={`${row.itemId}-${row.date}`} className="border-t border-slate-100 text-[11px] text-slate-700">
+                                    <tr key={`${row.itemId}-${row.date}`} className="border-t border-slate-100 text-[calc(11px*var(--erp-ui))] text-slate-700">
                                         <td className="py-2 pr-2 font-medium">
                                             <Link href={`/inventory/item-master/${row.itemId}`} className="hover:text-blue-600 hover:underline">{row.product}</Link>
                                         </td>
@@ -818,7 +818,7 @@ export default function InventoryDashboard() {
                                 ))}
                                 {data && !data.priceChanges?.length ? (
                                     <tr>
-                                        <td colSpan={5} className="py-6 text-center text-[12px] text-slate-400">No price changes in this period.</td>
+                                        <td colSpan={5} className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No price changes in this period.</td>
                                     </tr>
                                 ) : null}
                             </tbody>
@@ -862,7 +862,7 @@ export default function InventoryDashboard() {
                 ) : null}
             </main>
 
-            <footer className="flex flex-col gap-1 border-t border-[#E6EDF5] bg-white px-5 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+            <footer className="flex flex-col gap-1 border-t border-[#E6EDF5] bg-white px-5 py-3 text-[calc(11px*var(--erp-ui))] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
                 <p>
                     <span className="font-semibold text-blue-700">VEGA</span>
                     {' '}DIGITAL IT SOLUTIONS LLC

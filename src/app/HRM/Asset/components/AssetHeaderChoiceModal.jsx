@@ -23,7 +23,7 @@ export default function AssetHeaderChoiceModal({
                     <div>
                         <h2 className="text-lg font-black text-slate-900 uppercase tracking-wide">{title}</h2>
                         {subtitle ? (
-                            <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{subtitle}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 mt-0.5">{subtitle}</p>
                         ) : null}
                     </div>
                     <button
@@ -50,7 +50,7 @@ export default function AssetHeaderChoiceModal({
                                     opt.onClick?.();
                                     onClose?.();
                                 }}
-                                className={`min-h-[52px] rounded-2xl px-4 py-3 text-[11px] font-black uppercase tracking-wide text-center leading-tight transition-all ${
+                                className={`min-h-[52px] rounded-2xl px-4 py-3 text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wide text-center leading-tight transition-all ${
                                     opt.disabled
                                         ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-400'
                                         : 'hover:opacity-90 hover:shadow-md active:scale-[0.98] text-slate-700 bg-[#dde5c8]'

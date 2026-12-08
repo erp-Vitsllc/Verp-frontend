@@ -61,7 +61,7 @@ export default function VehicleServiceDetailModal({
                         </div>
                         <div className="min-w-0">
                             <h2 className="text-lg font-black text-slate-900 truncate">{serviceTypeLabel}</h2>
-                            <p className="text-[11px] text-slate-500 font-medium">Full service record</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-medium">Full service record</p>
                         </div>
                     </div>
                     <button
@@ -76,20 +76,20 @@ export default function VehicleServiceDetailModal({
 
                 <div className="overflow-y-auto px-6 py-5 space-y-6">
                     <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-1">
-                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                        <div className="flex items-center gap-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                             <Calendar size={12} />
                             Previous service (same type)
                         </div>
                         <p className="text-sm font-bold text-slate-800">
                             {previousRecord?.date ? fmtDate(previousRecord.date) : 'No earlier service of this type on record.'}
                         </p>
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 leading-relaxed">
                             This is the visit before the current card. Use it to see how often this vehicle is serviced.
                         </p>
                     </div>
 
                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                        <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                             <Settings size={14} />
                             Core details
                         </h3>
@@ -128,7 +128,7 @@ export default function VehicleServiceDetailModal({
 
                     {isSchedule && (
                         <div>
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                            <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                                 <Gauge size={14} />
                                 Oil / tire / wash schedule
                             </h3>
@@ -170,7 +170,7 @@ export default function VehicleServiceDetailModal({
 
                     {(serviceTypeLabel === 'Mechanical Work' || serviceTypeLabel === 'Body Work') && (
                         <div>
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
+                            <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
                                 Liability
                             </h3>
                             <div className="rounded-2xl border border-slate-100 px-4 bg-white">
@@ -193,7 +193,7 @@ export default function VehicleServiceDetailModal({
 
                     {serviceTypeLabel === 'Accident Repair' && (
                         <div>
-                            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
+                            <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
                                 Accident
                             </h3>
                             <div className="rounded-2xl border border-slate-100 px-4 bg-white">
@@ -216,7 +216,7 @@ export default function VehicleServiceDetailModal({
                     )}
 
                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
+                        <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 flex items-center gap-2">
                             <FileText size={14} />
                             Files
                         </h3>
@@ -225,7 +225,7 @@ export default function VehicleServiceDetailModal({
                                 <button
                                     type="button"
                                     onClick={() => onOpenFile?.(srv.serviceCompletionReport)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 text-white text-[11px] font-bold uppercase tracking-wide hover:bg-emerald-900"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 text-white text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-emerald-900"
                                 >
                                     <Download size={14} />
                                     Completion report
@@ -235,7 +235,7 @@ export default function VehicleServiceDetailModal({
                                 <button
                                     type="button"
                                     onClick={() => onOpenFile?.(srv.shopInvoice)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wide hover:bg-slate-800"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-slate-800"
                                 >
                                     <Download size={14} />
                                     Shop invoice
@@ -245,7 +245,7 @@ export default function VehicleServiceDetailModal({
                                 <button
                                     type="button"
                                     onClick={() => onOpenFile?.(srv.invoice)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-bold uppercase tracking-wide hover:bg-slate-800"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-700 text-white text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-slate-800"
                                 >
                                     <Download size={14} />
                                     Legacy invoice / report
@@ -260,7 +260,7 @@ export default function VehicleServiceDetailModal({
                                 <button
                                     type="button"
                                     onClick={() => onOpenFile?.(srv.attachment)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-800 text-[11px] font-bold uppercase tracking-wide hover:bg-slate-50"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-800 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-slate-50"
                                 >
                                     <Download size={14} />
                                     Quotation 1
@@ -270,7 +270,7 @@ export default function VehicleServiceDetailModal({
                                 <button
                                     type="button"
                                     onClick={() => onOpenFile?.(srv.quotation2)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-800 text-[11px] font-bold uppercase tracking-wide hover:bg-slate-50"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-800 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-slate-50"
                                 >
                                     <Download size={14} />
                                     Quotation 2
@@ -280,7 +280,7 @@ export default function VehicleServiceDetailModal({
                                 <button
                                     type="button"
                                     onClick={() => onOpenFile?.(srv.quotation3)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-800 text-[11px] font-bold uppercase tracking-wide hover:bg-slate-50"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-800 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide hover:bg-slate-50"
                                 >
                                     <Download size={14} />
                                     Quotation 3

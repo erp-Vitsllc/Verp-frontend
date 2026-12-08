@@ -16,7 +16,7 @@ function HandoverFieldBox({ label, value, accentClass, minHeightPx }) {
             className={`flex flex-col justify-center rounded-lg border px-3 py-2.5 ${accentClass}`}
             style={{ minHeight: `${minHeightPx}px` }}
         >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
+            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
             <span className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-gray-900">
                 {value || '—'}
             </span>

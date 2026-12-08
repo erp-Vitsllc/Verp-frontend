@@ -1058,7 +1058,7 @@ export default function LoanRequestDetails() {
                                                         title="Click to toggle between Count, Amount, and Remaining"
                                                     >
                                                         <div className="bg-blue-50 p-2 rounded-lg border border-blue-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-blue-100">
-                                                            <span className="text-[10px] text-blue-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-blue-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">
                                                                 {summaryViewMode === 'count' ? 'Total Count' : summaryViewMode === 'amount' ? 'Total Amount' : 'Balance'}
                                                             </span>
                                                             <span className="text-sm sm:text-lg font-bold text-blue-800 shrink-0 tabular-nums">
@@ -1070,7 +1070,7 @@ export default function LoanRequestDetails() {
                                                             </span>
                                                         </div>
                                                         <div className="bg-green-50 p-2 rounded-lg border border-green-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-green-100">
-                                                            <span className="text-[10px] text-green-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Loans</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-green-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Loans</span>
                                                             <span className="text-sm sm:text-lg font-bold text-green-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (loanStats.loanCount || 0)
@@ -1080,7 +1080,7 @@ export default function LoanRequestDetails() {
                                                             </span>
                                                         </div>
                                                         <div className="bg-purple-50 p-2 rounded-lg border border-purple-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-purple-100">
-                                                            <span className="text-[10px] text-purple-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Advances</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-purple-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Advances</span>
                                                             <span className="text-sm sm:text-lg font-bold text-purple-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (loanStats.advanceCount || 0)
@@ -1090,15 +1090,15 @@ export default function LoanRequestDetails() {
                                                             </span>
                                                         </div>
                                                         <div className="bg-amber-50 p-2 rounded-lg border border-amber-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-amber-100">
-                                                            <span className="text-[10px] text-amber-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Current</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Current</span>
                                                             <span className="text-sm sm:text-lg font-bold text-amber-800 shrink-0 tabular-nums">{currentAmount.toLocaleString()}</span>
                                                         </div>
                                                         <div className="bg-red-50 p-2 rounded-lg border border-red-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-red-100">
-                                                            <span className="text-[10px] text-red-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Paid</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-red-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Paid</span>
                                                             <span className="text-sm sm:text-lg font-bold text-red-800 shrink-0 tabular-nums">{currentPaid.toLocaleString()}</span>
                                                         </div>
                                                         <div className="bg-gray-50 p-2 rounded-lg border border-gray-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-gray-100">
-                                                            <span className="text-[10px] text-gray-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Remaining</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Remaining</span>
                                                             <span className="text-sm sm:text-lg font-bold text-gray-800 shrink-0 tabular-nums">{currentRemaining.toLocaleString()}</span>
                                                         </div>
                                                     </div>
@@ -1129,7 +1129,7 @@ export default function LoanRequestDetails() {
                                                         const isRejected = label.includes('Rejected') || label.includes('Cancelled');
                                                         return (
                                                             <div className="w-full">
-                                                                <span className={`text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center ${isRejected ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                                                                <span className={`text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center ${isRejected ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
                                                                     {label}
                                                                 </span>
                                                             </div>

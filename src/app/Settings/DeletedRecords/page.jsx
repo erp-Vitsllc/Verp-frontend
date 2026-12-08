@@ -403,20 +403,20 @@ function DeletedRecordsPageContent() {
                                                         </p>
                                                         <div className="flex flex-wrap gap-2 mt-2">
                                                             <span
-                                                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${archiveStatusBadgeClass(item.status)}`}
+                                                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${archiveStatusBadgeClass(item.status)}`}
                                                             >
                                                                 {item.statusLabel || item.status || 'Pending recovery'}
                                                             </span>
                                                             {item.companyProfileStatus ? (
                                                                 <span
-                                                                    className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
+                                                                    className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-medium text-slate-700"
                                                                     title="Company profile status when deleted"
                                                                 >
                                                                     Profile: {item.companyProfileStatus}
                                                                 </span>
                                                             ) : null}
                                                             <span
-                                                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${retentionBadgeClass(item.daysRemaining)}`}
+                                                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${retentionBadgeClass(item.daysRemaining)}`}
                                                                 title={`Maximum ${item.retentionDays || retentionDays} days in recovery`}
                                                             >
                                                                 {item.daysRemaining != null

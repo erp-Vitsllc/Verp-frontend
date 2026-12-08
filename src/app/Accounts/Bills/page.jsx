@@ -366,7 +366,7 @@ function PurchasesBillsPageContent() {
                                             {COLUMNS.map((column) => (
                                                 <th
                                                     key={column.key}
-                                                    className={`px-3 sm:px-4 py-2 sm:py-3 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap ${
+                                                    className={`px-3 sm:px-4 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap ${
                                                         column.align === 'right' ? 'text-right' : ''
                                                     }`}
                                                 >
@@ -382,7 +382,7 @@ function PurchasesBillsPageContent() {
                                                     </button>
                                                 </th>
                                             ))}
-                                            <th className="px-3 sm:px-4 py-2 sm:py-3 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap text-right">
+                                            <th className="px-3 sm:px-4 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-bold tracking-[0.08em] text-slate-500 whitespace-nowrap text-right">
                                                 ACTIONS
                                             </th>
                                         </tr>
@@ -474,7 +474,7 @@ function PurchasesBillsPageContent() {
                                                               </span>
                                                               {row.utilityGroupSize > 1 &&
                                                               !row.isUtilityChild ? (
-                                                                  <span className="ml-1.5 text-[10px] font-semibold text-teal-700 bg-teal-50 border border-teal-100 rounded px-1.5 py-0.5">
+                                                                  <span className="ml-1.5 text-[calc(10px*var(--erp-ui))] font-semibold text-teal-700 bg-teal-50 border border-teal-100 rounded px-1.5 py-0.5">
                                                                       {row.utilityGroupSize} bills
                                                                   </span>
                                                               ) : null}
@@ -488,7 +488,7 @@ function PurchasesBillsPageContent() {
                                                       </td>
                                                       <td className="px-3 sm:px-4 py-2 sm:py-3">
                                                           <span
-                                                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap capitalize ${statusBadgeClass(row.status)}`}
+                                                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold whitespace-nowrap capitalize ${statusBadgeClass(row.status)}`}
                                                           >
                                                               {row.status}
                                                           </span>

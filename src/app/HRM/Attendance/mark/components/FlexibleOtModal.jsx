@@ -378,7 +378,7 @@ export default function FlexibleOtModal({
                     </p>
                 </div>
                 <div className="mt-3 overflow-hidden rounded-lg border border-slate-200">
-                    <div className="grid grid-cols-2 bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    <div className="grid grid-cols-2 bg-slate-50 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-500">
                         <span className="px-3 py-2">Date</span>
                         <span className="px-3 py-2">Time</span>
                     </div>

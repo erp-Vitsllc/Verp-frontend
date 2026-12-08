@@ -60,7 +60,7 @@ export default function AssetBulkListPreview({
                 </div>
                 <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-slate-800 truncate">{item.name || 'Asset'}</p>
-                    <p className="text-[11px] font-bold text-slate-400 font-mono mt-0.5 truncate">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 font-mono mt-0.5 truncate">
                         {item.assetId || '—'}
                     </p>
                 </div>
@@ -73,7 +73,7 @@ export default function AssetBulkListPreview({
         <>
             <div className={`space-y-2 ${className}`}>
                 <div className="flex items-center justify-between gap-2 pl-1">
-                    <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest">
+                    <p className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">
                         {title} ({list.length})
                     </p>
                 </div>
@@ -102,7 +102,7 @@ export default function AssetBulkListPreview({
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/80">
                             <div>
                                 <h3 className="text-base font-bold text-slate-900">{title}</h3>
-                                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">
                                     {list.length} asset{list.length === 1 ? '' : 's'}
                                 </p>
                             </div>
@@ -121,7 +121,7 @@ export default function AssetBulkListPreview({
                             <button
                                 type="button"
                                 onClick={() => setShowFullList(false)}
-                                className="w-full py-3 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest hover:bg-slate-800 transition-colors"
+                                className="w-full py-3 rounded-xl bg-slate-900 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-slate-800 transition-colors"
                             >
                                 Close
                             </button>

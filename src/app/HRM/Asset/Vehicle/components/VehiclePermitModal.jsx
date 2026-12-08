@@ -291,7 +291,7 @@ export default function VehiclePermitModal({
             <div className="absolute inset-0 bg-black/40" onClick={onClose} />
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[750px] max-h-[85dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         {isRenew ? 'Renew Permit' : existingDoc ? 'Edit Permit' : 'Add Permit'}
                     </h3>
                     <button
@@ -308,7 +308,7 @@ export default function VehiclePermitModal({
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                 Document Type <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -319,11 +319,11 @@ export default function VehiclePermitModal({
                                 className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all ${errors.documentType ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                                 disabled={loading}
                             />
-                            {errors.documentType && <p className="text-[11px] font-medium text-red-500 mt-1 px-1">{errors.documentType}</p>}
+                            {errors.documentType && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1 px-1">{errors.documentType}</p>}
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                 Permit Name <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -334,13 +334,13 @@ export default function VehiclePermitModal({
                                 className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all ${errors.permitName ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                                 disabled={loading}
                             />
-                            {errors.permitName && <p className="text-[11px] font-medium text-red-500 mt-1 px-1">{errors.permitName}</p>}
+                            {errors.permitName && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1 px-1">{errors.permitName}</p>}
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                 Discription
                             </label>
                             <textarea
@@ -355,7 +355,7 @@ export default function VehiclePermitModal({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                 Issue Date <span className="text-red-500">*</span>
                             </label>
                             <DatePicker
@@ -365,18 +365,18 @@ export default function VehiclePermitModal({
                                 className={`w-full h-11 px-4 border border-slate-200 rounded-xl bg-slate-50 text-slate-800 hover:bg-slate-100/50 transition-all ${errors.issueDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`}
                                 disabled={loading}
                             />
-                            {errors.issueDate && <p className="text-[11px] font-medium text-red-500 mt-1 px-1">{errors.issueDate}</p>}
+                            {errors.issueDate && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1 px-1">{errors.issueDate}</p>}
                         </div>
                     </div>
 
                     <div className="mt-6 pt-6 border-t border-slate-100 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-widest">Documents</h4>
+                            <h4 className="text-[calc(15px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-widest">Documents</h4>
                             <button
                                 type="button"
                                 onClick={addRow}
                                 disabled={loading}
-                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
                             >
                                 <Plus size={14} /> Add More
                             </button>
@@ -386,18 +386,18 @@ export default function VehiclePermitModal({
                             {formData.rows.map((row, idx) => (
                                 <div key={idx} className="flex flex-col md:flex-row gap-2 p-3 rounded-xl bg-white border border-slate-100 shadow-sm relative group">
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Document Name</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">Document Name</label>
                                         <input
                                             type="text"
                                             value={row.description}
                                             onChange={(e) => handleRowChange(idx, { description: e.target.value })}
                                             placeholder="e.g. Permit Page 1, Permit Scan..."
                                             disabled={loading || row.isMainPermitSlot}
-                                            className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                            className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[calc(13px*var(--erp-ui))] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none"
                                         />
                                     </div>
                                     <div className="flex-1 space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Attachment</label>
+                                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">Attachment</label>
                                         <VehicleEditAttachmentField
                                             fileName={row.fileName}
                                             existingUrl={row.existingUrl}
@@ -423,7 +423,7 @@ export default function VehiclePermitModal({
                             {formData.rows.length === 0 && (
                                 <div className="text-center py-6 border-2 border-dashed border-slate-100 rounded-2xl bg-slate-50/30">
                                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No documents added yet</p>
-                                    <p className="text-[10px] text-slate-400 mt-1">Click "+ Add More" to upload files</p>
+                                    <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1">Click "+ Add More" to upload files</p>
                                 </div>
                             )}
                         </div>
@@ -434,14 +434,14 @@ export default function VehiclePermitModal({
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                            className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
+                            className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 transition-all disabled:opacity-60 flex items-center justify-center min-w-[120px]"
                         >
                             {loading ? 'Saving...' : 'Save'}
                         </button>

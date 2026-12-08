@@ -254,7 +254,7 @@ export default function VehicleShopServiceAccountsApproveCard({
                 >
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                 Payment type
                             </span>
                             {canApprove ? (
@@ -283,7 +283,7 @@ export default function VehicleShopServiceAccountsApproveCard({
                             )}
                         </div>
                         <div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                                 Payment method
                             </span>
                             {canApprove ? (
@@ -366,7 +366,7 @@ export default function VehicleShopServiceAccountsApproveCard({
                     ) : null}
 
                     <div className="mt-4">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                             Description (optional)
                         </span>
                         {canApprove ? (

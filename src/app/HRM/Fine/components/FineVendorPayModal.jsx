@@ -475,7 +475,7 @@ export default function FineVendorPayModal({
                                         }`}
                                     >
                                         <div
-                                            className={`text-[11px] font-bold uppercase tracking-wider mb-2 flex items-center justify-between ${
+                                            className={`text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider mb-2 flex items-center justify-between ${
                                                 box.isPaid
                                                     ? 'text-green-700'
                                                     : box.isPartial
@@ -505,7 +505,7 @@ export default function FineVendorPayModal({
                                             </span>
                                         </div>
                                         {!box.isPaid && (
-                                            <div className="text-[10px] font-medium text-red-600/80 mt-2">
+                                            <div className="text-[calc(10px*var(--erp-ui))] font-medium text-red-600/80 mt-2">
                                                 Remaining: {box.remaining.toFixed(2)} AED
                                             </div>
                                         )}

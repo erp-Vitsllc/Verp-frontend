@@ -23,13 +23,13 @@ const selectStyles = {
         borderColor: state.isFocused ? '#3b82f6' : '#d1d5db',
         boxShadow: state.isFocused ? '0 0 0 1px #3b82f6' : 'none',
         backgroundColor: '#fff',
-        fontSize: '13px',
+        fontSize: 'calc(13px * var(--erp-ui))',
         '&:hover': { borderColor: state.isFocused ? '#3b82f6' : '#9ca3af' },
     }),
     menuPortal: (base) => ({ ...base, zIndex: 100000 }),
     option: (base, state) => ({
         ...base,
-        fontSize: '13px',
+        fontSize: 'calc(13px * var(--erp-ui))',
         backgroundColor: state.isSelected ? '#2563eb' : state.isFocused ? '#eff6ff' : '#fff',
         color: state.isSelected ? '#fff' : '#111827',
     }),
@@ -553,17 +553,17 @@ export default function FineVendorCreditModal({
 
     if (!isOpen) return null;
 
-    const labelClass = 'block text-[12px] font-semibold text-red-600 mb-1';
-    const labelMuted = 'block text-[12px] font-semibold text-gray-600 mb-1';
+    const labelClass = 'block text-[calc(12px*var(--erp-ui))] font-semibold text-red-600 mb-1';
+    const labelMuted = 'block text-[calc(12px*var(--erp-ui))] font-semibold text-gray-600 mb-1';
     const inputClass =
-        'w-full h-9 px-3 border border-gray-300 rounded text-[13px] text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500';
+        'w-full h-9 px-3 border border-gray-300 rounded text-[calc(13px*var(--erp-ui))] text-gray-800 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500';
 
     return (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 bg-black/45">
             <div className="absolute inset-0" onClick={() => !saving && onClose?.()} aria-hidden />
             <div className="relative w-full max-w-[980px] max-h-[94dvh] bg-white rounded-md shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 shrink-0">
-                    <h2 className="text-[16px] font-semibold text-gray-800">New Vendor Credits</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold text-gray-800">New Vendor Credits</h2>
                     <button
                         type="button"
                         onClick={() => !saving && onClose?.()}
@@ -602,7 +602,7 @@ export default function FineVendorCreditModal({
                     )}
 
                     {zohoAuthError ? (
-                        <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-950">
+                        <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-[calc(12px*var(--erp-ui))] text-amber-950">
                             {zohoAuthError}
                         </div>
                     ) : null}
@@ -684,11 +684,11 @@ export default function FineVendorCreditModal({
                                 onChange={(e) => setDate(e.target.value)}
                                 className={inputClass}
                             />
-                            <p className="text-[11px] text-gray-400 mt-1">{formatDisplayDate(date)}</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 mt-1">{formatDisplayDate(date)}</p>
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[12px]">
+                    <div className="flex flex-wrap items-center gap-3 text-[calc(12px*var(--erp-ui))]">
                         <select
                             value={isInclusiveTax ? 'inclusive' : 'exclusive'}
                             onChange={(e) => setIsInclusiveTax(e.target.value === 'inclusive')}
@@ -728,7 +728,7 @@ export default function FineVendorCreditModal({
                     </div>
 
                     <div className="overflow-x-auto border border-gray-200 rounded">
-                        <table className="w-full min-w-[820px] text-[12px]">
+                        <table className="w-full min-w-[820px] text-[calc(12px*var(--erp-ui))]">
                             <thead className="bg-gray-50 text-gray-500 uppercase tracking-wider">
                                 <tr>
                                     <th className="text-left px-2 py-2 font-semibold">Item Details</th>
@@ -865,7 +865,7 @@ export default function FineVendorCreditModal({
                                 }),
                             ])
                         }
-                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-blue-600 hover:text-blue-800"
+                        className="inline-flex items-center gap-1 text-[calc(12px*var(--erp-ui))] font-semibold text-blue-600 hover:text-blue-800"
                     >
                         <Plus size={14} /> Add New Row
                     </button>
@@ -878,12 +878,12 @@ export default function FineVendorCreditModal({
                                     value={notes}
                                     onChange={(e) => setNotes(e.target.value)}
                                     rows={4}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded text-[13px] focus:outline-none focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded text-[calc(13px*var(--erp-ui))] focus:outline-none focus:border-blue-500"
                                 />
                             </div>
                             <div>
                                 <label className={labelMuted}>Attachments</label>
-                                <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-gray-300 bg-white px-3 py-2 text-[12px] font-semibold text-gray-700 hover:bg-gray-50">
+                                <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-gray-300 bg-white px-3 py-2 text-[calc(12px*var(--erp-ui))] font-semibold text-gray-700 hover:bg-gray-50">
                                     <Upload size={14} />
                                     Upload File
                                     <input
@@ -895,23 +895,23 @@ export default function FineVendorCreditModal({
                                 </label>
                                 {attachment?.name ? (
                                     <div className="mt-1.5 flex items-center gap-2">
-                                        <span className="text-[12px] text-gray-600 truncate">
+                                        <span className="text-[calc(12px*var(--erp-ui))] text-gray-600 truncate">
                                             {attachment.name}
                                         </span>
                                         <button
                                             type="button"
                                             onClick={() => setAttachment(null)}
-                                            className="text-[11px] font-semibold text-rose-600 hover:underline"
+                                            className="text-[calc(11px*var(--erp-ui))] font-semibold text-rose-600 hover:underline"
                                         >
                                             Remove
                                         </button>
                                     </div>
                                 ) : (
-                                    <p className="mt-1 text-[11px] text-gray-400">{ERP_ATTACHMENT_HINT}</p>
+                                    <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-gray-400">{ERP_ATTACHMENT_HINT}</p>
                                 )}
                             </div>
                         </div>
-                        <div className="w-full md:w-[280px] text-[13px] space-y-2">
+                        <div className="w-full md:w-[280px] text-[calc(13px*var(--erp-ui))] space-y-2">
                             <div className="flex justify-between">
                                 <span className="text-gray-500">Sub Total</span>
                                 <span>{money(totals.subTotal)}</span>
@@ -949,7 +949,7 @@ export default function FineVendorCreditModal({
                         type="button"
                         disabled={saving}
                         onClick={() => onClose?.()}
-                        className="h-9 px-4 rounded border border-gray-300 text-[13px] font-semibold text-gray-600 hover:bg-gray-100"
+                        className="h-9 px-4 rounded border border-gray-300 text-[calc(13px*var(--erp-ui))] font-semibold text-gray-600 hover:bg-gray-100"
                     >
                         Cancel
                     </button>
@@ -957,7 +957,7 @@ export default function FineVendorCreditModal({
                         type="button"
                         disabled={saving || loadingLists}
                         onClick={() => void handleSave()}
-                        className="h-9 px-4 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+                        className="h-9 px-4 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[calc(13px*var(--erp-ui))] font-semibold inline-flex items-center gap-2 disabled:opacity-60"
                     >
                         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                         Send to Zoho

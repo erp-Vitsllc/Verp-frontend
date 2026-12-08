@@ -74,9 +74,9 @@ function LeaveRangeTip({ label, range, note, children }) {
                 side="top"
                 className="border-[#0F172A] bg-[#0F172A] px-2.5 py-1.5 text-left text-white shadow-md"
             >
-                <p className="text-[12px] font-semibold leading-4">{label}</p>
-                {range ? <p className="mt-0.5 text-[11px] font-medium leading-4">{range}</p> : null}
-                {note ? <p className="text-[11px] leading-4 text-white/75">{note}</p> : null}
+                <p className="text-[calc(12px*var(--erp-ui))] font-semibold leading-4">{label}</p>
+                {range ? <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] font-medium leading-4">{range}</p> : null}
+                {note ? <p className="text-[calc(11px*var(--erp-ui))] leading-4 text-white/75">{note}</p> : null}
             </TooltipContent>
         </Tooltip>
     );
@@ -85,8 +85,8 @@ function LeaveRangeTip({ label, range, note, children }) {
 function SummaryStat({ label, value, valueClassName }) {
     return (
         <div className="min-w-0 px-1 text-center">
-            <p className="text-[12px] text-[#94A3B8]">{label}</p>
-            <p className={`mt-1 text-[18px] font-semibold leading-6 tabular-nums sm:text-[20px] ${valueClassName}`}>
+            <p className="text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">{label}</p>
+            <p className={`mt-1 text-[calc(18px*var(--erp-ui))] font-semibold leading-6 tabular-nums sm:text-[calc(20px*var(--erp-ui))] ${valueClassName}`}>
                 {value}
             </p>
         </div>
@@ -99,7 +99,7 @@ function UtilizationChart({ calculation }) {
     return (
         <TooltipProvider delayDuration={120}>
         <div className="mt-4">
-            <h4 className="text-[14px] font-semibold text-[#0F172A]">Graphical View</h4>
+            <h4 className="text-[calc(14px*var(--erp-ui))] font-semibold text-[#0F172A]">Graphical View</h4>
             <div className="mt-2 space-y-2.5">
                 {calculation.cycles.map((cycle) => {
                     const segments = [];
@@ -148,13 +148,13 @@ function UtilizationChart({ calculation }) {
                     return (
                         <div key={cycle.index}>
                             <div className="mb-1 flex items-baseline justify-between gap-3">
-                                <p className="min-w-0 truncate text-[13px] text-[#334155]">
+                                <p className="min-w-0 truncate text-[calc(13px*var(--erp-ui))] text-[#334155]">
                                     <span className="font-medium text-[#0F172A]">Cycle {cycle.index}</span>
-                                    <span className="ml-2 text-[11px] text-[#94A3B8]">
+                                    <span className="ml-2 text-[calc(11px*var(--erp-ui))] text-[#94A3B8]">
                                         {prettyDate(cycle.startDate)} – {prettyDate(cycle.endDate)}
                                     </span>
                                 </p>
-                                <span className="shrink-0 text-[12px] tabular-nums text-[#64748B]">
+                                <span className="shrink-0 text-[calc(12px*var(--erp-ui))] tabular-nums text-[#64748B]">
                                     {cycle.deducted}/{cycle.entitlement}
                                 </span>
                             </div>
@@ -176,7 +176,7 @@ function UtilizationChart({ calculation }) {
                                             note={segment.note}
                                         >
                                             <span
-                                                className={`flex h-full cursor-pointer items-center justify-center overflow-hidden text-[10px] font-semibold leading-none outline-none ${
+                                                className={`flex h-full cursor-pointer items-center justify-center overflow-hidden text-[calc(10px*var(--erp-ui))] font-semibold leading-none outline-none ${
                                                     segment.muted ? 'text-[#64748B]' : 'text-white'
                                                 }`}
                                                 style={{ width: widthOf(segment.days), backgroundColor: segment.color }}
@@ -200,27 +200,27 @@ function UtilizationChart({ calculation }) {
                         range={leaveDateRange(leave.startDate, leave.endDate)}
                         note={daysWord(leave.days)}
                     >
-                        <li className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#64748B]">
+                        <li className="inline-flex cursor-pointer items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-[#64748B]">
                             <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: leaveColor(index) }} />
                             Leave {leave.index}
                         </li>
                     </LeaveRangeTip>
                 ))}
                 {showUnused ? (
-                    <li className="inline-flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                    <li className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-[#64748B]">
                         <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: UNUSED_COLOR }} />
                         Unused
                     </li>
                 ) : null}
                 {showExpired ? (
-                    <li className="inline-flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                    <li className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] text-[#64748B]">
                         <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: EXPIRED_COLOR }} />
                         Expired
                     </li>
                 ) : null}
             </ul>
             {calculation.skippedPendingDays > 0 ? (
-                <p className="mt-2 text-[11px] leading-4 text-[#64748B]">
+                <p className="mt-2 text-[calc(11px*var(--erp-ui))] leading-4 text-[#64748B]">
                     Pending leave ({daysWord(calculation.skippedPendingDays)}) is not deducted until it is approved.
                 </p>
             ) : null}
@@ -233,7 +233,7 @@ function LeaveDaySlider({ label, value, max, onChange }) {
     const inputId = useId();
     return (
         <div className="min-w-0">
-            <label htmlFor={inputId} className="block text-[13px] text-[#64748B]">
+            <label htmlFor={inputId} className="block text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                 {label}
             </label>
             <div className="mt-2 flex items-center gap-3">
@@ -247,7 +247,7 @@ function LeaveDaySlider({ label, value, max, onChange }) {
                     onChange={(event) => onChange(Number(event.target.value))}
                     className={RANGE_CLASS}
                 />
-                <span className="w-12 shrink-0 text-right text-[22px] font-semibold leading-none tabular-nums text-[#0F172A]">
+                <span className="w-12 shrink-0 text-right text-[calc(22px*var(--erp-ui))] font-semibold leading-none tabular-nums text-[#0F172A]">
                     {value}
                 </span>
             </div>
@@ -282,7 +282,7 @@ function CalculationTable({ calculation, recordedLeaves, dayOverrides, onDayChan
             <div className={`overflow-x-auto ${recordedLeaves.length > 0 ? 'mt-5' : ''}`}>
                 <table className="w-full min-w-[420px] text-left">
                     <thead>
-                        <tr className="border-b border-[#EEF2F6] text-[12px] font-medium text-[#94A3B8]">
+                        <tr className="border-b border-[#EEF2F6] text-[calc(12px*var(--erp-ui))] font-medium text-[#94A3B8]">
                             <th className="sticky left-0 bg-white py-2 pr-3 font-medium">Transaction</th>
                             {columns.map((cycle) => (
                                 <th key={cycle.index} className="min-w-[48px] px-2 py-2 text-right font-medium">
@@ -295,19 +295,19 @@ function CalculationTable({ calculation, recordedLeaves, dayOverrides, onDayChan
                     <tbody>
                         {calculation.leaves.map((leave) => (
                             <tr key={leave.id} className="border-b border-[#F1F5F9]">
-                                <td className="sticky left-0 bg-white py-2.5 pr-3 text-[13px] text-[#0F172A]">
+                                <td className="sticky left-0 bg-white py-2.5 pr-3 text-[calc(13px*var(--erp-ui))] text-[#0F172A]">
                                     Leave {leave.index}
                                 </td>
                                 {leave.allocations.map((days, index) => (
                                     <td
                                         key={columns[index].index}
-                                        className="px-2 py-2.5 text-right text-[13px] tabular-nums text-[#0F172A]"
+                                        className="px-2 py-2.5 text-right text-[calc(13px*var(--erp-ui))] tabular-nums text-[#0F172A]"
                                     >
                                         {days}
                                     </td>
                                 ))}
                                 <td
-                                    className={`py-2.5 pl-2 text-right text-[13px] tabular-nums ${amountClass(leave.excess, true)}`}
+                                    className={`py-2.5 pl-2 text-right text-[calc(13px*var(--erp-ui))] tabular-nums ${amountClass(leave.excess, true)}`}
                                     title={
                                         leave.excess > 0
                                             ? `${daysWord(leave.excess)} of this leave is not allocated`
@@ -319,16 +319,16 @@ function CalculationTable({ calculation, recordedLeaves, dayOverrides, onDayChan
                             </tr>
                         ))}
                         <tr>
-                            <td className="sticky left-0 bg-white py-2.5 pr-3 text-[13px] text-[#0F172A]">Balance</td>
+                            <td className="sticky left-0 bg-white py-2.5 pr-3 text-[calc(13px*var(--erp-ui))] text-[#0F172A]">Balance</td>
                             {columns.map((cycle) => (
                                 <td
                                     key={cycle.index}
-                                    className="px-2 py-2.5 text-right text-[13px] tabular-nums text-[#0F172A]"
+                                    className="px-2 py-2.5 text-right text-[calc(13px*var(--erp-ui))] tabular-nums text-[#0F172A]"
                                 >
                                     {cycle.remaining}
                                 </td>
                             ))}
-                            <td className={`py-2.5 pl-2 text-right text-[13px] tabular-nums ${amountClass(excess, true)}`}>
+                            <td className={`py-2.5 pl-2 text-right text-[calc(13px*var(--erp-ui))] tabular-nums ${amountClass(excess, true)}`}>
                                 {excess}
                             </td>
                         </tr>
@@ -337,28 +337,28 @@ function CalculationTable({ calculation, recordedLeaves, dayOverrides, onDayChan
             </div>
             <div className="mt-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-[14px] font-semibold text-[#0F172A]">
+                    <p className="text-[calc(14px*var(--erp-ui))] font-semibold text-[#0F172A]">
                         Total leave taken: {daysWord(calculation.totalLeaveTaken)}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#64748B]">
+                    <p className="mt-0.5 text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                         Total entitlement: {daysWord(calculation.totalEntitlement)}
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3 py-1.5 text-[13px] font-medium text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-[#F8FAFC]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3 py-1.5 text-[calc(13px*var(--erp-ui))] font-medium text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-[#F8FAFC]"
                 >
                     <RotateCcw size={14} />
                     Reset
                 </button>
             </div>
             <div className="mt-6 flex items-center justify-between gap-4">
-                <p className="text-[18px] font-semibold tracking-tight text-[#0F172A] sm:text-[20px]">
+                <p className="text-[calc(18px*var(--erp-ui))] font-semibold tracking-tight text-[#0F172A] sm:text-[calc(20px*var(--erp-ui))]">
                     Excess pending HR adjustment
                 </p>
                 <p
-                    className={`shrink-0 text-[28px] font-semibold leading-none tabular-nums sm:text-[32px] ${
+                    className={`shrink-0 text-[calc(28px*var(--erp-ui))] font-semibold leading-none tabular-nums sm:text-[calc(32px*var(--erp-ui))] ${
                         excess > 0 ? 'text-[#EF4444]' : 'text-[#0F172A]'
                     }`}
                 >
@@ -415,15 +415,15 @@ export default function AnnualLeaveEntitlementSection({
                         <Calendar size={16} />
                     </span>
                     <span className="min-w-0">
-                        <span className="block text-[15px] font-semibold text-[#0F172A]">Annual Leave</span>
-                        <span className="mt-0.5 block text-[12px] text-[#64748B]">
+                        <span className="block text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">Annual Leave</span>
+                        <span className="mt-0.5 block text-[calc(12px*var(--erp-ui))] text-[#64748B]">
                             Entitlement, utilization, and excess leave
                         </span>
                     </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                     {calculation.ok && excess > 0 ? (
-                        <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-semibold text-[#EF4444]">
+                        <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold text-[#EF4444]">
                             {daysWord(excess, true)} excess
                         </span>
                     ) : null}
@@ -437,12 +437,12 @@ export default function AnnualLeaveEntitlementSection({
             {open ? (
                 <div id={panelId} className="mt-4 border-t border-[#EEF2F6] pt-4">
                     {!calculation.ok ? (
-                        <p className="text-[13px] text-[#64748B]">
+                        <p className="text-[calc(13px*var(--erp-ui))] text-[#64748B]">
                             {loading ? 'Loading leave entitlement…' : error || calculation.message}
                         </p>
                     ) : (
                         <>
-                            <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                            <h3 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#0F172A]">
                                 Employee Leave Entitlement & Calculation
                             </h3>
                             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -470,7 +470,7 @@ export default function AnnualLeaveEntitlementSection({
                                 aria-controls={tableId}
                                 onClick={() => setExcessOpen((current) => !current)}
                             >
-                                <span className="text-[13px] font-medium text-[#0F172A]">
+                                <span className="text-[calc(13px*var(--erp-ui))] font-medium text-[#0F172A]">
                                     Excess Leave:{' '}
                                     <span className={excess > 0 ? 'font-semibold text-[#EF4444]' : 'font-semibold'}>
                                         {daysWord(excess, true)}

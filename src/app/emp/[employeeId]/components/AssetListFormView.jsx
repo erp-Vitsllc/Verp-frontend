@@ -94,7 +94,7 @@ export default function AssetListFormView({ employee, assets = [], isPrint = fal
             </h1>
 
             <div className="border border-gray-400 mb-6">
-                <table className="w-full border-collapse text-[10px] font-serif uppercase tracking-wide">
+                <table className="w-full border-collapse text-[calc(10px*var(--erp-ui))] font-serif uppercase tracking-wide">
                     <tbody>
                         <tr>
                             <td className="border border-gray-400 p-2 w-1/4 bg-gray-50/40 text-gray-600 font-medium">Date</td>
@@ -113,7 +113,7 @@ export default function AssetListFormView({ employee, assets = [], isPrint = fal
             </div>
 
             <div className="mb-6">
-                <table className="w-full border-collapse text-[10px]">
+                <table className="w-full border-collapse text-[calc(10px*var(--erp-ui))]">
                     <thead className="bg-gray-50/40 font-bold uppercase tracking-wider text-gray-900">
                         <tr>
                             <th className="border border-gray-400 p-2 w-10 text-center">#</th>
@@ -138,13 +138,13 @@ export default function AssetListFormView({ employee, assets = [], isPrint = fal
                                     <td className="border border-gray-400 p-2 text-center font-bold">{formatMoney(row.value)}</td>
                                     <td className="border border-gray-400 p-2 text-center">{formatDate(row.assignedDate)}</td>
                                     <td className="border border-gray-400 p-2 align-top text-center">
-                                        <div className="font-bold text-[10px] mb-1">{row.status}</div>
+                                        <div className="font-bold text-[calc(10px*var(--erp-ui))] mb-1">{row.status}</div>
                                         {row.accessories.length === 0 ? (
-                                            <div className="mt-2 py-1 text-[9px] font-bold uppercase border border-gray-300 text-gray-700">
+                                            <div className="mt-2 py-1 text-[calc(9px*var(--erp-ui))] font-bold uppercase border border-gray-300 text-gray-700">
                                                 NO ACC
                                             </div>
                                         ) : (
-                                            <table className="w-full border-collapse text-[9px] mt-2">
+                                            <table className="w-full border-collapse text-[calc(9px*var(--erp-ui))] mt-2">
                                                 <thead>
                                                     <tr className="bg-gray-50/50">
                                                         <th colSpan={2} className="border border-gray-400 p-1 font-bold uppercase">
@@ -187,7 +187,7 @@ export default function AssetListFormView({ employee, assets = [], isPrint = fal
                 </table>
             </div>
 
-            <div className="mt-auto pt-10 flex justify-between items-end text-[10px] text-gray-400 font-mono italic">
+            <div className="mt-auto pt-10 flex justify-between items-end text-[calc(10px*var(--erp-ui))] text-gray-400 font-mono italic">
                 <div>Document Generated: {new Date().toLocaleString()}</div>
                 <div>List Date: {listDate}</div>
             </div>

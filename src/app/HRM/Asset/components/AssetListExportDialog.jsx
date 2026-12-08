@@ -128,10 +128,10 @@ export default function AssetListExportDialog({
                     ) : (
                         <div className="space-y-4">
                             <div className="flex items-center justify-between gap-3">
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                                     Format: {format === 'pdf' ? 'PDF' : 'Excel'}
                                 </p>
-                                <div className="flex gap-3 text-[10px] font-bold uppercase tracking-wider">
+                                <div className="flex gap-3 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider">
                                     <button
                                         type="button"
                                         onClick={selectAll}

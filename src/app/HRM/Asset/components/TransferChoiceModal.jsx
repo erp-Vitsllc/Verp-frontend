@@ -15,7 +15,7 @@ export default function TransferChoiceModal({ isOpen, onClose, onSelectLeaveEos,
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">Transfer</h2>
-                            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Choose transfer type</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">Choose transfer type</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all">
@@ -37,7 +37,7 @@ export default function TransferChoiceModal({ isOpen, onClose, onSelectLeaveEos,
                         </div>
                         <div>
                             <p className="text-sm font-bold text-slate-800">Transfer for Leave / End of Service</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">Send asset to store — requires approval from the other party</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 mt-0.5">Send asset to store — requires approval from the other party</p>
                         </div>
                     </button>
 
@@ -54,7 +54,7 @@ export default function TransferChoiceModal({ isOpen, onClose, onSelectLeaveEos,
                         </div>
                         <div>
                             <p className="text-sm font-bold text-slate-800">Transfer Assignee</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">Reassign this asset to another employee</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 mt-0.5">Reassign this asset to another employee</p>
                         </div>
                     </button>
                 </div>

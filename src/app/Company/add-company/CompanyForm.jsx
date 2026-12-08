@@ -514,7 +514,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                     <div className="p-10 space-y-8 animate-in fade-in slide-in-from-right-10 duration-500">
                                         <div className="grid grid-cols-2 gap-x-10 gap-y-6">
                                             <div className="space-y-2 col-span-1">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
                                                     <Hash size={14} className="text-teal-500" /> Company ID Profile
                                                 </label>
                                                 <div className="relative">
@@ -524,13 +524,13 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                                         className="w-full px-4 py-3.5 bg-slate-50/80 border border-slate-200 rounded-xl text-slate-500 font-mono font-bold text-sm cursor-not-allowed"
                                                     />
                                                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                                                        <div className="px-2 py-0.5 bg-teal-50 text-teal-600 text-[10px] font-black rounded uppercase tracking-tighter">Auto</div>
+                                                        <div className="px-2 py-0.5 bg-teal-50 text-teal-600 text-[calc(10px*var(--erp-ui))] font-black rounded uppercase tracking-tighter">Auto</div>
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div className="space-y-2 col-span-1">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Company Name *</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Company Name *</label>
                                                 <input
                                                     required
                                                     name="name"
@@ -545,7 +545,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2 col-span-1">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Short Name <span className="text-slate-400 font-normal">(Optional)</span></label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Short Name <span className="text-slate-400 font-normal">(Optional)</span></label>
                                                 <input
                                                     name="nickName"
                                                     value={formData.nickName}
@@ -559,7 +559,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Company Email ID *</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Company Email ID *</label>
                                                 <div className="relative">
                                                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                                     <input
@@ -578,7 +578,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Phone Number *</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Phone Number *</label>
                                                 <PhoneInputField
                                                     defaultCountry={DEFAULT_PHONE_COUNTRY}
                                                     value={formData.phone}
@@ -593,7 +593,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Established Date *</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Established Date *</label>
                                                 <DatePicker
                                                     value={formData.establishedDate}
                                                     onChange={(date) => {
@@ -636,7 +636,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                     <div className="p-10 space-y-8 animate-in fade-in slide-in-from-right-10 duration-500">
                                         <div className="grid grid-cols-2 gap-x-10 gap-y-6">
                                             <div className="space-y-2 col-span-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Company Address</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Company Address</label>
                                                 <textarea
                                                     name="address"
                                                     value={formData.address}
@@ -651,7 +651,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Country</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Country</label>
                                                 <Select
                                                     styles={selectStyles}
                                                     options={countryOptions}
@@ -664,7 +664,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">State / Emirates</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">State / Emirates</label>
                                                 <Select
                                                     styles={selectStyles}
                                                     options={stateOptions}
@@ -679,7 +679,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">City</label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">City</label>
                                                 <input
                                                     name="city"
                                                     value={formData.city}
@@ -693,7 +693,7 @@ export default function CompanyForm({ isEdit = false, companyId = '' }) {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">Postal Code <span className="text-slate-400 lowercase font-normal">(Optional)</span></label>
+                                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-700 uppercase tracking-wide">Postal Code <span className="text-slate-400 lowercase font-normal">(Optional)</span></label>
                                                 <input
                                                     name="postalCode"
                                                     value={formData.postalCode}

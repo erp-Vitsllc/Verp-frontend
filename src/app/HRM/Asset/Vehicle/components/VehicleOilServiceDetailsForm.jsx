@@ -145,7 +145,7 @@ function FieldCard({ label, children, accentClass, minHeightPx }) {
             className={`flex flex-col justify-center rounded-lg border px-3 py-2.5 ${accentClass}`}
             style={{ minHeight: `${minHeightPx}px` }}
         >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
+            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
             <div className="mt-1.5 min-w-0">{children}</div>
         </div>
     );
@@ -393,7 +393,7 @@ export default function VehicleOilServiceDetailsForm({
                         disabledDays={handOverDisabledDays}
                     />
                     {serviceEndMinDate ? (
-                        <p className="mt-1 text-[10px] font-medium text-gray-400">
+                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] font-medium text-gray-400">
                             On or after service end date
                         </p>
                     ) : null}
@@ -408,7 +408,7 @@ export default function VehicleOilServiceDetailsForm({
                         disabledDays={returnDisabledDays}
                     />
                     {serviceEndMinDate ? (
-                        <p className="mt-1 text-[10px] font-medium text-gray-400">
+                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] font-medium text-gray-400">
                             On or after service end date
                         </p>
                     ) : null}
@@ -427,13 +427,13 @@ export default function VehicleOilServiceDetailsForm({
                         placeholder={currentKm != null ? `≥ ${Number(currentKm).toLocaleString()} KM` : 'KM'}
                     />
                     {currentKm != null ? (
-                        <p className="mt-1 text-[10px] font-medium text-gray-400">
+                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] font-medium text-gray-400">
                             Must be equal to or more than current KM ({Number(currentKm).toLocaleString()})
                         </p>
                     ) : null}
                     {String(form.nextServiceKm ?? '').trim() &&
                     !isNextServiceKmValid(form.nextServiceKm, currentKm) ? (
-                        <p className="mt-1 text-[10px] font-semibold text-rose-600">
+                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] font-semibold text-rose-600">
                             Next service KM must be ≥ current KM
                         </p>
                     ) : null}
@@ -448,11 +448,11 @@ export default function VehicleOilServiceDetailsForm({
                         disabledDays={nextServiceDisabledDays}
                     />
                     {nextServiceMinDate ? (
-                        <p className="mt-1 text-[10px] font-medium text-gray-400">
+                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] font-medium text-gray-400">
                             Must be after service end date
                         </p>
                     ) : null}
-                    <p className="mt-1 text-[10px] font-medium text-teal-700/80">
+                    <p className="mt-1 text-[calc(10px*var(--erp-ui))] font-medium text-teal-700/80">
                         On this date VeRP auto-creates the next oil service request and sends a service-due
                         email to complete further procedures.
                     </p>
@@ -460,7 +460,7 @@ export default function VehicleOilServiceDetailsForm({
             </div>
 
             <div className="mt-4 border-t border-gray-100 pt-4">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                     Description (optional)
                 </span>
                 <textarea

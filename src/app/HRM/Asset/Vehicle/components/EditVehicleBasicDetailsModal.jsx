@@ -415,17 +415,17 @@ export default function EditVehicleBasicDetailsModal({
     const renderDocumentsBlock = () => (
         <div className="space-y-3 pt-2 border-t border-slate-200/80">
             <div className="flex items-center justify-between gap-2">
-                <h4 className="text-[13px] font-black text-slate-900 uppercase tracking-widest">Documents</h4>
+                <h4 className="text-[calc(13px*var(--erp-ui))] font-black text-slate-900 uppercase tracking-widest">Documents</h4>
                 <button
                     type="button"
                     onClick={addBasicDocRow}
                     disabled={loading}
-                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
+                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-sm flex items-center gap-1.5"
                 >
                     <Plus size={14} /> Add
                 </button>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[calc(11px*var(--erp-ui))] text-slate-400">
                 Doc name and file for each row. Saved as “{BASIC_DETAIL_DOC_TYPE}” on this vehicle.
             </p>
             <div className="space-y-3">
@@ -435,7 +435,7 @@ export default function EditVehicleBasicDetailsModal({
                         className="flex flex-col md:flex-row gap-2 p-3 rounded-xl bg-white border border-slate-100 shadow-sm"
                     >
                         <div className="flex-1 space-y-1.5">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">
                                 Doc name
                             </label>
                             <input
@@ -446,11 +446,11 @@ export default function EditVehicleBasicDetailsModal({
                                 }
                                 placeholder="Document name"
                                 disabled={loading || row.isExisting}
-                                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none disabled:opacity-70"
+                                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[calc(13px*var(--erp-ui))] font-bold focus:ring-2 focus:ring-blue-500/20 outline-none disabled:opacity-70"
                             />
                         </div>
                         <div className="flex-1 space-y-1.5">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest px-1">
                                 Attachment
                             </label>
                             <VehicleEditAttachmentField
@@ -483,7 +483,7 @@ export default function EditVehicleBasicDetailsModal({
                 {form.basicDocRows.length === 0 && (
                     <div className="text-center py-6 border-2 border-dashed border-slate-100 rounded-2xl bg-slate-50/30">
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No documents yet</p>
-                        <p className="text-[10px] text-slate-400 mt-1">Use “Add” to upload a file.</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 mt-1">Use “Add” to upload a file.</p>
                     </div>
                 )}
             </div>
@@ -511,7 +511,7 @@ export default function EditVehicleBasicDetailsModal({
             <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                             Current loan amount (AED)
                         </label>
                         <input
@@ -530,11 +530,11 @@ export default function EditVehicleBasicDetailsModal({
                             className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-800"
                         />
                         {loanFromMortgage ? (
-                            <p className="text-[10px] text-slate-500 px-1">From mortgage loan amount.</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-slate-500 px-1">From mortgage loan amount.</p>
                         ) : null}
                     </div>
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                             Balance in hand (AED) — auto
                         </label>
                         <input
@@ -550,7 +550,7 @@ export default function EditVehicleBasicDetailsModal({
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                             Registration expense (AED)
                         </label>
                         <input
@@ -569,11 +569,11 @@ export default function EditVehicleBasicDetailsModal({
                             className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-800"
                         />
                         {regFromCard ? (
-                            <p className="text-[10px] text-slate-500 px-1">From registration card value.</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-slate-500 px-1">From registration card value.</p>
                         ) : null}
                     </div>
                     <div className="space-y-1.5">
-                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                             Other expenses (AED)
                         </label>
                         <input
@@ -593,7 +593,7 @@ export default function EditVehicleBasicDetailsModal({
                         />
                     </div>
                 </div>
-                <p className="text-[11px] text-slate-500 px-1">
+                <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 px-1">
                     Balance in hand = |(current loan + registration expense + other expenses) − {payoutLabel}|.
                 </p>
             </>
@@ -618,7 +618,7 @@ export default function EditVehicleBasicDetailsModal({
             <div className="absolute inset-0 bg-black/40" onClick={loading ? undefined : onClose} />
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[720px] max-h-[90dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-center relative pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">Edit basic details</h3>
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">Edit basic details</h3>
                     <button
                         type="button"
                         onClick={onClose}
@@ -634,7 +634,7 @@ export default function EditVehicleBasicDetailsModal({
                 ) : (
                     <form onSubmit={handleSave} className="space-y-4 pt-4 overflow-y-auto flex-1 modal-scroll">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                 Asset ID
                             </label>
                             <input
@@ -644,12 +644,12 @@ export default function EditVehicleBasicDetailsModal({
                                 disabled
                                 className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed"
                             />
-                            <p className="text-[11px] text-slate-400 px-1">Asset ID cannot be changed.</p>
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 px-1">Asset ID cannot be changed.</p>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Brand <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -661,11 +661,11 @@ export default function EditVehicleBasicDetailsModal({
                                     className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:ring-2 focus:ring-blue-500/20 outline-none ${errors.brand ? 'border-red-400' : ''}`}
                                 />
                                 {errors.brand && (
-                                    <p className="text-[11px] font-medium text-red-500 px-1">{errors.brand}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">{errors.brand}</p>
                                 )}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Model <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -677,14 +677,14 @@ export default function EditVehicleBasicDetailsModal({
                                     className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:ring-2 focus:ring-blue-500/20 outline-none ${errors.name ? 'border-red-400' : ''}`}
                                 />
                                 {errors.name && (
-                                    <p className="text-[11px] font-medium text-red-500 px-1">{errors.name}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">{errors.name}</p>
                                 )}
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div className="space-y-1.5 md:col-span-1">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Emirate
                                 </label>
                                 <select
@@ -701,7 +701,7 @@ export default function EditVehicleBasicDetailsModal({
                                 </select>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Plate code
                                 </label>
                                 <input
@@ -719,7 +719,7 @@ export default function EditVehicleBasicDetailsModal({
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Plate number <span className="text-red-500">*</span>
                                 </label>
                                 <input
@@ -737,14 +737,14 @@ export default function EditVehicleBasicDetailsModal({
                                     className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 ${errors.plateDigits ? 'border-red-400' : ''}`}
                                 />
                                 {errors.plateDigits && (
-                                    <p className="text-[11px] font-medium text-red-500 px-1">{errors.plateDigits}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">{errors.plateDigits}</p>
                                 )}
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Model year <span className="text-red-500">*</span>
                                 </label>
                                 <select
@@ -761,11 +761,11 @@ export default function EditVehicleBasicDetailsModal({
                                     ))}
                                 </select>
                                 {errors.modelYear && (
-                                    <p className="text-[11px] font-medium text-red-500 px-1">{errors.modelYear}</p>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">{errors.modelYear}</p>
                                 )}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Current KM
                                 </label>
                                 <input
@@ -784,7 +784,7 @@ export default function EditVehicleBasicDetailsModal({
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Monthly limit (AED)
                                 </label>
                                 <input
@@ -805,7 +805,7 @@ export default function EditVehicleBasicDetailsModal({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                 Asset value (AED)
                             </label>
                             <input
@@ -822,14 +822,14 @@ export default function EditVehicleBasicDetailsModal({
                                 disabled={loading}
                                 className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800"
                             />
-                            <p className="text-[11px] text-slate-400 px-1">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 px-1">
                                 Changing value may require administrator or Asset Controller rights.
                             </p>
                         </div>
 
                         <div className="pt-4 border-t border-slate-100 space-y-4">
                             <div className="max-w-md space-y-1.5">
-                                <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                     Status
                                 </label>
                                 {!profileActivated ? (
@@ -859,7 +859,7 @@ export default function EditVehicleBasicDetailsModal({
                                     </div>
                                 )}
                                 {dispositionPending && (
-                                    <p className="text-[11px] text-amber-700 font-medium px-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-amber-700 font-medium px-1">
                                         {String(dispositionWorkflowStage || '').toLowerCase() === 'pending_finance'
                                             ? 'After HR approval: either Accounts or Management submits once to finalize Sold / Total loss.'
                                             : 'A disposition request is in progress — use Review on the vehicle page header.'}
@@ -869,13 +869,13 @@ export default function EditVehicleBasicDetailsModal({
                                     <button
                                         type="button"
                                         onClick={() => onOpenDispositionReview?.()}
-                                        className="mt-2 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black uppercase tracking-widest shadow-sm"
+                                        className="mt-2 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest shadow-sm"
                                     >
                                         Review disposition
                                     </button>
                                 )}
                                 {dispositionPending && !canOpenDispositionReview && (
-                                    <p className="text-[11px] text-slate-600 font-medium px-1 mt-1">
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-600 font-medium px-1 mt-1">
                                         If you are Accounts or Management, open this vehicle from the email link or use
                                         the bell (Pending requests). The assignee also sees a Review disposition button
                                         on the vehicle page under Basic details.
@@ -886,7 +886,7 @@ export default function EditVehicleBasicDetailsModal({
                             {isSold && (
                                 <div className={PANEL_CLASS}>
                                     <div className="space-y-1.5 max-w-md">
-                                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                             Sold value (AED) <span className="text-red-500">*</span>
                                         </label>
                                         <input
@@ -905,7 +905,7 @@ export default function EditVehicleBasicDetailsModal({
                                             className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-800 ${errors.soldValue ? 'border-red-400' : ''}`}
                                         />
                                         {errors.soldValue && (
-                                            <p className="text-[11px] font-medium text-red-500 px-1">{errors.soldValue}</p>
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">{errors.soldValue}</p>
                                         )}
                                     </div>
                                     {loanBalanceRegFields('soldValue', 'sold value')}
@@ -916,7 +916,7 @@ export default function EditVehicleBasicDetailsModal({
                             {isTotalLoss && (
                                 <div className={PANEL_CLASS}>
                                     <div className="space-y-1.5">
-                                        <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                        <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                             Accident report
                                         </label>
                                         <VehicleEditAttachmentField
@@ -931,7 +931,7 @@ export default function EditVehicleBasicDetailsModal({
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
-                                            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wide px-1">
+                                            <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide px-1">
                                                 Total loss value (AED) <span className="text-red-500">*</span>
                                             </label>
                                             <input
@@ -952,7 +952,7 @@ export default function EditVehicleBasicDetailsModal({
                                                 className={`w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-800 ${errors.totalLossValue ? 'border-red-400' : ''}`}
                                             />
                                             {errors.totalLossValue && (
-                                                <p className="text-[11px] font-medium text-red-500 px-1">
+                                                <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 px-1">
                                                     {errors.totalLossValue}
                                                 </p>
                                             )}
@@ -969,14 +969,14 @@ export default function EditVehicleBasicDetailsModal({
                                 type="button"
                                 onClick={onClose}
                                 disabled={loading}
-                                className="px-6 h-11 rounded-xl border border-slate-200 text-[13px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
+                                className="px-6 h-11 rounded-xl border border-slate-200 text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 disabled:opacity-60"
+                                className="px-8 h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[calc(13px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-blue-500/30 disabled:opacity-60"
                             >
                                 {loading ? 'Saving…' : 'Save'}
                             </button>

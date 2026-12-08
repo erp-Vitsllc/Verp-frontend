@@ -16,7 +16,7 @@ export default function AssetOtherActionsModal({ isOpen, onClose, actions = [] }
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80">
                     <div>
                         <h2 className="text-lg font-black text-slate-900 uppercase tracking-wide">Other actions</h2>
-                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Additional asset operations</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 mt-0.5">Additional asset operations</p>
                     </div>
                     <button
                         type="button"
@@ -41,7 +41,7 @@ export default function AssetOtherActionsModal({ isOpen, onClose, actions = [] }
                                     action.onClick?.();
                                     onClose?.();
                                 }}
-                                className={`min-h-[52px] rounded-2xl px-4 py-3 text-[11px] font-black uppercase tracking-wide text-center leading-tight transition-all
+                                className={`min-h-[52px] rounded-2xl px-4 py-3 text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wide text-center leading-tight transition-all
                                     ${action.disabled ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-400' : 'hover:opacity-90 hover:shadow-md active:scale-[0.98] text-slate-700 bg-[#dde5c8]'}`}
                             >
                                 {action.loading ? 'Please wait…' : action.displayLabel || action.label}

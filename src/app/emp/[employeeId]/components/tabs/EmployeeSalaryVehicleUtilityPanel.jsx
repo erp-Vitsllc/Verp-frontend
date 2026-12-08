@@ -715,7 +715,7 @@ export default function EmployeeSalaryVehicleUtilityPanel({
                                             </td>
                                             <td className="py-3 px-4 text-sm">
                                                 <span
-                                                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${getAssetStatusBadgeClass(vehicle.status)}`}
+                                                    className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wider ${getAssetStatusBadgeClass(vehicle.status)}`}
                                                 >
                                                     {vehicle.status || 'Assigned'}
                                                 </span>
@@ -759,7 +759,7 @@ export default function EmployeeSalaryVehicleUtilityPanel({
 
             {/* Bill filter: day-to-day / month / year */}
             <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                     Filter bills
                 </span>
                 <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
@@ -843,7 +843,7 @@ export default function EmployeeSalaryVehicleUtilityPanel({
                                 {['Month', 'SIM card no', 'Bill amount', 'Company pay', 'Employee portion', 'Status', 'Pay'].map((heading) => (
                                     <th
                                         key={heading}
-                                        className={`px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 ${
+                                        className={`px-3 py-2 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400 ${
                                             heading === 'Bill amount' || heading === 'Company pay' || heading === 'Employee portion'
                                                 ? 'text-right'
                                                 : 'text-left'
@@ -894,7 +894,7 @@ export default function EmployeeSalaryVehicleUtilityPanel({
                                                 <button
                                                     type="button"
                                                     onClick={() => openUtilityPayChoice(bill)}
-                                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white hover:bg-emerald-700"
+                                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide text-white hover:bg-emerald-700"
                                                     title="Accounts only. Collects the unpaid employee portion."
                                                 >
                                                     <Wallet size={12} />

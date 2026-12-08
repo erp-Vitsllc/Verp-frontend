@@ -18,7 +18,7 @@ export default function FineTypeSelectionModal({ isOpen, onClose, onSelect, allo
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[500px] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-between relative pb-4 border-b border-gray-100">
-                    <h3 className="text-[20px] font-semibold text-gray-800">Select Fine Category</h3>
+                    <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">Select Fine Category</h3>
                     <button
                         onClick={onClose}
                         className="text-gray-400 hover:text-gray-600 transition-colors"

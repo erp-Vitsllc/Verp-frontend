@@ -83,7 +83,7 @@ function AvailabilityGauge({ percent }) {
                     </text>
                 </PieChart>
             </RechartsBox>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#9a8a90] mt-1">
+            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-[#9a8a90] mt-1">
                 Asset availability
             </p>
         </div>
@@ -111,7 +111,7 @@ function AssetStatusList({ assetStatus }) {
             {STATUS_ROWS.map((row) => (
                 <div key={row.key} className="flex items-center justify-between gap-2">
                     <span
-                        className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-[9px] font-black uppercase tracking-wide ${STATUS_TONE_CLASS[row.tone]}`}
+                        className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wide ${STATUS_TONE_CLASS[row.tone]}`}
                     >
                         {row.label}
                     </span>
@@ -127,10 +127,10 @@ function AssetStatusList({ assetStatus }) {
 function PanelTitle({ children, subtitle }) {
     return (
         <div className="mb-3">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-[#9a8a90]">
+            <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-[#9a8a90]">
                 {children}
             </h3>
-            {subtitle ? <p className="text-[11px] text-[#b0a0a6] mt-0.5">{subtitle}</p> : null}
+            {subtitle ? <p className="text-[calc(11px*var(--erp-ui))] text-[#b0a0a6] mt-0.5">{subtitle}</p> : null}
         </div>
     );
 }
@@ -156,7 +156,7 @@ function ClassPieLegend({ items }) {
     return (
         <ul className="mt-2 space-y-1.5 max-h-[140px] overflow-y-auto pr-1">
             {items.map((row, i) => (
-                <li key={row.name} className="flex items-center justify-between gap-2 text-[11px]">
+                <li key={row.name} className="flex items-center justify-between gap-2 text-[calc(11px*var(--erp-ui))]">
                     <span className="flex items-center gap-2 min-w-0">
                         <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"

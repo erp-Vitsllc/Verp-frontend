@@ -51,7 +51,7 @@ function flowchartRoleMessage(roles) {
     return `Assign an active ${list} on the flowchart before creating a work order.`;
 }
 
-const fieldClass = `h-12 w-full rounded-xl border border-[#e5edf6] bg-white px-3.5 text-[15px] leading-6 text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-[#f4f7fb] disabled:text-slate-400 ${FOCUS}`;
+const fieldClass = `h-12 w-full rounded-xl border border-[#e5edf6] bg-white px-3.5 text-[calc(15px*var(--erp-ui))] leading-6 text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-[#f4f7fb] disabled:text-slate-400 ${FOCUS}`;
 
 const LPO_OPTIONS = [
     { id: 'required', label: 'Required' },
@@ -160,7 +160,7 @@ function Skyline() {
 
 function FieldLabel({ children, required }) {
     return (
-        <span className="mb-2 block text-[13px] font-medium leading-5 tracking-normal text-slate-500">
+        <span className="mb-2 block text-[calc(13px*var(--erp-ui))] font-medium leading-5 tracking-normal text-slate-500">
             {children}
             {required ? <span className="text-rose-500"> *</span> : null}
         </span>
@@ -174,7 +174,7 @@ function LockedInput({ id, value }) {
                 id={id}
                 value={value}
                 readOnly
-                className="h-12 w-full cursor-default rounded-xl border border-[#e6eef6] bg-[#f4f7fb] px-3.5 pr-10 text-[15px] font-medium leading-6 text-slate-700 outline-none"
+                className="h-12 w-full cursor-default rounded-xl border border-[#e6eef6] bg-[#f4f7fb] px-3.5 pr-10 text-[calc(15px*var(--erp-ui))] font-medium leading-6 text-slate-700 outline-none"
             />
             <Lock size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>
@@ -250,7 +250,7 @@ function LookupSelect({ id, value, onChange, placeholder, options, emptyLabel = 
                     setQuery('');
                     setOpen((current) => !current);
                 }}
-                className={`flex h-12 w-full items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-3.5 text-left text-[15px] leading-6 outline-none ${FOCUS}`}
+                className={`flex h-12 w-full items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-3.5 text-left text-[calc(15px*var(--erp-ui))] leading-6 outline-none ${FOCUS}`}
             >
                 <span className={`min-w-0 flex-1 truncate ${selected ? 'text-slate-900' : 'text-slate-400'}`}>
                     {selected?.label || placeholder}
@@ -617,8 +617,8 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                             <ClipboardList size={22} />
                         </span>
                         <div>
-                            <h1 className="text-[26px] font-semibold tracking-tight text-slate-900 sm:text-[30px]">Create Work Order</h1>
-                            <p className="mt-0.5 text-[15px] text-slate-500">
+                            <h1 className="text-[calc(26px*var(--erp-ui))] font-semibold tracking-tight text-slate-900 sm:text-[calc(30px*var(--erp-ui))]">Create Work Order</h1>
+                            <p className="mt-0.5 text-[calc(15px*var(--erp-ui))] text-slate-500">
                                 {step === 1 ? 'Step 1 – Basic Information & Zoho Quotation' : 'Step 2 – LPO details'}
                             </p>
                         </div>
@@ -639,12 +639,12 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                 {step === 1 ? (
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <div className="flex flex-1 items-center gap-3 rounded-xl bg-[#e8f1ff] px-4 py-3.5 text-[#2f6fed]">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2f6fed] text-[15px] font-semibold text-white">1</span>
-                            <span className="text-[15px] font-semibold">Basic Info & Quotation</span>
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2f6fed] text-[calc(15px*var(--erp-ui))] font-semibold text-white">1</span>
+                            <span className="text-[calc(15px*var(--erp-ui))] font-semibold">Basic Info & Quotation</span>
                         </div>
                         <div className="flex flex-1 items-center gap-3 px-4 py-3.5 text-slate-400">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-[15px] font-semibold">2</span>
-                            <span className="text-[15px] font-medium">LPO details</span>
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-[calc(15px*var(--erp-ui))] font-semibold">2</span>
+                            <span className="text-[calc(15px*var(--erp-ui))] font-medium">LPO details</span>
                         </div>
                     </div>
                 ) : (
@@ -652,15 +652,15 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                         <div className="flex items-center gap-3 rounded-xl bg-[#f4fbf6] px-4 py-3.5">
                             <CheckCircle2 className="text-emerald-500" size={22} />
                             <span>
-                                <span className="block text-[15px] font-semibold text-slate-800">1 Work Order Details</span>
-                                <span className="text-[13px] text-slate-500">Completed</span>
+                                <span className="block text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">1 Work Order Details</span>
+                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">Completed</span>
                             </span>
                         </div>
                         <div className="flex items-center gap-3 rounded-xl bg-[#e8f1ff] px-4 py-3.5">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2f6fed] text-[15px] font-semibold text-white">2</span>
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2f6fed] text-[calc(15px*var(--erp-ui))] font-semibold text-white">2</span>
                             <span>
-                                <span className="block text-[15px] font-semibold text-[#2f6fed]">LPO details</span>
-                                <span className="text-[13px] text-slate-500">Step 2 of 2</span>
+                                <span className="block text-[calc(15px*var(--erp-ui))] font-semibold text-[#2f6fed]">LPO details</span>
+                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-500">Step 2 of 2</span>
                             </span>
                         </div>
                     </div>
@@ -668,18 +668,18 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
             </div>
 
             {missingRoles.length ? (
-                <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[15px] text-rose-700">
+                <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[calc(15px*var(--erp-ui))] text-rose-700">
                     {flowchartRoleMessage(missingRoles)}
                 </p>
             ) : null}
             {stepError && stepError !== flowchartRoleMessage(missingRoles) ? (
-                <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[15px] text-rose-700">{stepError}</p>
+                <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[calc(15px*var(--erp-ui))] text-rose-700">{stepError}</p>
             ) : null}
 
             {step === 1 ? (
                 <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
                     <div className="min-w-0 space-y-4">
-                        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-[15px] font-medium text-amber-700">
+                        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-[calc(15px*var(--erp-ui))] font-medium text-amber-700">
                             <Info size={16} className="mt-0.5 shrink-0" />
                             Zoho quotation is mandatory
                         </div>
@@ -780,7 +780,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                     type="button"
                                     onClick={importQuote}
                                     disabled={importing}
-                                    className={`inline-flex h-12 items-center justify-center rounded-xl bg-[#2f6fed] px-5 text-[15px] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
+                                    className={`inline-flex h-12 items-center justify-center rounded-xl bg-[#2f6fed] px-5 text-[calc(15px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
                                 >
                                     {importing ? 'Importing…' : 'Import'}
                                 </button>
@@ -810,7 +810,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                 </label>
                                 <label>
                                     <FieldLabel>Total Work Order Value</FieldLabel>
-                                    <input readOnly value={linkedQuote ? formatAed(linkedQuote.total) : ''} className="h-12 w-full cursor-default rounded-xl border border-[#d7e6fb] bg-[#f4f8fd] px-3.5 text-[15px] font-semibold text-[#2f6fed] outline-none" />
+                                    <input readOnly value={linkedQuote ? formatAed(linkedQuote.total) : ''} className="h-12 w-full cursor-default rounded-xl border border-[#d7e6fb] bg-[#f4f8fd] px-3.5 text-[calc(15px*var(--erp-ui))] font-semibold text-[#2f6fed] outline-none" />
                                 </label>
                             </div>
                             <p className="mt-4 flex items-center gap-2 rounded-xl bg-[#f4f8fd] px-3.5 py-3 text-sm leading-6 text-slate-500">
@@ -852,7 +852,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                 </label>
                                 <label htmlFor="wo-description" className="sm:col-span-2">
                                     <FieldLabel required>Work Order Description</FieldLabel>
-                                    <textarea id="wo-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} className={`w-full resize-y rounded-xl border border-[#e5edf6] bg-white px-3.5 py-3 text-[15px] leading-6 text-slate-900 outline-none ${FOCUS}`} />
+                                    <textarea id="wo-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} className={`w-full resize-y rounded-xl border border-[#e5edf6] bg-white px-3.5 py-3 text-[calc(15px*var(--erp-ui))] leading-6 text-slate-900 outline-none ${FOCUS}`} />
                                 </label>
                             </div>
                         </section>
@@ -875,8 +875,8 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                             aria-checked={active}
                                             onClick={() => setLpoMode(option.id)}
                                             className={active
-                                                ? `h-12 rounded-lg bg-[#2f6fed] text-[15px] font-semibold text-white shadow-sm ${FOCUS}`
-                                                : `h-12 rounded-lg text-[15px] font-medium text-slate-600 hover:bg-white ${FOCUS}`}
+                                                ? `h-12 rounded-lg bg-[#2f6fed] text-[calc(15px*var(--erp-ui))] font-semibold text-white shadow-sm ${FOCUS}`
+                                                : `h-12 rounded-lg text-[calc(15px*var(--erp-ui))] font-medium text-slate-600 hover:bg-white ${FOCUS}`}
                                         >
                                             {option.label}
                                         </button>
@@ -904,7 +904,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                             onChange={(event) => setSupportingNote(event.target.value)}
                                             rows={3}
                                             placeholder="Reason"
-                                            className={`w-full resize-y rounded-xl border border-[#e5edf6] bg-white px-3.5 py-3 text-[15px] leading-6 text-slate-900 outline-none ${FOCUS}`}
+                                            className={`w-full resize-y rounded-xl border border-[#e5edf6] bg-white px-3.5 py-3 text-[calc(15px*var(--erp-ui))] leading-6 text-slate-900 outline-none ${FOCUS}`}
                                         />
                                     </label>
                                     <div>
@@ -913,7 +913,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                             <span className="shrink-0 rounded-lg bg-[#e8f1ff] px-3 py-1.5 text-sm font-semibold text-[#2f6fed]">
                                                 Choose file
                                             </span>
-                                            <span className={`min-w-0 flex-1 truncate text-[15px] ${lpoFile ? 'font-medium text-slate-800' : 'text-slate-400'}`}>
+                                            <span className={`min-w-0 flex-1 truncate text-[calc(15px*var(--erp-ui))] ${lpoFile ? 'font-medium text-slate-800' : 'text-slate-400'}`}>
                                                 {lpoFile ? lpoFile.name : 'No file chosen'}
                                             </span>
                                             <input
@@ -935,7 +935,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                                 className="sr-only"
                                             />
                                         </label>
-                                        <p className="mt-1 text-[12px] text-slate-500">PDF only, maximum 5 MB</p>
+                                        <p className="mt-1 text-[calc(12px*var(--erp-ui))] text-slate-500">PDF only, maximum 5 MB</p>
                                     </div>
                                     <p className="text-sm text-slate-500">
                                         These stay optional here. The salesperson must add both before the status can become Completed.
@@ -954,7 +954,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                             onChange={setLpoDate}
                                             placeholder="dd/MM/yyyy"
                                             disabledDays={{ after: dubaiDayEnd() }}
-                                            className={`h-12 w-full justify-start rounded-xl border-[#e5edf6] bg-white px-3.5 text-[15px] font-normal text-slate-900 shadow-none hover:bg-white ${FOCUS}`}
+                                            className={`h-12 w-full justify-start rounded-xl border-[#e5edf6] bg-white px-3.5 text-[calc(15px*var(--erp-ui))] font-normal text-slate-900 shadow-none hover:bg-white ${FOCUS}`}
                                         />
                                     </label>
                                     <label htmlFor="wo-lpo-value">
@@ -967,7 +967,7 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
                                             <span className="shrink-0 rounded-lg bg-[#e8f1ff] px-3 py-1.5 text-sm font-semibold text-[#2f6fed]">
                                                 Choose file
                                             </span>
-                                            <span className={`min-w-0 flex-1 truncate text-[15px] ${lpoFile ? 'font-medium text-slate-800' : 'text-slate-400'}`}>
+                                            <span className={`min-w-0 flex-1 truncate text-[calc(15px*var(--erp-ui))] ${lpoFile ? 'font-medium text-slate-800' : 'text-slate-400'}`}>
                                                 {lpoFile ? lpoFile.name : 'No file chosen'}
                                             </span>
                                             <input
@@ -1000,22 +1000,22 @@ export default function CreateWorkOrderFlow({ existingNumbers, onClose, onSaved 
             )}
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <button type="button" onClick={step === 1 ? onClose : () => setStep(1)} className={`inline-flex h-12 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[15px] font-semibold text-slate-600 hover:bg-slate-50 ${FOCUS}`}>
+                <button type="button" onClick={step === 1 ? onClose : () => setStep(1)} className={`inline-flex h-12 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-600 hover:bg-slate-50 ${FOCUS}`}>
                     <ChevronLeft size={16} /> {step === 1 ? 'Back' : 'Previous Step'}
                 </button>
                 <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={saving || missingRoles.length > 0} onClick={() => save('draft')} className={`inline-flex h-12 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[15px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 ${FOCUS}`}>
+                    <button type="button" disabled={saving || missingRoles.length > 0} onClick={() => save('draft')} className={`inline-flex h-12 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 ${FOCUS}`}>
                         <Save size={16} /> Save as Draft
                     </button>
-                    <button type="button" onClick={onClose} className={`inline-flex h-12 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[15px] font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}>
+                    <button type="button" onClick={onClose} className={`inline-flex h-12 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}>
                         <X size={16} /> Cancel
                     </button>
                     {step === 1 ? (
-                        <button type="button" disabled={missingRoles.length > 0} onClick={goNext} className={`inline-flex h-12 items-center gap-2 rounded-xl bg-[#2f6fed] px-5 text-[15px] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}>
+                        <button type="button" disabled={missingRoles.length > 0} onClick={goNext} className={`inline-flex h-12 items-center gap-2 rounded-xl bg-[#2f6fed] px-5 text-[calc(15px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}>
                             Next Step <ChevronRight size={16} />
                         </button>
                     ) : (
-                        <button type="button" disabled={saving || missingRoles.length > 0} onClick={() => save('create')} className={`inline-flex h-12 items-center gap-2 rounded-xl bg-[#2f6fed] px-5 text-[15px] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}>
+                        <button type="button" disabled={saving || missingRoles.length > 0} onClick={() => save('create')} className={`inline-flex h-12 items-center gap-2 rounded-xl bg-[#2f6fed] px-5 text-[calc(15px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}>
                             <CheckCircle2 size={16} /> Create Work Order
                         </button>
                     )}
@@ -1030,11 +1030,11 @@ function SummaryChip({ icon: Icon, tint, label, value, pillClass }) {
         <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#e6eef6] bg-white px-4 py-3.5 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.45)]">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tint}`}><Icon size={18} /></span>
             <span className="min-w-0">
-                <span className="block text-[13px] font-medium text-slate-500">{label}</span>
+                <span className="block text-[calc(13px*var(--erp-ui))] font-medium text-slate-500">{label}</span>
                 {pillClass ? (
                     <span className={`mt-1 inline-flex max-w-full truncate rounded-full px-2.5 py-0.5 text-sm font-semibold ${pillClass}`}>{value}</span>
                 ) : (
-                    <span className="mt-0.5 block truncate text-[15px] font-semibold tracking-tight text-slate-900">{value}</span>
+                    <span className="mt-0.5 block truncate text-[calc(15px*var(--erp-ui))] font-semibold tracking-tight text-slate-900">{value}</span>
                 )}
             </span>
         </div>
@@ -1044,8 +1044,8 @@ function SummaryChip({ icon: Icon, tint, label, value, pillClass }) {
 function InfoItem({ label, value }) {
     return (
         <div className="min-w-0">
-            <dt className="text-[13px] font-medium leading-5 text-slate-500">{label}</dt>
-            <dd className="mt-1 break-words text-[15px] font-semibold leading-6 tracking-tight text-slate-900">{value || '—'}</dd>
+            <dt className="text-[calc(13px*var(--erp-ui))] font-medium leading-5 text-slate-500">{label}</dt>
+            <dd className="mt-1 break-words text-[calc(15px*var(--erp-ui))] font-semibold leading-6 tracking-tight text-slate-900">{value || '—'}</dd>
         </div>
     );
 }

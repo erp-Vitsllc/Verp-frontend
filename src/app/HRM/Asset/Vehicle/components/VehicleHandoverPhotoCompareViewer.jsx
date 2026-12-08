@@ -151,7 +151,7 @@ function ComparePane({ label, tone, photo = null, photoUrl = null, comment, empt
 
             <div className="shrink-0 border-t border-white/10 bg-slate-900 px-3 py-2">
                 <div className="flex items-center gap-2">
-                    <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                    <span className="shrink-0 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-400">
                         Zoom
                     </span>
                     <input
@@ -164,11 +164,11 @@ function ComparePane({ label, tone, photo = null, photoUrl = null, comment, empt
                         aria-label={`${label} zoom level`}
                         className={`h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-slate-700 ${accentClass} ${thumbClass} [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0`}
                     />
-                    <span className="min-w-[40px] shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-200">
+                    <span className="min-w-[40px] shrink-0 text-right text-[calc(11px*var(--erp-ui))] font-bold tabular-nums text-slate-200">
                         {zoomPercent}%
                     </span>
                 </div>
-                <p className="mt-1 text-center text-[9px] text-slate-500">
+                <p className="mt-1 text-center text-[calc(9px*var(--erp-ui))] text-slate-500">
                     Scroll to zoom · drag when zoomed in
                 </p>
             </div>
@@ -232,7 +232,7 @@ export default function VehicleHandoverPhotoCompareViewer({
         <div className="fixed inset-0 z-[100] flex flex-col bg-black/90">
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-slate-900 px-4 py-3 text-white">
                 <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-slate-400">
                         Compare to previous
                     </p>
                     <h3 className="truncate text-lg font-bold">{viewLabel}</h3>

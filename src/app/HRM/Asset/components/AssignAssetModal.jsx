@@ -366,7 +366,7 @@ export default function AssignAssetModal({
                                       ? 'Vehicle Assignment'
                                       : 'Asset Assignment'}
                             </h2>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
                                 {selectedAsset
                                     ? `${itemLabel}: ${selectedAsset.assetId}`
                                     : `Build your ${isVehicleAssignment ? 'vehicle' : 'assignment'}`}
@@ -399,7 +399,7 @@ export default function AssignAssetModal({
                     )}
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                             {isVehicleAssignment ? 'Select Vehicle' : 'Select Asset'}
                         </label>
                         <Select
@@ -429,12 +429,12 @@ export default function AssignAssetModal({
 
                     {!isFleetAssigneeReassign && !isVehicleAssignment ? (
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">Assign To</label>
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Assign To</label>
                         <div className="grid grid-cols-2 gap-4 p-1 bg-slate-100 rounded-2xl">
                             <button
                                 type="button"
                                 onClick={() => !isTransferAssignee && setFormData({ ...formData, assignedToType: 'Employee', assignedTo: '' })}
-                                className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${formData.assignedToType === 'Employee' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                className={`py-3 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest transition-all ${formData.assignedToType === 'Employee' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                             >
                                 Individual Employee
                             </button>
@@ -451,13 +451,13 @@ export default function AssignAssetModal({
                                           'Configure Assigned User or Admin in Flowchart first'
                                         : 'Allocate asset to an entire company'
                                 }
-                                className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${formData.assignedToType === 'Company' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'} ${isTransferAssignee || !companyAllocationAllowed ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                className={`py-3 rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest transition-all ${formData.assignedToType === 'Company' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'} ${isTransferAssignee || !companyAllocationAllowed ? 'opacity-50 cursor-not-allowed' : ''}`}
                             >
                                 Entire Company
                             </button>
                         </div>
                         {!isTransferAssignee && !companyAllocationAllowed && (
-                            <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 leading-snug">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 leading-snug">
                                 {companyAllocationMessage ||
                                     'Company allocation requires an Assigned User or Admin in Settings → Flowchart. The coordinator will accept before the asset appears on company tabs.'}
                             </p>
@@ -466,7 +466,7 @@ export default function AssignAssetModal({
                     ) : null}
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                             {isVehicleAssignment || formData.assignedToType === 'Employee'
                                 ? 'Select Employee'
                                 : 'Select Company'}
@@ -520,21 +520,21 @@ export default function AssignAssetModal({
                             }
                         />
                         {isVehicleAssignment && !selectableEmployees.length ? (
-                            <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 leading-snug">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 leading-snug">
                                 Only employees with an active profile and a driving license card can be assigned a vehicle.
                             </p>
                         ) : null}
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                             Duration
                         </label>
                         <div className="grid grid-cols-2 gap-4">
                             <button
                                 type="button"
                                 onClick={() => setFormData({ ...formData, assignmentType: 'Permanent', assignedDays: '' })}
-                                className={`py-4 rounded-xl border text-[11px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${formData.assignmentType === 'Permanent'
+                                className={`py-4 rounded-xl border text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${formData.assignmentType === 'Permanent'
                                     ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-100'
                                     : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'
                                     }`}
@@ -546,7 +546,7 @@ export default function AssignAssetModal({
                                 type="button"
                                 onClick={() => !isTransferAssignee && setFormData({ ...formData, assignmentType: 'Temporary' })}
                                 disabled={isTransferAssignee}
-                                className={`py-4 rounded-xl border text-[11px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${formData.assignmentType === 'Temporary'
+                                className={`py-4 rounded-xl border text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${formData.assignmentType === 'Temporary'
                                     ? 'bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-100'
                                     : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'
                                     } ${isTransferAssignee ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -559,7 +559,7 @@ export default function AssignAssetModal({
 
                     {formData.assignmentType === 'Temporary' && (
                         <div className="space-y-2 animate-in slide-in-from-top-2 duration-200">
-                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                                 Duration (Days)
                             </label>
                             <input
@@ -583,9 +583,9 @@ export default function AssignAssetModal({
                                     : 'the assigned employee and Asset Controller';
                                 return (
                                     <div className="p-4 bg-amber-50/50 border border-amber-100 rounded-xl">
-                                        <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Estimated ends on</p>
+                                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-amber-700 uppercase tracking-widest">Estimated ends on</p>
                                         <p className="text-sm font-black text-amber-800 mt-1">{endTxt}</p>
-                                        <p className="text-[11px] text-amber-800/80 mt-2">
+                                        <p className="text-[calc(11px*var(--erp-ui))] text-amber-800/80 mt-2">
                                             A reminder email will be sent 5 days before expiry to {targetTxt}.
                                         </p>
                                     </div>
@@ -596,7 +596,7 @@ export default function AssignAssetModal({
 
                     {(isVehicleAssignment || isFleetAssigneeReassign) && (
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                            <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                                 Reason
                             </label>
                             <textarea
@@ -614,9 +614,9 @@ export default function AssignAssetModal({
                     )}
 
                     <div className="space-y-3 animate-in fade-in slide-in-from-top-4 duration-300">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block pl-1">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">
                             {isVehicleAssignment ? 'Vehicle Condition Photo' : 'Asset Condition Photo'}{' '}
-                            <span className="text-[9px] text-slate-400 font-bold ml-1">(Optional)</span>
+                            <span className="text-[calc(9px*var(--erp-ui))] text-slate-400 font-bold ml-1">(Optional)</span>
                         </label>
                         <div className="flex items-center gap-4">
                             <div className="flex-1">
@@ -625,14 +625,14 @@ export default function AssignAssetModal({
                                         {formData.assetPhoto ? (
                                             <div className="relative">
                                                 <img src={formData.assetPhoto} className="h-32 w-48 object-cover rounded-xl shadow-md border border-white" alt="Condition" />
-                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-xl transition-all text-white text-[10px] font-black uppercase tracking-widest">Change Photo</div>
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-xl transition-all text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest">Change Photo</div>
                                             </div>
                                         ) : (
                                             <>
                                                 <div className="w-12 h-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 mb-3 group-hover:scale-110 transition-transform">
                                                     <Camera size={24} strokeWidth={2.5} />
                                                 </div>
-                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Click to upload photo</span>
+                                                <span className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Click to upload photo</span>
                                             </>
                                         )}
                                     </div>
@@ -663,7 +663,7 @@ export default function AssignAssetModal({
                                 <button
                                     type="button"
                                     onClick={() => setFormData({ ...formData, assetPhoto: '' })}
-                                    className="p-3 text-rose-500 hover:bg-rose-50 rounded-2xl shadow-sm border border-rose-100 transition-all font-black text-[10px] uppercase tracking-widest"
+                                    className="p-3 text-rose-500 hover:bg-rose-50 rounded-2xl shadow-sm border border-rose-100 transition-all font-black text-[calc(10px*var(--erp-ui))] uppercase tracking-widest"
                                 >
                                     Remove
                                 </button>
@@ -676,7 +676,7 @@ export default function AssignAssetModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-white hover:border-slate-300 transition-all active:scale-95"
+                        className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-white hover:border-slate-300 transition-all active:scale-95"
                     >
                         Cancel
                     </button>
@@ -684,7 +684,7 @@ export default function AssignAssetModal({
                         type="button"
                         onClick={handleSave}
                         disabled={loading}
-                        className="flex-[2] px-6 py-4 bg-blue-600 text-white rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-50 flex items-center justify-center gap-3 active:scale-95"
+                        className="flex-[2] px-6 py-4 bg-blue-600 text-white rounded-2xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-[0.2em] shadow-xl shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-50 flex items-center justify-center gap-3 active:scale-95"
                     >
                         {loading ? (
                             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

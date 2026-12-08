@@ -28,7 +28,7 @@ function Section({ title, children }) {
     return (
         <section className="space-y-3">
             <h2 className="text-xl font-semibold text-gray-800 md:text-2xl">{title}</h2>
-            <div className="space-y-3 text-[15px] leading-relaxed text-gray-600 md:text-base">
+            <div className="space-y-3 text-[calc(15px*var(--erp-ui))] leading-relaxed text-gray-600 md:text-base">
                 {children}
             </div>
         </section>

@@ -168,7 +168,7 @@ function Panel({ icon: Icon, title, extra, children, className = '' }) {
             className={`rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.35)] sm:p-5 ${className}`}
         >
             <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold text-slate-800">
+                <h2 className="flex min-w-0 items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                     <Icon size={16} className="shrink-0 text-[#2f6fed]" />
                     <span className="truncate">{title}</span>
                 </h2>
@@ -181,7 +181,7 @@ function Panel({ icon: Icon, title, extra, children, className = '' }) {
 
 function Pill({ children, className }) {
     return (
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${className}`}>
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${className}`}>
             {children}
         </span>
     );
@@ -224,8 +224,8 @@ function TypeDonut({ total, segments }) {
                 </g>
             </svg>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[30px] font-bold leading-none tracking-tight text-slate-900">{total}</span>
-                <span className="mt-1 text-[11px] text-slate-400">Work Orders</span>
+                <span className="text-[calc(30px*var(--erp-ui))] font-bold leading-none tracking-tight text-slate-900">{total}</span>
+                <span className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-400">Work Orders</span>
             </div>
         </div>
     );
@@ -327,7 +327,7 @@ export default function WorkOrderDashboard() {
                     <Skyline />
                 </div>
                 <div className="relative">
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[#3b82f6]">
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[calc(13px*var(--erp-ui))] font-medium text-[#3b82f6]">
                         <Home size={14} aria-hidden="true" />
                         <ChevronRight size={14} className="text-[#93c5fd]" aria-hidden="true" />
                         <span>Sales & Operations</span>
@@ -341,10 +341,10 @@ export default function WorkOrderDashboard() {
                             <ClipboardList size={22} />
                         </span>
                         <div>
-                            <h1 className="text-[24px] font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                            <h1 className="text-[calc(24px*var(--erp-ui))] font-bold tracking-tight text-slate-900 sm:text-[calc(28px*var(--erp-ui))]">
                                 Work Order Dashboard
                             </h1>
-                            <p className="text-[13px] text-slate-500">Project & Work Order Management</p>
+                            <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Project & Work Order Management</p>
                         </div>
                     </div>
                     <div ref={bellRef} className="absolute right-0 top-0 z-20">
@@ -357,7 +357,7 @@ export default function WorkOrderDashboard() {
                         >
                             <Bell size={18} />
                             {bellCount > 0 ? (
-                                <span className="absolute -right-2 -top-2 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                <span className="absolute -right-2 -top-2 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[calc(10px*var(--erp-ui))] font-bold text-white ring-2 ring-white">
                                     {bellCount > 99 ? '99+' : bellCount}
                                 </span>
                             ) : null}
@@ -377,7 +377,7 @@ export default function WorkOrderDashboard() {
                                             className={`block border-b border-slate-100 px-4 py-3 hover:bg-slate-50 ${FOCUS}`}
                                         >
                                             <p className="text-sm font-semibold text-slate-800">Draft pending · {order.no}</p>
-                                            <p className="mt-1 text-[13px] text-slate-600">
+                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-600">
                                                 {order.customer}
                                                 {order.salespersonName ? ` is pending with ${order.salespersonName}` : ''}
                                             </p>
@@ -399,12 +399,12 @@ export default function WorkOrderDashboard() {
                                                 <button
                                                     type="button"
                                                     onClick={() => dismissLpoNotice(order.id)}
-                                                    className={`shrink-0 text-[12px] font-semibold text-orange-800 hover:underline ${FOCUS}`}
+                                                    className={`shrink-0 text-[calc(12px*var(--erp-ui))] font-semibold text-orange-800 hover:underline ${FOCUS}`}
                                                 >
                                                     Dismiss
                                                 </button>
                                             </div>
-                                            <p className="mt-1 text-[13px] text-slate-600">{order.lpoAlert.message}</p>
+                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-600">{order.lpoAlert.message}</p>
                                         </div>
                                     ))}
                                     {bellCount === 0 ? (
@@ -429,8 +429,8 @@ export default function WorkOrderDashboard() {
                                 <Icon size={20} />
                             </span>
                             <span className="min-w-0">
-                                <span className="block text-[12px] font-medium leading-4 text-slate-500">{stat.label}</span>
-                                <span className="mt-0.5 block text-[22px] font-bold leading-none tracking-tight text-slate-900 tabular-nums">
+                                <span className="block text-[calc(12px*var(--erp-ui))] font-medium leading-4 text-slate-500">{stat.label}</span>
+                                <span className="mt-0.5 block text-[calc(22px*var(--erp-ui))] font-bold leading-none tracking-tight text-slate-900 tabular-nums">
                                     {summary.counts[stat.key]}
                                 </span>
                             </span>
@@ -453,8 +453,8 @@ export default function WorkOrderDashboard() {
                                     }}
                                     className={
                                         item.primary
-                                            ? `flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2f6fed] text-[13.5px] font-semibold text-white shadow-[0_8px_16px_-10px_rgba(47,111,237,0.95)] hover:bg-[#245fe0] ${FOCUS}`
-                                            : `flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#e5edf5] bg-white text-[13.5px] font-medium text-slate-700 hover:bg-slate-50 ${FOCUS}`
+                                            ? `flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2f6fed] text-[calc(13.5px*var(--erp-ui))] font-semibold text-white shadow-[0_8px_16px_-10px_rgba(47,111,237,0.95)] hover:bg-[#245fe0] ${FOCUS}`
+                                            : `flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#e5edf5] bg-white text-[calc(13.5px*var(--erp-ui))] font-medium text-slate-700 hover:bg-slate-50 ${FOCUS}`
                                     }
                                 >
                                     <Icon size={16} className={item.primary ? '' : 'text-slate-500'} />
@@ -471,7 +471,7 @@ export default function WorkOrderDashboard() {
                     icon={ClipboardList}
                     title="Recent Work Orders"
                     extra={(
-                        <button type="button" onClick={showAll} className={`shrink-0 text-[13px] font-medium text-[#2f6fed] hover:underline ${FOCUS}`}>
+                        <button type="button" onClick={showAll} className={`shrink-0 text-[calc(13px*var(--erp-ui))] font-medium text-[#2f6fed] hover:underline ${FOCUS}`}>
                             View All →
                         </button>
                     )}
@@ -482,7 +482,7 @@ export default function WorkOrderDashboard() {
                     >
                         <table className="w-full min-w-[860px] border-collapse text-left">
                             <thead>
-                                <tr className="border-b border-slate-100 text-[11px] font-medium text-slate-400">
+                                <tr className="border-b border-slate-100 text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">
                                     {['Work Order No', 'Customer', 'Quotation Ref', 'LPO No', 'Work Status', 'Type', 'Value (AED)', 'Action'].map((column) => (
                                         <th key={column} className="px-2 py-2 font-medium whitespace-nowrap">
                                             {column}
@@ -504,33 +504,33 @@ export default function WorkOrderDashboard() {
                                             <Link
                                                 href={workOrderDetailsHref(order.id)}
                                                 onClick={(event) => openOrder(event, order.id)}
-                                                className={`text-[13px] font-semibold text-[#2f6fed] hover:underline ${FOCUS}`}
+                                                className={`text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:underline ${FOCUS}`}
                                             >
                                                 {order.no}
                                             </Link>
                                         </td>
-                                        <td className="px-2 py-3 text-[13px] text-slate-700 whitespace-nowrap">{order.customer}</td>
+                                        <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] text-slate-700 whitespace-nowrap">{order.customer}</td>
                                         <td className="px-2 py-3 whitespace-nowrap">
                                             {order.quote && order.quote !== '—' ? (
                                                 <button
                                                     type="button"
                                                     onClick={() => setQuotePreview(order)}
-                                                    className={`text-[13px] font-semibold text-[#2f6fed] hover:underline ${FOCUS}`}
+                                                    className={`text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:underline ${FOCUS}`}
                                                 >
                                                     {order.quote}
                                                 </button>
                                             ) : (
-                                                <span className="text-[13px] text-slate-600">—</span>
+                                                <span className="text-[calc(13px*var(--erp-ui))] text-slate-600">—</span>
                                             )}
                                         </td>
-                                        <td className="px-2 py-3 text-[13px] text-slate-600 whitespace-nowrap">{order.lpo}</td>
+                                        <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] text-slate-600 whitespace-nowrap">{order.lpo}</td>
                                         <td className="px-2 py-3 whitespace-nowrap">
                                             <Pill className={WORK_STATUS_CLASS[workStatusLabel(order.status)]}>{workStatusLabel(order.status)}</Pill>
                                         </td>
                                         <td className="px-2 py-3 whitespace-nowrap">
                                             <Pill className={TYPE_CLASS[order.type]}>{order.type}</Pill>
                                         </td>
-                                        <td className="px-2 py-3 text-[13px] font-medium text-slate-700 whitespace-nowrap tabular-nums">
+                                        <td className="px-2 py-3 text-[calc(13px*var(--erp-ui))] font-medium text-slate-700 whitespace-nowrap tabular-nums">
                                             {order.value}
                                         </td>
                                         <td className="px-2 py-3">
@@ -553,7 +553,7 @@ export default function WorkOrderDashboard() {
                 <Panel icon={Gavel} title="Business Rules">
                     <ul className="space-y-3">
                         {RULES.map((rule) => (
-                            <li key={rule} className="flex items-start gap-2 text-[13px] leading-5 text-slate-600">
+                            <li key={rule} className="flex items-start gap-2 text-[calc(13px*var(--erp-ui))] leading-5 text-slate-600">
                                 <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-500" />
                                 <span>{rule}</span>
                             </li>
@@ -566,13 +566,13 @@ export default function WorkOrderDashboard() {
                 <Panel
                     icon={PieChart}
                     title="Work Order by Type"
-                    extra={<span className="text-[12px] text-slate-400">Total: {summary.counts.total}</span>}
+                    extra={<span className="text-[calc(12px*var(--erp-ui))] text-slate-400">Total: {summary.counts.total}</span>}
                 >
                     <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
                         <TypeDonut total={summary.counts.total} segments={summary.types} />
                         <ul className="w-full min-w-0 flex-1 space-y-3">
                             {summary.types.map((item) => (
-                                <li key={item.name} className="flex items-center gap-2.5 text-[13px]">
+                                <li key={item.name} className="flex items-center gap-2.5 text-[calc(13px*var(--erp-ui))]">
                                     <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: item.color }} />
                                     <span className="text-slate-600">{item.name}</span>
                                     <span className="ml-auto font-semibold tabular-nums text-slate-700">
@@ -587,22 +587,22 @@ export default function WorkOrderDashboard() {
                 <Panel
                     icon={FileText}
                     title="Invoice Progress"
-                    extra={<span className="text-[12px] text-slate-400">As of {asOf}</span>}
+                    extra={<span className="text-[calc(12px*var(--erp-ui))] text-slate-400">As of {asOf}</span>}
                 >
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <p className="text-[12px] text-slate-400">Invoiced Amount</p>
-                            <p className="mt-1 text-[22px] font-bold tracking-tight text-slate-900 tabular-nums">{formatAed(summary.invoiced)}</p>
+                            <p className="text-[calc(12px*var(--erp-ui))] text-slate-400">Invoiced Amount</p>
+                            <p className="mt-1 text-[calc(22px*var(--erp-ui))] font-bold tracking-tight text-slate-900 tabular-nums">{formatAed(summary.invoiced)}</p>
                         </div>
                         <div className="sm:text-right">
-                            <p className="text-[12px] text-slate-400">Work Order Value</p>
-                            <p className="mt-1 text-[22px] font-bold tracking-tight text-slate-900 tabular-nums">{formatAed(summary.orderValue)}</p>
+                            <p className="text-[calc(12px*var(--erp-ui))] text-slate-400">Work Order Value</p>
+                            <p className="mt-1 text-[calc(22px*var(--erp-ui))] font-bold tracking-tight text-slate-900 tabular-nums">{formatAed(summary.orderValue)}</p>
                         </div>
                     </div>
                     <div className="mt-5 h-3.5 overflow-hidden rounded-full bg-[#e8eef6]" aria-hidden="true">
                         <div className="h-full rounded-full bg-[#2f6fed]" style={{ width: `${Math.min(100, invoiceMatch)}%` }} />
                     </div>
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[calc(12px*var(--erp-ui))]">
                         <span className="font-semibold text-[#2f6fed]">Invoice Match: {invoiceMatch.toFixed(1)}%</span>
                         <span className="text-slate-400">Remaining: {formatAed(remaining)}</span>
                     </div>

@@ -581,14 +581,14 @@ export function summarizeSelectedBillRows(rows = []) {
 function MetricCard({ label, value, hint, accentClass, valueClass }) {
     return (
         <div className={`rounded-xl bg-white border border-slate-100 shadow-sm px-3.5 py-3 border-l-4 ${accentClass}`}>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400 mb-1">
                 {label}
             </p>
             <p className={`text-lg font-bold tabular-nums leading-none ${valueClass}`}>
                 {formatMoney(value)}{' '}
-                <span className="text-[11px] font-semibold text-slate-400">AED</span>
+                <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400">AED</span>
             </p>
-            {hint ? <p className="mt-1.5 text-[10px] font-medium text-slate-400">{hint}</p> : null}
+            {hint ? <p className="mt-1.5 text-[calc(10px*var(--erp-ui))] font-medium text-slate-400">{hint}</p> : null}
         </div>
     );
 }
@@ -636,14 +636,14 @@ export default function UtilityBillTotalsBar({ rows = [] }) {
                     valueClass={diffColorClass}
                 />
                 <div className="rounded-xl bg-gradient-to-br from-teal-600 to-teal-700 px-3.5 py-3 text-white shadow-sm">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-teal-100 mb-1">
+                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-teal-100 mb-1">
                         Pays by
                     </p>
                     <p className="text-lg font-bold tabular-nums leading-none">
                         {formatMoney(payByTotal)}{' '}
-                        <span className="text-[11px] font-semibold text-teal-100">AED</span>
+                        <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-teal-100">AED</span>
                     </p>
-                    <p className="mt-1.5 text-[10px] font-medium text-teal-100">
+                    <p className="mt-1.5 text-[calc(10px*var(--erp-ui))] font-medium text-teal-100">
                         {parties.length
                             ? `${parties.length} included`
                             : 'No pay split yet'}
@@ -653,7 +653,7 @@ export default function UtilityBillTotalsBar({ rows = [] }) {
 
             {parties.length ? (
                 <div className="mt-3 rounded-xl border border-white/80 bg-white/80 px-3 py-2.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                    <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400 mb-2">
                         Included on this bill
                     </p>
                     <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">

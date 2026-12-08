@@ -276,13 +276,13 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
             <div className="px-4 pt-3.5 pb-2.5 flex items-start justify-between gap-3">
                 <div>
                     <h2
-                        className={`text-[15px] font-bold tracking-tight ${
+                        className={`text-[calc(15px*var(--erp-ui))] font-bold tracking-tight ${
                             salaryLocked ? 'text-slate-400' : 'text-[#1B2A4A]'
                         }`}
                     >
                         My attendance
                     </h2>
-                    <p className="text-[11px] text-[#8B95A7] mt-0.5">
+                    <p className="text-[calc(11px*var(--erp-ui))] text-[#8B95A7] mt-0.5">
                         {salaryLocked
                             ? 'Attendance unlocks after salary enrollment'
                             : 'Requests and approvals update each calendar date'}
@@ -312,7 +312,7 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
                                 const [nextYear, nextMonth] = event.target.value.split('-').map(Number);
                                 setMonthAnchor(new Date(nextYear, nextMonth - 1, 1));
                             }}
-                            className="h-8 w-full appearance-none bg-transparent pl-2 pr-6 text-[12px] font-semibold text-[#1B2A4A] outline-none cursor-pointer disabled:cursor-not-allowed"
+                            className="h-8 w-full appearance-none bg-transparent pl-2 pr-6 text-[calc(12px*var(--erp-ui))] font-semibold text-[#1B2A4A] outline-none cursor-pointer disabled:cursor-not-allowed"
                         >
                             {options.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -353,7 +353,7 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
                         key={stat.label}
                         className="rounded-lg border border-[#E6EAF0] bg-[#F7F8FA] px-2.5 py-1.5"
                     >
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8B95A7]">
+                        <p className="text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-[0.12em] text-[#8B95A7]">
                             {stat.label}
                         </p>
                         <p className="mt-0.5 text-lg font-bold tabular-nums leading-none text-[#1B2A4A]">
@@ -383,7 +383,7 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
                             {WEEKDAYS.map((day) => (
                                 <div
                                     key={day}
-                                    className="text-center text-[9px] font-semibold uppercase tracking-[0.14em] text-[#8B95A7]"
+                                    className="text-center text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-[0.14em] text-[#8B95A7]"
                                 >
                                     {day}
                                 </div>
@@ -421,10 +421,10 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
                                         title={title}
                                         className={`relative h-[42px] rounded-md border px-1.5 py-1 flex flex-col justify-between overflow-hidden ${tone.cell}`}
                                     >
-                                        <span className="self-end text-[11px] font-semibold tabular-nums leading-none">
+                                        <span className="self-end text-[calc(11px*var(--erp-ui))] font-semibold tabular-nums leading-none">
                                             {format(day, 'd')}
                                         </span>
-                                        <span className="text-[9px] font-bold leading-none tracking-wide truncate">
+                                        <span className="text-[calc(9px*var(--erp-ui))] font-bold leading-none tracking-wide truncate">
                                             {tone.chipText || '\u00A0'}
                                         </span>
                                         {pending ? (
@@ -442,7 +442,7 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
                 {LEGEND.map((item) => (
                     <span
                         key={item.key}
-                        className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64748B]"
+                        className="inline-flex items-center gap-1.5 text-[calc(10px*var(--erp-ui))] font-medium text-[#64748B]"
                     >
                         <span className={`h-2 w-2 rounded-full ${item.dot}`} />
                         {item.label}

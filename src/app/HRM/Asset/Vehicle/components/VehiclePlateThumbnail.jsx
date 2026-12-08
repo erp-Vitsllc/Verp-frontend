@@ -34,12 +34,12 @@ export default function VehiclePlateThumbnail({ plateEmirate, plateNumber, class
             : 'text-[min(6vw,24px)]'
         : compact
           ? emirate === 'Dubai'
-            ? 'text-[9px]'
-            : 'text-[10px]'
+            ? 'text-[calc(9px*var(--erp-ui))]'
+            : 'text-[calc(10px*var(--erp-ui))]'
         : emirate === 'Dubai'
-          ? 'text-[12px]'
-          : 'text-[13px]';
-    const digitCls = large ? 'text-[min(6.5vw,28px)]' : compact ? 'text-[11px]' : 'text-[14px]';
+          ? 'text-[calc(12px*var(--erp-ui))]'
+          : 'text-[calc(13px*var(--erp-ui))]';
+    const digitCls = large ? 'text-[min(6.5vw,28px)]' : compact ? 'text-[calc(11px*var(--erp-ui))]' : 'text-[calc(14px*var(--erp-ui))]';
     const shellRadius = large ? 'rounded-xl shadow-sm' : compact ? 'rounded-md' : 'rounded-lg';
 
     return (

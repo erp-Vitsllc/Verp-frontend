@@ -1167,7 +1167,7 @@ function VehicleAssetPageContent() {
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
                             <div className="flex items-center gap-2">
                                 <h1 className="text-lg sm:text-xl font-bold text-gray-800">Vehicle Assets</h1>
-                                <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-semibold">
+                                <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[calc(11px*var(--erp-ui))] font-semibold">
                                     {vehicles.length}
                                 </span>
                             </div>
@@ -1193,7 +1193,7 @@ function VehicleAssetPageContent() {
                                 >
                                     <Bell size={20} />
                                     {vehicleInboxCount > 0 ? (
-                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                             {vehicleInboxCount > 99 ? '99+' : vehicleInboxCount}
                                         </span>
                                     ) : null}
@@ -1219,7 +1219,7 @@ function VehicleAssetPageContent() {
                                     Vehicle Details
                                     {pendingServiceMenuCount > 0 ? (
                                         <span
-                                            className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-teal-800 px-1.5 text-[9px] font-black text-white tabular-nums"
+                                            className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-teal-800 px-1.5 text-[calc(9px*var(--erp-ui))] font-black text-white tabular-nums"
                                             title={`${pendingServiceMenuCount} pending services`}
                                         >
                                             {pendingServiceMenuCount}
@@ -1426,9 +1426,9 @@ function VehicleAssetPageContent() {
                         {!accessPanelOpen ? (
                         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden w-full max-w-full">
                             <div className="overflow-x-auto w-full max-w-full">
-                                <table className="w-full min-w-[980px] table-auto text-left border-collapse text-[11px] sm:text-xs">
+                                <table className="w-full min-w-[980px] table-auto text-left border-collapse text-[calc(11px*var(--erp-ui))] sm:text-xs">
                                     <thead>
-                                        <tr className="bg-gray-50/50 border-b border-gray-100 text-[9px] sm:text-[10px] uppercase text-gray-500 font-semibold tracking-wider">
+                                        <tr className="bg-gray-50/50 border-b border-gray-100 text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] uppercase text-gray-500 font-semibold tracking-wider">
                                             <th className="px-2 sm:px-3 py-2 sm:py-2.5 whitespace-nowrap w-10 sm:w-12">
                                                 SL
                                             </th>
@@ -1457,7 +1457,7 @@ function VehicleAssetPageContent() {
                                                             {column.label}
                                                             {column.key === 'serviceStatus' && pendingServiceStatusCount > 0 ? (
                                                                 <span
-                                                                    className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600 tabular-nums"
+                                                                    className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-100 px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black text-red-600 tabular-nums"
                                                                     title={`${pendingServiceStatusCount} pending services`}
                                                                 >
                                                                     {pendingServiceStatusCount}
@@ -1555,15 +1555,15 @@ function VehicleAssetPageContent() {
                                                     <tr
                                                         className="hover:bg-blue-50/30 transition-colors group cursor-pointer"
                                                     >
-                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap tabular-nums text-gray-500 font-semibold text-[11px] sm:text-xs">
+                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap tabular-nums text-gray-500 font-semibold text-[calc(11px*var(--erp-ui))] sm:text-xs">
                                                             {index + 1}
                                                         </td>
                                                         <td className="px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">
-                                                            <span className="font-semibold text-gray-800 text-[11px] sm:text-xs whitespace-nowrap">
+                                                            <span className="font-semibold text-gray-800 text-[calc(11px*var(--erp-ui))] sm:text-xs whitespace-nowrap">
                                                                 {vehicle.assetId || '-'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-gray-700 whitespace-nowrap">
+                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[calc(11px*var(--erp-ui))] sm:text-xs font-medium text-gray-700 whitespace-nowrap">
                                                             {vehicle.plateEmirate || vehicle.plateNumber ? (
                                                                 <VehiclePlateThumbnail
                                                                     plateEmirate={vehicle.plateEmirate}
@@ -1574,16 +1574,16 @@ function VehicleAssetPageContent() {
                                                                 <button
                                                                     type="button"
                                                                     onClick={(e) => openInactiveVehicleEdit(vehicle, e)}
-                                                                    className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-semibold text-gray-400 bg-gray-50 ring-1 ring-gray-200 hover:bg-gray-100 hover:text-gray-600 transition-colors whitespace-nowrap"
+                                                                    className="inline-flex items-center px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-semibold text-gray-400 bg-gray-50 ring-1 ring-gray-200 hover:bg-gray-100 hover:text-gray-600 transition-colors whitespace-nowrap"
                                                                 >
                                                                     No plate
                                                                 </button>
                                                             )}
                                                         </td>
-                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs text-gray-600 whitespace-nowrap">
+                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[calc(11px*var(--erp-ui))] sm:text-xs text-gray-600 whitespace-nowrap">
                                                             {vehicle.modelYear || '-'}
                                                         </td>
-                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs text-gray-600 font-mono whitespace-nowrap">
+                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[calc(11px*var(--erp-ui))] sm:text-xs text-gray-600 font-mono whitespace-nowrap">
                                                             {displayKm != null && displayKm !== '' ? (
                                                                 <span title={gpsStatus ? `GPS: ${gpsStatus}` : undefined}>
                                                                     {Number(displayKm).toLocaleString()} km
@@ -1592,7 +1592,7 @@ function VehicleAssetPageContent() {
                                                                 '-'
                                                             )}
                                                         </td>
-                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs text-gray-600 whitespace-nowrap">
+                                                        <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[calc(11px*var(--erp-ui))] sm:text-xs text-gray-600 whitespace-nowrap">
                                                             {formatDate(
                                                                 vehicle.registrationExpiryDate ||
                                                                     vehicle.registrationExpiry ||
@@ -1607,7 +1607,7 @@ function VehicleAssetPageContent() {
 
                                                         <td className="px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">
                                                             <span
-                                                                className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide whitespace-nowrap ${
+                                                                className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${
                                                                     gpsConnected
                                                                         ? 'bg-teal-50 text-teal-800 ring-1 ring-teal-200'
                                                                         : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'
@@ -1620,7 +1620,7 @@ function VehicleAssetPageContent() {
 
                                                         <td className="px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">
                                                             <span
-                                                                className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide whitespace-nowrap ${vehicleProfileStatusBadgeClass(vehicle)}`}
+                                                                className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${vehicleProfileStatusBadgeClass(vehicle)}`}
                                                             >
                                                                 {getVehicleProfileStatusLabel(vehicle)}
                                                             </span>

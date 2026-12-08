@@ -29,7 +29,7 @@ function StatRow({ label, value, subValue = null }) {
             <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-800">{label}</p>
                 {subValue ? (
-                    <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">{subValue}</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-0.5 leading-snug">{subValue}</p>
                 ) : null}
             </div>
             <p className="text-sm sm:text-base font-semibold text-gray-900 tabular-nums shrink-0">{value}</p>
@@ -76,9 +76,9 @@ export default function AttendanceDayDetailPanel({
             <div className="flex items-start justify-between gap-2 px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
                 <div className="min-w-0">
                     <h3 className="text-sm sm:text-base font-semibold text-gray-900">Attendance detail</h3>
-                    <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5 break-words">{dateLabel}</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] sm:text-xs text-gray-500 mt-0.5 break-words">{dateLabel}</p>
                     {groupLabel ? (
-                        <p className="text-[11px] font-semibold text-gray-700 mt-0.5">{groupLabel}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-700 mt-0.5">{groupLabel}</p>
                     ) : null}
                 </div>
                 {onClose ? (

@@ -173,13 +173,13 @@ export default function PayBySplitModal({
                 <form onSubmit={handleSave}>
                     <div className="px-5 py-4 space-y-3">
                         <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5">
-                            <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-400">
                                 Difference amount
                             </p>
                             <p className="text-base font-bold tabular-nums text-gray-800 mt-0.5">
                                 {formatMoney(maxAllowed)} AED
                             </p>
-                            <p className="text-[11px] text-gray-500 mt-1">
+                            <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 mt-1">
                                 Difference = Company + Employee · each field 0 to{' '}
                                 {formatMoney(maxAllowed)}
                             </p>

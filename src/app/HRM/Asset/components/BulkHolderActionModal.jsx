@@ -322,7 +322,7 @@ export default function BulkHolderActionModal({
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-                            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                 {profileLocked
                                     ? `Assets for ${profileHolderName || 'this profile'} — select items below`
                                     : 'Choose holder, then select assets'}
@@ -375,7 +375,7 @@ export default function BulkHolderActionModal({
 
                             {holderType === 'employee' ? (
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">
+                                    <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">
                                         {profileLocked ? 'Profile employee' : 'Assigned employee'}
                                     </label>
                                     {profileLocked ? (
@@ -396,7 +396,7 @@ export default function BulkHolderActionModal({
                                 </div>
                             ) : (
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Company allocation</label>
+                                    <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">Company allocation</label>
                                     <Select
                                         classNamePrefix="rs"
                                         placeholder="Select company…"
@@ -410,14 +410,14 @@ export default function BulkHolderActionModal({
 
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                         <ListChecks size={14} /> Assets ({eligibleAssets.length})
                                     </label>
                                     {eligibleAssets.length > 1 && (
                                         <button
                                             type="button"
                                             onClick={selectAllEligible}
-                                            className="text-[10px] font-bold uppercase text-amber-700 hover:underline"
+                                            className="text-[calc(10px*var(--erp-ui))] font-bold uppercase text-amber-700 hover:underline"
                                         >
                                             Select all
                                         </button>
@@ -446,7 +446,7 @@ export default function BulkHolderActionModal({
                                                     <Package size={18} className="text-slate-400 shrink-0" />
                                                     <div className="min-w-0 flex-1">
                                                         <p className="text-sm font-bold text-slate-800 truncate">{a.name}</p>
-                                                        <p className="text-[10px] font-mono text-slate-400">{a.assetId}</p>
+                                                        <p className="text-[calc(10px*var(--erp-ui))] font-mono text-slate-400">{a.assetId}</p>
                                                     </div>
                                                 </label>
                                             );
@@ -467,7 +467,7 @@ export default function BulkHolderActionModal({
                                                 }`}
                                         >
                                             <CalendarClock size={26} className="mb-1" />
-                                            <span className="text-[11px] font-bold uppercase">Leave</span>
+                                            <span className="text-[calc(11px*var(--erp-ui))] font-bold uppercase">Leave</span>
                                         </button>
                                         <button
                                             type="button"
@@ -478,12 +478,12 @@ export default function BulkHolderActionModal({
                                                 }`}
                                         >
                                             <PackageX size={26} className="mb-1" />
-                                            <span className="text-[11px] font-bold uppercase">End of Services</span>
+                                            <span className="text-[calc(11px*var(--erp-ui))] font-bold uppercase">End of Services</span>
                                         </button>
                                     </div>
                                     {actionOption === 'Leave' && (
                                         <div className="space-y-2">
-                                            <label className="text-[11px] font-black text-amber-600 uppercase tracking-widest">Duration (days)</label>
+                                            <label className="text-[calc(11px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-widest">Duration (days)</label>
                                             <input
                                                 type="number"
                                                 min={1}
@@ -505,7 +505,7 @@ export default function BulkHolderActionModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 py-3 rounded-xl border border-slate-200 text-[11px] font-black uppercase tracking-widest text-slate-600 bg-white"
+                        className="flex-1 py-3 rounded-xl border border-slate-200 text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-600 bg-white"
                     >
                         Cancel
                     </button>
@@ -513,7 +513,7 @@ export default function BulkHolderActionModal({
                         type="button"
                         disabled={submitting || loading || selectedAssetIds.length === 0}
                         onClick={() => setConfirmOpen(true)}
-                        className="flex-[2] py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-amber-200 disabled:opacity-50"
+                        className="flex-[2] py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-amber-200 disabled:opacity-50"
                     >
                         {mode === 'return' ? 'Submit bulk return' : 'Submit bulk transfer'}
                     </button>

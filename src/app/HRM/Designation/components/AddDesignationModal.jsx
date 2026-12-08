@@ -51,7 +51,7 @@ export default function AddDesignationModal({ isOpen, onClose, onDesignationAdde
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[500px] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-200">
-                    <h3 className="text-[22px] font-semibold text-gray-800">Add Designation</h3>
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">Add Designation</h3>
                     <button
                         onClick={onClose}
                         className="text-gray-400 hover:text-gray-600"
@@ -68,7 +68,7 @@ export default function AddDesignationModal({ isOpen, onClose, onDesignationAdde
                     {/* Department field removed as per request */}
 
                     <div className="space-y-1">
-                        <label className="text-[14px] font-medium text-[#555555]">
+                        <label className="text-[calc(14px*var(--erp-ui))] font-medium text-[#555555]">
                             Designation Name <span className="text-red-500">*</span>
                         </label>
                         <input

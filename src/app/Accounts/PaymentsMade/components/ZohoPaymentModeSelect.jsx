@@ -175,7 +175,7 @@ export default function ZohoPaymentModeSelect({
                               <button
                                   type="button"
                                   onClick={() => setConfigureMode(false)}
-                                  className="text-[11px] font-semibold text-blue-600 hover:underline"
+                                  className="text-[calc(11px*var(--erp-ui))] font-semibold text-blue-600 hover:underline"
                               >
                                   Back
                               </button>
@@ -217,14 +217,14 @@ export default function ZohoPaymentModeSelect({
                                           <div className="min-w-0">
                                               <p className="truncate text-sm text-slate-700">{mode}</p>
                                               {isDefault ? (
-                                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-600">
+                                                  <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-blue-600">
                                                       Default
                                                   </span>
                                               ) : (
                                                   <button
                                                       type="button"
                                                       onClick={() => setDraftDefault(mode)}
-                                                      className="hidden text-[10px] font-semibold text-slate-500 underline group-hover:inline"
+                                                      className="hidden text-[calc(10px*var(--erp-ui))] font-semibold text-slate-500 underline group-hover:inline"
                                                   >
                                                       Mark as Default
                                                   </button>

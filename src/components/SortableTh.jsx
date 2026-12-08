@@ -19,8 +19,8 @@ export default function SortableTh({
     const isActive = activeKey === sortKey;
     const alignClass = align === 'right' ? 'text-right' : 'text-left';
     const sizeClass = compact
-        ? 'px-1 py-2 text-[9px] font-semibold text-gray-600 tracking-normal whitespace-nowrap'
-        : 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap';
+        ? 'px-1 py-2 text-[calc(9px*var(--erp-ui))] font-semibold text-gray-600 tracking-normal whitespace-nowrap'
+        : 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap';
 
     const iconSize = compact ? 10 : 12;
 

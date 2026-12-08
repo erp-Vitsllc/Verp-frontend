@@ -78,7 +78,7 @@ function Skyline() {
 
 function FieldLabel({ children, required }) {
     return (
-        <span className="mb-1.5 block text-[12px] font-medium text-slate-500">
+        <span className="mb-1.5 block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500">
             {children}
             {required ? <span className="text-rose-500"> *</span> : null}
         </span>
@@ -190,7 +190,7 @@ function NotRequiredFields({ workOrderNo, note, onNote, noteId, fileId, fileKey,
                     }}
                     className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-sm file:font-semibold file:text-slate-700 ${FOCUS}`}
                 />
-                <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB</span>
+                <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">PDF only, maximum 5 MB</span>
             </label>
             {existingName ? <AttachmentLink name={existingName} mime={existingMime} data={existingData} /> : null}
         </div>
@@ -454,8 +454,8 @@ function MaterialBudgetProcessing() {
     return (
         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[15px] font-semibold text-slate-800">Material budget</h2>
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">On processing</span>
+                <h2 className="text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">Material budget</h2>
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[calc(11px*var(--erp-ui))] font-semibold text-amber-700">On processing</span>
             </div>
             <p className="mt-2 text-sm text-slate-500">
                 Management approval is on processing. The email, project task, and bell notification will be added with it.
@@ -463,7 +463,7 @@ function MaterialBudgetProcessing() {
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 {fields.map(([label, value]) => (
                     <div key={label}>
-                        <dt className="text-[11px] uppercase tracking-wide text-slate-400">{label}</dt>
+                        <dt className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">{label}</dt>
                         <dd className="mt-1 font-semibold text-slate-800">{value}</dd>
                     </div>
                 ))}
@@ -1135,7 +1135,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             <header className="relative mb-4">
                 <Skyline />
                 <div className="relative pr-14">
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[#3b82f6]">
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[calc(13px*var(--erp-ui))] font-medium text-[#3b82f6]">
                         <Home size={14} />
                         <ChevronRight size={14} className="text-[#93c5fd]" />
                         <button type="button" onClick={leaveDetails} className={`hover:underline ${FOCUS}`}>Work Orders</button>
@@ -1147,8 +1147,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             <ClipboardList size={22} />
                         </span>
                         <div>
-                            <h1 className="text-[24px] font-bold tracking-tight text-slate-900 sm:text-[28px]">Work Order Details</h1>
-                            <p className="text-[13px] text-slate-500">Quotation, LPO, invoices and project linkage</p>
+                            <h1 className="text-[calc(24px*var(--erp-ui))] font-bold tracking-tight text-slate-900 sm:text-[calc(28px*var(--erp-ui))]">Work Order Details</h1>
+                            <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Quotation, LPO, invoices and project linkage</p>
                         </div>
                     </div>
                     <div ref={bellRef} className="absolute right-0 top-0 z-20">
@@ -1161,7 +1161,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                         >
                             <Bell size={18} />
                             {bellCount ? (
-                                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[calc(10px*var(--erp-ui))] font-bold text-white">
                                     {bellCount}
                                 </span>
                             ) : null}
@@ -1180,10 +1180,10 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         className={`block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-slate-50 ${FOCUS}`}
                                     >
                                         <p className="text-sm font-semibold text-slate-800">{projectTask.taskName || 'New work order created'}</p>
-                                        <p className="mt-1 text-[13px] text-slate-500">
+                                        <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-500">
                                             {projectTask.taskNumber || order.workOrderNo} · {projectTask.status || 'Pending'} · Project Task
                                         </p>
-                                        <p className="mt-1 text-[13px] text-slate-500">
+                                        <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-500">
                                             Assigned to {projectTask.assignedTo || 'the project coordinator'}
                                         </p>
                                     </button>
@@ -1199,7 +1199,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         className={`block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-slate-50 ${FOCUS}`}
                                     >
                                         <p className="text-sm font-semibold text-slate-800">{task.line}</p>
-                                        <p className="mt-1 text-[13px] text-slate-500">
+                                        <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-500">
                                             {task.taskNumber || order.workOrderNo} · Pending · Project Task
                                         </p>
                                     </button>
@@ -1258,11 +1258,11 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                             <p className="font-semibold">This quotation changed in Zoho</p>
-                            <p className="mt-1 text-[13px] text-amber-900">
+                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-amber-900">
                                 The work order still shows the quotation that was saved. Update only when you want those Zoho changes here.
                             </p>
                             {Array.isArray(quoteSync.changes) && quoteSync.changes.length ? (
-                                <ul className="mt-2 space-y-1 text-[13px]">
+                                <ul className="mt-2 space-y-1 text-[calc(13px*var(--erp-ui))]">
                                     {quoteSync.changes.map((change) => (
                                         <li key={change.label}>
                                             <span className="font-semibold">{change.label}:</span> {briefChange(change.from)} → {briefChange(change.to)}
@@ -1305,7 +1305,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                     {tab === 'Overview' ? (
                         <>
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <Info size={16} className="text-[#2f6fed]" /> Work Order Information
                             </h2>
                             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1321,7 +1321,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                         </section>
                         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
                             <section className={PANEL}>
-                                <h2 className="mb-4 flex min-h-11 items-center gap-2 text-[15px] font-semibold text-slate-800">
+                                <h2 className="mb-4 flex min-h-11 items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                     <FileText size={16} className="text-[#2f6fed]" /> Quote
                                 </h2>
                                 <dl className="space-y-4">
@@ -1332,18 +1332,18 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             </section>
                             <section className={PANEL}>
                                 <div className="mb-4 flex min-h-11 items-center justify-between gap-3">
-                                    <h2 className="flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                                    <h2 className="flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                         <FileText size={16} className="text-[#2f6fed]" /> Invoice
                                     </h2>
-                                    <p className="text-right text-[12px] leading-4 text-slate-500">
+                                    <p className="text-right text-[calc(12px*var(--erp-ui))] leading-4 text-slate-500">
                                         Remaining amount
                                         <span className="mt-0.5 block text-sm font-semibold text-slate-800">{formatAed(balance)}</span>
                                     </p>
                                 </div>
                                 <div className="overflow-x-auto">
-                                    <table className="w-full border-collapse text-left text-[13px]">
+                                    <table className="w-full border-collapse text-left text-[calc(13px*var(--erp-ui))]">
                                         <thead>
-                                            <tr className="border-b border-slate-100 text-[11px] font-medium text-slate-400">
+                                            <tr className="border-b border-slate-100 text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">
                                                 <th className="py-2 pr-2 font-medium">Invoice no</th>
                                                 <th className="px-2 py-2 font-medium">Value</th>
                                                 <th className="py-2 pl-2 font-medium">Date</th>
@@ -1365,12 +1365,12 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     </table>
                                 </div>
                                 <div className="mt-4 border-t border-slate-100 pt-3">
-                                    <p className="text-[12px] text-slate-400">Total invoiced amount</p>
+                                    <p className="text-[calc(12px*var(--erp-ui))] text-slate-400">Total invoiced amount</p>
                                     <p className="mt-1 text-base font-bold text-slate-900">{formatAed(invoiced)}</p>
                                 </div>
                             </section>
                             <section className={PANEL}>
-                                <h2 className="mb-4 flex min-h-11 items-center gap-2 text-[15px] font-semibold text-slate-800">
+                                <h2 className="mb-4 flex min-h-11 items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                     <Paperclip size={16} className="text-[#2f6fed]" /> LPO
                                 </h2>
                                 <dl className="space-y-4">
@@ -1433,7 +1433,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                     <div className="contents">
                     {showLpo ? (
                         <section id="lpo-details" className="min-w-0 rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <Paperclip size={16} className="text-[#2f6fed]" /> LPO Details
                             </h2>
                             <div className="flex flex-wrap items-center gap-2">
@@ -1462,8 +1462,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                 setOpeningReceived(item.id === 'received');
                                             }}
                                             className={active
-                                                ? `h-8 rounded-full bg-[#2f6fed] px-3 text-[13px] font-semibold text-white ${FOCUS}`
-                                                : `h-8 rounded-full px-3 text-[13px] font-medium text-slate-600 hover:bg-white disabled:opacity-60 ${FOCUS}`}
+                                                ? `h-8 rounded-full bg-[#2f6fed] px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-white ${FOCUS}`
+                                                : `h-8 rounded-full px-3 text-[calc(13px*var(--erp-ui))] font-medium text-slate-600 hover:bg-white disabled:opacity-60 ${FOCUS}`}
                                         >
                                             {item.label}
                                         </button>
@@ -1474,13 +1474,13 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                 <button
                                     type="button"
                                     onClick={() => startLpoEdit(savedLpoMode)}
-                                    className={`inline-flex h-8 items-center rounded-full border border-[#2f6fed] bg-white px-3 text-[13px] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
+                                    className={`inline-flex h-8 items-center rounded-full border border-[#2f6fed] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
                                 >
                                     Edit
                                 </button>
                             ) : null}
                             </div>
-                            <p className="mt-3 text-[13px] leading-5 text-slate-500">
+                            <p className="mt-3 text-[calc(13px*var(--erp-ui))] leading-5 text-slate-500">
                                 {displayMode === 'required'
                                     ? `Saved status: ${lpoCopy.status}. ${lpoCopy.description} Upload LPO opens the received details. Save keeps this status. ${lpoConfirm} stays available there after a save, once the number, date, value and attachment are complete.`
                                     : (
@@ -1586,9 +1586,9 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     </dl>
                                 ) : (
                                     <div className="mt-4 overflow-x-auto">
-                                        <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+                                        <table className="w-full min-w-[640px] border-collapse text-left text-[calc(13px*var(--erp-ui))]">
                                             <thead>
-                                                <tr className="border-b border-slate-100 text-[11px] font-medium text-slate-400">
+                                                <tr className="border-b border-slate-100 text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">
                                                     {['LPO Number', 'LPO Date', 'LPO Value', 'Attachment'].map((column) => (
                                                         <th key={column} className="px-2 py-2 font-medium">{column}</th>
                                                     ))}
@@ -1683,9 +1683,9 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                     }}
                                                     className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f4f7fb] file:px-3 file:py-2 file:text-sm file:font-semibold ${FOCUS}`}
                                                 />
-                                                <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB. Leave this empty to keep the current file.</span>
+                                                <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">PDF only, maximum 5 MB. Leave this empty to keep the current file.</span>
                                                 {rows[0]?.attachmentName || order.lpoApproval?.attachmentName ? (
-                                                    <span className="mt-1 block text-[12px] text-slate-500">Current file: {rows[0]?.attachmentName || order.lpoApproval.attachmentName}</span>
+                                                    <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">Current file: {rows[0]?.attachmentName || order.lpoApproval.attachmentName}</span>
                                                 ) : null}
                                             </label>
                                         </div>
@@ -1762,9 +1762,9 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                         }}
                                                         className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f4f7fb] file:px-3 file:py-2 file:text-sm file:font-semibold ${FOCUS}`}
                                                     />
-                                                    <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB</span>
+                                                    <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">PDF only, maximum 5 MB</span>
                                                     {order.lpoApproval?.attachmentName ? (
-                                                        <span className="mt-1 block text-[12px] text-slate-500">Saved file: {order.lpoApproval.attachmentName}</span>
+                                                        <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">Saved file: {order.lpoApproval.attachmentName}</span>
                                                     ) : null}
                                                 </label>
                                             </div>
@@ -1812,7 +1812,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                         existingMime={order.lpoApproval?.attachmentMime || supportMime}
                                         existingData={order.lpoApproval?.attachmentData || supportData}
                                     />
-                                    <p className="mt-2 text-[12px] text-slate-500">
+                                    <p className="mt-2 text-[calc(12px*var(--erp-ui))] text-slate-500">
                                         Save as Draft can be incomplete. {lpoConfirm} needs the reason and supporting document.
                                     </p>
                                     <LpoDraftActions
@@ -1864,9 +1864,9 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                 }}
                                                 className={`block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f4f7fb] file:px-3 file:py-2 file:text-sm file:font-semibold ${FOCUS}`}
                                             />
-                                            <span className="mt-1 block text-[12px] text-slate-500">PDF only, maximum 5 MB</span>
+                                            <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">PDF only, maximum 5 MB</span>
                                             {order.lpoApproval?.attachmentName ? (
-                                                <span className="mt-1 block text-[12px] text-slate-500">Saved file: {order.lpoApproval.attachmentName}</span>
+                                                <span className="mt-1 block text-[calc(12px*var(--erp-ui))] text-slate-500">Saved file: {order.lpoApproval.attachmentName}</span>
                                             ) : null}
                                         </label>
                                     </div>
@@ -1893,7 +1893,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                     {showInvoice ? (
                         <section className="min-w-0 rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <FileText size={16} className="text-[#2f6fed]" /> Invoice
                             </h2>
                             {formError && invoiceError ? (
@@ -1934,15 +1934,15 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             </div>
                             <div className={stacked ? 'mt-4 grid grid-cols-1 gap-3' : 'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3'}>
                                 <div className="rounded-xl bg-[#f4f8fd] px-4 py-3">
-                                    <p className="text-[12px] text-slate-400">Order value</p>
+                                    <p className="text-[calc(12px*var(--erp-ui))] text-slate-400">Order value</p>
                                     <p className="mt-1 text-lg font-bold text-slate-900">{formatAed(total)}</p>
                                 </div>
                                 <div className="rounded-xl bg-[#f4f8fd] px-4 py-3">
-                                    <p className="text-[12px] text-slate-400">Invoice value</p>
+                                    <p className="text-[calc(12px*var(--erp-ui))] text-slate-400">Invoice value</p>
                                     <p className="mt-1 text-lg font-bold text-slate-900">{formatAed(invoiced)}</p>
                                 </div>
                                 <div className="rounded-xl bg-amber-50 px-4 py-3">
-                                    <p className="text-[12px] text-amber-700/80">Pending value</p>
+                                    <p className="text-[calc(12px*var(--erp-ui))] text-amber-700/80">Pending value</p>
                                     <p className="mt-1 text-lg font-bold text-slate-900">{formatAed(balance)}</p>
                                 </div>
                             </div>
@@ -1952,7 +1952,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                     {tab === 'Bills' ? (
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <FileText size={16} className="text-[#2f6fed]" /> Bills
                             </h2>
                             <p className="text-sm text-slate-500">No bills yet.</p>
@@ -1975,7 +1975,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                     {tab === 'Material' ? (
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <FileText size={16} className="text-[#2f6fed]" /> Material
                             </h2>
                             {approvedMaterialLines(order).length ? (
@@ -2007,7 +2007,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                     {tab === 'Delivery' ? (
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <ClipboardList size={16} className="text-[#2f6fed]" /> Delivery
                             </h2>
                             <p className="text-sm text-slate-500">No deliveries yet.</p>
@@ -2023,7 +2023,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                     {tab === 'History' ? (
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <History size={16} className="text-[#2f6fed]" /> History
                             </h2>
                             {historyEvents(order).length ? (
@@ -2042,14 +2042,14 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                     {tab === 'Old documents' ? (
                         <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                                 <FolderOpen size={16} className="text-[#2f6fed]" /> Old documents
                             </h2>
                             {workOrderDocuments(order).length ? (
                                 <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
+                                    <table className="w-full min-w-[760px] border-collapse text-left text-[calc(13px*var(--erp-ui))]">
                                         <thead>
-                                            <tr className="border-b border-slate-100 text-[11px] font-medium text-slate-400">
+                                            <tr className="border-b border-slate-100 text-[calc(11px*var(--erp-ui))] font-medium text-slate-400">
                                                 {['Document', 'Type', 'Old status', 'LPO status', 'Stored', 'File'].map((column) => (
                                                     <th key={column} className="px-2 py-2 font-medium">{column}</th>
                                                 ))}
@@ -2060,7 +2060,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                 <tr key={`${document.kind}-${document.name}-${document.replacedAt || index}`} className="border-b border-slate-100 last:border-0">
                                                     <td className="px-2 py-3">
                                                         <span className="block font-semibold text-slate-800">{document.name || '—'}</span>
-                                                        {document.note ? <span className="mt-0.5 block text-[12px] text-slate-500">{document.note}</span> : null}
+                                                        {document.note ? <span className="mt-0.5 block text-[calc(12px*var(--erp-ui))] text-slate-500">{document.note}</span> : null}
                                                     </td>
                                                     <td className="px-2 py-3 text-slate-600">{document.kind || '—'}</td>
                                                     <td className="px-2 py-3 text-slate-600">{document.fromStatus || '—'}</td>
@@ -2088,7 +2088,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
 
                 <div className="space-y-4">
                     <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)]">
-                        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                        <h2 className="mb-3 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                             <Zap size={16} className="text-[#2f6fed]" /> Quick Actions
                         </h2>
                         <div className="flex flex-col gap-2">
@@ -2143,7 +2143,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                         </div>
                     </section>
                     <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)]">
-                        <h2 className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-slate-800">
+                        <h2 className="mb-1 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
                             <ClipboardList size={16} className="text-[#2f6fed]" /> Pending tasks
                         </h2>
                         {pendingTasks.length ? (
@@ -2154,18 +2154,18 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                             <button
                                                 type="button"
                                                 onClick={() => openPendingTask(task)}
-                                                className={`block w-full py-2 text-left text-[13px] leading-5 text-slate-700 hover:text-[#2f6fed] ${FOCUS}`}
+                                                className={`block w-full py-2 text-left text-[calc(13px*var(--erp-ui))] leading-5 text-slate-700 hover:text-[#2f6fed] ${FOCUS}`}
                                             >
                                                 {task.line}
                                             </button>
                                         ) : (
-                                            <p className="py-2 text-[13px] leading-5 text-slate-700">{task.line}</p>
+                                            <p className="py-2 text-[calc(13px*var(--erp-ui))] leading-5 text-slate-700">{task.line}</p>
                                         )}
                                     </li>
                                 ))}
                             </ul>
                         ) : (
-                            <p className="py-2 text-[13px] text-slate-500">No pending tasks.</p>
+                            <p className="py-2 text-[calc(13px*var(--erp-ui))] text-slate-500">No pending tasks.</p>
                         )}
                     </section>
                     <button type="button" onClick={leaveDetails} className={`inline-flex h-11 items-center gap-2 rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 ${FOCUS}`}>
@@ -2190,7 +2190,7 @@ function Summary({ icon: Icon, tint, label, value }) {
         <div className="flex items-center gap-3 rounded-2xl border border-[#e6eef6] bg-white px-3 py-3">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint}`}><Icon size={18} /></span>
             <span className="min-w-0">
-                <span className="block text-[11px] text-slate-400">{label}</span>
+                <span className="block text-[calc(11px*var(--erp-ui))] text-slate-400">{label}</span>
                 <span className="block truncate text-sm font-bold text-slate-800">{value}</span>
             </span>
         </div>
@@ -2200,7 +2200,7 @@ function Summary({ icon: Icon, tint, label, value }) {
 function InfoItem({ label, value }) {
     return (
         <div>
-            <dt className="text-[11px] uppercase tracking-wide text-slate-400">{label}</dt>
+            <dt className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">{label}</dt>
             <dd className="mt-1 break-words text-sm font-medium text-slate-800">{value}</dd>
         </div>
     );

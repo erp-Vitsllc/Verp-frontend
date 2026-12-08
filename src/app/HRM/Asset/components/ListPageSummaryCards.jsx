@@ -68,7 +68,7 @@ function SummaryMiniCard({ label, value, suffix, onClick, isActive, empty, href,
 
     const content = (
         <>
-            <span className="text-[8px] sm:text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-0.5 leading-tight text-center block w-full px-0.5 break-words hyphens-auto">
+            <span className="text-[calc(8px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-bold text-gray-500 uppercase tracking-wide mb-0.5 leading-tight text-center block w-full px-0.5 break-words hyphens-auto">
                 {label}
             </span>
             <div
@@ -82,7 +82,7 @@ function SummaryMiniCard({ label, value, suffix, onClick, isActive, empty, href,
                     <AnimatedCounter value={n} />
                 </span>
                 {hasSuffix ? (
-                    <span className="text-[9px] sm:text-[10px] font-black tracking-tight leading-none">
+                    <span className="text-[calc(9px*var(--erp-ui))] sm:text-[calc(10px*var(--erp-ui))] font-black tracking-tight leading-none">
                         {suffix}
                     </span>
                 ) : null}

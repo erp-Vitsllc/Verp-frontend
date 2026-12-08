@@ -160,7 +160,7 @@ export default function VehicleCreateServiceModal({
 
                 <div className="p-5 space-y-4">
                     <div>
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                             Service type <span className="text-red-500">*</span>
                         </label>
                         <select
@@ -178,7 +178,7 @@ export default function VehicleCreateServiceModal({
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                        <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                             Vehicle <span className="text-red-500">*</span>
                         </label>
                         <select
@@ -197,7 +197,7 @@ export default function VehicleCreateServiceModal({
                             })}
                         </select>
                         {vehicleOptions.length === 0 ? (
-                            <p className="mt-2 text-[11px] text-amber-700 font-medium">
+                            <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-amber-700 font-medium">
                                 No eligible vehicles in the current list. Refresh the list or activate a vehicle profile.
                             </p>
                         ) : null}

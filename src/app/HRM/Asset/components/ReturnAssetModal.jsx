@@ -329,7 +329,7 @@ export default function ReturnAssetModal({
                             <h2 className="text-lg font-bold text-gray-900">
                                 Return Asset to Store
                             </h2>
-                            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                 Current Assignee:{' '}
                                 <span className="text-indigo-600 font-bold">
                                     {assigneeName}
@@ -403,7 +403,7 @@ export default function ReturnAssetModal({
                                 <p className="text-sm font-bold text-slate-800">
                                     {primaryAsset?.name}
                                 </p>
-                                <p className="text-[11px] font-bold text-slate-400 font-mono mt-0.5">
+                                <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 font-mono mt-0.5">
                                     {primaryAsset?.assetId}
                                 </p>
                             </div>
@@ -421,7 +421,7 @@ export default function ReturnAssetModal({
                                     />
                                     {!hasPreset && (
                                         <details className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
-                                            <summary className="cursor-pointer text-[11px] font-black uppercase tracking-wider text-indigo-700">
+                                            <summary className="cursor-pointer text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-indigo-700">
                                                 Adjust selection
                                             </summary>
                                             <div className="mt-2 max-h-[160px] overflow-y-auto space-y-1">
@@ -433,7 +433,7 @@ export default function ReturnAssetModal({
                                                         checked={allBulkSelected}
                                                         onChange={toggleSelectAllBulk}
                                                     />
-                                                    <span className="text-[10px] font-black text-indigo-700 uppercase tracking-wider">
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-wider">
                                                         Select all ({allBulkAssetIds.length})
                                                     </span>
                                                 </label>
@@ -473,7 +473,7 @@ export default function ReturnAssetModal({
                                                             <p className="text-sm font-bold text-slate-700 truncate">
                                                                 {other.name}
                                                             </p>
-                                                            <p className="text-[10px] font-bold text-slate-400 font-mono">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
                                                                 {other.assetId}
                                                             </p>
                                                         </div>
@@ -494,11 +494,11 @@ export default function ReturnAssetModal({
                                             <p className="text-sm font-bold text-slate-800 truncate">
                                                 {primaryAsset?.name}
                                             </p>
-                                            <p className="text-[11px] font-bold text-slate-400 font-mono mt-0.5">
+                                            <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 font-mono mt-0.5">
                                                 {primaryAsset?.assetId}
                                             </p>
                                         </div>
-                                        <div className="ml-auto px-3 py-1 bg-indigo-100 text-indigo-700 text-[10px] font-bold uppercase rounded-lg shrink-0">
+                                        <div className="ml-auto px-3 py-1 bg-indigo-100 text-indigo-700 text-[calc(10px*var(--erp-ui))] font-bold uppercase rounded-lg shrink-0">
                                             Primary
                                         </div>
                                     </div>
@@ -506,7 +506,7 @@ export default function ReturnAssetModal({
                                     {!hasPreset && (
                                         <>
                                             <div className="flex items-center justify-between gap-3 pl-1 pr-1">
-                                                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                                <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                                     <ListChecks size={14} /> Other Assigned
                                                     Assets
                                                 </label>
@@ -521,7 +521,7 @@ export default function ReturnAssetModal({
                                                                 checked={allBulkSelected}
                                                                 onChange={toggleSelectAllBulk}
                                                             />
-                                                            <span className="text-[10px] font-black text-indigo-700 uppercase tracking-wider">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-wider">
                                                                 Select all (
                                                                 {allBulkAssetIds.length})
                                                             </span>
@@ -590,7 +590,7 @@ export default function ReturnAssetModal({
                                                                 <p className="text-sm font-bold text-slate-700 truncate">
                                                                     {other.name}
                                                                 </p>
-                                                                <p className="text-[10px] font-bold text-slate-400 font-mono">
+                                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
                                                                     {other.assetId}
                                                                 </p>
                                                             </div>
@@ -617,7 +617,7 @@ export default function ReturnAssetModal({
                                                             <p className="text-sm font-bold text-slate-800 truncate">
                                                                 {row.name}
                                                             </p>
-                                                            <p className="text-[10px] font-bold text-slate-400 font-mono">
+                                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
                                                                 {row.assetId}
                                                             </p>
                                                         </div>
@@ -633,13 +633,13 @@ export default function ReturnAssetModal({
                     <div className="h-px bg-slate-100 w-full" />
 
                     <div className="space-y-3">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest pl-1">
+                        <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest pl-1">
                             Action Option
                         </label>
                         <div className="grid grid-cols-1 gap-3">
                             <div className="flex flex-col items-center justify-center p-4 border-2 rounded-2xl border-rose-400 bg-rose-50 text-rose-700 shadow-sm">
                                 <Undo2 size={28} className="mb-2" />
-                                <span className="text-[12px] font-bold uppercase tracking-wide">
+                                <span className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-wide">
                                     Return
                                 </span>
                             </div>
@@ -647,7 +647,7 @@ export default function ReturnAssetModal({
                     </div>
 
                     <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                        <label className="text-[11px] font-black text-rose-600 uppercase tracking-widest pl-1">
+                        <label className="text-[calc(11px*var(--erp-ui))] font-black text-rose-600 uppercase tracking-widest pl-1">
                             Description <span className="text-rose-500">*</span>
                         </label>
                         <textarea
@@ -660,7 +660,7 @@ export default function ReturnAssetModal({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest pl-1">
+                        <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest pl-1">
                             Attachment (Optional)
                         </label>
                         <div className="relative group">
@@ -695,7 +695,7 @@ export default function ReturnAssetModal({
                                     ) : (
                                         <div>
                                             <p className="font-bold text-slate-600">Click or drag file to upload</p>
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
                                                 PDF (max 5 MB) or JPEG (max 2 MB)
                                             </p>
                                         </div>
@@ -706,7 +706,7 @@ export default function ReturnAssetModal({
                     </div>
 
                     {handoverTarget && (
-                        <p className="text-[11px] text-slate-500 font-medium">
+                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-medium">
                             Handover target:{' '}
                             <span className="font-bold text-slate-700">
                                 {handoverTarget.firstName} {handoverTarget.lastName}
@@ -719,7 +719,7 @@ export default function ReturnAssetModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
+                        className="flex-1 px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all"
                     >
                         Cancel
                     </button>
@@ -737,7 +737,7 @@ export default function ReturnAssetModal({
                             setConfirmReturn(true);
                         }}
                         disabled={isReturning || !String(returnDescription || '').trim()}
-                        className="flex-[2] flex justify-center items-center gap-2 px-4 py-3.5 rounded-xl text-[11px] font-black uppercase tracking-widest text-white shadow-lg transition-all bg-rose-500 hover:bg-rose-600 shadow-rose-200 disabled:opacity-50"
+                        className="flex-[2] flex justify-center items-center gap-2 px-4 py-3.5 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest text-white shadow-lg transition-all bg-rose-500 hover:bg-rose-600 shadow-rose-200 disabled:opacity-50"
                     >
                         {forwardButtonText}
                     </button>
@@ -774,7 +774,7 @@ export default function ReturnAssetModal({
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="gap-2">
-                        <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[10px] tracking-widest cursor-pointer">
+                        <AlertDialogCancel className="rounded-xl border-gray-100 font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest cursor-pointer">
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
@@ -783,7 +783,7 @@ export default function ReturnAssetModal({
                                 submitReturn();
                             }}
                             disabled={isReturning}
-                            className="bg-rose-500 hover:bg-rose-600 text-white font-bold uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-rose-100 cursor-pointer"
+                            className="bg-rose-500 hover:bg-rose-600 text-white font-bold uppercase text-[calc(10px*var(--erp-ui))] tracking-widest rounded-xl shadow-lg shadow-rose-100 cursor-pointer"
                         >
                             {isReturning ? 'Submitting...' : 'Confirm'}
                         </AlertDialogAction>

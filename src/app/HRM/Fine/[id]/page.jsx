@@ -1938,7 +1938,7 @@ function FineDetailsPageContent() {
                                             <p className="text-xs font-semibold text-indigo-900">
                                                 Next step: Management
                                             </p>
-                                            <ul className="text-[11px] text-indigo-900/90 space-y-1.5 list-disc pl-4">
+                                            <ul className="text-[calc(11px*var(--erp-ui))] text-indigo-900/90 space-y-1.5 list-disc pl-4">
                                                 <li>
                                                     This legacy Accounts step only sends the fine to{' '}
                                                     <strong>Management</strong>.
@@ -1954,7 +1954,7 @@ function FineDetailsPageContent() {
                                         <p className="text-xs font-semibold text-emerald-900">
                                             Fine Parties is ready
                                         </p>
-                                        <p className="mt-1 text-[11px] text-emerald-900/90">
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-emerald-900/90">
                                             Vendor and Payable are filled. Confirm to create the Zoho bill.
                                         </p>
                                     </div>
@@ -2055,7 +2055,7 @@ function FineDetailsPageContent() {
                                                     <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full min-w-0 cursor-pointer" onClick={toggleSummaryMode} title="Click to toggle between Count, Amount, and Remaining">
                                                         {/* Total - Blue */}
                                                         <div className="bg-blue-50 p-2 rounded-lg border border-blue-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-blue-100">
-                                                            <span className="text-[10px] text-blue-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-blue-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">
                                                                 {summaryViewMode === 'count' ? 'Total Count' : summaryViewMode === 'amount' ? 'Total Amount' : 'Balance'}
                                                             </span>
                                                             <span className="text-sm sm:text-lg font-bold text-blue-800 shrink-0 tabular-nums">
@@ -2070,7 +2070,7 @@ function FineDetailsPageContent() {
 
                                                         {/* Vehicle - Green */}
                                                         <div className="bg-green-50 p-2 rounded-lg border border-green-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-green-100">
-                                                            <span className="text-[10px] text-green-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Vehicle</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-green-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Vehicle</span>
                                                             <span className="text-sm sm:text-lg font-bold text-green-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (displayFineSummaries.aggregates?.['Vehicle']?.count || 0)
@@ -2083,7 +2083,7 @@ function FineDetailsPageContent() {
 
                                                         {/* Safety - Purple */}
                                                         <div className="bg-purple-50 p-2 rounded-lg border border-purple-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-purple-100">
-                                                            <span className="text-[10px] text-purple-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Safety</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-purple-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Safety</span>
                                                             <span className="text-sm sm:text-lg font-bold text-purple-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (displayFineSummaries.aggregates?.['Safety']?.count || 0)
@@ -2096,7 +2096,7 @@ function FineDetailsPageContent() {
 
                                                         {/* Project Damage - Amber */}
                                                         <div className="bg-amber-50 p-2 rounded-lg border border-amber-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-amber-100">
-                                                            <span className="text-[10px] text-amber-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Project Damage</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Project Damage</span>
                                                             <span className="text-sm sm:text-lg font-bold text-amber-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (displayFineSummaries.aggregates?.['Project']?.count || 0)
@@ -2109,7 +2109,7 @@ function FineDetailsPageContent() {
 
                                                         {/* Loss and Damage - Red */}
                                                         <div className="bg-red-50 p-2 rounded-lg border border-red-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-red-100">
-                                                            <span className="text-[10px] text-red-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Loss & Damage</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-red-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Loss & Damage</span>
                                                             <span className="text-sm sm:text-lg font-bold text-red-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (displayFineSummaries.aggregates?.['Loss']?.count || 0)
@@ -2122,7 +2122,7 @@ function FineDetailsPageContent() {
 
                                                         {/* Other Fines - Gray */}
                                                         <div className="bg-gray-50 p-2 rounded-lg border border-gray-100 flex items-center justify-between gap-1 px-2 sm:px-3 min-w-0 transition-all hover:bg-gray-100">
-                                                            <span className="text-[10px] text-gray-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Other Fines</span>
+                                                            <span className="text-[calc(10px*var(--erp-ui))] text-gray-600 font-medium uppercase tracking-wide break-words leading-tight min-w-0">Other Fines</span>
                                                             <span className="text-sm sm:text-lg font-bold text-gray-800 shrink-0 tabular-nums">
                                                                 {summaryViewMode === 'count'
                                                                     ? (displayFineSummaries.aggregates?.['Other']?.count || 0)
@@ -2143,7 +2143,7 @@ function FineDetailsPageContent() {
                                                             const paymentHolder = fineCurrentHolderName(fine);
                                                             return (
                                                                 <div className="w-full">
-                                                                    <span className="text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center bg-amber-50 text-amber-700 border-amber-200">
+                                                                    <span className="text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center bg-amber-50 text-amber-700 border-amber-200">
                                                                         {paymentHolder
                                                                             ? `Payment pending — ${paymentHolder}`
                                                                             : 'Payment pending — Accounts'}
@@ -2175,7 +2175,7 @@ function FineDetailsPageContent() {
 
                                                         return (
                                                             <div className="w-full">
-                                                                <span className={`text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center
+                                                                <span className={`text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg border shadow-sm w-full block text-center
                                                                 ${isApproved
                                                                         ? 'bg-green-50 text-green-700 border-green-200'
                                                                         : 'bg-amber-50 text-amber-700 border-amber-200'}
@@ -2222,7 +2222,7 @@ function FineDetailsPageContent() {
                                         if (!isApprovedState) {
                                             cells.push(
                                                 <div key="status" className={`${compactBox} ${statusBoxClass}`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">Current Status</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">Current Status</span>
                                                     <span className="text-lg font-bold truncate ml-2">{status || 'Unknown'}</span>
                                                 </div>
                                             );
@@ -2235,22 +2235,22 @@ function FineDetailsPageContent() {
                                             if (accountsPaymentPending) {
                                                 cells.push(
                                                     <div key="pay-pending" className={`${compactBox} bg-amber-50 border-amber-100 text-amber-700`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">Payment</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">Payment</span>
                                                         <span className="text-sm font-bold truncate ml-2">Pending — Accounts</span>
                                                     </div>,
                                                 );
                                             }
                                             cells.push(
                                                 <div key="total" className={`${compactBox} bg-red-50 border-red-100`}>
-                                                    <span className="text-[10px] text-red-600 font-medium uppercase tracking-wide truncate">Total Fine</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-red-600 font-medium uppercase tracking-wide truncate">Total Fine</span>
                                                     <span className="text-lg font-bold text-red-800 tabular-nums ml-2">{totalFineAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                                 </div>,
                                                 <div key="paid" className={`${compactBox} bg-green-50 border-green-100`}>
-                                                    <span className="text-[10px] text-green-600 font-medium uppercase tracking-wide truncate">Paid</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-green-600 font-medium uppercase tracking-wide truncate">Paid</span>
                                                     <span className="text-lg font-bold text-green-800 tabular-nums ml-2">{paidAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                                 </div>,
                                                 <div key="remaining" className={`${compactBox} bg-amber-50 border-amber-100`}>
-                                                    <span className="text-[10px] text-amber-600 font-medium uppercase tracking-wide truncate">Remaining</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] text-amber-600 font-medium uppercase tracking-wide truncate">Remaining</span>
                                                     <span className="text-lg font-bold text-amber-800 tabular-nums ml-2">{remainingAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                                 </div>,
                                                 <div
@@ -2262,7 +2262,7 @@ function FineDetailsPageContent() {
                                                                 : 'bg-gray-50 border-gray-100 text-gray-400'
                                                         }`}
                                                 >
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide truncate opacity-80">
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate opacity-80">
                                                         Paid to Vendor
                                                     </span>
                                                     <span className="text-lg font-bold truncate ml-2">{vendorLabel}</span>
@@ -2271,7 +2271,7 @@ function FineDetailsPageContent() {
                                             if (!accountsPaymentPending) {
                                                 cells.push(
                                                     <div key="done" className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-70`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Workflow</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Workflow</span>
                                                         <span className="text-lg font-bold flex items-center gap-1 ml-2"><Check className="w-4 h-4" /> Completed</span>
                                                     </div>,
                                                 );
@@ -2279,33 +2279,33 @@ function FineDetailsPageContent() {
                                         } else if (status === 'Rejected' && canResubmit) {
                                             cells.push(
                                                 <button key="resubmit" type="button" onClick={() => setIsResubmittingModal(true)} className={`${compactBox} border-orange-100 bg-orange-50 text-orange-600 hover:bg-orange-100`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide">Edit & Resubmit</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">Edit & Resubmit</span>
                                                     <Edit className="w-5 h-5 shrink-0" />
                                                 </button>
                                             );
                                             while (cells.length < 6) {
-                                                cells.push(<div key={`pad-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-300 opacity-40`}><span className="text-[10px]">—</span><span>—</span></div>);
+                                                cells.push(<div key={`pad-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-300 opacity-40`}><span className="text-[calc(10px*var(--erp-ui))]">—</span><span>—</span></div>);
                                             }
                                         } else if (canPerformAction() && !actionLoading) {
                                             if (isDraft) {
                                                 cells.push(
                                                     <button key="submit" type="button" onClick={() => handleUpdateStatus('Pending')} className={`${compactBox} border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Submit</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Submit</span>
                                                         <Send className="w-5 h-5 shrink-0" />
                                                     </button>,
                                                     <button key="cancel" type="button" onClick={() => handleUpdateStatus('Cancelled')} className={`${compactBox} border-red-100 bg-red-50 text-red-600 hover:bg-red-100`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Cancel</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Cancel</span>
                                                         <Trash2 className="w-5 h-5 shrink-0" />
                                                     </button>
                                                 );
                                             } else {
                                                 cells.push(
                                                     <button key="approve" type="button" onClick={handleApprove} className={`${compactBox} border-green-100 bg-green-50 text-green-600 hover:bg-green-100`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Approve</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Approve</span>
                                                         <Check className="w-5 h-5 shrink-0" />
                                                     </button>,
                                                     <button key="reject" type="button" onClick={handleReject} className={`${compactBox} border-red-100 bg-red-50 text-red-600 hover:bg-red-100`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Reject</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Reject</span>
                                                         <X className="w-5 h-5 shrink-0" />
                                                     </button>
                                                 );
@@ -2313,7 +2313,7 @@ function FineDetailsPageContent() {
                                             while (cells.length < 6) {
                                                 cells.push(
                                                     <div key={`lock-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Pending</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Pending</span>
                                                         <Lock className="w-4 h-4 shrink-0" />
                                                     </div>
                                                 );
@@ -2327,7 +2327,7 @@ function FineDetailsPageContent() {
                                                         onClick={handlePayVendorBill}
                                                         className={`${compactBox} border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100`}
                                                     >
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">
                                                             Pay vendor bill
                                                         </span>
                                                         <Wallet className="w-5 h-5 shrink-0" />
@@ -2336,18 +2336,18 @@ function FineDetailsPageContent() {
                                             }
                                             cells.push(
                                                 <div key="done-a" className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-70`}>
-                                                    <span className="text-[10px] font-medium uppercase tracking-wide">Workflow</span>
+                                                    <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">Workflow</span>
                                                     <span className="text-lg font-bold flex items-center gap-1"><Check className="w-4 h-4" /> Completed</span>
                                                 </div>
                                             );
                                             while (cells.length < 6) {
-                                                cells.push(<div key={`pad-f-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 opacity-30`}><span className="text-[10px]">—</span></div>);
+                                                cells.push(<div key={`pad-f-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 opacity-30`}><span className="text-[calc(10px*var(--erp-ui))]">—</span></div>);
                                             }
                                         } else {
                                             while (cells.length < 6) {
                                                 cells.push(
                                                     <div key={`lock-all-${cells.length}`} className={`${compactBox} bg-gray-50 border-gray-100 text-gray-400 opacity-50`}>
-                                                        <span className="text-[10px] font-medium uppercase tracking-wide truncate">Locked</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">Locked</span>
                                                         <Lock className="w-4 h-4 shrink-0" />
                                                     </div>
                                                 );
@@ -2369,7 +2369,7 @@ function FineDetailsPageContent() {
                                                             type="button"
                                                             onClick={() => setMyJournalOpen(true)}
                                                             disabled={actionLoading}
-                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-slate-800 px-2 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-slate-800 px-2 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
                                                         >
                                                             <BookOpen className="h-4 w-4 shrink-0" />
                                                             Manual Journal
@@ -2378,7 +2378,7 @@ function FineDetailsPageContent() {
                                                             type="button"
                                                             onClick={handlePaidByEmployee}
                                                             disabled={actionLoading}
-                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                                                         >
                                                             {actionLoading ? (
                                                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -2391,7 +2391,7 @@ function FineDetailsPageContent() {
                                                             type="button"
                                                             onClick={handleEnterInZoho}
                                                             disabled={actionLoading}
-                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                                            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                                                         >
                                                             {actionLoading ? (
                                                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -2841,7 +2841,7 @@ function FineDetailsPageContent() {
                                                     </div>
                                                     <div>
                                                         <span className="text-xs text-gray-400 block font-medium">Status</span>
-                                                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold inline-block border ${String(assetDetails?.status || '').toLowerCase() === 'lost'
+                                                        <span className={`px-2 py-0.5 rounded text-[calc(11px*var(--erp-ui))] font-bold inline-block border ${String(assetDetails?.status || '').toLowerCase() === 'lost'
                                                             ? 'bg-red-50 text-red-700 border-red-200'
                                                             : String(assetDetails?.status || '').toLowerCase() === 'damaged'
                                                                 ? 'bg-amber-50 text-amber-700 border-amber-200'

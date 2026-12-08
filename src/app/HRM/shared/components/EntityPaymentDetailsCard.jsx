@@ -185,13 +185,13 @@ function PaymentList({
                                 </p>
                                 {zoho ? (
                                     <span
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${zoho.className}`}
+                                        className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide border ${zoho.className}`}
                                         title={zoho.title || (payment.zohoExpenseId ? `Zoho txn: ${payment.zohoExpenseId}` : '')}
                                     >
                                         {zoho.label}
                                     </span>
                                 ) : (
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${badgeClass}`}>
+                                    <span className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide border ${badgeClass}`}>
                                         {statusLabel}
                                     </span>
                                 )}
@@ -207,7 +207,7 @@ function PaymentList({
                                 ) : null}
                             </p>
                             {retry && payment.zohoSyncError ? (
-                                <p className="text-[11px] text-rose-600 mt-1 line-clamp-2" title={payment.zohoSyncError}>
+                                <p className="text-[calc(11px*var(--erp-ui))] text-rose-600 mt-1 line-clamp-2" title={payment.zohoSyncError}>
                                     {payment.zohoSyncError}
                                 </p>
                             ) : null}
@@ -225,7 +225,7 @@ function PaymentList({
                                         onRetryZoho(payment);
                                     }}
                                     disabled={Boolean(isRetrying)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[9px] font-black uppercase tracking-wide hover:bg-amber-600 disabled:opacity-60"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wide hover:bg-amber-600 disabled:opacity-60"
                                     title="Retry Zoho Expense Refund"
                                 >
                                     <RefreshCw size={12} className={isRetrying ? 'animate-spin' : ''} />
@@ -467,7 +467,7 @@ export default function EntityPaymentDetailsCard({
             onClick={handleOpenPayModal}
             className={
                 isLoanLike
-                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide hover:bg-emerald-700'
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-wide hover:bg-emerald-700'
                     : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors'
             }
             title={
@@ -512,7 +512,7 @@ export default function EntityPaymentDetailsCard({
                 ) : (
                     <div className="space-y-5">
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-gray-500 mb-2">
                                 {isLoanLike ? 'Recorded Repayments' : 'Recorded Payments'}
                             </p>
                             {isLoanLike ? (
@@ -539,7 +539,7 @@ export default function EntityPaymentDetailsCard({
                                     />
                                     {eosPayments.length > 0 ? (
                                         <div className="mt-5">
-                                            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-2">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-amber-700 mb-2">
                                                 End of Service
                                             </p>
                                             <PaymentList
@@ -558,7 +558,7 @@ export default function EntityPaymentDetailsCard({
                                     />
                                     {eosPayments.length > 0 ? (
                                         <div className="mt-5">
-                                            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-2">
+                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-widest text-amber-700 mb-2">
                                                 End of Service
                                             </p>
                                             <PaymentList
@@ -607,7 +607,7 @@ export default function EntityPaymentDetailsCard({
                             <button
                                 type="button"
                                 onClick={() => setSelectedInvoice(null)}
-                                className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-gray-200 transition-all"
+                                className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-gray-200 transition-all"
                             >
                                 Close
                             </button>

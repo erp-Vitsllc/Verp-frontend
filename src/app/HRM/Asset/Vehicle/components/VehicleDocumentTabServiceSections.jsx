@@ -15,7 +15,7 @@ import {
 const OLD_PAGE_SIZE_OPTIONS = [5, 10, 50, 100];
 
 const thClass =
-    'px-4 py-3 text-[11px] font-black uppercase tracking-wider text-slate-500 text-left whitespace-nowrap';
+    'px-4 py-3 text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500 text-left whitespace-nowrap';
 const tdClass = 'px-4 py-2.5 text-sm text-slate-700';
 
 function statusBadgeClass(tone) {
@@ -112,7 +112,7 @@ function AttachmentCell({ srv, onOpen }) {
 function StatusBadge({ label, tone }) {
     return (
         <span
-            className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide ${statusBadgeClass(tone)}`}
+            className={`inline-flex items-center px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${statusBadgeClass(tone)}`}
         >
             {label || 'Pending'}
         </span>

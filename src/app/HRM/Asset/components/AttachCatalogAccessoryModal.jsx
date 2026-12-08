@@ -139,10 +139,10 @@ export default function AttachCatalogAccessoryModal({ isOpen, onClose, accessory
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-gray-900 truncate">{row.name || '-'}</p>
-                                        <p className="text-[11px] text-gray-500 font-mono truncate">{row.assetId}</p>
+                                        <p className="text-[calc(11px*var(--erp-ui))] text-gray-500 font-mono truncate">{row.assetId}</p>
                                     </div>
                                 </div>
-                                <span className="text-[10px] px-2 py-1 rounded-full bg-slate-100 text-slate-600 font-bold uppercase">{row.status || 'Unknown'}</span>
+                                <span className="text-[calc(10px*var(--erp-ui))] px-2 py-1 rounded-full bg-slate-100 text-slate-600 font-bold uppercase">{row.status || 'Unknown'}</span>
                             </div>
                         </button>
                         );

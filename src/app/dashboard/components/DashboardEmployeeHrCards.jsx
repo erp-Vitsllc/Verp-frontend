@@ -136,13 +136,13 @@ function RecordRow({ item, onOpen }) {
     const content = (
         <>
             <div className="min-w-0">
-                <p className="text-[11px] sm:text-xs font-semibold text-[#2563EB] truncate">{item.code}</p>
-                {detail ? <p className="text-[10px] text-[#8792A6] truncate">{detail}</p> : null}
-                <p className="text-[10px] sm:text-[11px] font-semibold text-slate-700">{formatAed(item.amount)}</p>
+                <p className="text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-[#2563EB] truncate">{item.code}</p>
+                {detail ? <p className="text-[calc(10px*var(--erp-ui))] text-[#8792A6] truncate">{detail}</p> : null}
+                <p className="text-[calc(10px*var(--erp-ui))] sm:text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700">{formatAed(item.amount)}</p>
             </div>
             <div className="text-right shrink-0">
                 <StatusBadge className={statusClass(item.status)}>{item.status}</StatusBadge>
-                {item.date ? <p className="text-[9px] text-[#8792A6] mt-0.5">{formatDate(item.date)}</p> : null}
+                {item.date ? <p className="text-[calc(9px*var(--erp-ui))] text-[#8792A6] mt-0.5">{formatDate(item.date)}</p> : null}
             </div>
         </>
     );
@@ -164,11 +164,11 @@ function ExpandedHeader({ card, count, onClose }) {
                 </div>
                 <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-[#111827] truncate">{card.title}</h3>
-                    <p className="text-[11px] text-[#8792A6] truncate">{card.label(count)} · open a row for details</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] text-[#8792A6] truncate">{card.label(count)} · open a row for details</p>
                 </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-                <p className="text-[26px] font-bold text-[#111827] tabular-nums leading-none">{count}</p>
+                <p className="text-[calc(26px*var(--erp-ui))] font-bold text-[#111827] tabular-nums leading-none">{count}</p>
                 <button type="button" onClick={onClose} className="rounded-lg p-2 text-[#94A3B8] hover:bg-slate-100" aria-label="Close">
                     <X size={16} />
                 </button>
@@ -187,7 +187,7 @@ function ScheduleChips({ schedule }) {
                 <span
                     key={`${box.label}-${idx}`}
                     className={cn(
-                        'px-1.5 py-0.5 text-[9px] font-semibold rounded border',
+                        'px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-semibold rounded border',
                         box.paid
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : 'bg-rose-50 text-rose-700 border-rose-200',
@@ -201,7 +201,7 @@ function ScheduleChips({ schedule }) {
 }
 
 function DetailTable({ columns, minWidth, items, emptyText, allowNavigate, renderRow }) {
-    const thClass = 'px-2.5 py-2 text-[10px] font-semibold text-[#8792A6] whitespace-nowrap text-left';
+    const thClass = 'px-2.5 py-2 text-[calc(10px*var(--erp-ui))] font-semibold text-[#8792A6] whitespace-nowrap text-left';
 
     return (
         <div
@@ -256,7 +256,7 @@ const LOAN_ADVANCE_COLUMNS = [
 const REWARD_COLUMNS = ['Date', 'Month', 'Description', 'Amount', 'Status'];
 
 function FineTable({ items, onOpen, emptyText }) {
-    const tdClass = 'px-2.5 py-2 text-[11px] text-slate-700 whitespace-nowrap align-middle';
+    const tdClass = 'px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-slate-700 whitespace-nowrap align-middle';
 
     return (
         <DetailTable
@@ -291,7 +291,7 @@ function FineTable({ items, onOpen, emptyText }) {
 }
 
 function LoanAdvanceTable({ items, onOpen, emptyText }) {
-    const tdClass = 'px-2.5 py-2 text-[11px] text-slate-700 whitespace-nowrap align-middle';
+    const tdClass = 'px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-slate-700 whitespace-nowrap align-middle';
 
     return (
         <DetailTable
@@ -332,7 +332,7 @@ function formatMonthName(value) {
 }
 
 function RewardTable({ items, onOpen, emptyText }) {
-    const tdClass = 'px-2.5 py-2 text-[11px] text-slate-700 whitespace-nowrap align-middle';
+    const tdClass = 'px-2.5 py-2 text-[calc(11px*var(--erp-ui))] text-slate-700 whitespace-nowrap align-middle';
 
     return (
         <DetailTable
@@ -429,7 +429,7 @@ export default function DashboardEmployeeHrCards() {
                 subtitle="Loans, rewards, fines, advances and assigned assets"
                 action={
                     <div className="text-right shrink-0 min-w-[7.5rem]">
-                        <p className="text-[10px] font-medium text-[#8792A6] leading-none">To pay</p>
+                        <p className="text-[calc(10px*var(--erp-ui))] font-medium text-[#8792A6] leading-none">To pay</p>
                         <p
                             className={cn(
                                 'mt-1 text-lg sm:text-xl font-bold tabular-nums leading-none',
@@ -458,11 +458,11 @@ export default function DashboardEmployeeHrCards() {
                                     : 'border-[#E7EBF1] hover:border-[#D8DEE8]',
                             )}
                         >
-                            <p className={cn('text-[26px] font-bold tabular-nums leading-none', card.valueClass)}>
+                            <p className={cn('text-[calc(26px*var(--erp-ui))] font-bold tabular-nums leading-none', card.valueClass)}>
                                 {count}
                             </p>
-                            <p className="text-[11px] font-medium text-[#8792A6] mt-1.5 leading-tight">{card.title}</p>
-                            <p className="text-[10px] text-[#8792A6] mt-0.5 leading-tight">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-medium text-[#8792A6] mt-1.5 leading-tight">{card.title}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] text-[#8792A6] mt-0.5 leading-tight">
                                 {metricHint(count, card.emptyText)}
                             </p>
                         </button>

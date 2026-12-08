@@ -46,7 +46,7 @@ function FormFieldCell({ label, children, accentClass, minHeightPx }) {
             className={`flex flex-col justify-center rounded-lg border px-3 py-2.5 ${accentClass}`}
             style={{ minHeight: `${minHeightPx}px` }}
         >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
+            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
             <div className="mt-1.5 min-w-0">{children}</div>
         </div>
     );
@@ -256,7 +256,7 @@ export default function VehicleOilServiceScheduleCard({
             </div>
 
             <div className="mt-4 border-t border-gray-100 pt-4">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                     Description (optional)
                 </span>
                 <textarea
@@ -289,7 +289,7 @@ export default function VehicleOilServiceScheduleCard({
             ) : submitted && canManage ? (
                 <div className="mt-4 flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
                     {scheduleStatusLabel ? (
-                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700 border border-emerald-100">
+                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[calc(11px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-700 border border-emerald-100">
                             {scheduleStatusLabel}
                         </span>
                     ) : null}

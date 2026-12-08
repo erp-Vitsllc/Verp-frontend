@@ -90,7 +90,7 @@ export default function VehicleProfileEditSubmitModal({
                                 >
                                     <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
                                         <span className="text-sm font-bold text-slate-800">{title}</span>
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-violet-700">
+                                        <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-violet-700">
                                             {actionLabel(entry.action)}
                                         </span>
                                     </div>
@@ -101,13 +101,13 @@ export default function VehicleProfileEditSubmitModal({
                                     ) : (
                                         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div className="space-y-1.5">
-                                                <div className="text-[10px] font-bold uppercase tracking-wide text-gray-600">
+                                                <div className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-gray-600">
                                                     Current (live)
                                                 </div>
                                                 <RowTable rows={previousRows} />
                                             </div>
                                             <div className="space-y-1.5">
-                                                <div className="text-[10px] font-bold uppercase tracking-wide text-blue-700">
+                                                <div className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-blue-700">
                                                     Proposed
                                                 </div>
                                                 <RowTable rows={proposedRows} />

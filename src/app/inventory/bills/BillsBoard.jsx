@@ -292,7 +292,7 @@ export default function BillsBoard() {
                     >
                         <Bell size={18} />
                         {bellItems.length ? (
-                            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[calc(10px*var(--erp-ui))] font-bold text-white">
                                 {bellItems.length > 99 ? '99+' : bellItems.length}
                             </span>
                         ) : null}
@@ -306,7 +306,7 @@ export default function BillsBoard() {
                 </div>
             ) : null}
             <div className="mt-5 overflow-x-auto">
-                <table className="min-w-full text-left text-[13px] font-normal text-slate-600">
+                <table className="min-w-full text-left text-[calc(13px*var(--erp-ui))] font-normal text-slate-600">
                     <thead>
                         <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
                             {COLUMNS.map((column) => (

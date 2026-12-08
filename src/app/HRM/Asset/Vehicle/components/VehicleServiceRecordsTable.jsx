@@ -56,7 +56,7 @@ export default function VehicleServiceRecordsTable({
                 <span>
                     Click a row to open the service request details page with service details and progress tracker.
                 </span>
-                <span className="inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-3 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide">
                     <span className="inline-flex items-center gap-1.5">
                         <span className="h-3 w-5 rounded-sm bg-amber-50 border border-amber-200" />
                         On working
@@ -69,7 +69,7 @@ export default function VehicleServiceRecordsTable({
             </p>
             <table className="w-full text-sm border-collapse min-w-[720px]">
                 <thead className="bg-slate-50 border-b border-slate-200">
-                    <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500">
+                    <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                         <th className="px-2 py-3 w-10" aria-label="Expand" />
                         <th className="px-4 py-3 whitespace-nowrap">Sl.</th>
                         {!hideTypeColumn ? <th className="px-4 py-3 whitespace-nowrap">Type</th> : null}
@@ -155,7 +155,7 @@ export default function VehicleServiceRecordsTable({
                                 </td>
                                 <td className="px-4 py-2.5">
                                     <span
-                                        className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide ${
+                                        className={`inline-flex items-center px-2 py-1 rounded-md text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${
                                             String(row.requestStatus || '').toLowerCase() === 'draft'
                                                 ? 'bg-amber-100 text-amber-800'
                                                 : 'bg-emerald-100 text-emerald-700'
@@ -173,7 +173,7 @@ export default function VehicleServiceRecordsTable({
                                                 href={row.attachment}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700 hover:bg-slate-200"
+                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-[calc(10px*var(--erp-ui))] font-bold text-slate-700 hover:bg-slate-200"
                                             >
                                                 <Download size={10} /> Q1
                                             </a>
@@ -183,7 +183,7 @@ export default function VehicleServiceRecordsTable({
                                                 href={row.quotation2}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700 hover:bg-slate-200"
+                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-[calc(10px*var(--erp-ui))] font-bold text-slate-700 hover:bg-slate-200"
                                             >
                                                 <Download size={10} /> Q2
                                             </a>
@@ -193,7 +193,7 @@ export default function VehicleServiceRecordsTable({
                                                 href={row.quotation3}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700 hover:bg-slate-200"
+                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-[calc(10px*var(--erp-ui))] font-bold text-slate-700 hover:bg-slate-200"
                                             >
                                                 <Download size={10} /> Q3
                                             </a>
@@ -203,7 +203,7 @@ export default function VehicleServiceRecordsTable({
                                                 href={row.invoice}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-900 text-[10px] font-bold text-white hover:bg-slate-800"
+                                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-900 text-[calc(10px*var(--erp-ui))] font-bold text-white hover:bg-slate-800"
                                             >
                                                 <Download size={10} /> Inv
                                             </a>
@@ -223,7 +223,7 @@ export default function VehicleServiceRecordsTable({
                                                     onSubmitDraft(row);
                                                 }}
                                                 disabled={submittingKey === rk}
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 mr-2 rounded-md border border-teal-200 bg-teal-50 text-teal-700 text-[11px] font-bold hover:bg-teal-100 disabled:opacity-50"
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 mr-2 rounded-md border border-teal-200 bg-teal-50 text-teal-700 text-[calc(11px*var(--erp-ui))] font-bold hover:bg-teal-100 disabled:opacity-50"
                                             >
                                                 {submittingKey === rk ? 'Submitting...' : 'Submit'}
                                             </button>
@@ -241,7 +241,7 @@ export default function VehicleServiceRecordsTable({
                                                     onDelete(row);
                                                 }}
                                                 disabled={deletingKey === rk}
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-red-200 bg-red-50 text-red-700 text-[11px] font-bold hover:bg-red-100 disabled:opacity-50"
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-red-200 bg-red-50 text-red-700 text-[calc(11px*var(--erp-ui))] font-bold hover:bg-red-100 disabled:opacity-50"
                                                 title="Delete service request"
                                             >
                                                 <Trash2 size={12} />

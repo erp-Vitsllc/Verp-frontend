@@ -356,7 +356,7 @@ function RewardContent() {
                                 >
                                     <Bell size={20} />
                                     {pendingInboxCount > 0 ? (
-                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                        <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                             {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                         </span>
                                     ) : null}
@@ -387,7 +387,7 @@ function RewardContent() {
                                         </span>
                                     )}
                                     {selectedStatus === 'All' && (
-                                        <span className="text-[10px] sm:text-xs font-medium text-slate-500">
+                                        <span className="text-[calc(10px*var(--erp-ui))] sm:text-xs font-medium text-slate-500">
                                             My drafts + all other statuses
                                         </span>
                                     )}
@@ -398,7 +398,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('All')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'All' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Total Rewards</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Total Rewards</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.total} />
                                         </span>
@@ -407,7 +407,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Pending')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Pending' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Pending Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Pending Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.pending} />
                                         </span>
@@ -416,7 +416,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Approved')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Approved' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Approved Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Approved Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.approved} />
                                         </span>
@@ -425,7 +425,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Rejected')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Rejected' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Rejected Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Rejected Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.rejected} />
                                         </span>
@@ -435,7 +435,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Draft')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Draft' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Draft Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Draft Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.draft} />
                                         </span>
@@ -444,7 +444,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Cash')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Cash' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Cash Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Cash Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.cash} />
                                         </span>
@@ -453,7 +453,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Gift')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Gift' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Gift Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Gift Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.gift} />
                                         </span>
@@ -462,7 +462,7 @@ function RewardContent() {
                                         onClick={() => setSelectedStatus('Certificate')}
                                         className={`p-2 sm:p-3 lg:p-4 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.02] ${selectedStatus === 'Certificate' ? 'bg-blue-100 shadow-inner' : 'bg-gray-100'}`}
                                     >
-                                        <span className="text-[9px] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Certificate Reward</span>
+                                        <span className="text-[calc(9px*var(--erp-ui))] sm:text-xs font-bold text-gray-500 uppercase mb-1 sm:mb-2 min-h-[1.5rem] sm:h-8 flex items-center justify-center leading-tight">Certificate Reward</span>
                                         <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#EA3D2F]">
                                             <AnimatedCounter value={stats.certificate} />
                                         </span>
@@ -619,7 +619,7 @@ function RewardContent() {
                                                 direction={sortDirection}
                                                 onSort={handleSort}
                                             />
-                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                                 Actions
                                             </th>
                                         </tr>
@@ -801,7 +801,7 @@ function RewardContent() {
                                         </div>
                                     </div>
                                     <div className="relative z-10 pointer-events-none flex flex-col items-end gap-1.5">
-                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${reward.rewardStatus === 'Approved' || reward.rewardStatus === 'Approved (Paid)' || reward.rewardStatus === 'Active' || reward.rewardStatus === 'Pending Accounts' || reward.rewardStatus === 'Completed'
+                                        <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider ${reward.rewardStatus === 'Approved' || reward.rewardStatus === 'Approved (Paid)' || reward.rewardStatus === 'Active' || reward.rewardStatus === 'Pending Accounts' || reward.rewardStatus === 'Completed'
                                             ? 'bg-green-100 text-green-700'
                                             : reward.rewardStatus === 'Pending' || reward.rewardStatus === 'Pending Authorization'
                                                 ? 'bg-yellow-100 text-yellow-700'
@@ -809,7 +809,7 @@ function RewardContent() {
                                             }`}>
                                             {formatRewardStatusLabel(reward.rewardStatus, reward)}
                                         </span>
-                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                        <span className={`px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider ${
                                             formatRewardPaymentStatusLabel(reward) === 'Billed'
                                                 ? 'bg-emerald-100 text-emerald-700'
                                                 : formatRewardPaymentStatusLabel(reward) === 'Pending'

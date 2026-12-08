@@ -70,7 +70,7 @@ function FormFieldCell({ label, children, accentClass, minHeightPx }) {
             className={`flex flex-col justify-center rounded-lg border px-3 py-2.5 ${accentClass}`}
             style={{ minHeight: `${minHeightPx}px` }}
         >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
+            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
             <div className="mt-1.5 min-w-0">{children}</div>
         </div>
     );
@@ -86,7 +86,7 @@ function SegmentedToggle({ options, value, onChange, disabled, selectedFallback 
                     type="button"
                     disabled={disabled}
                     onClick={() => onChange(opt.id)}
-                    className={`min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-[11px] font-bold transition-all sm:text-xs ${
+                    className={`min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-[calc(11px*var(--erp-ui))] font-bold transition-all sm:text-xs ${
                         selected === opt.id
                             ? 'bg-white text-blue-600 shadow-sm'
                             : 'text-gray-500 hover:text-gray-700'
@@ -161,7 +161,7 @@ function QuoteField({ existingUrl, fileName, disabled, onFile }) {
                 ) : null}
             </div>
             {fileName ? (
-                <p className="truncate text-[10px] font-medium text-gray-500" title={fileName}>
+                <p className="truncate text-[calc(10px*var(--erp-ui))] font-medium text-gray-500" title={fileName}>
                     {fileName}
                 </p>
             ) : null}
@@ -848,7 +848,7 @@ export default function VehicleOilServiceDetailForm({
                 </div>
 
                 <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
                         Payment Details
                     </span>
                     <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>

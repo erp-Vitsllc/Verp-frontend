@@ -315,7 +315,7 @@ export default function DeliveryBoard() {
                         >
                             <Bell className="h-4 w-4" />
                             {notices.length + officerHeld.length ? (
-                                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[calc(10px*var(--erp-ui))] font-bold text-white">
                                     {notices.length + officerHeld.length}
                                 </span>
                             ) : null}
@@ -377,7 +377,7 @@ export default function DeliveryBoard() {
             ) : null}
 
             <div className="mt-5 overflow-x-auto">
-                <table className="min-w-full text-left text-[13px] font-normal text-slate-600">
+                <table className="min-w-full text-left text-[calc(13px*var(--erp-ui))] font-normal text-slate-600">
                     <thead>
                         <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
                             {DELIVERY_COLUMNS.map((column) => (

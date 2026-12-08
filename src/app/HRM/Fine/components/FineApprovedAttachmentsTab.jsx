@@ -272,10 +272,10 @@ export default function FineApprovedAttachmentsTab({
                     <div className="flex items-center gap-2 min-w-0">
                         <FileText size={16} className="text-blue-600 shrink-0" />
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold tracking-wide text-slate-800">
+                            <p className="text-[calc(11px*var(--erp-ui))] font-bold tracking-wide text-slate-800">
                                 {reportTitle}
                             </p>
-                            <p className="text-[10px] text-slate-500 truncate">
+                            <p className="text-[calc(10px*var(--erp-ui))] text-slate-500 truncate">
                                 {downloadFileName}
                                 {approvedOn ? ` · Approved on ${approvedOn}` : ''}
                             </p>
@@ -285,7 +285,7 @@ export default function FineApprovedAttachmentsTab({
                         type="button"
                         onClick={handleDownload}
                         disabled={loading || downloading || !!error}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[11px] font-bold hover:bg-slate-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[calc(11px*var(--erp-ui))] font-bold hover:bg-slate-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                     >
                         {downloading ? (
                             <Loader2 size={16} className="animate-spin" />
@@ -298,7 +298,7 @@ export default function FineApprovedAttachmentsTab({
 
                 {correspondingFiles.length > 0 && (
                     <div className="px-6 py-3 border-b border-slate-100 bg-white">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                        <p className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-400 mb-2">
                             Corresponding attachments
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -322,7 +322,7 @@ export default function FineApprovedAttachmentsTab({
                                         {item.url ? <ExternalLink size={12} className="text-slate-400 shrink-0" /> : null}
                                     </>
                                 );
-                                const className = `inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-medium ${
+                                const className = `inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[calc(11px*var(--erp-ui))] font-medium ${
                                     isReport
                                         ? 'border-blue-200 bg-blue-50 text-blue-800'
                                         : 'border-slate-200 bg-slate-50 text-slate-700'

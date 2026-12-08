@@ -775,7 +775,7 @@ export default function AddSafetyFineModal({ isOpen, onClose, onSuccess, employe
                         <button onClick={onBack} className="text-gray-400 hover:text-gray-600 transition-colors mr-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                         </button>
-                        <h3 className="text-[20px] font-semibold text-gray-800">
+                        <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">
                             {isResubmitting ? 'Resubmit Safety Fine' : (initialData?._id ? (scheduleOnlyEdit ? 'Edit Deduction Schedule' : 'Edit Safety Fine') : 'Add Safety Fine')}
                         </h3>
                     </div>
@@ -942,7 +942,7 @@ export default function AddSafetyFineModal({ isOpen, onClose, onSuccess, employe
                             {errors.companyDescription ? (
                                 <p className="text-xs text-red-500 ml-1">{errors.companyDescription}</p>
                             ) : (
-                                <p className="text-[11px] text-gray-400 ml-1">
+                                <p className="text-[calc(11px*var(--erp-ui))] text-gray-400 ml-1">
                                     Required when company pays — at least {VEHICLE_FINE_LIMITS.minCompanyDescriptionLength} characters
                                     (separate from Description above).
                                 </p>
@@ -1122,7 +1122,7 @@ export default function AddSafetyFineModal({ isOpen, onClose, onSuccess, employe
                                                             min="1"
                                                             max="6"
                                                         />
-                                                        <span className="text-[10px] text-gray-400 font-medium pr-1 uppercase">mos</span>
+                                                        <span className="text-[calc(10px*var(--erp-ui))] text-gray-400 font-medium pr-1 uppercase">mos</span>
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-4 text-center">
@@ -1145,7 +1145,7 @@ export default function AddSafetyFineModal({ isOpen, onClose, onSuccess, employe
                     {/* Total Summary */}
                     <div className="flex items-center justify-between p-4 bg-blue-50/50 rounded-2xl border border-blue-100 shadow-sm mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-blue-500 mb-0.5">Summary</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-blue-500 mb-0.5">Summary</span>
                             <span className="text-xs text-blue-600 font-medium italic">
                                 Total payable = Fine Amount + Service Charge − Discount
                             </span>
@@ -1161,7 +1161,7 @@ export default function AddSafetyFineModal({ isOpen, onClose, onSuccess, employe
                                     maximumFractionDigits: 2,
                                 })}
                             </span>
-                            <span className="text-[11px] font-bold text-blue-700 uppercase">AED</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 uppercase">AED</span>
                         </div>
                     </div>
                     </ApprovedFineScheduleEditShell>

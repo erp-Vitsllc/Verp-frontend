@@ -19,7 +19,7 @@ export default function DamageTypeSelectionModal({ isOpen, onClose, onSelect, on
                                 <path d="m15 18-6-6 6-6" />
                             </svg>
                         </button>
-                        <h3 className="text-[20px] font-semibold text-gray-800">Damage Type</h3>
+                        <h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">Damage Type</h3>
                     </div>
                     <button
                         onClick={onClose}

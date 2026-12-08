@@ -42,7 +42,7 @@ export default function ZohoUpdateConfirmModal({
 
                 {hasDocNo ? (
                     <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center space-y-1">
-                        <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                        <div className="flex items-center justify-center gap-1.5 text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">
                             <FileText className="w-3.5 h-3.5 text-blue-600" />
                             <span>Zoho Document Serial No.</span>
                         </div>
@@ -50,7 +50,7 @@ export default function ZohoUpdateConfirmModal({
                             {docNo}
                         </div>
                         {billNumber && billNumber !== docNo ? (
-                            <div className="text-[11px] text-slate-500 font-mono">
+                            <div className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-mono">
                                 Bill #{billNumber}
                             </div>
                         ) : null}

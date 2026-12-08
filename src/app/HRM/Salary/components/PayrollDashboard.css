@@ -51,7 +51,7 @@
 
 .pd-title {
     margin: 0;
-    font-size: 32px;
+    font-size: calc(32px * var(--erp-ui));
     line-height: 1.1;
     font-weight: 700;
     letter-spacing: -0.5px;
@@ -60,14 +60,14 @@
 
 .pd-subtitle {
     margin: 5px 0 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--erp-ui));
     font-weight: 400;
     color: #6f737b;
 }
 
 .pd-error {
     margin: 4px 0 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     color: #ff4949;
 }
 
@@ -95,7 +95,7 @@
 
 .pd-year-label {
     display: block;
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 400;
     color: #111;
     line-height: 14px;
@@ -103,7 +103,7 @@
 
 .pd-year-value {
     display: block;
-    font-size: 15px;
+    font-size: calc(15px * var(--erp-ui));
     font-weight: 600;
     line-height: 17px;
     color: #111318;
@@ -118,7 +118,7 @@
     height: 100%;
     opacity: 0;
     cursor: pointer;
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
 }
 
 .pd-filter-chevron {
@@ -141,7 +141,7 @@
 }
 
 swd-emp-value {
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
     font-weight: 500;
     color: #111318;
     overflow: hidden;
@@ -186,7 +186,7 @@ swd-emp-value {
 
 .pd-kpi-label {
     margin: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
     line-height: 18px;
     font-weight: 400;
     color: #20242b;
@@ -194,7 +194,7 @@ swd-emp-value {
 
 .pd-kpi-value {
     margin: 4px 0 0;
-    font-size: 26px;
+    font-size: calc(26px * var(--erp-ui));
     line-height: 31px;
     font-weight: 700;
     color: #101217;
@@ -235,7 +235,7 @@ swd-emp-value {
 
 .pd-card-title {
     margin: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--erp-ui));
     font-weight: 600;
     line-height: 20px;
     color: #111;
@@ -260,7 +260,7 @@ swd-emp-value {
 
 .pd-chart-caption {
     margin: 2px 0 0 28px;
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 400;
     color: #4d535d;
     line-height: 12px;
@@ -300,14 +300,14 @@ swd-emp-value {
 }
 
 .pd-ratio-aed {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: #111318;
     line-height: 16px;
 }
 
 .pd-ratio-val {
-    font-size: 19px;
+    font-size: calc(19px * var(--erp-ui));
     font-weight: 700;
     color: #111318;
     line-height: 22px;
@@ -338,7 +338,7 @@ swd-emp-value {
 }
 
 .pd-legend-label {
-    font-size: 14px;
+    font-size: calc(14px * var(--erp-ui));
     font-weight: 400;
     color: #111318;
     line-height: 18px;
@@ -346,7 +346,7 @@ swd-emp-value {
 
 .pd-legend-pct {
     grid-column: 2;
-    font-size: 18px;
+    font-size: calc(18px * var(--erp-ui));
     font-weight: 600;
     color: #111318;
     line-height: 22px;
@@ -380,7 +380,7 @@ swd-emp-value {
 }
 
 .pd-badge {
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 500;
     line-height: 20px;
     height: 22px;
@@ -434,7 +434,7 @@ swd-emp-value {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 700;
     letter-spacing: 0.02em;
     flex-shrink: 0;
@@ -450,7 +450,7 @@ swd-emp-value {
 
 .pd-bday-name {
     margin: 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: #111318;
     line-height: 18px;
@@ -460,7 +460,7 @@ swd-emp-value {
 
 .pd-bday-dept {
     margin: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 400;
     color: #8b9099;
     line-height: 16px;
@@ -471,7 +471,7 @@ swd-emp-value {
 }
 
 .pd-bday-date {
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: #111318;
     font-variant-numeric: tabular-nums;
@@ -494,7 +494,7 @@ swd-emp-value {
 
 .pd-leave-name {
     margin: 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: #111318;
     line-height: 18px;
@@ -505,7 +505,7 @@ swd-emp-value {
 
 .pd-leave-type {
     margin: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 400;
     color: #8b9099;
     line-height: 16px;
@@ -515,7 +515,7 @@ swd-emp-value {
 }
 
 .pd-leave-date {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     color: #111318;
     font-variant-numeric: tabular-nums;
@@ -526,7 +526,7 @@ swd-emp-value {
 .pd-leave-row .pd-status {
     height: 22px;
     padding: 0 10px;
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     justify-self: end;
 }
 
@@ -534,7 +534,7 @@ swd-emp-value {
     height: 21px;
     padding: 0 8px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: calc(10px * var(--erp-ui));
     font-weight: 500;
     display: inline-flex;
     align-items: center;
@@ -553,7 +553,7 @@ swd-emp-value {
 }
 
 .pd-empty {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     color: var(--text-muted);
     text-align: center;
     padding: 28px 8px 0;
@@ -565,7 +565,7 @@ swd-emp-value {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: var(--blue);
     text-decoration: none;
@@ -584,7 +584,7 @@ swd-emp-value {
 }
 
 .pd-pending-label {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 400;
     color: #20242b;
     overflow: hidden;
@@ -605,7 +605,7 @@ swd-emp-value {
 }
 
 .pd-pending-count {
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 600;
     color: #111318;
     text-align: right;
@@ -623,7 +623,7 @@ swd-emp-value {
     flex: 1;
     height: 22px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: calc(11px * var(--erp-ui));
     font-weight: 500;
     display: inline-flex;
     align-items: center;
@@ -650,7 +650,7 @@ swd-emp-value {
     background: #0877ef;
     border-radius: 4px;
     color: #fff;
-    font-size: 12px;
+    font-size: calc(12px * var(--erp-ui));
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -683,7 +683,7 @@ swd-emp-value {
     border-radius: 999px;
     padding: 8px 14px;
     box-shadow: var(--card-shadow);
-    font-size: 13px;
+    font-size: calc(13px * var(--erp-ui));
     font-weight: 500;
     color: var(--text-secondary);
 }
@@ -717,7 +717,7 @@ swd-emp-value {
     }
 
     .pd-title {
-        font-size: 26px;
+        font-size: calc(26px * var(--erp-ui));
     }
 
     .pd-kpi-grid,

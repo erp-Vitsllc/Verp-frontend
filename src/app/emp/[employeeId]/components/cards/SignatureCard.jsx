@@ -232,7 +232,7 @@ export default function SignatureCard({
                             </svg>
                         </button>
                     )}
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[9px] font-black uppercase tracking-wider">Secure e-Sign</span>
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[calc(9px*var(--erp-ui))] font-black uppercase tracking-wider">Secure e-Sign</span>
                 </div>
             </div>
 
@@ -292,7 +292,7 @@ export default function SignatureCard({
                             </div>
                         </div>
                         <div className="text-center">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Authenticated Signature</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest">Authenticated Signature</p>
                             <p className="text-xs font-bold text-slate-600 mt-1">Signed on {formatDate(signature.signedAt)}</p>
                         </div>
                     </div>
@@ -335,7 +335,7 @@ export default function SignatureCard({
 
 
             <div className="px-3 sm:px-6 py-2.5 sm:py-4 bg-slate-50/50 border-t border-slate-100">
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center italic">
+                <p className="text-[calc(10px*var(--erp-ui))] text-slate-400 font-bold uppercase tracking-widest text-center italic">
                     Legally Binding Digital Signature
                 </p>
             </div>

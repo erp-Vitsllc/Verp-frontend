@@ -33,7 +33,7 @@ export default function PaymentInvoiceViewerModal({ payment, onClose }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-gray-200 transition-all"
+                        className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-gray-200 transition-all"
                     >
                         Close
                     </button>

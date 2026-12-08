@@ -490,7 +490,7 @@ export default function AddOtherDamageModal({ isOpen, onClose, onSuccess, employ
             <div className="absolute inset-0 bg-black/40"></div>
             <div className="relative bg-white rounded-[22px] shadow-[0_5px_20px_rgba(0,0,0,0.1)] w-full max-w-[700px] max-h-[90dvh] p-6 md:p-8 flex flex-col">
                 <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
-                    <div className="flex items-center gap-2"><button onClick={onBack} className="text-gray-400 hover:text-gray-600"><ArrowBackSVG /></button><h3 className="text-[20px] font-semibold text-gray-800">Add Other Fines</h3></div>
+                    <div className="flex items-center gap-2"><button onClick={onBack} className="text-gray-400 hover:text-gray-600"><ArrowBackSVG /></button><h3 className="text-[calc(20px*var(--erp-ui))] font-semibold text-gray-800">Add Other Fines</h3></div>
                     <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={20} /></button>
                 </div>
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto pr-2 space-y-5 text-gray-700">
@@ -713,7 +713,7 @@ export default function AddOtherDamageModal({ isOpen, onClose, onSuccess, employ
                     <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                         {selectedEmployees.map((emp) => (
                             <div key={emp.employeeId} className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                <div className="flex flex-col"><span className="text-sm font-bold">{emp.employeeName}</span><span className="text-[10px] text-gray-400">{emp.employeeId}</span></div>
+                                <div className="flex flex-col"><span className="text-sm font-bold">{emp.employeeName}</span><span className="text-[calc(10px*var(--erp-ui))] text-gray-400">{emp.employeeId}</span></div>
                                 <div className="flex items-center gap-3">
                                     <input type="number" value={emp.fineAmount} onChange={(e) => handleAmountChange(emp.employeeId, e.target.value)} className="w-24 px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-right text-sm font-bold" />
                                     <button type="button" onClick={() => handleRemoveEmployee(emp.employeeId)} className="text-gray-400 hover:text-red-500"><Trash2 size={16} /></button>
@@ -725,7 +725,7 @@ export default function AddOtherDamageModal({ isOpen, onClose, onSuccess, employ
                     {/* Total Summary */}
                     <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-0.5">Summary</span>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-gray-500 mb-0.5">Summary</span>
                             <span className="text-xs text-gray-600 font-medium italic">
                                 Total payable amount (Fine − Discount)
                             </span>
@@ -734,7 +734,7 @@ export default function AddOtherDamageModal({ isOpen, onClose, onSuccess, employ
                             <span className="text-2xl font-black text-gray-900">
                                 {applyFineDiscount(formData.deductionAmount, formData.discount).toLocaleString()}
                             </span>
-                            <span className="text-[11px] font-bold text-gray-700 uppercase">AED</span>
+                            <span className="text-[calc(11px*var(--erp-ui))] font-bold text-gray-700 uppercase">AED</span>
                         </div>
                     </div>
                     </ApprovedFineScheduleEditShell>

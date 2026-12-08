@@ -62,12 +62,12 @@ export function LeaveGroupPicker({ groups = [], activeKey = 'all', onSelect }) {
                                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#2563EB]">
                                     <Users size={15} />
                                 </span>
-                                <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#475569]">
+                                <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold tabular-nums text-[#475569]">
                                     {group.count || 0}
                                 </span>
                             </div>
-                            <p className="mt-2 truncate text-[14px] font-bold text-[#1B2A4A]">{group.label}</p>
-                            <p className="mt-0.5 line-clamp-2 text-[12px] font-medium leading-snug text-[#64748B]">
+                            <p className="mt-2 truncate text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">{group.label}</p>
+                            <p className="mt-0.5 line-clamp-2 text-[calc(12px*var(--erp-ui))] font-medium leading-snug text-[#64748B]">
                                 {people}
                             </p>
                         </button>
@@ -94,7 +94,7 @@ function MonthNavigator({ monthKey, onChange }) {
                 >
                     <ChevronLeft size={16} />
                 </button>
-                <span className="min-w-[8rem] text-center text-[14px] font-semibold text-[#1B2A4A]">
+                <span className="min-w-[8rem] text-center text-[calc(14px*var(--erp-ui))] font-semibold text-[#1B2A4A]">
                     {format(anchor, 'MMMM yyyy')}
                 </span>
                 <button
@@ -110,7 +110,7 @@ function MonthNavigator({ monthKey, onChange }) {
             <button
                 type="button"
                 onClick={() => onChange?.(current)}
-                className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[13px] font-semibold text-[#2563EB]"
+                className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]"
             >
                 Today
             </button>
@@ -142,15 +142,15 @@ function EmployeeMonthCalendar({ employee, monthKey, todayKey, holidayDates, off
                     <CalendarDays size={16} strokeWidth={2.25} />
                 </span>
                 <div className="min-w-0">
-                    <p className="truncate text-[14px] font-bold text-[#1B2A4A]">{employee.employeeName || 'Employee'}</p>
-                    <p className="truncate text-[11px] font-medium text-[#64748B]">
+                    <p className="truncate text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">{employee.employeeName || 'Employee'}</p>
+                    <p className="truncate text-[calc(11px*var(--erp-ui))] font-medium text-[#64748B]">
                         {employee.employeeId || 'Attendance calendar'}
                     </p>
                 </div>
             </div>
             <div className="mb-1.5 grid grid-cols-7 gap-1">
                 {WEEKDAYS.map((day) => (
-                    <div key={day} className="text-center text-[10px] font-medium text-[#94A3B8]">
+                    <div key={day} className="text-center text-[calc(10px*var(--erp-ui))] font-medium text-[#94A3B8]">
                         {day}
                     </div>
                 ))}
@@ -179,11 +179,11 @@ function EmployeeMonthCalendar({ employee, monthKey, todayKey, holidayDates, off
                         <div
                             key={dateKey}
                             title={title}
-                            className={`flex flex-col items-center justify-center rounded-[8px] text-[12px] font-semibold tabular-nums leading-none ${tag ? 'h-10' : 'h-9'} ${GROUP_CALENDAR_DAY_STYLE[kind] || GROUP_CALENDAR_DAY_STYLE.empty}`}
+                            className={`flex flex-col items-center justify-center rounded-[8px] text-[calc(12px*var(--erp-ui))] font-semibold tabular-nums leading-none ${tag ? 'h-10' : 'h-9'} ${GROUP_CALENDAR_DAY_STYLE[kind] || GROUP_CALENDAR_DAY_STYLE.empty}`}
                         >
                             <span>{format(day, 'd')}</span>
                             {tag ? (
-                                <span className="mt-0.5 max-w-full truncate px-px text-[6px] font-bold tracking-tight">
+                                <span className="mt-0.5 max-w-full truncate px-px text-[calc(6px*var(--erp-ui))] font-bold tracking-tight">
                                     {tag}
                                 </span>
                             ) : null}
@@ -253,14 +253,14 @@ export default function LeaveGroupCalendarGrid({
                     <CalendarDays size={16} strokeWidth={2.25} />
                 </span>
                 <div className="min-w-0">
-                    <h2 className="truncate text-[15px] font-bold text-[#1B2A4A]">{staffLabel} attendance</h2>
-                    <p className="text-[12px] font-medium text-[#64748B]">Click a calendar to open that employee&apos;s attendance.</p>
+                    <h2 className="truncate text-[calc(15px*var(--erp-ui))] font-bold text-[#1B2A4A]">{staffLabel} attendance</h2>
+                    <p className="text-[calc(12px*var(--erp-ui))] font-medium text-[#64748B]">Click a calendar to open that employee&apos;s attendance.</p>
                 </div>
             </div>
             <MonthNavigator monthKey={safeMonth} onChange={onMonthChange} />
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5">
                 {GROUP_CALENDAR_LEGEND.map((item) => (
-                    <span key={item.key} className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B]">
+                    <span key={item.key} className="inline-flex items-center gap-1.5 text-[calc(11px*var(--erp-ui))] font-medium text-[#64748B]">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${item.swatch}`} />
                         {item.label}
                     </span>

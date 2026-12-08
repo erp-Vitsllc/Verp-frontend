@@ -49,7 +49,7 @@ export function SectionHeader({ icon: Icon, iconWrap, title, subtitle, action })
                 <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-[#111827] leading-tight">{title}</h3>
                     {subtitle ? (
-                        <p className="text-[11px] text-[#8792A6] mt-0.5 truncate">{subtitle}</p>
+                        <p className="text-[calc(11px*var(--erp-ui))] text-[#8792A6] mt-0.5 truncate">{subtitle}</p>
                     ) : null}
                 </div>
             </div>
@@ -62,8 +62,8 @@ export function EmptyState({ icon: Icon, title, description, className }) {
     return (
         <div className={cn('flex flex-col items-center justify-center gap-1 px-3 py-3 text-center', className)}>
             {Icon ? <Icon size={18} strokeWidth={1.75} className="text-[#8792A6]" /> : null}
-            {title ? <p className="text-[13px] font-semibold text-[#111827] leading-tight">{title}</p> : null}
-            {description ? <p className="text-[11px] text-[#8792A6] leading-tight">{description}</p> : null}
+            {title ? <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-[#111827] leading-tight">{title}</p> : null}
+            {description ? <p className="text-[calc(11px*var(--erp-ui))] text-[#8792A6] leading-tight">{description}</p> : null}
         </div>
     );
 }
@@ -72,7 +72,7 @@ export function StatusBadge({ children, className }) {
     return (
         <span
             className={cn(
-                'inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold leading-none',
+                'inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-semibold leading-none',
                 className,
             )}
         >
@@ -103,7 +103,7 @@ export function MetricCardBody({
                     >
                         <Icon size={16} />
                     </div>
-                    <h3 className="text-[13px] sm:text-sm font-semibold text-[#111827] truncate leading-tight">
+                    <h3 className="text-[calc(13px*var(--erp-ui))] sm:text-sm font-semibold text-[#111827] truncate leading-tight">
                         {title}
                     </h3>
                 </div>
@@ -116,14 +116,14 @@ export function MetricCardBody({
                 />
             </div>
             <div className="mt-auto pt-3">
-                <p className="text-[26px] sm:text-[28px] font-bold text-[#111827] tabular-nums leading-none">
+                <p className="text-[calc(26px*var(--erp-ui))] sm:text-[calc(28px*var(--erp-ui))] font-bold text-[#111827] tabular-nums leading-none">
                     {count}
                 </p>
                 {label ? (
-                    <p className="text-[11px] font-medium text-[#8792A6] mt-1.5 leading-tight">{label}</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] font-medium text-[#8792A6] mt-1.5 leading-tight">{label}</p>
                 ) : null}
                 {hint ? (
-                    <p className="text-[11px] text-[#8792A6] mt-0.5 leading-tight">{hint}</p>
+                    <p className="text-[calc(11px*var(--erp-ui))] text-[#8792A6] mt-0.5 leading-tight">{hint}</p>
                 ) : null}
             </div>
         </div>

@@ -101,7 +101,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                        <label className="block text-[12px] font-medium text-slate-500" htmlFor="work-order-no">
+                        <label className="block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="work-order-no">
                             Work Order No
                         </label>
                         <input
@@ -112,7 +112,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
                         />
                     </div>
                     <div>
-                        <label className="block text-[12px] font-medium text-slate-500" htmlFor="work-order-date">
+                        <label className="block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="work-order-date">
                             Created Date
                         </label>
                         <input
@@ -124,7 +124,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
                     </div>
                 </div>
 
-                <label className="mt-4 block text-[12px] font-medium text-slate-500" htmlFor="wo-customer">
+                <label className="mt-4 block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="wo-customer">
                     Customer
                 </label>
                 <input
@@ -139,7 +139,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
 
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                        <label className="block text-[12px] font-medium text-slate-500" htmlFor="wo-quote">
+                        <label className="block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="wo-quote">
                             Quotation Ref
                         </label>
                         <input
@@ -151,7 +151,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
                         />
                     </div>
                     <div>
-                        <label className="block text-[12px] font-medium text-slate-500" htmlFor="wo-lpo">
+                        <label className="block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="wo-lpo">
                             LPO No
                         </label>
                         <input
@@ -163,7 +163,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
                         />
                     </div>
                     <div>
-                        <label className="block text-[12px] font-medium text-slate-500" htmlFor="wo-type">
+                        <label className="block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="wo-type">
                             Type
                         </label>
                         <select
@@ -178,7 +178,7 @@ export default function CreateWorkOrderModal({ existingNumbers, onClose, onCreat
                         </select>
                     </div>
                     <div>
-                        <label className="block text-[12px] font-medium text-slate-500" htmlFor="wo-value">
+                        <label className="block text-[calc(12px*var(--erp-ui))] font-medium text-slate-500" htmlFor="wo-value">
                             Value (AED)
                         </label>
                         <input

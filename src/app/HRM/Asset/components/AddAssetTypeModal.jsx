@@ -917,7 +917,7 @@ export default function AddAssetTypeModal({
                         {/* Enhanced Image Upload Section for All Modes */}
                         <div className="md:col-span-2 pt-4 border-t border-gray-100 animate-in fade-in slide-in-from-top-2 duration-300">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                {mode === 'type' ? 'Asset Type Image' : mode === 'category' ? 'Category Image' : 'Asset Photo'} <span className="text-gray-400 text-[10px] ml-1 uppercase">(Recommended)</span>
+                                {mode === 'type' ? 'Asset Type Image' : mode === 'category' ? 'Category Image' : 'Asset Photo'} <span className="text-gray-400 text-[calc(10px*var(--erp-ui))] ml-1 uppercase">(Recommended)</span>
                             </label>
 
                             {showCropper ? (
@@ -1021,7 +1021,7 @@ export default function AddAssetTypeModal({
                                             <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-gray-100 flex items-center justify-center text-gray-400 mb-2 group-hover:scale-110 transition-transform">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg>
                                             </div>
-                                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">
                                                 {mode === 'type' ? 'Add Type Photo' : mode === 'category' ? 'Add Category Photo' : 'Upload Asset Photo'}
                                             </span>
                                             <input

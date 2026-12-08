@@ -124,7 +124,7 @@ const HierarchySelector = ({ onClose, onSelect }) => {
 
                         <div>
                             <p className="text-sm font-bold text-slate-700">{node.firstName} {node.lastName}</p>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{node.designation || 'Employee'}</p>
+                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-wider">{node.designation || 'Employee'}</p>
                         </div>
                     </div>
 

@@ -300,7 +300,7 @@ export function OutsideUaeIdentityModal({
             <div className="absolute inset-0 bg-black/40" onClick={() => !saving && onClose?.()} />
             <div className="relative flex max-h-[85dvh] w-full max-w-[750px] flex-col rounded-[22px] bg-white p-6 shadow-xl md:p-8">
                 <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-                    <h3 className="text-[22px] font-semibold text-gray-800">
+                    <h3 className="text-[calc(22px*var(--erp-ui))] font-semibold text-gray-800">
                         {Number.isInteger(editing?.index) ? 'Edit Document' : 'Add Document'}
                     </h3>
                     <button type="button" onClick={() => !saving && onClose?.()} className="text-gray-400 hover:text-gray-600">

@@ -35,7 +35,7 @@ function formatAed(value) {
     return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-const MONTH_HEAD = 'whitespace-nowrap text-left text-[11px] font-semibold leading-none text-gray-500';
+const MONTH_HEAD = 'whitespace-nowrap text-left text-[calc(11px*var(--erp-ui))] font-semibold leading-none text-gray-500';
 
 const MONTH_ROW_GRID =
     'grid w-full min-w-[1460px] items-center gap-x-4 ' +
@@ -56,7 +56,7 @@ const COLUMNS = [
     { key: 'paymentStatus', label: 'Payment' },
 ];
 const APPROVAL_COL_CLASS =
-    'w-[10.5rem] shrink-0 px-1 text-[11px] font-semibold leading-none text-gray-500';
+    'w-[10.5rem] shrink-0 px-1 text-[calc(11px*var(--erp-ui))] font-semibold leading-none text-gray-500';
 
 function employeeMatchesCompanyFilter(emp, company) {
     if (!company) return true;
@@ -340,7 +340,7 @@ function SalaryPageContent() {
                             >
                                 <Bell size={20} />
                                 {pendingInboxCount > 0 ? (
-                                    <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
+                                    <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                         {pendingInboxCount > 99 ? '99+' : pendingInboxCount}
                                     </span>
                                 ) : null}
@@ -454,7 +454,7 @@ function SalaryPageContent() {
                                             >
                                                 <NavButton
                                                     href={`/HRM/Salary/${row.monthKey}`}
-                                                    className={`${MONTH_ROW_GRID} flex-1 min-w-0 px-3 sm:px-4 py-2.5 text-[12px] font-medium whitespace-nowrap transition-all text-left text-slate-600 hover:text-blue-600 no-underline`}
+                                                    className={`${MONTH_ROW_GRID} flex-1 min-w-0 px-3 sm:px-4 py-2.5 text-[calc(12px*var(--erp-ui))] font-medium whitespace-nowrap transition-all text-left text-slate-600 hover:text-blue-600 no-underline`}
                                                 >
                                                     <span className="tabular-nums font-semibold">{row.slNo}</span>
                                                     <span className="truncate">{row.month}</span>
@@ -522,7 +522,7 @@ function SalaryPageContent() {
                                                                         setRejectRow(row);
                                                                         setRejectReason('');
                                                                     }}
-                                                                    className="h-7 rounded-lg border border-red-200 bg-white px-2 text-[10px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                                                                    className="h-7 rounded-lg border border-red-200 bg-white px-2 text-[calc(10px*var(--erp-ui))] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
                                                                 >
                                                                     Reject
                                                                 </button>
@@ -531,7 +531,7 @@ function SalaryPageContent() {
                                                                     title="Approve"
                                                                     disabled={Boolean(actingMonthKey)}
                                                                     onClick={() => approveMonth(row)}
-                                                                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2 text-[10px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                                                                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2 text-[calc(10px*var(--erp-ui))] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                                                                 >
                                                                     {actingMonthKey === row.monthKey ? (
                                                                         <Loader2 size={12} className="animate-spin" />

@@ -18,7 +18,7 @@ const FIELD =
 const FIELD_RO =
     'h-10 w-full min-w-0 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] outline-none';
 const TH =
-    'whitespace-nowrap border-b border-[#EEF2F6] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]';
+    'whitespace-nowrap border-b border-[#EEF2F6] px-3 py-2 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]';
 const TD = 'px-3 py-2 text-sm text-[#0F172A]';
 
 const MONTHLY_EARNING_ROWS = [
@@ -175,8 +175,8 @@ function PayableMiniCard({ title, hint, value, tone = 'net' }) {
             : 'border-indigo-100 bg-indigo-50 text-indigo-700';
     return (
         <div className="rounded-xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm">
-            <p className="text-[13px] font-semibold text-gray-800">{title}</p>
-            <p className="mt-0.5 text-[10px] leading-snug text-gray-500">{hint}</p>
+            <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-gray-800">{title}</p>
+            <p className="mt-0.5 text-[calc(10px*var(--erp-ui))] leading-snug text-gray-500">{hint}</p>
             <p className={`mt-1.5 rounded-lg border px-2.5 py-1.5 text-base font-bold tabular-nums ${wrap}`}>
                 {formatAed(value)}
             </p>
