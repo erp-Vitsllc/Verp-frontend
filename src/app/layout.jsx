@@ -33,10 +33,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en" className="overflow-x-hidden max-w-full">
-            <body className={`${inter.variable} font-sans antialiased overflow-x-hidden max-w-full`}>
+        <html lang="en" className="overflow-x-clip max-w-full">
+            <body className={`${inter.variable} font-sans antialiased overflow-x-clip max-w-full`}>
                 <ClientSessionShell>
-                    <div className="w-full max-w-full overflow-x-hidden">
+                    <div className="w-full max-w-full overflow-x-clip">
                         {children}
                     </div>
                 </ClientSessionShell>

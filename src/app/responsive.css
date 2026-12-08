@@ -29,7 +29,8 @@ body {
   }
 }
 
-/* Let shells shrink so wide tables scroll inside the page. Keep explicit min-w-* utilities. */
+/* Let shells shrink sideways so wide tables scroll inside the page. Keep explicit min-w-* utilities.
+   Do not zero min-height here: pages use min-h-screen and must grow so the document can scroll. */
 .flex > .flex-1:not([class*="min-w-"]),
 .inline-flex > .flex-1:not([class*="min-w-"]) {
   min-width: 0;
@@ -43,6 +44,17 @@ body {
 .flex.h-screen > .flex-1:not([class*="min-w-"]),
 .flex.min-h-screen > .flex-1:not([class*="min-w-"]) {
   min-width: 0;
+}
+
+/* Let a vertical scroller inside a flex column shrink so it can scroll.
+   Do not apply this to overflow-x-hidden or min-h-screen columns; those must
+   grow with the page or the document has nothing to scroll. */
+.flex > .overflow-y-auto:not([class*="min-h-"]),
+.flex > .overflow-y-scroll:not([class*="min-h-"]),
+.flex > .modal-scroll:not([class*="min-h-"]),
+.flex.h-screen > .flex-1:not([class*="min-h-"]),
+.flex.h-screen > .overflow-hidden:not([class*="min-h-"]),
+.flex.h-full > .overflow-y-auto:not([class*="min-h-"]) {
   min-height: 0;
 }
 
@@ -93,7 +105,30 @@ label,
 .overflow-y-auto,
 .modal-scroll {
   -webkit-overflow-scrolling: touch;
+}
+
+/* Horizontal scrollers must not swallow the wheel. overflow-x: auto also
+   makes the element a vertical scroll container, and contain on both axes
+   blocks the page from scrolling while the pointer is over a table. */
+.overflow-x-auto,
+.overflow-x-scroll {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
+.modal-scroll {
   overscroll-behavior: contain;
+}
+
+/* overflow-x: hidden forces overflow-y to auto and traps the wheel on that
+   box. clip still cuts sideways overflow and leaves vertical scroll to the page.
+   Real vertical panes (overflow-y-auto) keep their own scroll. */
+.overflow-x-clip {
+  overflow-x: clip;
+}
+
+.overflow-x-hidden:not(.overflow-y-auto):not(.overflow-y-scroll):not(.overflow-x-auto):not(.overflow-x-scroll) {
+  overflow-x: clip;
 }
 
 @layer base {
