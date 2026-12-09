@@ -896,8 +896,8 @@ function ChangePill({ value, goodWhenUp }) {
     const tone = !up && !down ? 'text-slate-500' : positive ? 'text-emerald-600' : 'text-rose-600';
     const Icon = down ? ArrowDown : ArrowUp;
     return (
-        <p className={`mt-[clamp(0.35rem,3cqw,0.75rem)] flex items-center gap-1 wrap-normal text-[clamp(9px,5.4cqw,13px)] font-semibold leading-tight ${tone}`}>
-            {(up || down) && <Icon className="size-[clamp(10px,4.5cqw,14px)] shrink-0" strokeWidth={2.5} />}
+        <p className={`mt-[clamp(0.2rem,1.6cqw,0.4rem)] flex items-center gap-0.5 wrap-normal text-[clamp(8px,2.4cqw,10px)] font-medium leading-tight ${tone}`}>
+            {(up || down) && <Icon className="size-[clamp(8px,2.2cqw,10px)] shrink-0" strokeWidth={2.5} />}
             <span>{Math.abs(value)}% from last month</span>
         </p>
     );

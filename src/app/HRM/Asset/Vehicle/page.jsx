@@ -1164,23 +1164,24 @@ function VehicleAssetPageContent() {
                         />
 
                         {/* Header */}
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
-                            <div className="flex items-center gap-2">
-                                <h1 className="text-lg sm:text-xl font-bold text-gray-800">Vehicle Assets</h1>
-                                <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[calc(11px*var(--erp-ui))] font-semibold">
+                        <div className="@container mb-3 sm:mb-4">
+                        <div className="flex flex-nowrap items-center gap-[clamp(0.35rem,1cqw,0.75rem)]">
+                            <div className="flex shrink-0 items-center gap-[clamp(0.25rem,0.6cqw,0.5rem)]">
+                                <h1 className="whitespace-nowrap text-[clamp(0.85rem,1.8cqw,1.25rem)] font-bold leading-none text-gray-800">Vehicle Assets</h1>
+                                <span className="whitespace-nowrap rounded-full bg-blue-100 px-[clamp(0.3rem,0.6cqw,0.5rem)] py-0.5 text-[clamp(9px,1.15cqw,11px)] font-semibold text-blue-700">
                                     {vehicles.length}
                                 </span>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-[clamp(0.25rem,0.65cqw,0.75rem)]">
                                 <button
                                     type="button"
                                     onClick={refreshGps}
                                     disabled={gpsRefreshing}
-                                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-white border border-gray-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-gray-50 shadow-sm transition-colors whitespace-nowrap disabled:opacity-60 disabled:pointer-events-none"
+                                    className="inline-flex shrink-0 items-center gap-[clamp(0.2rem,0.4cqw,0.5rem)] whitespace-nowrap rounded-lg border border-gray-200 bg-white px-[clamp(0.4rem,0.85cqw,1rem)] py-[clamp(0.28rem,0.4cqw,0.5rem)] text-[clamp(10px,1.2cqw,14px)] font-semibold text-slate-700 shadow-sm transition-colors hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-60"
                                     title="Pull the latest GPS and current KM from Locator"
                                 >
-                                    <RotateCcw size={16} className={gpsRefreshing ? 'animate-spin' : ''} />
+                                    <RotateCcw className={`size-[clamp(12px,1.5cqw,16px)] shrink-0 ${gpsRefreshing ? 'animate-spin' : ''}`} />
                                     {gpsRefreshing ? 'Refreshing GPS…' : 'Refresh GPS'}
                                 </button>
                                 <button
@@ -1188,10 +1189,10 @@ function VehicleAssetPageContent() {
                                     onClick={() => setVehicleInboxOpen(true)}
                                     onMouseEnter={warmVehicleInboxBadge}
                                     onFocus={warmVehicleInboxBadge}
-                                    className="relative inline-flex items-center justify-center p-2 rounded-lg bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700 shadow-sm transition-colors"
+                                    className="relative inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white p-[clamp(0.3rem,0.5cqw,0.5rem)] text-gray-500 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-700"
                                     title="Vehicle service workflow — pending inbox"
                                 >
-                                    <Bell size={20} />
+                                    <Bell className="size-[clamp(14px,1.7cqw,20px)]" />
                                     {vehicleInboxCount > 0 ? (
                                         <span className="absolute -top-1 -right-1 min-w-[1.125rem] h-[1.125rem] px-0.5 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-black leading-none flex items-center justify-center border-2 border-white shadow-sm tabular-nums">
                                             {vehicleInboxCount > 99 ? '99+' : vehicleInboxCount}
@@ -1201,21 +1202,21 @@ function VehicleAssetPageContent() {
 
                                 <Link
                                     href="/HRM/Asset/Vehicle/dashboard"
-                                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-white border border-gray-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-gray-50 shadow-sm transition-colors whitespace-nowrap"
+                                    className="inline-flex shrink-0 items-center gap-[clamp(0.2rem,0.4cqw,0.5rem)] whitespace-nowrap rounded-lg border border-gray-200 bg-white px-[clamp(0.4rem,0.85cqw,1rem)] py-[clamp(0.28rem,0.4cqw,0.5rem)] text-[clamp(10px,1.2cqw,14px)] font-semibold text-slate-700 shadow-sm transition-colors hover:bg-gray-50"
                                 >
-                                    <LayoutDashboard size={18} />
+                                    <LayoutDashboard className="size-[clamp(13px,1.6cqw,18px)] shrink-0" />
                                     Fleet dashboard
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={openAccessMenu}
-                                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition-colors whitespace-nowrap ${
+                                    className={`inline-flex shrink-0 items-center gap-[clamp(0.2rem,0.4cqw,0.5rem)] whitespace-nowrap rounded-lg px-[clamp(0.4rem,0.85cqw,1rem)] py-[clamp(0.28rem,0.4cqw,0.5rem)] text-[clamp(10px,1.2cqw,14px)] font-semibold shadow-sm transition-colors ${
                                         accessPanelOpen || accessMenuOpen
                                             ? 'bg-teal-700 text-white hover:bg-teal-800'
                                             : 'bg-teal-600 text-white hover:bg-teal-700'
                                     }`}
                                 >
-                                    <Car size={16} />
+                                    <Car className="size-[clamp(12px,1.5cqw,16px)] shrink-0" />
                                     Vehicle Details
                                     {pendingServiceMenuCount > 0 ? (
                                         <span
@@ -1229,10 +1230,10 @@ function VehicleAssetPageContent() {
 
                                 <button
                                     onClick={fetchVehicles}
-                                    className="p-2 rounded-lg bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700 shadow-sm transition-colors"
+                                    className="shrink-0 rounded-lg border border-gray-200 bg-white p-[clamp(0.3rem,0.5cqw,0.5rem)] text-gray-500 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-700"
                                     title="Refresh list"
                                 >
-                                    <RotateCcw size={18} />
+                                    <RotateCcw className="size-[clamp(13px,1.6cqw,18px)]" />
                                 </button>
 
                                 {mounted && canAccessAddVehicle() && (
@@ -1241,39 +1242,40 @@ function VehicleAssetPageContent() {
                                         setAddVehicleEditId(null);
                                         setIsAddVehicleModalOpen(true);
                                     }}
-                                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors shadow-sm text-xs sm:text-sm font-semibold whitespace-nowrap"
+                                    className="inline-flex shrink-0 items-center gap-[clamp(0.2rem,0.4cqw,0.5rem)] whitespace-nowrap rounded-lg bg-teal-600 px-[clamp(0.4rem,0.85cqw,1rem)] py-[clamp(0.28rem,0.4cqw,0.5rem)] text-[clamp(10px,1.2cqw,14px)] font-semibold text-white shadow-sm transition-colors hover:bg-teal-700"
                                 >
-                                    <Plus size={18} />
+                                    <Plus className="size-[clamp(13px,1.6cqw,18px)] shrink-0" />
                                     <span>Add Vehicle</span>
                                 </button>
                                 )}
 
                                 <div className="relative">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                                    <Search className="pointer-events-none absolute left-[clamp(0.4rem,0.7cqw,0.75rem)] top-1/2 size-[clamp(12px,1.4cqw,16px)] -translate-y-1/2 text-gray-400" />
                                     <input
                                         type="text"
                                         placeholder="Search vehicles..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="pl-9 sm:pl-10 pr-3 sm:pr-4 py-1.5 sm:py-2 border border-gray-200 rounded-lg text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-full min-w-[140px] sm:w-64 max-w-md shadow-sm"
+                                        className="w-[clamp(5.5rem,12cqw,16rem)] min-w-0 rounded-lg border border-gray-200 bg-white py-[clamp(0.28rem,0.4cqw,0.5rem)] pl-[clamp(1.5rem,2.4cqw,2.5rem)] pr-[clamp(0.4rem,0.7cqw,1rem)] text-[clamp(10px,1.2cqw,14px)] shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                                     />
                                 </div>
 
                                 <button
                                     onClick={() => setShowFilters((s) => !s)}
-                                    className={`relative p-2 rounded-lg bg-white border shadow-sm transition-colors ${
+                                    className={`relative shrink-0 rounded-lg border bg-white p-[clamp(0.3rem,0.5cqw,0.5rem)] shadow-sm transition-colors ${
                                         statusFilter !== 'All' || fleetListTab === 'sold_total_loss' || modelYearFilter
                                             ? 'text-blue-600 border-blue-200 hover:bg-blue-50'
                                             : 'text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-gray-700'
                                     }`}
                                     title="Filter vehicles by status"
                                 >
-                                    <Filter size={18} />
+                                    <Filter className="size-[clamp(13px,1.6cqw,18px)]" />
                                     {(statusFilter !== 'All' || fleetListTab === 'sold_total_loss' || modelYearFilter) && (
                                         <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-blue-500 border-2 border-white" />
                                     )}
                                 </button>
                             </div>
+                        </div>
                         </div>
 
                         {accessServiceOpen ? (
@@ -1317,8 +1319,8 @@ function VehicleAssetPageContent() {
                         ) : null}
 
                         {showFilters && !accessPanelOpen && (
-                            <div className="bg-white rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-200">
-                                <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 flex-wrap">
+                            <div className="@container mb-4 rounded-lg border border-gray-200 bg-white p-[clamp(0.5rem,1.4cqw,1rem)] sm:mb-6">
+                                <div className="flex flex-nowrap items-center gap-[clamp(0.35rem,1cqw,1rem)]">
                                     <div
                                         className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5"
                                         role="tablist"
@@ -1330,7 +1332,7 @@ function VehicleAssetPageContent() {
                                             role="tab"
                                             aria-selected={fleetListTab === 'active'}
                                             onClick={() => setFleetListTabAndUrl('active')}
-                                            className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors ${
+                                            className={`whitespace-nowrap rounded-md px-[clamp(0.45rem,1cqw,0.75rem)] py-[clamp(0.25rem,0.4cqw,0.375rem)] text-[clamp(9px,1.15cqw,12px)] font-bold uppercase tracking-wide transition-colors ${
                                                 fleetListTab === 'active'
                                                     ? 'bg-blue-600 text-white shadow-sm'
                                                     : 'text-gray-500 hover:text-gray-800'
@@ -1345,7 +1347,7 @@ function VehicleAssetPageContent() {
                                             role="tab"
                                             aria-selected={fleetListTab === 'sold_total_loss'}
                                             onClick={() => setFleetListTabAndUrl('sold_total_loss')}
-                                            className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-colors ${
+                                            className={`whitespace-nowrap rounded-md px-[clamp(0.45rem,1cqw,0.75rem)] py-[clamp(0.25rem,0.4cqw,0.375rem)] text-[clamp(9px,1.15cqw,12px)] font-bold uppercase tracking-wide transition-colors ${
                                                 fleetListTab === 'sold_total_loss'
                                                     ? 'bg-amber-600 text-white shadow-sm'
                                                     : 'text-gray-600 hover:text-gray-900'
@@ -1357,12 +1359,12 @@ function VehicleAssetPageContent() {
                                     </div>
                                     {fleetListTab === 'active' ? (
                                         <>
-                                            <span className="text-xs sm:text-sm font-medium text-gray-700 w-full sm:w-auto">Filter by</span>
+                                            <span className="shrink-0 whitespace-nowrap text-[clamp(10px,1.2cqw,14px)] font-medium text-gray-700">Filter by</span>
                                             <div className="relative">
                                                 <select
                                                     value={statusFilter}
                                                     onChange={(e) => setStatusFilter(e.target.value)}
-                                                    className="px-3 sm:px-4 py-1.5 sm:py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-xs sm:text-sm bg-white appearance-none pr-8 cursor-pointer min-w-0 max-w-full"
+                                                    className="max-w-[clamp(7rem,20cqw,14rem)] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-[clamp(0.25rem,0.4cqw,0.5rem)] pl-[clamp(0.45rem,0.8cqw,1rem)] pr-8 text-[clamp(10px,1.2cqw,14px)] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                                                 >
                                                     {VEHICLE_STATUS_FILTERS.map((value) => (
                                                         <option key={value} value={value}>
@@ -1384,7 +1386,7 @@ function VehicleAssetPageContent() {
                                             </div>
                                         </>
                                     ) : (
-                                        <span className="text-xs text-gray-600 max-w-md">
+                                        <span className="min-w-0 flex-1 truncate text-[clamp(10px,1.15cqw,12px)] text-gray-600" title="Quick view: only Sold and Total loss vehicles. They also appear on Active fleet.">
                                             Quick view: only <strong className="text-gray-800">Sold</strong> and{' '}
                                             <strong className="text-gray-800">Total loss</strong> vehicles. They also
                                             appear on Active fleet (use the Sold / Total loss filters).
@@ -1416,7 +1418,7 @@ function VehicleAssetPageContent() {
                                             Clear filters
                                         </button>
                                     )}
-                                    <span className="ml-auto text-xs text-gray-500 font-medium tabular-nums">
+                                    <span className="ml-auto shrink-0 whitespace-nowrap text-[clamp(10px,1.15cqw,12px)] font-medium tabular-nums text-gray-500">
                                         {filteredVehicles.length} of {vehicles.length}
                                     </span>
                                 </div>

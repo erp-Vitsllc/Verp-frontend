@@ -30,7 +30,6 @@ const MODES = [
 ];
 const STOCK_COLORS = {
     'Stock In': '#22C55E',
-    'Low Stock': '#F59E0B',
     'Out of Stock': '#EF4444',
 };
 const BILL_COLORS = {
@@ -49,6 +48,24 @@ const IDLE_CLASS = {
     slow: 'text-orange-500',
     critical: 'text-red-500',
 };
+const STAT_LISTING = {
+    totalItems: { kind: 'items', sort: 'name' },
+    inventoryValue: { kind: 'items', sort: 'value' },
+    purchasedValue: { kind: 'bills' },
+    deliveredValue: { kind: 'deliveries' },
+    lowStock: { kind: 'lowStock' },
+    deadStock: { kind: 'deadStock' },
+    activeVendors: { kind: 'vendors' },
+    itemsAdded: { kind: 'added' },
+};
+const ITEM_COLUMNS = [
+    { key: 'model', label: 'Model No.' },
+    { key: 'item', label: 'Item', type: 'item', linkId: 'id' },
+    { key: 'category', label: 'Category' },
+    { key: 'quantity', label: 'Qty', type: 'count' },
+    { key: 'uom', label: 'UOM' },
+    { key: 'value', label: 'Value', type: 'money', align: 'right' },
+];
 const STATUS_CLASS = {
     'Low Stock': 'bg-orange-50 text-orange-600',
     'Out of Stock': 'bg-red-50 text-red-600',
@@ -64,7 +81,6 @@ const STATS = [
         tint: 'bg-blue-50 text-blue-600',
         label: 'Total Items',
         sub: 'Catalog at period end',
-        href: '/inventory/item-master?status=All',
         hint: 'Items that existed by the end of the selected period.',
     },
     {
@@ -74,7 +90,6 @@ const STATS = [
         label: 'Inventory Value',
         money: true,
         sub: 'On hand at period end',
-        href: '/inventory/item-master?status=All',
         hint: 'On-hand quantity at the period end, priced from the last purchase on or before that date.',
     },
     {
@@ -84,7 +99,6 @@ const STATS = [
         label: 'Total Purchased Value',
         money: true,
         sub: 'Posted bills in this period',
-        href: '/inventory/bills',
         hint: 'Total of approved purchase bills in the selected period.',
     },
     {
@@ -94,17 +108,15 @@ const STATS = [
         label: 'Total Delivered Value',
         money: true,
         sub: 'Confirmed deliveries',
-        href: '/inventory/delivery',
         hint: 'Value of items on confirmed deliveries in the selected period.',
     },
     {
         key: 'lowStock',
         icon: Box,
-        tint: 'bg-orange-50 text-orange-500',
-        label: 'Low Stock Items',
-        sub: 'Below reservation quantity',
-        href: '/inventory/item-master?status=Low%20Stock',
-        hint: 'Items below the subcategory reservation quantity at the period end.',
+        tint: 'bg-red-50 text-red-500',
+        label: 'Out of Stock',
+        sub: 'Quantity is 0 or less',
+        hint: 'Items whose own quantity is 0 or less at the period end.',
         worseWhenUp: true,
     },
     {
@@ -113,7 +125,6 @@ const STATS = [
         tint: 'bg-red-50 text-red-500',
         label: 'Dead Stock',
         sub: 'No add, bill, or delivery',
-        href: '/inventory/item-master?status=All',
         hint: 'Items that already existed and were not created, billed, or delivered in the selected period.',
         worseWhenUp: true,
     },
@@ -123,7 +134,6 @@ const STATS = [
         tint: 'bg-violet-50 text-violet-600',
         label: 'Active Vendors',
         sub: 'With a purchase in this period',
-        href: '/inventory/vendor-management',
         hint: 'Vendors with an approved purchase bill in the selected period.',
     },
     {
@@ -132,7 +142,6 @@ const STATS = [
         tint: 'bg-teal-50 text-teal-600',
         label: 'Items Added',
         sub: 'Created in this period',
-        href: '/inventory/item-master?status=All',
         hint: 'Item records created in the selected period.',
     },
 ];
@@ -271,7 +280,7 @@ function Donut({ data, center, caption, empty }) {
     );
 }
 
-function QuantityGraph({ icon: Icon, iconClass, title, subtitle, rows, totalLabel, accent }) {
+function QuantityGraph({ icon: Icon, iconClass, title, subtitle, rows, totalLabel, accent, onOpen }) {
     const list = Array.isArray(rows) ? rows : [];
     const max = list.reduce((peak, row) => Math.max(peak, Number(row.value) || 0), 0);
     const total = list.reduce((sum, row) => sum + (Number(row.value) || 0), 0);
@@ -287,20 +296,27 @@ function QuantityGraph({ icon: Icon, iconClass, title, subtitle, rows, totalLabe
                 </div>
             </div>
             {list.length ? (
-                <ul className="space-y-3.5">
+                <ul className="space-y-1.5">
                     {list.map((row) => {
                         const amount = Number(row.value) || 0;
                         const width = max > 0 && amount > 0 ? (amount / max) * 100 : 0;
                         return (
-                            <li key={row.name} className="grid grid-cols-[minmax(0,7.2rem)_minmax(0,1fr)_auto] items-center gap-3">
-                                <span className="truncate text-[calc(13px*var(--erp-ui))] font-normal text-slate-600" title={row.name}>{row.name}</span>
-                                <span className="h-[18px] overflow-hidden rounded-[4px] bg-[#F1F5F9]">
-                                    <span
-                                        className="block h-full rounded-[4px]"
-                                        style={{ width: `${width}%`, backgroundColor: accent }}
-                                    />
-                                </span>
-                                <span className="min-w-[4.75rem] text-right text-[calc(13px*var(--erp-ui))] font-normal tabular-nums text-slate-500">{formatMoney(amount)}</span>
+                            <li key={row.name}>
+                                <button
+                                    type="button"
+                                    onClick={() => onOpen(row.name)}
+                                    className="grid w-full cursor-pointer grid-cols-[minmax(0,7.2rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-md px-1 py-1 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                                    aria-label={`Open ${row.name} listing`}
+                                >
+                                    <span className="truncate text-[calc(13px*var(--erp-ui))] font-normal text-slate-600" title={row.name}>{row.name}</span>
+                                    <span className="h-[18px] overflow-hidden rounded-[4px] bg-[#F1F5F9]">
+                                        <span
+                                            className="block h-full rounded-[4px]"
+                                            style={{ width: `${width}%`, backgroundColor: accent }}
+                                        />
+                                    </span>
+                                    <span className="min-w-[4.75rem] text-right text-[calc(13px*var(--erp-ui))] font-normal tabular-nums text-slate-500">{formatMoney(amount)}</span>
+                                </button>
                             </li>
                         );
                     })}
@@ -308,10 +324,15 @@ function QuantityGraph({ icon: Icon, iconClass, title, subtitle, rows, totalLabe
             ) : (
                 <p className="flex min-h-[140px] flex-1 items-center justify-center text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No categories yet.</p>
             )}
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <button
+                type="button"
+                onClick={() => onOpen('')}
+                className="mt-4 flex w-full cursor-pointer items-center justify-between gap-3 border-t border-slate-100 pt-3 text-left hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                aria-label={`Open ${title} listing`}
+            >
                 <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">{totalLabel}</span>
                 <span className="text-[calc(18px*var(--erp-ui))] font-bold tabular-nums" style={{ color: accent }}>{formatMoney(total)}</span>
-            </div>
+            </button>
         </section>
     );
 }
@@ -341,20 +362,30 @@ function AgeDots() {
     );
 }
 
-function NonMovingPanel({ report, onOpen }) {
+function NonMovingPanel({ report, onOpen, onOpenAll }) {
     const categories = Array.isArray(report?.categories) ? report.categories : [];
     const max = categories.reduce((peak, row) => Math.max(peak, Number(row.value) || 0), 0);
     return (
         <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#E6EDF5] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <button
+                    type="button"
+                    onClick={() => onOpenAll('Non-Moving Quantity')}
+                    className="cursor-pointer rounded-xl border border-[#E6EDF5] bg-white px-4 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-red-200 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                    aria-label="Open non-moving quantity listing"
+                >
                     <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Non-Moving Quantity</p>
                     <p className="mt-1 text-[calc(22px*var(--erp-ui))] font-bold leading-tight text-red-500">{formatCount(report?.quantity)} Units</p>
-                </div>
-                <div className="rounded-xl border border-[#E6EDF5] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onOpenAll('Non-Moving Stock Value')}
+                    className="cursor-pointer rounded-xl border border-[#E6EDF5] bg-white px-4 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-red-200 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                    aria-label="Open non-moving stock value listing"
+                >
                     <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Non-Moving Stock Value</p>
                     <p className="mt-1 text-[calc(22px*var(--erp-ui))] font-bold leading-tight text-red-500">{formatMoney(report?.value)}</p>
-                </div>
+                </button>
             </div>
             <section className="rounded-xl border border-[#E6EDF5] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                 {categories.length ? (
@@ -388,8 +419,174 @@ function NonMovingPanel({ report, onOpen }) {
     );
 }
 
-function NonMovingList({ category, items, onClose }) {
-    const rows = (items || []).filter((row) => row.category === category);
+function sumOf(rows, key) {
+    return rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
+}
+
+function inCategory(rows, category) {
+    const list = Array.isArray(rows) ? rows : [];
+    if (!category) return list;
+    return list.filter((row) => row.category === category);
+}
+
+function buildListing(listing, data) {
+    const lists = data?.lists || {};
+    const category = listing?.category || '';
+    if (listing?.kind === 'items' || listing?.kind === 'deadStock' || listing?.kind === 'added') {
+        const source = listing.kind === 'deadStock' ? lists.deadStock : (listing.kind === 'added' ? lists.added : lists.items);
+        let rows = inCategory(source, category);
+        if (listing.sort === 'name') {
+            rows = [...rows].sort((left, right) => left.item.localeCompare(right.item) || left.model.localeCompare(right.model));
+        }
+        const columns = listing.kind === 'added'
+            ? [
+                { key: 'model', label: 'Model No.' },
+                { key: 'item', label: 'Item', type: 'item', linkId: 'id' },
+                { key: 'category', label: 'Category' },
+                { key: 'createdOn', label: 'Created', type: 'date' },
+                { key: 'quantity', label: 'Qty', type: 'count' },
+                { key: 'value', label: 'Value', type: 'money', align: 'right' },
+            ]
+            : ITEM_COLUMNS;
+        return {
+            columns,
+            rows,
+            empty: 'No items in this list.',
+            summary: `${formatCount(rows.length)} items · ${formatMoney(sumOf(rows, 'value'))}`,
+        };
+    }
+    if (listing?.kind === 'bills') {
+        const rows = lists.bills || [];
+        return {
+            columns: [
+                { key: 'billNo', label: 'Bill No' },
+                { key: 'vendor', label: 'Vendor', type: 'vendor', linkId: 'vendorId' },
+                { key: 'amount', label: 'Amount', type: 'money', align: 'right' },
+                { key: 'date', label: 'Date', type: 'date' },
+                { key: 'status', label: 'Status', type: 'status' },
+            ],
+            rows,
+            empty: 'No approved bills in this period.',
+            summary: `${formatCount(rows.length)} bills · ${formatMoney(sumOf(rows, 'amount'))}`,
+        };
+    }
+    if (listing?.kind === 'purchaseLines') {
+        const rows = inCategory(lists.purchaseLines, category);
+        return {
+            columns: [
+                { key: 'billNo', label: 'Bill No' },
+                { key: 'vendor', label: 'Vendor', type: 'vendor', linkId: 'vendorId' },
+                { key: 'item', label: 'Item', type: 'item', linkId: 'itemId' },
+                { key: 'category', label: 'Category' },
+                { key: 'quantity', label: 'Qty', type: 'count' },
+                { key: 'amount', label: 'Amount', type: 'money', align: 'right' },
+                { key: 'date', label: 'Date', type: 'date' },
+            ],
+            rows,
+            empty: 'No purchases in this list.',
+            summary: `${formatCount(rows.length)} lines · ${formatMoney(sumOf(rows, 'amount'))}`,
+        };
+    }
+    if (listing?.kind === 'deliveries') {
+        const rows = lists.deliveries || [];
+        return {
+            columns: [
+                { key: 'deliveryNo', label: 'Delivery No' },
+                { key: 'date', label: 'Date', type: 'date' },
+                { key: 'quantity', label: 'Qty', type: 'count' },
+                { key: 'value', label: 'Value', type: 'money', align: 'right' },
+            ],
+            rows,
+            empty: 'No confirmed deliveries in this period.',
+            summary: `${formatCount(rows.length)} deliveries · ${formatMoney(sumOf(rows, 'value'))}`,
+        };
+    }
+    if (listing?.kind === 'deliveryLines') {
+        const rows = inCategory(lists.deliveryLines, category);
+        return {
+            columns: [
+                { key: 'deliveryNo', label: 'Delivery No' },
+                { key: 'item', label: 'Item', type: 'item', linkId: 'itemId' },
+                { key: 'category', label: 'Category' },
+                { key: 'quantity', label: 'Qty', type: 'count' },
+                { key: 'value', label: 'Value', type: 'money', align: 'right' },
+                { key: 'date', label: 'Date', type: 'date' },
+            ],
+            rows,
+            empty: 'No deliveries in this list.',
+            summary: `${formatCount(rows.length)} lines · ${formatMoney(sumOf(rows, 'value'))}`,
+        };
+    }
+    if (listing?.kind === 'lowStock') {
+        const rows = (lists.lowStock || []).filter((row) => row.status === 'Out of Stock');
+        return {
+            columns: [
+                { key: 'item', label: 'Item', type: 'item', linkId: 'id' },
+                { key: 'available', label: 'Available', type: 'count' },
+                { key: 'reorder', label: 'Reorder', type: 'reorder' },
+                { key: 'uom', label: 'UOM' },
+                { key: 'status', label: 'Status', type: 'status' },
+            ],
+            rows,
+            empty: 'No out-of-stock items.',
+            summary: `${formatCount(rows.length)} items`,
+        };
+    }
+    if (listing?.kind === 'vendors') {
+        const rows = lists.vendors || [];
+        return {
+            columns: [
+                { key: 'name', label: 'Vendor', type: 'vendor', linkId: 'id' },
+                { key: 'value', label: 'Purchased Value', type: 'money', align: 'right' },
+            ],
+            rows,
+            empty: 'No vendors with a purchase in this period.',
+            summary: `${formatCount(rows.length)} vendors · ${formatMoney(sumOf(rows, 'value'))}`,
+        };
+    }
+    const rows = inCategory(data?.nonMoving?.items, category);
+    return {
+        columns: [
+            { key: 'model', label: 'Model No.', type: 'item', linkId: 'id' },
+            { key: 'category', label: 'Category' },
+            { key: 'quantity', label: 'Stock Qty.', type: 'count' },
+            { key: 'lastDelivery', label: 'Last Delivery', type: 'date' },
+            { key: 'idleDays', label: 'Idle Days', type: 'idle' },
+            { key: 'value', label: 'Value', type: 'money', align: 'right' },
+        ],
+        rows,
+        empty: 'No non-moving items in this list.',
+        summary: `${formatCount(sumOf(rows, 'quantity'))} units · ${formatMoney(sumOf(rows, 'value'))}`,
+    };
+}
+
+function ListingCell({ column, row }) {
+    const value = row[column.key];
+    if (column.type === 'money') return formatMoney(value);
+    if (column.type === 'count') return formatCount(value);
+    if (column.type === 'date') return formatDate(value);
+    if (column.type === 'reorder') return value == null || value === '' ? '—' : formatCount(value);
+    if (column.type === 'status') return <StatusPill status={value || '—'} />;
+    if (column.type === 'idle') {
+        return <span className={`font-semibold ${IDLE_CLASS[row.band] || 'text-slate-700'}`}>{formatCount(value)}</span>;
+    }
+    if (column.type === 'item') {
+        const id = row[column.linkId || 'id'];
+        const text = value || '—';
+        if (!id) return text;
+        return <Link href={`/inventory/item-master/${id}`} className="font-medium text-slate-800 hover:text-blue-600 hover:underline">{text}</Link>;
+    }
+    if (column.type === 'vendor') {
+        const id = row[column.linkId || 'vendorId'];
+        const text = value || '—';
+        if (!id) return text;
+        return <Link href={`/inventory/vendor-management/${id}`} className="hover:text-blue-600 hover:underline">{text}</Link>;
+    }
+    return value || '—';
+}
+
+function ListingModal({ listing, data, onClose }) {
+    const view = buildListing(listing, data);
     useEffect(() => {
         const onKey = (event) => {
             if (event.key === 'Escape') onClose();
@@ -402,14 +599,14 @@ function NonMovingList({ category, items, onClose }) {
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="non-moving-title"
-                className="flex max-h-[80dvh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+                aria-labelledby="listing-title"
+                className="flex max-h-[80dvh] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                    <div>
-                        <h3 id="non-moving-title" className="text-[calc(16px*var(--erp-ui))] font-semibold text-slate-900">Non-Moving Material List</h3>
-                        <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-slate-400">{category} category · Over 28 days</p>
+                    <div className="min-w-0">
+                        <h3 id="listing-title" className="text-[calc(16px*var(--erp-ui))] font-semibold text-slate-900">{listing.title}</h3>
+                        {listing.subtitle ? <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-slate-400">{listing.subtitle}</p> : null}
                     </div>
                     <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
                         <X size={16} />
@@ -419,32 +616,34 @@ function NonMovingList({ category, items, onClose }) {
                     <table className="w-full text-left">
                         <thead className="sticky top-0 bg-white">
                             <tr className="text-[calc(12px*var(--erp-ui))] text-slate-400">
-                                <th className="py-2 font-medium">Model No.</th>
-                                <th className="py-2 font-medium">Stock Qty.</th>
-                                <th className="py-2 font-medium">Last Delivery</th>
-                                <th className="py-2 font-medium">Idle Days</th>
-                                <th className="py-2 text-right font-medium">Value</th>
+                                {view.columns.map((column) => (
+                                    <th key={column.key} className={`py-2 pr-3 font-medium ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
+                                ))}
                             </tr>
                         </thead>
                         <tbody>
-                            {rows.map((row) => (
+                            {view.rows.map((row) => (
                                 <tr key={row.id} className="border-t border-slate-100 text-[calc(13px*var(--erp-ui))] text-slate-700">
-                                    <td className="py-3 pr-3 font-medium text-slate-800">
-                                        <Link href={`/inventory/item-master/${row.id}`} className="hover:text-blue-600 hover:underline">{row.model}</Link>
-                                    </td>
-                                    <td className="py-3 tabular-nums">{formatCount(row.quantity)}</td>
-                                    <td className="py-3 text-slate-500">{formatDate(row.lastDelivery)}</td>
-                                    <td className={`py-3 font-semibold tabular-nums ${IDLE_CLASS[row.band] || 'text-slate-700'}`}>{formatCount(row.idleDays)}</td>
-                                    <td className="py-3 text-right tabular-nums">{formatPrice(row.value)}</td>
+                                    {view.columns.map((column) => (
+                                        <td key={column.key} className={`py-3 pr-3 ${column.align === 'right' ? 'text-right' : ''} ${column.type === 'count' || column.type === 'money' || column.type === 'idle' ? 'tabular-nums' : ''}`}>
+                                            <ListingCell column={column} row={row} />
+                                        </td>
+                                    ))}
                                 </tr>
                             ))}
-                            {!rows.length ? (
+                            {!view.rows.length ? (
                                 <tr>
-                                    <td colSpan={5} className="py-8 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No non-moving items in this category.</td>
+                                    <td colSpan={view.columns.length} className="py-8 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">{view.empty}</td>
                                 </tr>
                             ) : null}
                         </tbody>
                     </table>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3">
+                    <p className="text-[calc(12px*var(--erp-ui))] text-slate-500">{view.summary}</p>
+                    <button type="button" onClick={onClose} className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[calc(12px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-slate-50">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>
@@ -526,7 +725,7 @@ export default function InventoryDashboard() {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [nonMovingCategory, setNonMovingCategory] = useState('');
+    const [listing, setListing] = useState(null);
     const monthsKey = months.join(',');
     const rangeIncomplete = mode === 'custom' && (!start || !end);
     const rangeError = mode === 'custom' && start && end && start > end ? 'The start date must be on or before the end date.' : '';
@@ -667,11 +866,16 @@ export default function InventoryDashboard() {
                         const change = data ? percentChange(stats[stat.key], previous[stat.key]) : '';
                         const value = !data ? '—' : (stat.money ? formatMoney(stats[stat.key]) : formatCount(stats[stat.key]));
                         return (
-                            <Link
+                            <button
                                 key={stat.key}
-                                href={stat.href}
+                                type="button"
                                 title={stat.hint}
-                                className="block h-full rounded-xl border border-[#E6EDF5] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-blue-200 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                                onClick={() => setListing({
+                                    ...STAT_LISTING[stat.key],
+                                    title: stat.label,
+                                    subtitle: stat.hint,
+                                })}
+                                className="block h-full w-full cursor-pointer rounded-xl border border-[#E6EDF5] bg-white p-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-blue-200 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                             >
                                 <div className="mb-2 flex items-start justify-between gap-2">
                                     <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.tint}`}>
@@ -682,7 +886,7 @@ export default function InventoryDashboard() {
                                 <p className="break-words text-[calc(15px*var(--erp-ui))] font-bold leading-tight tracking-tight text-slate-900">{value}</p>
                                 <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] font-medium leading-tight text-slate-600">{stat.label}</p>
                                 <p className="mt-0.5 min-h-[28px] text-[calc(10px*var(--erp-ui))] leading-snug text-slate-400">{stat.sub}</p>
-                            </Link>
+                            </button>
                         );
                     })}
                 </div>
@@ -696,6 +900,13 @@ export default function InventoryDashboard() {
                         rows={data?.stockGraph}
                         totalLabel="Total Stock Amount"
                         accent="#3B82F6"
+                        onOpen={(category) => setListing({
+                            kind: 'items',
+                            sort: 'value',
+                            title: category ? `Stock · ${category}` : 'Stock',
+                            subtitle: category ? 'On hand in this category' : 'Amount of quantity on hand',
+                            category,
+                        })}
                     />
                     <QuantityGraph
                         icon={ShoppingCart}
@@ -705,6 +916,12 @@ export default function InventoryDashboard() {
                         rows={data?.purchaseGraph}
                         totalLabel="Total Purchase Amount"
                         accent="#F59E0B"
+                        onOpen={(category) => setListing({
+                            kind: 'purchaseLines',
+                            title: category ? `Purchases · ${category}` : 'Purchases',
+                            subtitle: category ? 'Approved purchase lines in this category' : 'Approved purchase lines in this period',
+                            category,
+                        })}
                     />
                     <QuantityGraph
                         icon={Truck}
@@ -714,13 +931,32 @@ export default function InventoryDashboard() {
                         rows={data?.deliveryGraph}
                         totalLabel="Total Delivery Amount"
                         accent="#22C55E"
+                        onOpen={(category) => setListing({
+                            kind: 'deliveryLines',
+                            title: category ? `Deliveries · ${category}` : 'Deliveries',
+                            subtitle: category ? 'Confirmed deliveries in this category' : 'Confirmed deliveries in this period',
+                            category,
+                        })}
                     />
                 </div>
 
-                <NonMovingPanel report={data?.nonMoving} onOpen={setNonMovingCategory} />
+                <NonMovingPanel
+                    report={data?.nonMoving}
+                    onOpen={(category) => setListing({
+                        kind: 'nonMoving',
+                        title: 'Non-Moving Material List',
+                        subtitle: `${category} category · Over 28 days`,
+                        category,
+                    })}
+                    onOpenAll={(title) => setListing({
+                        kind: 'nonMoving',
+                        title,
+                        subtitle: 'Idle for more than 28 days',
+                    })}
+                />
 
                 <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
-                    <Card title="Low Stock Items" action={<ViewAll href="/inventory/item-master?status=Low%20Stock" />}>
+                    <Card title="Out of Stock" action={<ViewAll href="/inventory/item-master?status=Out%20of%20Stock" />}>
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="text-[calc(10px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
@@ -747,7 +983,7 @@ export default function InventoryDashboard() {
                                 ))}
                                 {data && !data.lowStock?.length ? (
                                     <tr>
-                                        <td colSpan={6} className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No low or out-of-stock items.</td>
+                                        <td colSpan={6} className="py-6 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">No out-of-stock items.</td>
                                     </tr>
                                 ) : null}
                             </tbody>
@@ -851,11 +1087,11 @@ export default function InventoryDashboard() {
                         <Donut data={billStatus} center={formatCount(billTotal)} caption="Bills" empty="No bills in this period." />
                     </Card>
                 </div>
-                {nonMovingCategory ? (
-                    <NonMovingList
-                        category={nonMovingCategory}
-                        items={data?.nonMoving?.items}
-                        onClose={() => setNonMovingCategory('')}
+                {listing ? (
+                    <ListingModal
+                        listing={listing}
+                        data={data}
+                        onClose={() => setListing(null)}
                     />
                 ) : null}
                 </>

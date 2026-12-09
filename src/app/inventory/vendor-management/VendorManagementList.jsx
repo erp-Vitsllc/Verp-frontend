@@ -565,6 +565,13 @@ export default function VendorManagementList() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-slate-900">Vendor Management</h1>
                 <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => navigateFromList(router, '/inventory/item-master?tab=brand&vendorBrands=1', listHref)}
+                        className={quietButtonClass}
+                    >
+                        Brand
+                    </button>
                     <PurchaseApprovalBell kinds={['vendor', 'vendorContact']} title="Vendor notifications" />
                     {access.ready && !access.canCreateVendor ? null : (
                         <button

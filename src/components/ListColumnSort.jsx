@@ -47,7 +47,7 @@ export function SortHeading({ label, columnKey, sortKey, sortDir, onSort, classN
             <button
                 type="button"
                 onClick={() => onSort(columnKey)}
-                className={`inline-flex max-w-full items-center gap-1 hover:text-slate-700 ${align === 'right' ? 'ml-auto' : ''}`}
+                className={`inline-flex h-full max-w-full items-center gap-1 hover:text-slate-700 ${align === 'right' ? 'ml-auto' : ''} ${align === 'center' ? 'w-full justify-center text-center' : ''}`}
                 title={`Sort by ${label}`}
             >
                 <span className="truncate">{label}</span>

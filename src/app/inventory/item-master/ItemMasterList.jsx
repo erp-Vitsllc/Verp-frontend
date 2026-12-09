@@ -41,7 +41,8 @@ import {
     listSubcategoryImages,
 } from './itemMasterApi';
 
-const STATUSES = ['Stock In', 'Low Stock', 'Out of Stock'];
+const STATUSES = ['Stock In', 'Out of Stock'];
+const SUBCATEGORY_STOCK_STATUSES = ['Stock In', 'Low Stock', 'Out of Stock'];
 const DEFAULT_STOCK_STATUS = 'Stock In';
 const TABS = [
     { id: 'items', label: 'Items' },
@@ -123,6 +124,24 @@ function countOf(value) {
     return Number.isFinite(number) ? number : 0;
 }
 
+function formatAmount(value) {
+    const amount = countOf(value);
+    const hasFils = Math.round(amount * 100) % 100 !== 0;
+    return `AED ${amount.toLocaleString('en-US', {
+        minimumFractionDigits: hasFils ? 2 : 0,
+        maximumFractionDigits: 2,
+    })}`;
+}
+
+function subcategoryStockStatus(row) {
+    const quantity = countOf(row?.stockQuantity ?? row?.subcategoryQuantity);
+    if (quantity <= 0) return 'Out of Stock';
+    if (row?.reservationQuantity == null || row?.reservationQuantity === '') return 'Stock In';
+    const reservation = Number(row.reservationQuantity);
+    if (!Number.isFinite(reservation)) return 'Stock In';
+    return quantity >= reservation ? 'Stock In' : 'Low Stock';
+}
+
 function matchesName(row, query) {
     if (!query) return true;
     return String(row?.name || '').toLowerCase().includes(query);
@@ -163,8 +182,8 @@ function csvCell(value) {
 }
 
 function availableClass(row) {
-    if (row.availableQuantity === 0 || row.status === 'Out of Stock') return 'text-red-500';
-    if (row.status === 'Low Stock') return 'text-orange-500';
+    const quantity = Number(row.availableQuantity);
+    if (!Number.isFinite(quantity) || quantity <= 0 || row.status === 'Out of Stock') return 'text-red-500';
     return 'text-slate-600';
 }
 
@@ -193,13 +212,20 @@ function tabParam(params) {
     return TABS.some((tab) => tab.id === value) ? value : 'items';
 }
 
-function stockStatusParam(params) {
-    const value = textParam(params, 'status');
+function selectedStockStatus(value) {
     if (value === 'All' || STATUSES.includes(value)) return value;
     return DEFAULT_STOCK_STATUS;
 }
 
-function itemListHref({ tab, search, categoryId, subcategoryId, itemOptionId, brandId, status, approval, page, pageSize }) {
+function stockStatusParam(params) {
+    return selectedStockStatus(textParam(params, 'status'));
+}
+
+function vendorBrandsParam(params) {
+    return params.get('vendorBrands') === '1';
+}
+
+function itemListHref({ tab, search, categoryId, subcategoryId, itemOptionId, brandId, status, approval, page, pageSize, vendorBrands }) {
     return buildListReturnHref('/inventory/item-master', {
         tab: tab && tab !== 'items' ? tab : '',
         search,
@@ -211,6 +237,7 @@ function itemListHref({ tab, search, categoryId, subcategoryId, itemOptionId, br
         approval: approval === 'pending' || approval === 'all' ? approval : '',
         page: page > 1 ? page : '',
         size: pageSize && pageSize !== '10' ? pageSize : '',
+        vendorBrands: vendorBrands ? '1' : '',
     });
 }
 
@@ -327,6 +354,7 @@ export default function ItemMasterList() {
     const catalogRequest = useRef(0);
     const openedApproval = useRef('');
     const openedRecord = useRef('');
+    const vendorBrandsRef = useRef(vendorBrandsParam(searchParams));
     const [tab, setTab] = useState(() => tabParam(searchParams));
     const [categories, setCategories] = useState([]);
     const [subcategories, setSubcategories] = useState([]);
@@ -345,6 +373,7 @@ export default function ItemMasterList() {
     const [itemOptionId, setItemOptionId] = useState(() => textParam(searchParams, 'item'));
     const [brandId, setBrandId] = useState(() => textParam(searchParams, 'brand'));
     const [status, setStatus] = useState(() => stockStatusParam(searchParams));
+    const [subcategoryStock, setSubcategoryStock] = useState('All');
     const [approvalFilter, setApprovalFilter] = useState(() => approvalFilterParam(searchParams));
     const [linkedList, setLinkedList] = useState(null);
     const [modal, setModal] = useState('');
@@ -362,7 +391,8 @@ export default function ItemMasterList() {
     const [deletingId, setDeletingId] = useState('');
     const [draft, setDraft] = useState(null);
     const [brandView, setBrandView] = useState('thumbnail');
-    const [brandStock, setBrandStock] = useState('instock');
+    const [brandStock, setBrandStock] = useState(() => (vendorBrandsParam(searchParams) ? 'all' : 'instock'));
+    const [vendorBrandsOnly, setVendorBrandsOnly] = useState(() => vendorBrandsParam(searchParams));
     const [imageTokens, setImageTokens] = useState({ category: 0, subcategory: 0, brand: 0 });
 
     const notificationRows = useMemo(() => {
@@ -457,6 +487,7 @@ export default function ItemMasterList() {
         router.replace(`/inventory/item-master?${next.toString()}`);
     }
 
+    const stockFilter = selectedStockStatus(status);
     const listHref = useMemo(() => itemListHref({
         tab,
         search: search.trim(),
@@ -468,7 +499,8 @@ export default function ItemMasterList() {
         approval: approvalFilter,
         page,
         pageSize,
-    }), [approvalFilter, brandId, categoryId, itemOptionId, page, pageSize, search, status, subcategoryId, tab]);
+        vendorBrands: vendorBrandsOnly,
+    }), [approvalFilter, brandId, categoryId, itemOptionId, page, pageSize, search, status, subcategoryId, tab, vendorBrandsOnly]);
 
     usePersistListReturnState({
         tab: tab !== 'items' ? tab : '',
@@ -481,6 +513,7 @@ export default function ItemMasterList() {
         approval: approvalFilter === 'active' ? '' : approvalFilter,
         page: page > 1 ? page : '',
         size: pageSize !== '10' ? pageSize : '',
+        vendorBrands: vendorBrandsOnly ? '1' : '',
     });
 
     useEffect(() => {
@@ -498,6 +531,13 @@ export default function ItemMasterList() {
         setApprovalFilter(approvalFilterParam(searchParams));
         setPage(pageParam(searchParams));
         setPageSize(pageSizeParam(searchParams));
+        const nextVendorBrands = vendorBrandsParam(searchParams);
+        if (nextVendorBrands && !vendorBrandsRef.current) {
+            setBrandView('thumbnail');
+            setBrandStock('all');
+        }
+        vendorBrandsRef.current = nextVendorBrands;
+        setVendorBrandsOnly(nextVendorBrands);
     }, [searchKey, searchParams]);
 
     useEffect(() => {
@@ -636,7 +676,7 @@ export default function ItemMasterList() {
             subcategoryId,
             itemOptionId,
             brandId,
-            status: approvalFilter === 'pending' ? 'All' : (status !== DEFAULT_STOCK_STATUS ? status : ''),
+            status: approvalFilter === 'pending' ? 'All' : stockFilter,
             approval: approvalFilter,
             excludeStockWaiting: approvalFilter === 'active' ? '1' : '',
             sort: itemSort.sortKey,
@@ -663,9 +703,17 @@ export default function ItemMasterList() {
     const catalogQuery = catalogSearch.trim().toLowerCase();
     const categoryScope = rowsForLink(categories, linkedList, 'category');
     const subcategoryScope = rowsForLink(subcategories, linkedList, 'subcategory');
-    const brandScope = rowsForLink(brands, linkedList, 'brand');
+    const brandScope = rowsForLink(brands, linkedList, 'brand')
+        .filter((row) => !vendorBrandsOnly || Boolean(row.onVendor));
+    const brandEmptyLink = linkedList?.list === 'brand'
+        ? linkedList
+        : (vendorBrandsOnly ? { caption: 'brands used by a vendor' } : null);
     const visibleCategories = categoryScope.filter((row) => matchesApproval(row, approvalFilter) && matchesName(row, catalogQuery));
-    const visibleSubcategories = subcategoryScope.filter((row) => matchesApproval(row, approvalFilter) && matchesName(row, catalogQuery));
+    const visibleSubcategories = subcategoryScope.filter((row) => (
+        matchesApproval(row, approvalFilter)
+        && matchesName(row, catalogQuery)
+        && (subcategoryStock === 'All' || subcategoryStockStatus(row) === subcategoryStock)
+    ));
     const visibleBrands = brandScope.filter((row) => matchesApproval(row, approvalFilter) && matchesName(row, catalogQuery));
     const thumbnailBrands = visibleBrands
         .filter((row) => {
@@ -755,11 +803,18 @@ export default function ItemMasterList() {
         setPage(1);
     };
 
+    const clearVendorBrandFilter = () => {
+        vendorBrandsRef.current = false;
+        setVendorBrandsOnly(false);
+        setBrandStock('instock');
+    };
+
     const selectTab = (next) => {
         if (next === tab) return;
         if (linkedList?.list === 'items') clearItemLink();
         setLinkedList(null);
         setPage(1);
+        if (next !== 'brand' && vendorBrandsOnly) clearVendorBrandFilter();
         if (next === 'brand') setBrandView('thumbnail');
         setTab(next);
     };
@@ -780,7 +835,7 @@ export default function ItemMasterList() {
     const showItems = ({ caption, categoryId: nextCategoryId = '', subcategoryId: nextSubcategoryId = '', brandId: nextBrandId = '' }) => {
         setSearch('');
         setAppliedSearch('');
-        setStatus('');
+        setStatus(DEFAULT_STOCK_STATUS);
         setPage(1);
         setCategoryId(nextCategoryId);
         setSubcategoryId(nextSubcategoryId);
@@ -1030,14 +1085,14 @@ export default function ItemMasterList() {
                 subcategoryId,
                 itemOptionId,
                 brandId,
-                status: approvalFilter === 'pending' ? 'All' : (status !== DEFAULT_STOCK_STATUS ? status : ''),
+                status: approvalFilter === 'pending' ? 'All' : stockFilter,
                 approval: approvalFilter,
                 excludeStockWaiting: approvalFilter === 'active' ? '1' : '',
             });
-            const header = ['Item Code', 'Item Name', 'Brand', 'Model', 'Description', 'Category', 'Subcategory', 'Qty', 'Status'];
+            const header = ['Item Code', 'Item Name', 'Brand', 'Model', 'Description', 'Category', 'Subcategory', 'Qty', 'Status', 'Sub Qty'];
             const lines = [header.map(csvCell).join(',')];
             (result.items || []).forEach((row) => {
-                const cells = [row.itemCode, row.itemName, row.brandName, row.modelNumber, row.description, row.categoryName, row.subcategoryName, row.availableQuantity, row.status];
+                const cells = [row.itemCode, row.itemName, row.brandName, row.modelNumber, row.description, row.categoryName, row.subcategoryName, row.availableQuantity, row.status, row.subcategoryStatus];
                 lines.push(cells.map(csvCell).join(','));
             });
             const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -1088,7 +1143,6 @@ export default function ItemMasterList() {
     );
     const showItemActions = access.canEditItem || access.canDeleteItem || catalogApprovals.canDecide || rows.some((row) => ownsPending(row));
     const showRowActions = showItemActions;
-    const itemColumnCount = showRowActions ? 10 : 9;
     const itemColumns = [
         { label: 'Item Code', key: 'itemCode' },
         { label: 'Item Name', key: 'itemName' },
@@ -1099,8 +1153,11 @@ export default function ItemMasterList() {
         { label: 'Subcategory', key: 'subcategoryName' },
         { label: 'Qty', key: 'availableQuantity' },
         { label: 'Stock Status', key: 'status' },
+        { label: 'Sub Qty', key: 'subcategoryStatus' },
         ...(showRowActions ? [{ label: 'Actions', key: '' }] : []),
     ];
+    const itemColumnCount = itemColumns.length;
+    const itemColumnWidth = `${100 / itemColumnCount}%`;
     const sortedItemRows = sortRowsByColumn(rows, itemSort.sortKey, itemSort.sortDir, (row, key) => (
         key === 'availableQuantity' ? countOf(row.availableQuantity) : (key === 'status' && row.approvalStatus === 'pending' ? 'Pending for approval' : (row[key] ?? ''))
     ));
@@ -1216,6 +1273,19 @@ export default function ItemMasterList() {
                             ))}
                         </select>
                     ) : null}
+                    {tab === 'subcategory' ? (
+                        <div className="w-44 shrink-0">
+                            <Filter
+                                label="Stock Status"
+                                value={subcategoryStock}
+                                onChange={(value) => {
+                                    setPage(1);
+                                    setSubcategoryStock(value);
+                                }}
+                                options={[{ value: 'All', label: 'All' }, ...SUBCATEGORY_STOCK_STATUSES.map((value) => ({ value, label: value }))]}
+                            />
+                        </div>
+                    ) : null}
                     {tab === 'brand' && brandView === 'thumbnail' ? (
                         <select
                             aria-label="Brand stock"
@@ -1263,7 +1333,7 @@ export default function ItemMasterList() {
                         />
                         <Filter
                             label="Stock Status"
-                            value={status}
+                            value={stockFilter}
                             onChange={(value) => { setPage(1); setStatus(value); }}
                             options={[{ value: 'All', label: 'All' }, ...STATUSES.map((value) => ({ value, label: value }))]}
                         />
@@ -1290,24 +1360,29 @@ export default function ItemMasterList() {
                     </button>
                 </div>
             ) : null}
+            {tab === 'brand' && vendorBrandsOnly ? (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#EAF3FF] px-3 py-2 text-sm text-slate-700">
+                    <p>Showing only brands used by at least one vendor.</p>
+                    <button type="button" onClick={() => { clearVendorBrandFilter(); setPage(1); }} className="font-semibold text-blue-700 hover:underline">
+                        Show all
+                    </button>
+                </div>
+            ) : null}
 
             {tab === 'items' && itemError ? <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">{itemError}</p> : null}
             {catalogError ? <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">{catalogError}</p> : null}
 
             {tab === 'items' ? (
                 <>
-                    <div className="overflow-x-hidden">
-                        <table className="w-full table-fixed text-left">
+                    <div className="overflow-x-auto">
+                        <table className="w-full table-fixed border-separate border-spacing-x-3 border-spacing-y-0 text-left" style={{ minWidth: `${itemColumnCount * 132}px` }}>
                             <colgroup>
-                                {(showRowActions
-                                    ? ['9%', '14%', '8%', '12%', '18%', '9%', '9%', '5%', '8%', '8%']
-                                    : ['10%', '16%', '9%', '13%', '22%', '10%', '10%', '5%', '5%']
-                                ).map((width, index) => (
-                                    <col key={`${index}-${width}`} style={{ width }} />
+                                {itemColumns.map((column) => (
+                                    <col key={column.label} style={{ width: itemColumnWidth }} />
                                 ))}
                             </colgroup>
                             <thead>
-                                <tr className="bg-[#F8FAFC] text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
+                                <tr className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
                                     {itemColumns.map((column) => (
                                         <SortHeading
                                             key={column.label}
@@ -1319,8 +1394,8 @@ export default function ItemMasterList() {
                                                 itemSort.onSort(key);
                                                 setPage(1);
                                             }}
-                                            className="px-3 py-3 font-medium"
-                                            align={column.key === 'availableQuantity' ? 'right' : 'left'}
+                                            className="h-12 rounded-lg bg-[#F8FAFC] px-2 text-center align-middle font-medium"
+                                            align="center"
                                         />
                                     ))}
                                 </tr>
@@ -1335,9 +1410,9 @@ export default function ItemMasterList() {
                                     const savedItem = Boolean(row._id) && !row.held;
                                     const shownStatus = row.approvalStatus === 'pending' ? 'Pending for approval' : row.status;
                                     const line = (
-                                        <tr className="cursor-pointer border-t border-slate-100 text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600 hover:bg-slate-50">
-                                            <td className="whitespace-nowrap px-3 py-3 align-top text-[calc(13px*var(--erp-ui))] font-normal leading-5">{row.itemCode || '—'}</td>
-                                            <td className="px-3 py-3 align-top">
+                                        <tr className="cursor-pointer text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600 hover:bg-slate-50 [&>td]:border-b [&>td]:border-slate-100">
+                                            <td className="whitespace-nowrap px-2 py-3 text-center align-middle text-[calc(13px*var(--erp-ui))] font-normal leading-5">{row.itemCode || '—'}</td>
+                                            <td className="px-2 py-3 text-center align-middle">
                                                 <p className="line-clamp-2 break-words text-[calc(13px*var(--erp-ui))] font-normal leading-5 text-slate-600" title={row.itemName || ''}>{row.itemName || '—'}</p>
                                             </td>
                                             <ItemLinkCell
@@ -1346,7 +1421,7 @@ export default function ItemMasterList() {
                                                 small
                                                 onOpen={savedItem && row.brandId ? () => showItems({ caption: `brand ${row.brandName || ''}`.trim(), brandId: row.brandId }) : null}
                                             />
-                                            <td className="px-3 py-3 align-top">
+                                            <td className="px-2 py-3 text-center align-middle">
                                                 <p className="line-clamp-2 break-words text-xs font-normal leading-4 text-slate-500" title={row.modelNumber || ''}>{row.modelNumber || '—'}</p>
                                             </td>
                                             <DescriptionCell row={row} />
@@ -1360,15 +1435,22 @@ export default function ItemMasterList() {
                                                 label="subcategory"
                                                 onOpen={savedItem && row.subcategoryId ? () => showItems({ caption: `subcategory ${row.subcategoryName || ''}`.trim(), subcategoryId: row.subcategoryId }) : null}
                                             />
-                                            <td className={`whitespace-nowrap px-3 py-3 align-top ${availableClass(row)}`}>{row.availableQuantity === '' || row.availableQuantity == null ? '—' : row.availableQuantity}</td>
-                                            <td className="px-3 py-3 align-top">
+                                            <td className={`whitespace-nowrap px-2 py-3 text-center align-middle ${availableClass(row)}`}>{row.availableQuantity === '' || row.availableQuantity == null ? '—' : row.availableQuantity}</td>
+                                            <td className="px-2 py-3 text-center align-middle">
                                                 <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(shownStatus)}`}>
                                                     {shownStatus}
                                                 </span>
                                             </td>
+                                            <td className="px-2 py-3 text-center align-middle">
+                                                {row.subcategoryStatus ? (
+                                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(row.subcategoryStatus)}`} title={`Subcategory quantity ${countOf(row.subcategoryQuantity)}`}>
+                                                        {row.subcategoryStatus}
+                                                    </span>
+                                                ) : '—'}
+                                            </td>
                                             {showRowActions ? (
                                                 <td
-                                                    className="px-3 py-3 align-top"
+                                                    className="px-2 py-3 text-center align-middle"
                                                     onClick={(event) => event.stopPropagation()}
                                                     data-row-nav-ignore=""
                                                 >
@@ -1432,6 +1514,7 @@ export default function ItemMasterList() {
                         { label: 'Sub Category', key: 'subcategoryCount', count: true },
                         { label: 'Brand', key: 'brandCount', count: true },
                         { label: 'Item', key: 'itemCount', count: true },
+                        { label: 'Amount', key: 'stockAmount', money: true },
                     ]}
                     onOpen={(columnKey, row) => openCount('category', columnKey, row)}
                     onRow={(row) => openCatalogRow('category', row, () => showCatalog('subcategory', { caption: `category ${row.name || ''}`.trim(), categoryId: row._id }))}
@@ -1451,11 +1534,13 @@ export default function ItemMasterList() {
             {tab === 'subcategory' ? (
                 <CatalogTable
                     noun="subcategories"
-                    rows={visibleSubcategories}
+                    rows={visibleSubcategories.map((row) => ({ ...row, stockStatus: subcategoryStockStatus(row) }))}
                     loading={catalogLoading && subcategories.length === 0}
-                    empty={visibleSubcategories.length === 0 && approvalFilter === 'pending' && !catalogQuery
-                        ? 'Nothing is pending for approval.'
-                        : catalogEmpty(catalogError, subcategories, subcategoryScope, catalogQuery, 'Subcategories could not be loaded.', 'No subcategories yet.', 'No subcategories match your search.', linkedList)}
+                    empty={visibleSubcategories.length === 0 && subcategoryStock !== 'All'
+                        ? 'No subcategories match this stock status.'
+                        : visibleSubcategories.length === 0 && approvalFilter === 'pending' && !catalogQuery
+                            ? 'Nothing is pending for approval.'
+                            : catalogEmpty(catalogError, subcategories, subcategoryScope, catalogQuery, 'Subcategories could not be loaded.', 'No subcategories yet.', 'No subcategories match your search.', linkedList)}
                     serial
                     images={subcategoryPics.images}
                     imagesLoading={subcategoryPics.loading}
@@ -1465,6 +1550,8 @@ export default function ItemMasterList() {
                         { label: 'Category', key: 'categoryCount', count: true },
                         { label: 'Brand', key: 'brandCount', count: true },
                         { label: 'Item', key: 'itemCount', count: true },
+                        { label: 'Amount', key: 'stockAmount', money: true },
+                        { label: 'Sub Qty', key: 'stockStatus', badge: true },
                     ]}
                     onOpen={(columnKey, row) => openCount('subcategory', columnKey, row)}
                     onRow={(row) => openCatalogRow('subcategory', row, () => showItems({
@@ -1491,9 +1578,9 @@ export default function ItemMasterList() {
                         noun="brands"
                         rows={visibleBrands}
                         loading={catalogLoading && brands.length === 0}
-                        empty={visibleBrands.length === 0 && approvalFilter === 'pending' && !catalogQuery
+                        empty={visibleBrands.length === 0 && approvalFilter === 'pending' && !catalogQuery && !vendorBrandsOnly
                             ? 'Nothing is pending for approval.'
-                            : catalogEmpty(catalogError, brands, brandScope, catalogQuery, 'Brands could not be loaded.', 'No brands yet.', 'No brands match your search.', linkedList)}
+                            : catalogEmpty(catalogError, brands, brandScope, catalogQuery, 'Brands could not be loaded.', 'No brands yet.', 'No brands match your search.', brandEmptyLink)}
                         serial
                         columns={[
                             { label: 'Brand Name', key: 'name' },
@@ -1501,6 +1588,7 @@ export default function ItemMasterList() {
                             { label: 'Category', key: 'categoryCount', count: true },
                             { label: 'Subcategory', key: 'subcategoryCount', count: true },
                             { label: 'Item', key: 'itemCount', count: true },
+                            { label: 'Amount', key: 'stockAmount', money: true },
                         ]}
                         onOpen={(columnKey, row) => openCount('brand', columnKey, row)}
                         onRow={(row) => openCatalogRow('brand', row, () => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id }))}
@@ -1524,7 +1612,7 @@ export default function ItemMasterList() {
                                 : brandStock === 'all'
                                     ? 'No brands match this filter.'
                                     : 'No brands are in stock.')
-                            : catalogEmpty(catalogError, brands, brandScope, catalogQuery, 'Brands could not be loaded.', 'No brands yet.', 'No brands match your search.', linkedList)}
+                            : catalogEmpty(catalogError, brands, brandScope, catalogQuery, 'Brands could not be loaded.', 'No brands yet.', 'No brands match your search.', brandEmptyLink)}
                         images={brandPics.images}
                         imagesLoading={brandPics.loading}
                         page={page}
@@ -1636,7 +1724,7 @@ function DescriptionCell({ row }) {
     const secondary = descriptionLine([row?.brandName, row?.modelNumber]);
     const fallback = !primary && !secondary ? String(row?.description || '').trim() : '';
     return (
-        <td className="px-3 py-3 align-top">
+        <td className="px-2 py-3 text-center align-middle">
             <div className="flex flex-col gap-0.5">
                 {primary || fallback ? (
                     <p className="line-clamp-1 break-words text-xs font-normal leading-4 text-slate-500">{primary || fallback}</p>
@@ -1651,14 +1739,14 @@ function ItemLinkCell({ name, label, onOpen, small = false }) {
     const textClass = small ? 'text-xs font-normal leading-4' : 'text-[calc(13px*var(--erp-ui))] font-normal leading-5';
     const text = <span className={`line-clamp-2 break-words font-normal ${textClass}`}>{name || '—'}</span>;
     if (!onOpen) {
-        return <td className={`px-3 py-3 align-top ${small ? 'text-slate-500' : 'text-slate-600'}`}>{text}</td>;
+        return <td className={`px-2 py-3 text-center align-middle ${small ? 'text-slate-500' : 'text-slate-600'}`}>{text}</td>;
     }
     return (
-        <td className="p-0 align-top" onClick={(event) => event.stopPropagation()}>
+        <td className="p-0 text-center align-middle" onClick={(event) => event.stopPropagation()}>
             <button
                 type="button"
                 onClick={onOpen}
-                className={`w-full px-3 py-3 text-left text-blue-700 hover:bg-blue-50 hover:underline ${textClass}`}
+                className={`w-full px-2 py-3 text-center text-blue-700 hover:bg-blue-50 hover:underline ${textClass}`}
                 aria-label={`Show items for ${label} ${name || ''}`.trim()}
             >
                 {text}
@@ -1865,38 +1953,30 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
     const showActions = Boolean(onEdit || onDelete);
     const showImage = images != null;
     const columnCount = columns.length + (showActions ? 1 : 0) + (serial ? 1 : 0) + (showImage ? 1 : 0);
-    const sort = useColumnSort();
+    const sort = useColumnSort('stockAmount', 'desc');
     const valueOf = (row, key) => {
         const column = columns.find((item) => item.key === key);
-        if (column?.count) return countOf(row[key]);
+        if (column?.count || column?.money) return countOf(row[key]);
         return row[key] ?? '';
     };
-    const byStock = rows.slice().sort((left, right) => (
-        countOf(right.stockQuantity) - countOf(left.stockQuantity)
-        || String(left.name || '').localeCompare(String(right.name || ''))
-    ));
-    const sortedRows = sort.sortKey ? sortRowsByColumn(rows, sort.sortKey, sort.sortDir, valueOf) : byStock;
+    const sortedRows = sortRowsByColumn(rows, sort.sortKey, sort.sortDir, valueOf);
     const range = pageWindow(sortedRows.length, page, pageSize);
     const pageRows = slicePage(sortedRows, range.currentPage, pageSize);
-    const countWidth = showImage || serial ? '13%' : '15%';
-    const nameWidth = showImage ? '36%' : (serial ? '45%' : '47%');
-    const actionWidth = '8%';
+    const headCell = 'h-12 rounded-lg bg-[#F8FAFC] px-2 text-center align-middle font-medium';
+    const columnWidth = `${100 / columnCount}%`;
     return (
         <>
             <div className="overflow-x-auto">
-                <table className={`-mx-6 w-[calc(100%+3rem)] table-fixed border-separate border-spacing-x-6 text-left ${showImage ? 'min-w-[920px]' : 'min-w-[720px]'}`}>
+                <table className="w-full table-fixed border-separate border-spacing-x-3 border-spacing-y-0 text-left" style={{ minWidth: `${columnCount * 132}px` }}>
                     <colgroup>
-                        {serial ? <col style={{ width: showImage ? '7%' : '8%' }} /> : null}
-                        {showImage ? <col style={{ width: '10%' }} /> : null}
-                        {columns.map((column) => (
-                            <col key={column.key} style={{ width: column.count ? countWidth : nameWidth }} />
+                        {Array.from({ length: columnCount }, (_, index) => (
+                            <col key={index} style={{ width: columnWidth }} />
                         ))}
-                        {showActions ? <col style={{ width: actionWidth }} /> : null}
                     </colgroup>
                     <thead>
                         <tr className="text-[calc(11px*var(--erp-ui))] uppercase tracking-wide text-slate-400">
-                            {serial ? <th className="whitespace-nowrap rounded-lg bg-[#F8FAFC] px-4 py-3 font-medium">Sl No</th> : null}
-                            {showImage ? <th className="whitespace-nowrap rounded-lg bg-[#F8FAFC] px-4 py-3 font-medium">Image</th> : null}
+                            {serial ? <th className={headCell}>Sl No</th> : null}
+                            {showImage ? <th className={headCell}>Image</th> : null}
                             {columns.map((column) => (
                                 <SortHeading
                                     key={column.key}
@@ -1905,11 +1985,11 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
                                     sortKey={sort.sortKey}
                                     sortDir={sort.sortDir}
                                     onSort={sort.onSort}
-                                    className={`whitespace-nowrap rounded-lg bg-[#F8FAFC] px-4 py-3 font-medium ${column.count ? 'text-right' : ''}`}
-                                    align={column.count ? 'right' : 'left'}
+                                    className={headCell}
+                                    align="center"
                                 />
                             ))}
-                            {showActions ? <th className="whitespace-nowrap rounded-lg bg-[#F8FAFC] px-4 py-3 font-medium">Actions</th> : null}
+                            {showActions ? <th className={headCell}>Actions</th> : null}
                         </tr>
                     </thead>
                     <tbody>
@@ -1936,11 +2016,19 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
                                     </td>
                                 ) : null}
                                 {columns.map((column) => {
+                                    if (column.money) {
+                                        return (
+                                            <td key={column.key} className="whitespace-nowrap border-b border-slate-100 px-2 py-3 text-center tabular-nums text-slate-700">
+                                                {formatAmount(row[column.key])}
+                                            </td>
+                                        );
+                                    }
                                     if (!column.count) {
                                         const value = column.key && column.key !== 'name' ? (row[column.key] || '—') : row.name;
+                                        const badge = column.badge || column.key === 'approvalLabel';
                                         return (
-                                            <td key={column.key} className="whitespace-normal break-words border-b border-slate-100 px-4 py-3" title={String(value || '')}>
-                                                {column.key === 'approvalLabel' ? (
+                                            <td key={column.key} className="whitespace-normal break-words border-b border-slate-100 px-2 py-3 text-center" title={String(value || '')}>
+                                                {badge ? (
                                                     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(value === '—' ? 'Active' : value)}`}>
                                                         {value === '—' ? 'Active' : value}
                                                     </span>
@@ -1951,14 +2039,14 @@ function CatalogTable({ noun, rows, loading, empty, columns, onOpen, onRow = nul
                                     const value = countOf(row[column.key]);
                                     const action = `Show ${column.label} for ${row.name || 'this row'}`;
                                     return (
-                                        <td key={column.key} className="border-b border-slate-100 p-0 text-right">
+                                        <td key={column.key} className="border-b border-slate-100 p-0 text-center">
                                             <button
                                                 type="button"
                                                 onClick={(event) => {
                                                     event.stopPropagation();
                                                     onOpen(column.key, row);
                                                 }}
-                                                className="w-full px-4 py-3 text-right text-[calc(13px*var(--erp-ui))] font-normal tabular-nums text-blue-700 hover:bg-blue-50 hover:underline"
+                                                className="w-full px-2 py-3 text-center text-[calc(13px*var(--erp-ui))] font-normal tabular-nums text-blue-700 hover:bg-blue-50 hover:underline"
                                                 aria-label={action}
                                                 title={action}
                                             >

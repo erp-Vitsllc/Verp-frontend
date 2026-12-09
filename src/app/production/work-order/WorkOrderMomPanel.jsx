@@ -2,12 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { GripVertical, Plus, Printer } from 'lucide-react';
+import { ChevronDown, GripVertical, Plus, Printer, Search } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
 import { dubaiDateKey } from './workOrderNumber';
 import { DEFAULT_MOM_TASKS } from './momTasks';
+
+const MOM_LPO_ROW_ID = 'mom-lpo';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6fed]/40';
 const cell = 'relative break-words border border-slate-200 px-1 py-1 align-top font-normal';
@@ -52,9 +54,33 @@ function savedRows(order) {
     });
 }
 
+function lpoRowFromOrder(order) {
+    const source = order?.lpoMom;
+    if (!source?.taskName) return null;
+    return {
+        id: MOM_LPO_ROW_ID,
+        taskName: String(source.taskName || ''),
+        assigneeId: String(source.assigneeId || ''),
+        assigneeName: String(source.assigneeName || ''),
+        completionDate: String(source.completionDate || ''),
+        taskStatus: String(source.taskStatus || ''),
+        pendingWithId: String(source.pendingWithId || ''),
+        pendingWithName: String(source.pendingWithName || ''),
+        rejectReason: '',
+    };
+}
+
+function withLpoRow(rows, order) {
+    const lpo = lpoRowFromOrder(order);
+    if (!lpo) return rows;
+    return [lpo, ...(rows || []).filter((row) => row.id !== MOM_LPO_ROW_ID)];
+}
+
 function rowsFromOrder(order) {
-    if (order?.momReady) return savedRows(order);
-    return DEFAULT_MOM_TASKS.map((taskName) => blankRow(taskName));
+    const rows = order?.momReady
+        ? savedRows(order)
+        : DEFAULT_MOM_TASKS.map((taskName) => blankRow(taskName));
+    return withLpoRow(rows, order);
 }
 
 function momPrintDate(value) {
@@ -214,6 +240,158 @@ async function downloadMomPdf(order, rows) {
 
     const fileName = String(order?.workOrderNo || 'mom').replace(/[^\w.-]+/g, '-');
     pdf.save(`${fileName}-mom.pdf`);
+}
+
+function AssigneeSelect({ value, name, people, onChange }) {
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [box, setBox] = useState(null);
+    const rootRef = useRef(null);
+    const selected = people.find((person) => person.id === value);
+    const selectedName = value ? (selected?.name || name || 'Saved assignee') : '';
+    const options = value && !selected
+        ? [{ id: value, name: name || 'Saved assignee' }, ...people]
+        : people;
+    const needle = query.trim().toLowerCase();
+    const filtered = needle
+        ? options.filter((person) => person.name.toLowerCase().includes(needle))
+        : options;
+
+    function close() {
+        setOpen(false);
+        setQuery('');
+        setBox(null);
+    }
+
+    function openAt(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        const width = Math.max(rect.width, 240);
+        const menuHeight = 292;
+        const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+        const below = rect.bottom + 4;
+        const openUp = below + menuHeight > window.innerHeight && rect.top > menuHeight;
+        setBox({
+            top: openUp ? undefined : below,
+            bottom: openUp ? window.innerHeight - rect.top + 4 : undefined,
+            left,
+            width,
+        });
+        setQuery('');
+        setOpen(true);
+    }
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onPointer = (event) => {
+            const target = event.target;
+            if (rootRef.current?.contains(target) || target?.closest?.('[data-mom-assignee]')) return;
+            close();
+        };
+        const onKey = (event) => {
+            if (event.key === 'Escape') close();
+        };
+        const dismiss = (event) => {
+            if (event?.target?.closest?.('[data-mom-assignee]')) return;
+            close();
+        };
+        window.addEventListener('mousedown', onPointer);
+        window.addEventListener('keydown', onKey);
+        window.addEventListener('resize', dismiss);
+        window.addEventListener('scroll', dismiss, true);
+        return () => {
+            window.removeEventListener('mousedown', onPointer);
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('resize', dismiss);
+            window.removeEventListener('scroll', dismiss, true);
+        };
+    }, [open]);
+
+    function choose(id, personName) {
+        onChange(id, personName);
+        close();
+    }
+
+    return (
+        <div ref={rootRef}>
+            <button
+                type="button"
+                aria-label="Assignee"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                onClick={(event) => (open ? close() : openAt(event.currentTarget))}
+                className={`flex w-full items-center justify-between gap-1 bg-transparent px-0.5 py-1 text-left text-[calc(12px*var(--erp-ui))] outline-none ${FOCUS}`}
+            >
+                <span className={`min-w-0 truncate ${selectedName ? 'text-slate-800' : 'text-slate-400'}`}>
+                    {selectedName || 'Select'}
+                </span>
+                <ChevronDown size={14} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+            </button>
+            {open && box && typeof document !== 'undefined' ? createPortal(
+                <div
+                    data-mom-assignee=""
+                    className="fixed z-[80] overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-lg"
+                    style={{ top: box.top, bottom: box.bottom, left: box.left, width: box.width }}
+                >
+                    <div className="border-b border-slate-200 p-2">
+                        <label className="relative block">
+                            <Search size={14} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                autoFocus
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search assignee"
+                                aria-label="Search assignee"
+                                className={`h-8 w-full rounded-md border border-slate-200 bg-white pl-7 pr-2 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none focus:border-[#2f6fed] ${FOCUS}`}
+                                onKeyDown={(event) => {
+                                    if (event.key === 'Escape') {
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        close();
+                                        return;
+                                    }
+                                    if (event.key === 'Enter' && filtered.length === 1) {
+                                        event.preventDefault();
+                                        choose(filtered[0].id, filtered[0].name);
+                                    }
+                                }}
+                            />
+                        </label>
+                    </div>
+                    <ul role="listbox" aria-label="Assignee" className="max-h-52 overflow-y-auto py-1">
+                        {!needle ? (
+                            <li>
+                                <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected={!value}
+                                    onClick={() => choose('', '')}
+                                    className={`block w-full truncate px-3 py-1.5 text-left text-[calc(12px*var(--erp-ui))] ${!value ? 'bg-[#2f6fed] font-medium text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+                                >
+                                    Select
+                                </button>
+                            </li>
+                        ) : null}
+                        {filtered.length === 0 ? (
+                            <li className="px-3 py-2 text-[calc(12px*var(--erp-ui))] text-slate-500">No matches.</li>
+                        ) : filtered.map((person) => (
+                            <li key={person.id}>
+                                <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected={person.id === value}
+                                    onClick={() => choose(person.id, person.name)}
+                                    className={`block w-full truncate px-3 py-1.5 text-left text-[calc(12px*var(--erp-ui))] ${person.id === value ? 'bg-[#2f6fed] font-medium text-white' : 'text-slate-800 hover:bg-slate-50'}`}
+                                >
+                                    {person.name}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>,
+                document.body,
+            ) : null}
+        </div>
+    );
 }
 
 export default function WorkOrderMomPanel({ order, onSaved }) {
@@ -549,7 +727,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     const viewerIsLead = Boolean(order?.viewerIsProjectCoordinator) || Boolean(order?.viewerIsProjectManager);
     const viewerId = String(order?.viewerEmployeeId || '');
     const canCompleteThisRow = (row) => {
-        if (!momSubmitted || row?.kind === 'header') return false;
+        if (!momSubmitted || row?.kind === 'header' || row?.id === MOM_LPO_ROW_ID) return false;
         if (row?.taskStatus === 'completed' || row?.taskStatus === 'pending') return false;
         if (viewerIsLead) return true;
         const assigneeId = String(row?.assigneeId || '');
@@ -667,9 +845,9 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                     </tr>
                                 );
                             }
-                            const known = portalPeople.some((person) => person.id === row.assigneeId);
                             const due = momCompletionDue(row.completionDate);
                             const showComplete = canCompleteThisRow(row);
+                            const autoLpo = row.id === MOM_LPO_ROW_ID;
                             return (
                                 <Fragment key={row.id}>
                                 <tr
@@ -679,52 +857,55 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                 >
                                     <td className={`${cell} px-0.5 text-center`}>{dragHandle}</td>
                                     <td className={cell}>
-                                        <input
-                                            value={row.taskName}
-                                            aria-label="Name"
-                                            onChange={(event) => {
-                                                const taskName = event.target.value;
-                                                setRows((current) => {
-                                                    const next = current.map((item) => (
-                                                        item.id === row.id ? { ...item, taskName } : item
-                                                    ));
-                                                    rowsRef.current = next;
-                                                    return next;
-                                                });
-                                            }}
-                                            className="w-full bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none"
-                                        />
+                                        {autoLpo ? (
+                                            <p className="px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800">{row.taskName}</p>
+                                        ) : (
+                                            <input
+                                                value={row.taskName}
+                                                aria-label="Name"
+                                                onChange={(event) => {
+                                                    const taskName = event.target.value;
+                                                    setRows((current) => {
+                                                        const next = current.map((item) => (
+                                                            item.id === row.id ? { ...item, taskName } : item
+                                                        ));
+                                                        rowsRef.current = next;
+                                                        return next;
+                                                    });
+                                                }}
+                                                className="w-full bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none"
+                                            />
+                                        )}
                                     </td>
                                     <td className={cell}>
-                                        <select
-                                            value={row.assigneeId}
-                                            aria-label="Assignee"
-                                            onChange={(event) => {
-                                                const assigneeId = event.target.value;
-                                                const person = portalPeople.find((item) => item.id === assigneeId);
-                                                patchRow(row.id, {
-                                                    assigneeId,
-                                                    assigneeName: person?.name || '',
-                                                });
-                                            }}
-                                            className="w-full cursor-pointer bg-transparent px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800 outline-none"
-                                        >
-                                            <option value="">Select</option>
-                                            {row.assigneeId && !known ? (
-                                                <option value={row.assigneeId}>{row.assigneeName || 'Saved assignee'}</option>
-                                            ) : null}
-                                            {portalPeople.map((person) => (
-                                                <option key={person.id} value={person.id}>{person.name}</option>
-                                            ))}
-                                        </select>
+                                        {autoLpo ? (
+                                            <p className="px-0.5 py-1 text-[calc(12px*var(--erp-ui))] text-slate-800">{row.assigneeName || '—'}</p>
+                                        ) : (
+                                            <AssigneeSelect
+                                                value={row.assigneeId}
+                                                name={row.assigneeName}
+                                                people={portalPeople}
+                                                onChange={(assigneeId, assigneeName) => patchRow(row.id, { assigneeId, assigneeName })}
+                                            />
+                                        )}
                                     </td>
                                     <td className={cell}>
-                                        <DatePicker
-                                            value={row.completionDate}
-                                            onChange={(completionDate) => patchRow(row.id, { completionDate: completionDate || '' })}
-                                            placeholder="dd/MM/yyyy"
-                                            className="h-8 w-full justify-start rounded-none border-0 bg-transparent px-0.5 text-[calc(12px*var(--erp-ui))] font-normal shadow-none hover:bg-transparent"
-                                        />
+                                        {autoLpo ? (
+                                            <DatePicker
+                                                value={row.completionDate}
+                                                onChange={() => {}}
+                                                disabled
+                                                placeholder="dd/MM/yyyy"
+                                                className="h-8 w-full justify-start rounded-none border-0 bg-transparent px-0.5 text-[calc(12px*var(--erp-ui))] font-normal text-slate-800 shadow-none hover:bg-transparent disabled:cursor-default disabled:opacity-100"
+                                            />
+                                        ) : (
+                                            <DatePicker
+                                                value={row.completionDate}
+                                                onChange={(completionDate) => patchRow(row.id, { completionDate: completionDate || '' })}
+                                                placeholder="dd/MM/yyyy"
+                                                className="h-8 w-full justify-start rounded-none border-0 bg-transparent px-0.5 text-[calc(12px*var(--erp-ui))] font-normal shadow-none hover:bg-transparent"
+                                            />
+                                        )}
                                     </td>
                                     <td className={cell}>
                                         <p className={`px-0.5 py-1 text-[calc(12px*var(--erp-ui))] font-medium ${row.taskStatus === 'rejected' ? 'text-rose-700' : row.taskStatus === 'completed' ? 'text-emerald-700' : row.taskStatus === 'pending' ? 'text-amber-800' : 'text-slate-700'}`}>
@@ -742,7 +923,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                                     </td>
                                     <td className={`${cell} text-center`}>
                                         <div className="flex items-center justify-center gap-1">
-                                            {plusButton}
+                                            {autoLpo ? null : plusButton}
                                             {showComplete ? (
                                                 <button
                                                     type="button"
