@@ -7,6 +7,8 @@ import { isSystemSuperUser } from '@/utils/permissions';
 import AddDeliveryModal, { formatDoDate } from './AddDeliveryModal';
 import { PURCHASE_APPROVALS_CHANGED, listPurchaseApprovals } from '../purchaseApprovalApi';
 import { announceInventoryBellCountsRefresh } from '../inventoryBellCounts';
+import ListPager from '../ListPager';
+import { pageWindow, slicePage } from '../listPageSize';
 import { approveDelivery, deleteDelivery, deliveryApiMessage, listDeliveries, rejectDelivery } from './deliveryApi';
 
 const DELIVERY_COLUMNS = [
@@ -99,6 +101,8 @@ export default function DeliveryBoard() {
     const bellRef = useRef(null);
     const [sortKey, setSortKey] = useState('');
     const [sortDir, setSortDir] = useState('asc');
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState('10');
 
     const load = useCallback(() => {
         setLoading(true);
@@ -276,6 +280,12 @@ export default function DeliveryBoard() {
             return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }) * factor;
         });
     }, [rows, sortKey, sortDir]);
+    const { pageCount, currentPage, from, to } = pageWindow(sortedRows.length, page, pageSize);
+    const pageRows = slicePage(sortedRows, currentPage, pageSize);
+
+    useEffect(() => {
+        if (page > pageCount) setPage(pageCount);
+    }, [page, pageCount]);
 
     function toggleSort(key) {
         if (sortKey === key) setSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'));
@@ -283,6 +293,13 @@ export default function DeliveryBoard() {
             setSortKey(key);
             setSortDir('asc');
         }
+        setPage(1);
+    }
+
+    function changePageSize(next) {
+        setPageSize(next);
+        setPage(1);
+        setMenuId('');
     }
 
     return (
@@ -402,7 +419,7 @@ export default function DeliveryBoard() {
                             <tr>
                                 <td colSpan={10} className="px-4 py-10 text-center text-slate-500">No delivery orders yet.</td>
                             </tr>
-                        ) : sortedRows.map((row) => (
+                        ) : pageRows.map((row) => (
                             <tr
                                 key={row.id}
                                 onClick={() => {
@@ -541,6 +558,23 @@ export default function DeliveryBoard() {
                     </tbody>
                 </table>
             </div>
+            {sortedRows.length > 0 ? (
+                <ListPager
+                    from={from}
+                    to={to}
+                    total={sortedRows.length}
+                    noun="deliveries"
+                    page={currentPage}
+                    pages={pageCount}
+                    pageSize={pageSize}
+                    onPageChange={(next) => {
+                        setMenuId('');
+                        setPage(next);
+                    }}
+                    onPageSizeChange={changePageSize}
+                    disabled={loading}
+                />
+            ) : null}
 
             {open ? (
                 <AddDeliveryModal

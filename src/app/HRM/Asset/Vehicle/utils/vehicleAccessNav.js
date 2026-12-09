@@ -16,7 +16,7 @@ export function vehicleAccessServiceTypeFromSlug(slug) {
 
 export const VEHICLE_ACCESS_MENU_PARAM = 'accessMenu';
 export const VEHICLE_ACCESS_PANEL_PARAM = 'access';
-export const VEHICLE_ACCESS_PANEL_KEYS = ['service', 'handover', 'fine', 'fuel'];
+export const VEHICLE_ACCESS_PANEL_KEYS = ['service', 'handover', 'fine', 'fuel', 'kilometers'];
 
 /** Old standalone routes — they now redirect onto the vehicle list. */
 export const VEHICLE_ACCESS_LEGACY_PATHS = {
@@ -31,6 +31,7 @@ export const VEHICLE_ACCESS_PATHS = {
     handover: '/HRM/Asset/Vehicle?access=handover',
     fine: '/HRM/Asset/Vehicle?access=fine',
     fuel: '/HRM/Asset/Vehicle?access=fuel',
+    kilometers: '/HRM/Asset/Vehicle?access=kilometers',
 };
 
 /** Vehicle list URL that opens an access panel in place (not a separate page). */

@@ -97,13 +97,7 @@ export function isOwnRewardDraft(reward, viewer) {
               ? [String(creator)]
               : [];
 
-    if (creatorIds.some((id) => viewerIds.includes(id))) return true;
-
-    // Fallback: draft for the employee themselves (self-service edge cases)
-    const empId = String(reward?.employeeId || '').trim();
-    if (empId && viewerIds.includes(empId)) return true;
-
-    return false;
+    return creatorIds.some((id) => viewerIds.includes(id));
 }
 
 /**
@@ -133,10 +127,10 @@ export function rewardMatchesStatusFilter(reward, selectedStatus, viewer = null)
     if (selected === 'Approved') return isRewardApprovedStatus(status);
     if (selected === 'Rejected') return isRewardRejectedStatus(status);
     if (selected === 'Draft') {
-        // Draft card: only drafts the viewer can see (own drafts; admin sees all from API)
+        // Draft card: only drafts created by the logged-in user.
         if (!isRewardDraftStatus(status)) return false;
-        if (!viewer) return true;
-        return isOwnRewardDraft(reward, viewer) || Boolean(viewer?.isAdmin);
+        if (!viewer) return false;
+        return isOwnRewardDraft(reward, viewer);
     }
     if (selected === 'Cash') return type === 'cash';
     if (selected === 'Gift') return type === 'gift';

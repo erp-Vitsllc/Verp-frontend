@@ -44,6 +44,7 @@ import VehicleAccessServicePanel from '@/app/HRM/Asset/Vehicle/components/Vehicl
 import VehicleAccessHandoverPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessHandoverPanel';
 import VehicleAccessFinePanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessFinePanel';
 import VehicleAccessFuelPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessFuelPanel';
+import VehicleKilometersUpdatesPanel from '@/app/HRM/Asset/Vehicle/components/VehicleKilometersUpdatesPanel';
 import VehicleAccessMenuModal from '@/app/HRM/Asset/Vehicle/components/VehicleAccessMenuModal';
 import PendingAssetRequestsModal from '@/app/HRM/Asset/components/PendingAssetRequestsModal';
 import {
@@ -219,7 +220,7 @@ function buildVehicleListHref({
             to: fineFocus?.to,
             plate: fineFocus?.plate,
         });
-    } else if (panel === 'service' || panel === 'handover' || panel === 'fuel') {
+    } else if (panel === 'service' || panel === 'handover' || panel === 'fuel' || panel === 'kilometers') {
         params.set('access', panel);
     }
     const qs = params.toString();
@@ -413,6 +414,7 @@ function VehicleAssetPageContent() {
     const [selectedHandoverCategory, setSelectedHandoverCategory] = useState('all-handover');
     const [accessFineOpen, setAccessFineOpen] = useState(false);
     const [accessFuelOpen, setAccessFuelOpen] = useState(false);
+    const [accessKmOpen, setAccessKmOpen] = useState(false);
     const [accessMenuOpen, setAccessMenuOpen] = useState(false);
     const [canManageFuel, setCanManageFuel] = useState(false);
     const [pendingHandoverCount, setPendingHandoverCount] = useState(0);
@@ -427,7 +429,7 @@ function VehicleAssetPageContent() {
         plate: '',
     });
     const [fleetListTab, setFleetListTab] = useState('active');
-    const accessPanelOpen = accessServiceOpen || accessHandoverOpen || accessFineOpen || accessFuelOpen;
+    const accessPanelOpen = accessServiceOpen || accessHandoverOpen || accessFineOpen || accessFuelOpen || accessKmOpen;
 
     const vehicleListHref = useMemo(() => {
         const href = buildVehicleListHref({
@@ -442,7 +444,9 @@ function VehicleAssetPageContent() {
                   ? 'handover'
                   : accessFuelOpen
                     ? 'fuel'
-                    : '',
+                    : accessKmOpen
+                      ? 'kilometers'
+                      : '',
             fineFocus,
         });
         return accessMenuOpen ? vehicleAccessMenuHref(href) : href;
@@ -455,6 +459,7 @@ function VehicleAssetPageContent() {
         accessServiceOpen,
         accessHandoverOpen,
         accessFuelOpen,
+        accessKmOpen,
         fineFocus,
         accessMenuOpen,
     ]);
@@ -571,6 +576,7 @@ function VehicleAssetPageContent() {
             setAccessHandoverOpen(panel === 'handover');
             setAccessFineOpen(panel === 'fine');
             setAccessFuelOpen(panel === 'fuel');
+            setAccessKmOpen(panel === 'kilometers');
             if (panel === 'service') setSelectedAccessServiceType('All');
             if (panel === 'handover') setSelectedHandoverCategory('all-handover');
             if (panel === 'fine') {
@@ -592,6 +598,7 @@ function VehicleAssetPageContent() {
             setAccessHandoverOpen(false);
             setAccessFineOpen(false);
             setAccessFuelOpen(false);
+            setAccessKmOpen(false);
             replaceNavigationUrl(
                 buildVehicleListHref({
                     searchQuery,
@@ -852,6 +859,7 @@ function VehicleAssetPageContent() {
             setAccessHandoverOpen(false);
             setAccessFineOpen(false);
             setAccessFuelOpen(false);
+            setAccessKmOpen(false);
             prefetchFuelAccess();
             return;
         }
@@ -862,6 +870,7 @@ function VehicleAssetPageContent() {
             setAccessHandoverOpen(access === 'handover');
             setAccessFineOpen(access === 'fine');
             setAccessFuelOpen(access === 'fuel');
+            setAccessKmOpen(access === 'kilometers');
             if (access === 'service') {
                 const type = vehicleAccessServiceTypeFromSlug(q.get('serviceType'));
                 if (type) setSelectedAccessServiceType(type);
@@ -888,6 +897,7 @@ function VehicleAssetPageContent() {
         setAccessHandoverOpen(false);
         setAccessFineOpen(false);
         setAccessFuelOpen(false);
+        setAccessKmOpen(false);
     }, [mounted, pathname, searchParams, prefetchFuelAccess]);
 
     useEffect(() => {
@@ -1318,6 +1328,14 @@ function VehicleAssetPageContent() {
                             />
                         ) : null}
 
+                        {accessKmOpen ? (
+                            <VehicleKilometersUpdatesPanel
+                                initialMonthKey={String(searchParams.get('monthKey') || '').trim()}
+                                onClose={handleAccessOverlayBack}
+                                listReturnHref={vehicleListHref}
+                            />
+                        ) : null}
+
                         {showFilters && !accessPanelOpen && (
                             <div className="@container mb-4 rounded-lg border border-gray-200 bg-white p-[clamp(0.5rem,1.4cqw,1rem)] sm:mb-6">
                                 <div className="flex flex-nowrap items-center gap-[clamp(0.35rem,1cqw,1rem)]">
@@ -1705,7 +1723,9 @@ function VehicleAssetPageContent() {
                             ? 'fine'
                             : accessFuelOpen
                               ? 'fuel'
-                              : null
+                              : accessKmOpen
+                                ? 'kilometers'
+                                : null
                 }
                 pendingCounts={{
                     service: pendingServiceMenuCount,

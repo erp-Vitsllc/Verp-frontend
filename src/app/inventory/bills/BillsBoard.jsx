@@ -10,6 +10,8 @@ import AddStockModal from '../item-master/AddStockModal';
 import { useInventoryAccess } from '../item-master/itemMasterAccess';
 import { approveStockEntry, rejectStockEntry } from '../item-master/itemMasterApi';
 import { announceInventoryBellCountsRefresh } from '../inventoryBellCounts';
+import ListPager from '../ListPager';
+import { pageWindow, slicePage } from '../listPageSize';
 import { billsApiMessage, deleteInventoryBill, listInventoryBills } from './billsApi';
 
 function formatPurchaseDate(value) {
@@ -43,6 +45,14 @@ const COLUMNS = [
     { key: 'attachment', label: 'Attachment' },
     { key: '', label: 'Action' },
 ];
+
+function addedStamp(bill) {
+    const created = Date.parse(bill?.createdAt || '');
+    if (Number.isFinite(created) && created > 0) return created;
+    const id = String(bill?.id || '');
+    if (/^[a-f\d]{24}$/i.test(id)) return parseInt(id.slice(0, 8), 16) * 1000;
+    return 0;
+}
 
 function billSortValue(bill, key, index) {
     if (key === 'order') return index;
@@ -93,6 +103,8 @@ export default function BillsBoard() {
     const [deletingId, setDeletingId] = useState('');
     const [sortKey, setSortKey] = useState('');
     const [sortDir, setSortDir] = useState('asc');
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState('10');
     const menuRef = useRef(null);
 
     const load = useCallback(() => {
@@ -244,7 +256,9 @@ export default function BillsBoard() {
     const viewedBill = viewEntryId ? rows.find((bill) => bill.id === viewEntryId) : null;
     const sortedRows = useMemo(() => {
         const indexed = rows.map((bill, index) => ({ bill, index }));
-        if (!sortKey) return indexed;
+        if (!sortKey) {
+            return [...indexed].sort((left, right) => addedStamp(right.bill) - addedStamp(left.bill));
+        }
         const factor = sortDir === 'desc' ? -1 : 1;
         return [...indexed].sort((left, right) => {
             const a = billSortValue(left.bill, sortKey, left.index);
@@ -253,6 +267,12 @@ export default function BillsBoard() {
             return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }) * factor;
         });
     }, [rows, sortKey, sortDir]);
+    const { pageCount, currentPage, from, to } = pageWindow(sortedRows.length, page, pageSize);
+    const pageRows = slicePage(sortedRows, currentPage, pageSize);
+
+    useEffect(() => {
+        if (page > pageCount) setPage(pageCount);
+    }, [page, pageCount]);
 
     function toggleSort(key) {
         if (sortKey === key) setSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'));
@@ -260,6 +280,13 @@ export default function BillsBoard() {
             setSortKey(key);
             setSortDir('asc');
         }
+        setPage(1);
+    }
+
+    function changePageSize(next) {
+        setPageSize(next);
+        setPage(1);
+        setMenuId('');
     }
 
     return (
@@ -330,7 +357,7 @@ export default function BillsBoard() {
                             <tr>
                                 <td colSpan={COLUMNS.length} className="px-4 py-10 text-center text-slate-500">No bills yet.</td>
                             </tr>
-                        ) : sortedRows.map(({ bill }, index) => (
+                        ) : pageRows.map(({ bill }, index) => (
                             <tr
                                 key={bill.id}
                                 onClick={() => {
@@ -341,7 +368,7 @@ export default function BillsBoard() {
                                 }}
                                 className="cursor-pointer border-b border-slate-100 text-slate-700 hover:bg-slate-50"
                             >
-                                <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-slate-500">{index + 1}</td>
+                                <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-slate-500">{from + index}</td>
                                 <td className="whitespace-nowrap px-4 py-3.5">{shown(bill.billNo)}</td>
                                 <td className="max-w-[220px] px-4 py-3.5 align-top">
                                     {bill.vendorId ? (
@@ -468,6 +495,23 @@ export default function BillsBoard() {
                     </tbody>
                 </table>
             </div>
+            {sortedRows.length > 0 ? (
+                <ListPager
+                    from={from}
+                    to={to}
+                    total={sortedRows.length}
+                    noun="bills"
+                    page={currentPage}
+                    pages={pageCount}
+                    pageSize={pageSize}
+                    onPageChange={(next) => {
+                        setMenuId('');
+                        setPage(next);
+                    }}
+                    onPageSizeChange={changePageSize}
+                    disabled={loading}
+                />
+            ) : null}
             {addOpen ? (
                 <AddStockModal
                     onClose={() => {

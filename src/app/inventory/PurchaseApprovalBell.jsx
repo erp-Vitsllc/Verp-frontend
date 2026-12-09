@@ -43,7 +43,7 @@ export function mapPurchaseRows(rows) {
     });
 }
 
-export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
+export function PurchaseApprovalReview({ id, scope = 'inventory', onDone, beforeApprove, disabled = false }) {
     const [rejecting, setRejecting] = useState(false);
     const [reason, setReason] = useState('');
     const [busy, setBusy] = useState(false);
@@ -53,6 +53,13 @@ export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
         setBusy(true);
         setError('');
         try {
+            if (beforeApprove) {
+                const ready = await beforeApprove();
+                if (ready === false) {
+                    setBusy(false);
+                    return;
+                }
+            }
             await approvePurchaseApproval(id, scope);
             onDone?.();
         } catch (actionError) {
@@ -90,7 +97,7 @@ export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
                 />
                 <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || disabled}
                     onClick={reject}
                     className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3 text-sm font-semibold text-white disabled:opacity-50"
                 >
@@ -98,7 +105,7 @@ export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
                 </button>
                 <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || disabled}
                     onClick={() => {
                         setRejecting(false);
                         setError('');
@@ -116,7 +123,7 @@ export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
             {error ? <p className="mr-auto text-xs text-red-600">{error}</p> : null}
             <button
                 type="button"
-                disabled={busy}
+                disabled={busy || disabled}
                 onClick={approve}
                 className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
             >
@@ -124,7 +131,7 @@ export function PurchaseApprovalReview({ id, scope = 'inventory', onDone }) {
             </button>
             <button
                 type="button"
-                disabled={busy}
+                disabled={busy || disabled}
                 onClick={() => setRejecting(true)}
                 className="inline-flex h-9 items-center rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-600 disabled:opacity-50"
             >

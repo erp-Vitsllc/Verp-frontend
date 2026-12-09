@@ -1,6 +1,6 @@
 'use client';
 
-import { Fuel, Handshake, Receipt, Wrench, X } from 'lucide-react';
+import { Fuel, Gauge, Handshake, Receipt, Wrench, X } from 'lucide-react';
 import { navHrefProps } from '@/utils/linkContextMenu';
 import { vehicleAccessPath } from '@/app/HRM/Asset/Vehicle/utils/vehicleAccessNav';
 
@@ -28,6 +28,12 @@ const ACCESS_ACTIONS = [
         label: 'Access Fuel',
         hint: 'Fleet fuel bills for the current month',
         Icon: Fuel,
+    },
+    {
+        id: 'kilometers',
+        label: 'Kilometers Updates',
+        hint: 'Monthly kilometers, then each day of that month',
+        Icon: Gauge,
     },
 ];
 
@@ -65,7 +71,7 @@ export default function VehicleAccessMenuModal({
                             Vehicle Details
                         </h2>
                         <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                            Access handover, fine, service, and fuel
+                            Access handover, fine, service, fuel, and kilometer updates
                         </p>
                     </div>
                     <button

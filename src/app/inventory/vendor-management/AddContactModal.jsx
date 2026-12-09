@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged } from '../purchaseApprovalApi';
+import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, updatePurchaseApproval } from '../purchaseApprovalApi';
 import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
 import dynamic from 'next/dynamic';
 import { ChevronDown, Plus, Search, X } from 'lucide-react';
@@ -348,15 +348,16 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
         }));
     }
 
-    async function onSubmit(event) {
-        event.preventDefault();
-        if (approval?.id) return;
+    const reviewing = Boolean(approval?.id);
+    const canReviseApproval = reviewing && Boolean(approval?.canDecide);
+
+    function contactPayload() {
         const missingEmail = !email.trim() ? 'Email is required.' : emailProblem(email);
         const missingPhone = !phone.trim() ? 'Phone number is required.' : phoneProblem(phone);
         if (!name.trim() || missingEmail || missingPhone) {
             setShowRequired(true);
             setError(!name.trim() ? 'Name is required.' : (missingEmail || missingPhone));
-            return;
+            return null;
         }
         const pairs = pairsFromGroups(groups);
         const rows = pairs.length ? pairs : [{ categoryId: '', brandId: '' }];
@@ -366,10 +367,40 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
             categoryId: row.categoryId,
             brandId: row.brandId,
         }));
-        setSaving(true);
-        setError('');
         const payload = { name: name.trim(), designation: designation.trim(), entries };
+        if (contact?.action === 'update') {
+            payload.action = 'update';
+            if (contact.id) payload.contactId = String(contact.id);
+        }
+        return payload;
+    }
+
+    async function savePendingEdits() {
+        const payload = contactPayload();
+        if (!payload) return false;
+        setError('');
+        await updatePurchaseApproval(approval.id, payload);
+        announcePurchaseApprovalsChanged();
+        return true;
+    }
+
+    async function onSubmit(event) {
+        event.preventDefault();
+        if (reviewing && !canReviseApproval) return;
+        setSaving(true);
         try {
+            if (canReviseApproval) {
+                const updated = await savePendingEdits();
+                if (updated) {
+                    toast({
+                        title: 'Contact updated',
+                        description: 'The pending contact was updated. You can approve it now.',
+                    });
+                }
+                return;
+            }
+            const payload = contactPayload();
+            if (!payload) return;
             const saved = contact?.id
                 ? await updateVendorContact(vendorId, contact.id, payload)
                 : await createVendorContact(vendorId, payload);
@@ -380,6 +411,7 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
             onSaved();
         } catch (saveError) {
             setError(vendorApiMessage(saveError, 'Could not save this contact.'));
+        } finally {
             setSaving(false);
         }
     }
@@ -387,7 +419,10 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
     return (
         <CatalogModal title={(contact?.id || contact?.action === 'update') ? 'Edit Contact' : 'Add Contact'} onClose={onClose} wide>
             <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <fieldset disabled={Boolean(approval?.id)} className="max-h-[min(40rem,calc(100dvh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
+                <fieldset disabled={reviewing && !canReviseApproval} className="max-h-[min(40rem,calc(100dvh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
+                    {canReviseApproval ? (
+                        <p className="mb-3 text-sm text-slate-500">Update these details if needed, then approve.</p>
+                    ) : null}
                     {error ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p> : null}
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block">
@@ -422,6 +457,7 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
                                     defaultCountry="AE"
                                     value={phone}
                                     required={false}
+                                    disabled={reviewing && !canReviseApproval}
                                     showValidatedBadge={false}
                                     placeholder="Phone number"
                                     onChange={(value) => setPhone(value || '')}
@@ -526,11 +562,21 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
                 </fieldset>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
                     <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
-                        {approval?.id ? 'Close' : 'Cancel'}
+                        {reviewing && !canReviseApproval ? 'Close' : 'Cancel'}
                     </button>
-                    {approval?.id && approval.canDecide ? (
-                        <PurchaseApprovalReview id={approval.id} onDone={() => onSaved?.()} />
-                    ) : approval?.id ? null : (
+                    {canReviseApproval ? (
+                        <button type="submit" disabled={saving} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-semibold text-slate-700 disabled:opacity-60">
+                            {saving ? 'Saving...' : 'Update'}
+                        </button>
+                    ) : null}
+                    {canReviseApproval ? (
+                        <PurchaseApprovalReview
+                            id={approval.id}
+                            disabled={saving}
+                            beforeApprove={savePendingEdits}
+                            onDone={() => onSaved?.()}
+                        />
+                    ) : reviewing ? null : (
                     <button type="submit" disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
                         {saving ? 'Saving...' : 'OK'}
                     </button>

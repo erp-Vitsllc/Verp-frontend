@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import ErpErrorBanner from '@/components/ErpErrorBanner';
 import { isAdmin } from '@/utils/permissions';
 import { canAccessCreateReward } from '@/app/HRM/Reward/utils/rewardPermissionAccess';
-import { formatRewardStatusLabel, formatRewardPaymentStatusLabel, buildRewardHeaderStats, rewardMatchesStatusFilter, isRewardApprovedStatus } from '@/app/HRM/Reward/utils/rewardStatusDisplay';
+import { formatRewardStatusLabel, formatRewardPaymentStatusLabel, buildRewardHeaderStats, rewardMatchesStatusFilter, isRewardApprovedStatus, isRewardVisibleInDefaultList } from '@/app/HRM/Reward/utils/rewardStatusDisplay';
 import { fetchRewardPendingInbox } from '@/utils/pendingInboxFetch';
 import {
     countVisibleRewardPendingInbox,
@@ -76,6 +76,14 @@ const AnimatedCounter = ({ value, duration = 600 }) => {
     return <>{count}</>;
 };
 
+function rewardAddedAt(reward) {
+    const created = Date.parse(reward?.createdAt || '');
+    if (Number.isFinite(created)) return created;
+    const updated = Date.parse(reward?.updatedAt || '');
+    if (Number.isFinite(updated)) return updated;
+    return 0;
+}
+
 function RewardContent() {
     const searchParams = useSearchParams();
     const router = useRouter(); // Initialize router
@@ -96,7 +104,7 @@ function RewardContent() {
     const [pendingInboxModalOpen, setPendingInboxModalOpen] = useState(false);
     const [pendingInboxCount, setPendingInboxCount] = useState(0);
     const [sortKey, setSortKey] = useState('slNo');
-    const [sortDirection, setSortDirection] = useState('asc');
+    const [sortDirection, setSortDirection] = useState('desc');
     const fetchingRef = useRef(false);
 
     const listReturnParams = useMemo(() => ({
@@ -243,15 +251,21 @@ function RewardContent() {
         }
     }, [mounted]);
 
+    // Drafts stay in this list only for their creator. Everyone else sees the other statuses.
+    const visibleRewards = useMemo(
+        () => rewards.filter((reward) => isRewardVisibleInDefaultList(reward, currentViewer)),
+        [rewards, currentViewer],
+    );
+
     // Header cards: Total = all except Draft; each card name matches its filter exactly.
-    const stats = useMemo(() => buildRewardHeaderStats(rewards), [rewards]);
+    const stats = useMemo(() => buildRewardHeaderStats(visibleRewards), [visibleRewards]);
 
     const filteredRewards = useMemo(
         () =>
-            rewards.filter((r) =>
+            visibleRewards.filter((r) =>
                 rewardMatchesStatusFilter(r, selectedStatus, currentViewer),
             ),
-        [rewards, selectedStatus, currentViewer],
+        [visibleRewards, selectedStatus, currentViewer],
     );
 
     const sortedRewards = useMemo(() => {
@@ -278,15 +292,7 @@ function RewardContent() {
             }
         };
         if (sortKey === 'slNo') {
-            // Stable base order by createdAt, then reverse for desc so SL flips.
-            list.sort((a, b) =>
-                compareSortValues(
-                    new Date(a.createdAt || a.updatedAt || 0),
-                    new Date(b.createdAt || b.updatedAt || 0),
-                    'asc',
-                ),
-            );
-            if (dir === 'desc') list.reverse();
+            list.sort((a, b) => compareSortValues(rewardAddedAt(a), rewardAddedAt(b), dir));
             return list;
         }
         list.sort((a, b) => compareSortValues(getVal(a), getVal(b), dir));
