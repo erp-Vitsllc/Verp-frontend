@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { PENDING_APPROVAL_TOAST, announcePurchaseApprovalsChanged, updatePurchaseApproval } from '../purchaseApprovalApi';
 import { PurchaseApprovalReview } from '../PurchaseApprovalBell';
 import dynamic from 'next/dynamic';
-import { ChevronDown, Plus, Search, X } from 'lucide-react';
+import { ChevronDown, Layers, LayoutList, Link2, Network, Pencil, Phone, Plus, Search, Trash2, UserRound, X } from 'lucide-react';
 import CatalogModal, { fieldClass, labelClass } from '../item-master/CatalogModal';
 import { listBrands, listCategories } from '../item-master/itemMasterApi';
 import { emailProblem, normalizePhone, phoneProblem } from './vendorFieldValidation';
@@ -14,7 +14,7 @@ import { createVendorContact, updateVendorContact, vendorApiMessage } from './ve
 const PhoneInputField = dynamic(() => import('@/components/ui/phone-input'), { ssr: false });
 
 function emptyGroup() {
-    return { mode: '', parentId: '', childIds: [''] };
+    return { mode: '', parentId: '', childIds: [] };
 }
 
 function groupsFromContact(contact) {
@@ -47,10 +47,7 @@ function groupsFromContact(contact) {
         categoryGroups.set(line.categoryId, group);
     });
 
-    const groups = [...brandGroups.values(), ...categoryGroups.values()].map((group) => ({
-        ...group,
-        childIds: group.childIds.length ? group.childIds : [''],
-    }));
+    const groups = [...brandGroups.values(), ...categoryGroups.values()];
     return groups.length ? groups : [emptyGroup()];
 }
 
@@ -75,64 +72,111 @@ function pairsFromGroups(groups) {
 }
 
 function optionName(options, id) {
-    return options.find((option) => option._id === id)?.name || '';
+    const key = String(id || '');
+    return options.find((option) => String(option._id) === key)?.name || '';
 }
 
-function ManyValues({ label, childLabel, placeholder, values, options, disabled, onChange, onAdd, onRemove }) {
+function savedNameMap(contact, idKey, nameKey) {
+    const map = new Map();
+    (Array.isArray(contact?.lines) ? contact.lines : []).forEach((line) => {
+        const id = String(line?.[idKey] || '').trim();
+        const name = String(line?.[nameKey] || '').trim();
+        if (id && name) map.set(id, name);
+    });
+    return map;
+}
+
+function CategoryGlyph({ name, size = 16 }) {
+    const text = String(name || '').toLowerCase();
+    const className = 'shrink-0';
+    if (/(phone|telephone|voip|pbx)/.test(text)) return <Phone size={size} className={className} />;
+    if (/(network|switch|wifi|wireless|router)/.test(text)) return <Network size={size} className={className} />;
+    if (/(cabl|cable|fiber|fibre|wire)/.test(text)) return <Link2 size={size} className={className} />;
+    return <Layers size={size} className={className} />;
+}
+
+function availableOptions(options, childIds) {
+    const taken = new Set(childIds.filter(Boolean).map((id) => String(id)));
+    return options.filter((option) => !taken.has(String(option._id)));
+}
+
+function ChildRows({ label, required = false, addLabel, values, options, savedNames, disabled, onPick, onRemove, rowIcon: RowIcon, hideLabel = false }) {
+    const [picking, setPicking] = useState(false);
+    const filled = values
+        .map((id, index) => ({ id: String(id || '').trim(), index }))
+        .filter((row) => row.id);
+    const remaining = availableOptions(options, values);
+
     return (
         <div className="min-w-0">
-            <span className={labelClass}>{label}</span>
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-                {values.map((childId, childIndex) => (
-                    <div key={`${childLabel}-${childIndex}`} className="flex w-32 shrink-0 items-center gap-0.5">
-                        {values.length > 1 ? (
-                            <button
-                                type="button"
-                                onClick={() => onRemove(childIndex)}
-                                className="inline-flex h-10 w-6 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                                aria-label={`Remove ${childLabel.toLowerCase()}`}
-                            >
-                                <X size={14} />
-                            </button>
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                            <SearchSelect
-                                label={childLabel}
-                                showLabel={false}
-                                value={childId}
-                                options={childOptions(options, values, childId)}
-                                placeholder={placeholder}
-                                disabled={disabled}
-                                onChange={(id) => onChange(childIndex, id)}
-                            />
-                        </div>
+            {hideLabel ? null : (
+                <span className={labelClass}>
+                    {label}
+                    {required ? <span className="text-red-500"> *</span> : null}
+                </span>
+            )}
+            <div className="space-y-2">
+                {filled.map((row) => (
+                    <div key={`${row.id}-${row.index}`} className="flex h-10 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3">
+                        <RowIcon size={15} className="shrink-0 text-slate-400" />
+                        <span className="min-w-0 flex-1 truncate text-sm text-slate-700">
+                            {optionName(options, row.id) || savedNames.get(row.id) || 'Selected'}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => onRemove(row.index)}
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                            aria-label={`Remove ${addLabel.replace(/^Add\s+/i, '').toLowerCase()}`}
+                        >
+                            <Trash2 size={15} />
+                        </button>
                     </div>
                 ))}
-                <button
-                    type="button"
-                    onClick={onAdd}
-                    className="inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-sm font-medium text-slate-700"
-                    aria-label={`Add ${childLabel.toLowerCase()}`}
-                >
-                    <Plus size={14} />
-                    Add
-                </button>
+                {picking ? (
+                    <SearchSelect
+                        label={addLabel.replace(/^Add\s+/i, '')}
+                        showLabel={false}
+                        startOpen
+                        value=""
+                        options={remaining}
+                        placeholder={`Select ${addLabel.replace(/^Add\s+/i, '').toLowerCase()}`}
+                        disabled={disabled}
+                        onChange={(id) => {
+                            if (id) onPick(id);
+                            setPicking(false);
+                        }}
+                        onDismiss={() => setPicking(false)}
+                    />
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => setPicking(true)}
+                        disabled={disabled || remaining.length === 0}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-blue-600 bg-white px-3 text-sm font-medium text-blue-600 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <Plus size={14} />
+                        {addLabel}
+                    </button>
+                )}
             </div>
         </div>
     );
 }
 
-function childOptions(options, childIds, currentId) {
-    const taken = new Set(childIds.filter((id) => id && id !== currentId));
-    return options.filter((option) => option._id === currentId || !taken.has(option._id));
-}
-
-function SearchSelect({ label, value, options, placeholder, disabled, onChange, showLabel = true }) {
+function SearchSelect({ label, value, options, placeholder, disabled, onChange, onDismiss, showLabel = true, required = false, fallbackName = '', startOpen = false, leadingIcon: LeadingIcon = null }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [menu, setMenu] = useState(null);
     const rootRef = useRef(null);
-    const selected = options.find((option) => option._id === value) || null;
+    const buttonRef = useRef(null);
+    const startedRef = useRef(false);
+    const onDismissRef = useRef(onDismiss);
+
+    useEffect(() => {
+        onDismissRef.current = onDismiss;
+    }, [onDismiss]);
+    const selected = options.find((option) => String(option._id) === String(value || '')) || null;
+    const shownName = selected?.name || fallbackName || '';
     const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase();
         if (!needle) return options;
@@ -140,11 +184,29 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
     }, [options, query]);
 
     useEffect(() => {
+        if (!startOpen || startedRef.current || !buttonRef.current) return undefined;
+        startedRef.current = true;
+        const rect = buttonRef.current.getBoundingClientRect();
+        const openUp = window.innerHeight - rect.bottom < 280 && rect.top > 280;
+        const width = Math.max(rect.width, 220);
+        const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8));
+        setMenu({
+            top: openUp ? rect.top - 4 : rect.bottom + 4,
+            left,
+            width,
+            openUp,
+        });
+        setOpen(true);
+        return undefined;
+    }, [startOpen]);
+
+    useEffect(() => {
         if (!open) return undefined;
         const onPointerDown = (event) => {
             if (!rootRef.current?.contains(event.target)) {
                 setOpen(false);
                 setQuery('');
+                onDismissRef.current?.();
             }
         };
         document.addEventListener('mousedown', onPointerDown);
@@ -154,6 +216,7 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
     function close() {
         setOpen(false);
         setQuery('');
+        onDismissRef.current?.();
     }
 
     function choose(id) {
@@ -182,8 +245,14 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
 
     return (
         <div ref={rootRef} className="relative">
-            {showLabel ? <span className={labelClass}>{label}</span> : null}
+            {showLabel ? (
+                <span className={labelClass}>
+                    {label}
+                    {required ? <span className="text-red-500"> *</span> : null}
+                </span>
+            ) : null}
             <button
+                ref={buttonRef}
                 type="button"
                 disabled={disabled}
                 aria-label={label}
@@ -192,8 +261,11 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
                 onClick={toggle}
                 className={`${fieldClass} flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:bg-slate-50`}
             >
-                <span className={`min-w-0 truncate ${selected ? 'text-slate-800' : 'text-slate-400'}`}>
-                    {disabled ? 'Loading...' : selected?.name || placeholder}
+                <span className="flex min-w-0 items-center gap-2">
+                    {LeadingIcon ? <LeadingIcon size={16} className="shrink-0 text-slate-400" /> : null}
+                    <span className={`min-w-0 truncate ${shownName ? 'text-slate-800' : 'text-slate-400'}`}>
+                        {disabled && !shownName ? 'Loading...' : shownName || placeholder}
+                    </span>
                 </span>
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -251,9 +323,9 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
                                 <button
                                     type="button"
                                     role="option"
-                                    aria-selected={option._id === value}
+                                    aria-selected={String(option._id) === String(value || '')}
                                     onClick={() => choose(option._id)}
-                                    className={`block w-full truncate px-3 py-2 text-left text-sm ${option._id === value ? 'bg-blue-50 font-medium text-blue-700' : 'text-slate-800 hover:bg-slate-50'}`}
+                                    className={`block w-full truncate px-3 py-2 text-left text-sm ${String(option._id) === String(value || '') ? 'bg-blue-50 font-medium text-blue-700' : 'text-slate-800 hover:bg-slate-50'}`}
                                 >
                                     {option.name}
                                 </button>
@@ -263,6 +335,161 @@ function SearchSelect({ label, value, options, placeholder, disabled, onChange, 
                 </div>
             ) : null}
         </div>
+    );
+}
+
+function GroupCard({
+    group,
+    brands,
+    categories,
+    loading,
+    savedBrandNames,
+    savedCategoryNames,
+    canRemove,
+    onChooseBrand,
+    onChooseCategory,
+    onAddChild,
+    onRemoveChild,
+    onRemove,
+}) {
+    const brandSelected = group.mode === 'brand' && Boolean(group.parentId);
+    const categorySelected = group.mode === 'category' && Boolean(group.parentId);
+    const brandName = brandSelected
+        ? (optionName(brands, group.parentId) || savedBrandNames.get(String(group.parentId)) || '')
+        : '';
+    const categoryName = categorySelected
+        ? (optionName(categories, group.parentId) || savedCategoryNames.get(String(group.parentId)) || '')
+        : '';
+    const title = categorySelected
+        ? `${categoryName || 'Category'} Brands`
+        : (brandName ? `Brand & Category – ${brandName}` : 'Brand & Category');
+    const hasChildren = group.childIds.some((id) => String(id || '').trim());
+
+    if (brandSelected && !hasChildren) {
+        return (
+            <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1 space-y-2">
+                    <SearchSelect
+                        label="Brand"
+                        showLabel={false}
+                        leadingIcon={Link2}
+                        value={group.parentId}
+                        fallbackName={brandName}
+                        options={brands}
+                        placeholder="Select a brand"
+                        disabled={loading}
+                        onChange={onChooseBrand}
+                    />
+                    <ChildRows
+                        hideLabel
+                        label="Categories"
+                        addLabel="Add Category"
+                        values={group.childIds}
+                        options={categories}
+                        savedNames={savedCategoryNames}
+                        disabled={loading}
+                        onPick={onAddChild}
+                        onRemove={onRemoveChild}
+                        rowIcon={Layers}
+                    />
+                </div>
+                {canRemove ? (
+                    <button
+                        type="button"
+                        onClick={onRemove}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                        aria-label={`Remove ${brandName || 'brand'}`}
+                    >
+                        <X size={16} />
+                    </button>
+                ) : null}
+            </div>
+        );
+    }
+
+    return (
+        <section className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+            <div className="flex items-center justify-between gap-3 bg-[#EAF2FF] px-4 py-2.5">
+                <div className="flex min-w-0 items-center gap-2 text-blue-700">
+                    {categorySelected ? <CategoryGlyph name={categoryName} /> : <LayoutList size={16} className="shrink-0" />}
+                    <h3 className="truncate text-sm font-semibold">{title}</h3>
+                </div>
+                {canRemove ? (
+                    <button
+                        type="button"
+                        onClick={onRemove}
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-white hover:text-slate-800"
+                        aria-label={`Remove ${title}`}
+                    >
+                        <X size={16} />
+                    </button>
+                ) : null}
+            </div>
+            <div className="grid items-start gap-4 p-4 sm:grid-cols-2">
+                <div className="min-w-0">
+                    {categorySelected ? (
+                        <SearchSelect
+                            label="Category"
+                            required
+                            value={group.parentId}
+                            fallbackName={categoryName}
+                            options={categories}
+                            placeholder="Select a category"
+                            disabled={loading}
+                            onChange={onChooseCategory}
+                        />
+                    ) : (
+                        <SearchSelect
+                            label="Brand"
+                            required={brandSelected}
+                            value={brandSelected ? group.parentId : ''}
+                            fallbackName={brandName}
+                            options={brands}
+                            placeholder="Select a brand"
+                            disabled={loading}
+                            onChange={onChooseBrand}
+                        />
+                    )}
+                </div>
+                <div className="min-w-0">
+                    {brandSelected ? (
+                        <ChildRows
+                            label={brandName ? `${brandName} Categories` : 'Categories'}
+                            addLabel="Add Category"
+                            values={group.childIds}
+                            options={categories}
+                            savedNames={savedCategoryNames}
+                            disabled={loading}
+                            onPick={onAddChild}
+                            onRemove={onRemoveChild}
+                            rowIcon={Layers}
+                        />
+                    ) : categorySelected ? (
+                        <ChildRows
+                            label="Brands"
+                            required
+                            addLabel="Add Brand"
+                            values={group.childIds}
+                            options={brands}
+                            savedNames={savedBrandNames}
+                            disabled={loading}
+                            onPick={onAddChild}
+                            onRemove={onRemoveChild}
+                            rowIcon={Pencil}
+                        />
+                    ) : (
+                        <SearchSelect
+                            label="Category"
+                            value=""
+                            options={categories}
+                            placeholder="Select a category"
+                            disabled={loading}
+                            onChange={onChooseCategory}
+                        />
+                    )}
+                </div>
+            </div>
+        </section>
     );
 }
 
@@ -285,6 +512,9 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
     const phoneError = !phone.trim()
         ? (showRequired ? 'Phone number is required.' : '')
         : phoneProblem(phone);
+    const savedBrandNames = useMemo(() => savedNameMap(contact, 'brandId', 'brandName'), [contact]);
+    const savedCategoryNames = useMemo(() => savedNameMap(contact, 'categoryId', 'categoryName'), [contact]);
+    const editingContact = Boolean(contact?.id || contact?.action === 'update');
 
     useEffect(() => {
         let cancelled = false;
@@ -313,39 +543,40 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
 
     function chooseFirst(index, mode, id) {
         if (!id) return;
-        updateGroup(index, { mode, parentId: id, childIds: [''] });
+        updateGroup(index, { mode, parentId: id, childIds: [] });
     }
 
     function setParent(index, id) {
         if (!id) {
-            updateGroup(index, { mode: '', parentId: '', childIds: [''] });
+            updateGroup(index, { mode: '', parentId: '', childIds: [] });
             return;
         }
         updateGroup(index, { parentId: id });
     }
 
-    function setChild(index, childIndex, id) {
+    function addChildValue(index, id) {
+        const nextId = String(id || '').trim();
+        if (!nextId) return;
         setGroups((current) => current.map((group, groupIndex) => {
             if (groupIndex !== index) return group;
-            return {
-                ...group,
-                childIds: group.childIds.map((childId, currentIndex) => (currentIndex === childIndex ? id : childId)),
-            };
+            const childIds = group.childIds.map((childId) => String(childId || '').trim()).filter(Boolean);
+            if (childIds.includes(nextId)) return group;
+            return { ...group, childIds: [...childIds, nextId] };
         }));
-    }
-
-    function addChild(index) {
-        setGroups((current) => current.map((group, groupIndex) => (
-            groupIndex === index ? { ...group, childIds: [...group.childIds, ''] } : group
-        )));
     }
 
     function removeChild(index, childIndex) {
         setGroups((current) => current.map((group, groupIndex) => {
             if (groupIndex !== index) return group;
-            const childIds = group.childIds.filter((_, currentIndex) => currentIndex !== childIndex);
-            return { ...group, childIds: childIds.length ? childIds : [''] };
+            return { ...group, childIds: group.childIds.filter((_, currentIndex) => currentIndex !== childIndex) };
         }));
+    }
+
+    function removeGroup(index) {
+        setGroups((current) => {
+            const next = current.filter((_, groupIndex) => groupIndex !== index);
+            return next.length ? next : [emptyGroup()];
+        });
     }
 
     const reviewing = Boolean(approval?.id);
@@ -417,9 +648,15 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
     }
 
     return (
-        <CatalogModal title={(contact?.id || contact?.action === 'update') ? 'Edit Contact' : 'Add Contact'} onClose={onClose} wide>
-            <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
-                <fieldset disabled={reviewing && !canReviseApproval} className="max-h-[min(40rem,calc(100dvh-11rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
+        <CatalogModal
+            title={editingContact ? 'Edit Contact' : 'Add Contact'}
+            subtitle={editingContact ? 'Update brands and categories for this contact.' : 'Add brands and categories for this contact.'}
+            icon={<UserRound size={18} />}
+            onClose={onClose}
+            extraWide
+        >
+            <form onSubmit={onSubmit} className="flex min-h-0 flex-col overflow-hidden">
+                <fieldset disabled={reviewing && !canReviseApproval} className="max-h-[min(42rem,calc(100dvh-16rem))] min-w-0 overflow-y-auto border-0 px-5 py-4 disabled:opacity-100">
                     {canReviseApproval ? (
                         <p className="mb-3 text-sm text-slate-500">Update these details if needed, then approve.</p>
                     ) : null}
@@ -468,100 +705,46 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
                     </div>
 
                     <div className="mt-4">
-                        <p className="text-sm font-medium text-slate-700">Product handling</p>
-                        <p className="mt-1 text-xs text-slate-500">Choose a brand first and add categories beside it, or a category first and add brands beside it.</p>
-                        <div className="mt-3 space-y-3">
-                            {groups.map((group, index) => {
-                                const brandName = optionName(brands, group.mode === 'brand' ? group.parentId : '');
-                                const categoryName = optionName(categories, group.mode === 'category' ? group.parentId : '');
-                                return (
-                                    <div key={index} className="rounded-xl border border-[#E6EDF5] p-3">
-                                        {groups.length > 1 ? (
-                                            <div className="mb-2 flex justify-end">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setGroups((current) => current.filter((_, groupIndex) => groupIndex !== index))}
-                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                                                    aria-label="Remove product handling"
-                                                >
-                                                    <X size={14} />
-                                                </button>
-                                            </div>
-                                        ) : null}
-                                        <div className="grid items-start gap-3 sm:grid-cols-2">
-                                            <div className="min-w-0">
-                                                {group.mode === 'category' ? (
-                                                    <ManyValues
-                                                        label={categoryName ? `${categoryName} brands` : 'Brands'}
-                                                        childLabel="Brand"
-                                                        placeholder="Select"
-                                                        values={group.childIds}
-                                                        options={brands}
-                                                        disabled={loading}
-                                                        onChange={(childIndex, id) => setChild(index, childIndex, id)}
-                                                        onAdd={() => addChild(index)}
-                                                        onRemove={(childIndex) => removeChild(index, childIndex)}
-                                                    />
-                                                ) : (
-                                                    <SearchSelect
-                                                        label="Brand"
-                                                        value={group.mode === 'brand' ? group.parentId : ''}
-                                                        options={brands}
-                                                        placeholder="Select a brand"
-                                                        disabled={loading}
-                                                        onChange={(brandId) => (
-                                                            group.mode === 'brand'
-                                                                ? setParent(index, brandId)
-                                                                : chooseFirst(index, 'brand', brandId)
-                                                        )}
-                                                    />
-                                                )}
-                                            </div>
-                                            <div className="min-w-0">
-                                                {group.mode === 'brand' ? (
-                                                    <ManyValues
-                                                        label={brandName ? `${brandName} categories` : 'Categories'}
-                                                        childLabel="Category"
-                                                        placeholder="Select"
-                                                        values={group.childIds}
-                                                        options={categories}
-                                                        disabled={loading}
-                                                        onChange={(childIndex, id) => setChild(index, childIndex, id)}
-                                                        onAdd={() => addChild(index)}
-                                                        onRemove={(childIndex) => removeChild(index, childIndex)}
-                                                    />
-                                                ) : (
-                                                    <SearchSelect
-                                                        label="Category"
-                                                        value={group.mode === 'category' ? group.parentId : ''}
-                                                        options={categories}
-                                                        placeholder="Select a category"
-                                                        disabled={loading}
-                                                        onChange={(categoryId) => (
-                                                            group.mode === 'category'
-                                                                ? setParent(index, categoryId)
-                                                                : chooseFirst(index, 'category', categoryId)
-                                                        )}
-                                                    />
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                        <p className="text-sm text-slate-500">Choose a brand first and add categories beside it, or a category first and add brands beside it.</p>
+                        <div className="mt-3 space-y-4">
+                            {groups.map((group, index) => (
+                                <GroupCard
+                                    key={`${group.mode}-${group.parentId}-${index}`}
+                                    group={group}
+                                    brands={brands}
+                                    categories={categories}
+                                    loading={loading}
+                                    savedBrandNames={savedBrandNames}
+                                    savedCategoryNames={savedCategoryNames}
+                                    canRemove={Boolean(group.mode && group.parentId) || groups.length > 1}
+                                    onChooseBrand={(brandId) => (
+                                        group.mode === 'brand'
+                                            ? setParent(index, brandId)
+                                            : chooseFirst(index, 'brand', brandId)
+                                    )}
+                                    onChooseCategory={(categoryId) => (
+                                        group.mode === 'category'
+                                            ? setParent(index, categoryId)
+                                            : chooseFirst(index, 'category', categoryId)
+                                    )}
+                                    onAddChild={(id) => addChildValue(index, id)}
+                                    onRemoveChild={(childIndex) => removeChild(index, childIndex)}
+                                    onRemove={() => removeGroup(index)}
+                                />
+                            ))}
                         </div>
                         <button
                             type="button"
                             onClick={() => setGroups((current) => [...current, emptyGroup()])}
-                            className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 text-sm font-medium text-slate-700"
+                            className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-blue-600 bg-white px-3 text-sm font-medium text-blue-600 hover:bg-blue-50"
                         >
                             <Plus size={14} />
-                            Add more
+                            Add brand or category
                         </button>
                     </div>
                 </fieldset>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E6EDF5] px-5 py-4">
-                    <button type="button" onClick={onClose} className="h-9 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-slate-700">
+                    <button type="button" onClick={onClose} className="h-10 rounded-lg border border-[#E2E8F0] bg-white px-5 text-sm font-medium text-slate-700 hover:bg-slate-50">
                         {reviewing && !canReviseApproval ? 'Close' : 'Cancel'}
                     </button>
                     {canReviseApproval ? (
@@ -577,7 +760,7 @@ export default function AddContactModal({ vendorId, contact, onClose, onSaved, a
                             onDone={() => onSaved?.()}
                         />
                     ) : reviewing ? null : (
-                    <button type="submit" disabled={saving} className="h-9 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                    <button type="submit" disabled={saving} className="h-10 rounded-lg bg-blue-600 px-6 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
                         {saving ? 'Saving...' : 'OK'}
                     </button>
                     )}

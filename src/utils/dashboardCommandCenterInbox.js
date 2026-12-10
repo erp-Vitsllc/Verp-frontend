@@ -39,6 +39,9 @@ export const VEHICLE_MODULE_TYPES = new Set([
     'Vehicle Disposition Request',
     'Vehicle Document Expiry Reminder',
     'Vehicle Access Fuel Reminder',
+    'Vehicle Excess Fuel Limit',
+    'Vehicle Excess Km Approval',
+    'Vehicle Off Day Km',
     'Employee Vehicle Request',
 ]);
 
@@ -366,6 +369,9 @@ export function formatCommandCenterSubtype(item = {}) {
     if (type === 'Document Expiry Reminder') return 'Company Document Expiry';
     if (type === 'Vehicle Document Expiry Reminder') return 'Vehicle Document Expiry';
     if (type === 'Vehicle Access Fuel Reminder') return 'Access Fuel';
+    if (type === 'Vehicle Excess Fuel Limit') return 'Excess fuel limit';
+    if (type === 'Vehicle Excess Km Approval') return 'Excess fuel limit approval';
+    if (type === 'Vehicle Off Day Km') return 'Weekend or holiday kilometers';
     if (type === 'Vehicle Handover Images Missing') return 'Handover images missing';
     if (type === 'Asset Overdue') return 'Service overdue';
     if (type === 'Group Fine Request') return 'Group Fine';

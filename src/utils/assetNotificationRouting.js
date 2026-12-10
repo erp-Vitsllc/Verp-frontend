@@ -483,6 +483,18 @@ export function buildAssetNotificationPath(rawItem) {
         return '';
     }
 
+    if (typeRaw === 'Vehicle Excess Km Approval') {
+        const path = String(meta?.detailsPath || '').trim();
+        if (path.startsWith('/task-manager/')) return path;
+        return '/task-manager';
+    }
+    if (typeRaw === 'Vehicle Off Day Km' || typeRaw === 'Vehicle Excess Fuel Limit' || type.includes('excess fuel limit')) {
+        const monthKey = String(meta?.monthKey || '').trim();
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+            return `/HRM/Asset/Vehicle?access=kilometers&monthKey=${monthKey}`;
+        }
+        return '/HRM/Asset/Vehicle?access=kilometers';
+    }
     if (typeRaw === 'Vehicle Access Fuel Reminder' || type.includes('vehicle access fuel')) {
         const monthKey = String(meta?.monthKey || '').trim();
         if (meta?.noticeKind === 'month-close' && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {

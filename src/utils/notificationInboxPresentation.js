@@ -464,6 +464,12 @@ export function buildUnderstandableNotificationTitle(item = {}) {
             const e1 = sanitizeNotificationText(item.extra1 || '');
             return e1 || 'Assigned vehicles have to add this month monthly limit';
         }
+        case 'Vehicle Excess Fuel Limit':
+            return sanitizeNotificationText(item.extra1 || '') || 'Excess fuel limit check';
+        case 'Vehicle Off Day Km':
+            return sanitizeNotificationText(item.extra1 || '') || 'Weekend or holiday kilometer check';
+        case 'Vehicle Excess Km Approval':
+            return sanitizeNotificationText(item.extra1 || '') || 'Excess fuel limit approval';
         case 'Vehicle Value Missing':
         case 'Asset Value Missing':
             return sanitizeNotificationText(item.extra1 || '') || type;

@@ -9,10 +9,13 @@ function sidebarStaysOpen() {
     return localStorage.getItem('sidebar_isOpen') !== 'false';
 }
 
-export default function CatalogModal({ title, onClose, children, wide = false, stacked = false }) {
+export default function CatalogModal({ title, subtitle = '', icon = null, onClose, children, wide = false, extraWide = false, stacked = false }) {
     const [shiftForSidebar, setShiftForSidebar] = useState(true);
     const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
 
     useEffect(() => {
         const read = () => setShiftForSidebar(sidebarStaysOpen());
@@ -44,10 +47,20 @@ export default function CatalogModal({ title, onClose, children, wide = false, s
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className={`flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+                className={`flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${extraWide ? 'max-w-5xl' : wide ? 'max-w-3xl' : 'max-w-lg'}`}
             >
                 <div className="flex items-center justify-between gap-3 px-5 pt-5">
-                    <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+                    <div className="flex min-w-0 items-center gap-3">
+                        {icon ? (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
+                                {icon}
+                            </div>
+                        ) : null}
+                        <div className="min-w-0">
+                            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+                            {subtitle ? <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p> : null}
+                        </div>
+                    </div>
                     <button
                         type="button"
                         onClick={onClose}

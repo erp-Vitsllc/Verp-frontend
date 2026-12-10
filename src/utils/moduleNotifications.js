@@ -924,6 +924,9 @@ export function mergeUserStatsWithModuleBundle(userStatsItems = [], bundle) {
         'Vehicle Disposition Request',
         'Vehicle Document Expiry Reminder',
         'Vehicle Access Fuel Reminder',
+        'Vehicle Excess Fuel Limit',
+        'Vehicle Excess Km Approval',
+        'Vehicle Off Day Km',
     ];
 
     const isModuleOwnedPending = (item) => {
