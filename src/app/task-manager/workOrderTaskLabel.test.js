@@ -13,14 +13,24 @@ function task(partial) {
     };
 }
 
-test('a created work order uses the name added on the work order', () => {
+test('a created work order shows the work order description', () => {
     const task = {
         requestType: 'Work Order Project',
         taskName: 'New work order created — Work order create',
         projectName: 'MOTIF I',
+        workOrderDescription: 'COMPLETE ELV WORK',
     };
-    assert.equal(taskNameWithChecklistSection(task, task.taskName), 'New work order created — MOTIF I');
-    assert.equal(taskNameWithChecklistSection({ requestType: 'Work Order Project', taskName: 'New work order created — Work order create' }), 'New work order created');
+    assert.equal(taskNameWithChecklistSection(task, task.taskName), 'COMPLETE ELV WORK');
+    assert.equal(taskNameWithChecklistSection({
+        requestType: 'Work Order Project',
+        taskName: 'New work order created — MOTIF I',
+        projectName: 'MOTIF I',
+        workOrderDescription: 'testing work order',
+    }), 'testing work order');
+    assert.equal(taskNameWithChecklistSection({
+        requestType: 'Work Order Project',
+        taskName: 'New work order created — Work order create',
+    }), 'New work order created');
 });
 
 test('a work order with open tasks lists only the pending steps', () => {

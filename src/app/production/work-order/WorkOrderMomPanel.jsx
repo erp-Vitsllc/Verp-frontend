@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
 import { dubaiDateKey } from './workOrderNumber';
 import { DEFAULT_MOM_TASKS } from './momTasks';
+import { nextMomLabel } from './workflowPoints';
 
 const MOM_LPO_ROW_ID = 'mom-lpo';
 
@@ -125,8 +126,6 @@ function momSignature(rows) {
                 assigneeId: row.assigneeId || '',
                 assigneeName: row.assigneeName || '',
                 completionDate: row.completionDate || '',
-                pendingWithId: row.pendingWithId || '',
-                pendingWithName: row.pendingWithName || '',
             }
     )));
 }
@@ -721,6 +720,13 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
     const status = String(order?.momStatus || '');
     const momSubmitted = momWasSubmitted(status);
     const dirty = momSignature(rows) !== baseline;
+    const submittedRows = order?.momPublishedReady
+        ? momSignature(rowsFromOrder({ ...order, mom: order.momPublished, momReady: true }))
+        : '';
+    const differsFromSubmitted = Boolean(submittedRows) && submittedRows !== momSignature(rows);
+    const awaitingFirstSubmit = Boolean(order?.momReady) && !momSubmitted;
+    const showSubmit = dirty || differsFromSubmitted || awaitingFirstSubmit;
+    const momLabel = nextMomLabel(order);
     const managerName = String(order?.projectManagerName || 'the project manager').trim();
     const canDecide = Boolean(order?.viewerCanApproveMom) && status === 'pending';
     const canDecideRow = Boolean(order?.viewerCanApproveMom);
@@ -747,14 +753,6 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                     >
                         <Printer size={14} />
                         {printing ? 'Preparing…' : 'Print'}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => addUnder(rows.length - 1)}
-                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#2f6fed] px-3 text-sm font-semibold text-white hover:bg-[#245fe0] ${FOCUS}`}
-                    >
-                        <Plus size={14} />
-                        Add
                     </button>
                 </div>
             </div>
@@ -993,6 +991,16 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                     </tbody>
                 </table>
             </div>
+            <div className="mt-3 flex justify-end">
+                <button
+                    type="button"
+                    onClick={() => addUnder(rows.length - 1)}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#2f6fed] px-3 text-sm font-semibold text-white hover:bg-[#245fe0] ${FOCUS}`}
+                >
+                    <Plus size={14} />
+                    Add
+                </button>
+            </div>
             <div className="mt-4 flex flex-col gap-3 border-t border-[#e6eef6] pt-4">
                 {status === 'pending' ? (
                     <p className="text-sm text-amber-800">Waiting for {managerName}. Approve it, or reject it with a description.</p>
@@ -1007,7 +1015,12 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                         Rejected{order?.momReason ? `: ${order.momReason}` : ''}. Edit the MOM and submit it again.
                     </p>
                 ) : null}
-                {status !== 'pending' && status !== 'approved' && status !== 'rejected' ? (
+                {showSubmit && momLabel !== 'MOM' ? (
+                    <p className="text-sm text-slate-500">
+                        {`Submit sends ${momLabel} to ${managerName} for approval. Only the added or edited rows are included.`}
+                    </p>
+                ) : null}
+                {showSubmit && !momSubmitted && momLabel === 'MOM' ? (
                     <p className="text-sm text-slate-500">
                         {order?.viewerIsProjectManager
                             ? 'Submit approves this MOM, because you are the project manager.'
@@ -1022,15 +1035,18 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                         className={`min-h-[80px] w-full rounded-lg border border-[#e5edf6] px-3 py-2 text-sm outline-none ${FOCUS}`}
                     />
                 ) : null}
+                {showSubmit || canDecide ? (
                 <div className="flex flex-wrap items-center gap-2">
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={submit}
-                        className={`inline-flex h-10 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
-                    >
-                        {busy ? 'Saving…' : status === 'approved' ? 'Submit again' : 'Submit'}
-                    </button>
+                    {showSubmit ? (
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={submit}
+                            className={`inline-flex h-10 items-center rounded-xl bg-[#2f6fed] px-4 text-sm font-semibold text-white hover:bg-[#245fe0] disabled:opacity-60 ${FOCUS}`}
+                        >
+                            {busy ? 'Saving…' : momLabel !== 'MOM' ? `Submit ${momLabel}` : status === 'approved' ? 'Submit again' : 'Submit'}
+                        </button>
+                    ) : null}
                     {dirty ? (
                         <button
                             type="button"
@@ -1073,6 +1089,7 @@ export default function WorkOrderMomPanel({ order, onSaved }) {
                         </>
                     ) : null}
                 </div>
+                ) : null}
             </div>
             {menu && typeof document !== 'undefined' ? createPortal(
                 <div

@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/utils/axios';
+import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
+import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresentation';
 import WorkOrderQuotationModal from './WorkOrderQuotationModal';
 import { formatAed, formatWorkOrderDate, nextWorkOrderNo } from './workOrderNumber';
 import { WORK_STATUS_CLASS, workStatusLabel } from './workStatus';
@@ -60,6 +62,7 @@ function mapOrder(order) {
         salespersonId: String(order.salespersonId || ''),
         salespersonEmployeeId: String(order.salespersonEmployeeId || ''),
         salespersonName: order.salespersonName || '',
+        createdAt: order.createdAt || order.createdOn || null,
         createdBy: String(order.createdBy || ''),
         draftForEmployeeIds: Array.isArray(order.draftForEmployeeIds) ? order.draftForEmployeeIds.map(String) : [],
         lpoAlert: order.lpoAlert?.active
@@ -67,12 +70,54 @@ function mapOrder(order) {
                 active: true,
                 message: order.lpoAlert.message || '',
                 kind: order.lpoAlert.kind || '',
+                sentAt: order.lpoAlert.sentAt || null,
                 sentByName: order.lpoAlert.sentByName || '',
                 forEmployeeIds: Array.isArray(order.lpoAlert.forEmployeeIds) ? order.lpoAlert.forEmployeeIds.map(String) : [],
             }
             : null,
         value: formatAed(order.value),
     };
+}
+
+function workOrderNoticeItems(drafts, lpos) {
+    const rows = [
+        ...drafts.map((order) => ({
+            id: `draft-${order.id}`,
+            orderId: order.id,
+            dismissible: false,
+            path: workOrderDetailsHref(order.id),
+            requestType: 'Work Order Project',
+            type: 'Work Order Project',
+            extra1: `Draft pending · ${order.no}`,
+            extra2: order.salespersonName
+                ? `${order.customer} is pending with ${order.salespersonName}`
+                : (order.customer || 'Draft work order'),
+            subjectName: order.customer || '',
+            status: 'Pending',
+            requestedDate: order.createdAt || null,
+        })),
+        ...lpos.map((order) => ({
+            id: `lpo-${order.id}`,
+            orderId: order.id,
+            dismissible: true,
+            path: workOrderDetailsHref(order.id),
+            requestType: order.lpoAlert.kind === 'attachment' ? 'Work Order LPO Attachment' : 'Work Order LPO',
+            type: order.lpoAlert.kind === 'attachment' ? 'Work Order LPO Attachment' : 'Work Order LPO',
+            extra1: `${order.lpoAlert.kind === 'attachment' ? 'Attachment needed' : 'LPO not filled'} · ${order.no}`,
+            extra2: order.lpoAlert.message || order.customer || '',
+            subjectName: order.customer || '',
+            status: 'Pending',
+            requestedDate: order.lpoAlert.sentAt || order.createdAt || null,
+        })),
+    ];
+    return rows.map((item, index) => {
+        const row = mapDashboardNotificationToRow(item, index);
+        row.title = item.extra1;
+        row.category = item.extra2;
+        row.status = 'Pending';
+        row.href = item.path;
+        return row;
+    });
 }
 
 function summarize(orders) {
@@ -241,7 +286,6 @@ export default function WorkOrderDashboard() {
     const [pulseTable, setPulseTable] = useState(false);
     const [quotePreview, setQuotePreview] = useState(null);
     const [bellOpen, setBellOpen] = useState(false);
-    const bellRef = useRef(null);
 
     const loadOrders = useCallback(async () => {
         try {
@@ -258,15 +302,6 @@ export default function WorkOrderDashboard() {
     useEffect(() => {
         loadOrders();
     }, [loadOrders]);
-
-    useEffect(() => {
-        if (!bellOpen) return undefined;
-        const close = (event) => {
-            if (!bellRef.current?.contains(event.target)) setBellOpen(false);
-        };
-        window.addEventListener('mousedown', close);
-        return () => window.removeEventListener('mousedown', close);
-    }, [bellOpen]);
 
     useEffect(() => {
         if (!linkedId) return;
@@ -291,6 +326,10 @@ export default function WorkOrderDashboard() {
 
     const summary = useMemo(() => summarize(orders), [orders]);
     const { drafts: draftNotices, lpos: lpoNotices, count: bellCount } = workOrderPendingNotices(orders, viewerKeys);
+    const noticeItems = useMemo(
+        () => workOrderNoticeItems(draftNotices, lpoNotices),
+        [draftNotices, lpoNotices],
+    );
     const recentOrders = orders.slice(0, 4);
     const nextNo = nextWorkOrderNo(orders.map((order) => order.no));
     const invoiceMatch = summary.orderValue > 0 ? (summary.invoiced / summary.orderValue) * 100 : 0;
@@ -347,12 +386,12 @@ export default function WorkOrderDashboard() {
                             <p className="text-[calc(13px*var(--erp-ui))] text-slate-500">Project & Work Order Management</p>
                         </div>
                     </div>
-                    <div ref={bellRef} className="absolute right-0 top-0 z-20">
+                    <div className="absolute right-0 top-0 z-20">
                         <button
                             type="button"
-                            aria-label="Work order pendings"
+                            aria-label="Work order notifications"
                             aria-expanded={bellOpen}
-                            onClick={() => setBellOpen((open) => !open)}
+                            onClick={() => setBellOpen(true)}
                             className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-gray-800/20 bg-white text-slate-700 shadow-sm hover:bg-gray-100"
                         >
                             <Bell size={18} />
@@ -362,58 +401,26 @@ export default function WorkOrderDashboard() {
                                 </span>
                             ) : null}
                         </button>
-                        {bellOpen ? (
-                            <div className="absolute right-0 mt-2 w-96 overflow-hidden rounded-xl border border-[#E6EDF5] bg-white shadow-xl">
-                                <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Pendings</p>
-                                <div className="max-h-80 overflow-y-auto">
-                                    {draftNotices.map((order) => (
-                                        <Link
-                                            key={order.id}
-                                            href={workOrderDetailsHref(order.id)}
-                                            onClick={(event) => {
-                                                setBellOpen(false);
-                                                openOrder(event, order.id);
-                                            }}
-                                            className={`block border-b border-slate-100 px-4 py-3 hover:bg-slate-50 ${FOCUS}`}
-                                        >
-                                            <p className="text-sm font-semibold text-slate-800">Draft pending · {order.no}</p>
-                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-600">
-                                                {order.customer}
-                                                {order.salespersonName ? ` is pending with ${order.salespersonName}` : ''}
-                                            </p>
-                                        </Link>
-                                    ))}
-                                    {lpoNotices.map((order) => (
-                                        <div key={order.id} className="border-b border-slate-100 px-4 py-3 last:border-b-0">
-                                            <div className="flex items-start justify-between gap-3">
-                                                <Link
-                                                    href={workOrderDetailsHref(order.id)}
-                                                    onClick={(event) => {
-                                                        setBellOpen(false);
-                                                        openOrder(event, order.id);
-                                                    }}
-                                                    className={`text-sm font-semibold text-slate-800 hover:underline ${FOCUS}`}
-                                                >
-                                                    {order.lpoAlert.kind === 'attachment' ? 'Attachment needed' : 'LPO not filled'} · {order.no}
-                                                </Link>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => dismissLpoNotice(order.id)}
-                                                    className={`shrink-0 text-[calc(12px*var(--erp-ui))] font-semibold text-orange-800 hover:underline ${FOCUS}`}
-                                                >
-                                                    Dismiss
-                                                </button>
-                                            </div>
-                                            <p className="mt-1 text-[calc(13px*var(--erp-ui))] text-slate-600">{order.lpoAlert.message}</p>
-                                        </div>
-                                    ))}
-                                    {bellCount === 0 ? (
-                                        <p className="px-4 py-6 text-sm text-slate-500">No pendings.</p>
-                                    ) : null}
-                                </div>
-                            </div>
-                        ) : null}
                     </div>
+                    <NotificationInboxModal
+                        isOpen={bellOpen}
+                        onClose={() => setBellOpen(false)}
+                        title="Work Order Notifications"
+                        subtitle="Drafts and LPO notices waiting on you."
+                        items={noticeItems}
+                        emptyMessage="No notifications."
+                        getItemHref={(item) => item?.path || item?.raw?.path || ''}
+                        onItemClick={(raw) => {
+                            setBellOpen(false);
+                            const path = raw?.path || '';
+                            if (path) router.push(path);
+                        }}
+                        onDelete={(raw) => {
+                            if (raw?.dismissible && raw.orderId) dismissLpoNotice(raw.orderId);
+                        }}
+                        canDeleteItem={(raw) => Boolean(raw?.dismissible)}
+                        deleteTitle="Dismiss"
+                    />
                 </div>
             </header>
 

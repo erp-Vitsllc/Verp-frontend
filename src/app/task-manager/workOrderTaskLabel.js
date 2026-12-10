@@ -99,17 +99,27 @@ const CHECKLIST_SECTION_BY_TYPE = {
     'Work Order MOM': 'MOM',
 };
 
+/** The created work order task is named with the work order description. */
+function workOrderProjectTitle(task, name) {
+    const description = String(task?.workOrderDescription || '').replace(/\s+/g, ' ').trim();
+    if (description) return description;
+    const stripped = String(name || '')
+        .replace(/^new work order created\s*[—–-]\s*/i, '')
+        .replace(/\s*[—–-]\s*work order create\s*$/i, '')
+        .trim();
+    if (stripped && !/^new work order created$/i.test(stripped) && !/^work order create$/i.test(stripped)) {
+        return stripped;
+    }
+    const project = String(task?.projectName || '').replace(/\s+/g, ' ').trim();
+    if (project) return project;
+    return 'New work order created';
+}
+
 /** Checklist section added onto a work-order task name. Checklist rows already use the section as the name. */
 export function taskNameWithChecklistSection(task, title = '') {
     const name = String(title || task?.taskName || '').trim();
     const type = String(task?.requestType || '').trim();
-    if (type === 'Work Order Project') {
-        const added = String(task?.workOrderName || task?.projectName || '').replace(/\s+/g, ' ').trim();
-        const base = name.replace(/\s+[—–-]\s+work order create\s*$/i, '').trim();
-        const head = !base || /^new work order created$/i.test(base) ? 'New work order created' : base;
-        if (head === 'New work order created') return added ? `New work order created — ${added}` : head;
-        return name;
-    }
+    if (type === 'Work Order Project') return workOrderProjectTitle(task, name);
     if (type === 'Work Order Checklist') return name;
     const section = CHECKLIST_SECTION_BY_TYPE[type] || '';
     if (!section) return name;

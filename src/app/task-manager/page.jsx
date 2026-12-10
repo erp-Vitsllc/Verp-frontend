@@ -72,7 +72,6 @@ const STATUSES = [
     { value: 'All Status', label: 'All Status' },
     { value: 'Pending', label: 'Pending' },
     { value: 'Completed', label: 'Completed' },
-    { value: 'Cancelled', label: 'Cancelled' },
     { value: 'Rejected', label: 'Rejected' },
 ];
 const PRIORITIES = ['All Priority', 'High', 'Medium', 'Low'];
@@ -196,7 +195,7 @@ function readTaskListFilters(params) {
             ? 'all'
             : 'mine';
     const typeFilter = oneOf(paramValue(params, 'type', 'All Types'), TYPE_FILTERS, 'All Types');
-    const defaultScope = typeFilter === 'Project Task' ? 'My Task' : (board === 'all' ? 'All Task' : 'My Task');
+    const defaultScope = typeFilter === 'Project Task' || board === 'all' ? 'All Task' : 'My Task';
     const defaultStatus = typeFilter === 'Project Task' ? 'All Status' : 'Pending';
     const stateFallback = typeFilter === 'Project Task'
         ? 'all'
@@ -669,7 +668,8 @@ function TaskNameList({ task, title }) {
     const lines = taskNameLines(task, title);
     const shown = listedTaskNameLines(task, lines);
     const projectName = String(task?.projectName || '').trim();
-    const showProject = projectName && !String(shown[0] || '').toLowerCase().includes(projectName.toLowerCase());
+    const createdWorkOrder = String(task?.requestType || '').trim() === 'Work Order Project';
+    const showProject = !createdWorkOrder && projectName && !String(shown[0] || '').toLowerCase().includes(projectName.toLowerCase());
     return (
         <div title={[shown[0], showProject ? projectName : '', ...shown.slice(1)].filter(Boolean).join('\n')}>
             <p className="text-[calc(13px*var(--erp-ui))] font-semibold leading-5 text-slate-800 break-words">{shown[0]}</p>
@@ -1180,7 +1180,7 @@ function TaskManagerContent() {
     const listReturnParams = useMemo(() => ({
         board: board !== 'mine' ? board : '',
         state: board === 'completed' || stateFilter !== 'open' ? stateFilter : '',
-        scope: scope !== (typeFilter === 'Project Task' ? 'My Task' : (board === 'all' ? 'All Task' : 'My Task')) ? scope : '',
+        scope: scope !== (typeFilter === 'Project Task' || board === 'all' ? 'All Task' : 'My Task') ? scope : '',
         type: typeFilter !== 'All Types' ? typeFilter : '',
         q: query || '',
         employee: '',
@@ -1410,7 +1410,7 @@ function TaskManagerContent() {
                 .map((task) => rowForViewer(task, viewer));
         }
         const statusForList = stateFilter === 'closed'
-            ? (status === 'Completed' || status === 'Rejected' || status === 'Cancelled' ? status : 'All Status')
+            ? (status === 'Completed' || status === 'Rejected' ? status : 'All Status')
             : status;
         return tasks
             .filter((task) => (
@@ -1459,7 +1459,7 @@ function TaskManagerContent() {
     const showProjectTasks = (bucket = '') => {
         const alreadyOpen = typeFilter === 'Project Task';
         setBoard('all');
-        if (!alreadyOpen) setScope('My Task');
+        if (!alreadyOpen) setScope('All Task');
         setStateFilter(bucket === 'completed' ? 'closed' : bucket ? 'open' : 'all');
         setTypeFilter('Project Task');
         setProjectBucket(bucket);
@@ -1516,7 +1516,7 @@ function TaskManagerContent() {
 
     const resetFilters = () => {
         const onProject = typeFilter === 'Project Task';
-        setScope(onProject ? 'My Task' : 'All Task');
+        setScope('All Task');
         setStateFilter(onProject ? 'all' : 'open');
         if (!onProject) setTypeFilter('All Types');
         setPageSizeChoice('10');

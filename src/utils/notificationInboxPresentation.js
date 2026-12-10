@@ -491,6 +491,8 @@ export function buildUnderstandableNotificationTitle(item = {}) {
         case 'Work Order LPO Attachment':
         case 'Work Order LPO Approval':
             return sanitizeNotificationText(item.extra1 || '') || 'LPO was not filled';
+        case 'Work Order Vendor LPO':
+            return sanitizeNotificationText(item.extra1 || '') || 'Vendor LPO approval';
         case 'Work Order Actual BOQ':
             return sanitizeNotificationText(item.extra1 || '') || 'Actual BOQ';
         case 'Work Order Actual BOQ Update':
@@ -611,6 +613,9 @@ function buildUtilityCategoryLine(item = {}) {
     }
     if (type === 'Work Order LPO' || type === 'Work Order LPO Attachment' || type === 'Work Order LPO Approval') {
         return e2 || 'LPO number, date and value were left empty.';
+    }
+    if (type === 'Work Order Vendor LPO') {
+        return e2 || 'Open the notification to approve this purchase order.';
     }
     if (type === 'Work Order Actual BOQ') {
         return e2 || 'Open the notification to approve or reject.';

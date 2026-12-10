@@ -38,15 +38,33 @@ function momWasSubmitted(status) {
     return status === 'pending' || status === 'approved' || status === 'rejected';
 }
 
+function lpoWorkflowRow(order) {
+    const source = order?.lpoMom;
+    if (!source?.taskName) return null;
+    return {
+        id: 'mom-lpo',
+        taskName: String(source.taskName || ''),
+        assigned: String(source.assigneeName || ''),
+        completion: dateKey(source.completionDate),
+        taskStatus: String(source.taskStatus || '').trim().toLowerCase(),
+        pendingWith: String(source.pendingWithName || '').trim(),
+    };
+}
+
 function taskRows(order) {
-    if (order?.momPublishedReady) return savedTaskRows({ mom: order.momPublished });
-    if (momWasSubmitted(order?.momStatus) && order?.momReady) return savedTaskRows(order);
-    return DEFAULT_MOM_TASKS.map((taskName, index) => ({
-        id: `default-${index}`,
-        taskName,
-        assigned: '',
-        completion: '',
-    }));
+    const rows = order?.momPublishedReady
+        ? savedTaskRows({ mom: order.momPublished })
+        : momWasSubmitted(order?.momStatus) && order?.momReady
+            ? savedTaskRows(order)
+            : DEFAULT_MOM_TASKS.map((taskName, index) => ({
+                id: `default-${index}`,
+                taskName,
+                assigned: '',
+                completion: '',
+            }));
+    const lpo = lpoWorkflowRow(order);
+    if (!lpo) return rows;
+    return [lpo, ...rows.filter((row) => row.id !== 'mom-lpo')];
 }
 
 function momAssigned(order) {
@@ -78,6 +96,84 @@ function taskPendingOn(row) {
     return named(row.assigned);
 }
 
+function revisionLabel(number) {
+    const value = Number(number) || 1;
+    return value <= 1 ? 'MOM' : `MOM ${value}`;
+}
+
+/** The MOM name the next submit will use. MOM 2 starts after the current MOM is approved. */
+export function nextMomLabel(order) {
+    const revisions = Array.isArray(order?.momRevisions) ? order.momRevisions : [];
+    const latest = revisions[revisions.length - 1];
+    if (order?.momStatus === 'approved' && (!latest || latest.status === 'approved')) {
+        const number = revisions.reduce((max, row) => Math.max(max, Number(row?.number) || 0), 0);
+        return revisionLabel(Math.max(number, 1) + 1);
+    }
+    if (latest && latest.status !== 'approved' && Number(latest.number) > 1) return revisionLabel(latest.number);
+    return 'MOM';
+}
+
+function liveMomRows(order) {
+    const live = new Map();
+    for (const row of Array.isArray(order?.mom) ? order.mom : []) {
+        const id = String(row?.id || '');
+        if (id) live.set(id, row);
+    }
+    return live;
+}
+
+function revisionTaskRows(order, revision) {
+    const live = liveMomRows(order);
+    const rows = (Array.isArray(revision?.rows) ? revision.rows : []).map((row) => {
+        const current = live.get(String(row?.id || ''));
+        if (!current) return row;
+        return {
+            ...row,
+            taskStatus: current.taskStatus || row.taskStatus,
+            pendingWithName: current.pendingWithName || row.pendingWithName,
+        };
+    });
+    return savedTaskRows({ mom: rows });
+}
+
+/** Dated MOM rows first, earliest completion date first. Rows with no date keep their order at the end. */
+export function byCompletionDate(rows) {
+    return rows
+        .map((row, index) => ({ row, index }))
+        .sort((left, right) => {
+            const a = left.row.kind === 'header' ? '' : String(left.row.completion || '');
+            const b = right.row.kind === 'header' ? '' : String(right.row.completion || '');
+            if (a && b && a !== b) return a < b ? -1 : 1;
+            if (a && !b) return -1;
+            if (!a && b) return 1;
+            return left.index - right.index;
+        })
+        .map((item) => item.row);
+}
+
+function pushTaskPoint(points, row, previous) {
+    if (row.kind === 'header') {
+        points.push({
+            id: row.id,
+            kind: 'header',
+            taskName: row.taskName,
+            completion: '',
+            assigned: '',
+            daysTaken: null,
+        });
+        return previous;
+    }
+    points.push({
+        id: row.id,
+        taskName: row.taskName,
+        completion: row.completion,
+        assigned: row.assigned,
+        daysTaken: daysBetween(previous, row.completion),
+        ...workflowStatus(row.taskStatus === 'completed', taskPendingOn(row)),
+    });
+    return row.completion || previous;
+}
+
 /**
  * Workflow points in order: WO creation, sales kick off, MOM, then the MOM tasks.
  * Days taken is the gap from the previous point's completion to this completion.
@@ -92,6 +188,7 @@ export function workflowPoints(order) {
         : order?.momStatus === 'rejected'
             ? String(order?.momRequestedByName || '')
             : '';
+    const revisions = Array.isArray(order?.momRevisions) ? order.momRevisions : [];
     const fixed = [
         {
             id: 'create',
@@ -107,14 +204,16 @@ export function workflowPoints(order) {
             assigned: String(kick.pendingWith || ''),
             ...workflowStatus(kick.status === 'completed', kick.pendingWith),
         },
-        {
+    ];
+    if (!revisions.length) {
+        fixed.push({
             id: 'mom',
             taskName: 'MOM',
             completion: momEnd,
             assigned: momAssigned(order),
             ...workflowStatus(order?.momStatus === 'approved', momPendingOn),
-        },
-    ];
+        });
+    }
 
     let previous = '';
     const points = fixed.map((point) => {
@@ -125,27 +224,39 @@ export function workflowPoints(order) {
         return { ...point, daysTaken };
     });
 
-    for (const row of taskRows(order)) {
-        if (row.kind === 'header') {
+    const collected = [];
+    if (revisions.length) {
+        const manager = String(order?.projectManagerName || '').trim();
+        revisions.forEach((revision, index) => {
+            const number = Number(revision?.number) || index + 1;
+            const status = String(revision?.status || '');
+            const approved = status === 'approved';
+            const pendingOn = status === 'pending'
+                ? manager
+                : status === 'rejected'
+                    ? String(revision?.requestedByName || order?.momRequestedByName || '')
+                    : '';
+            const completion = approved ? dateKey(revision?.decidedAt) : '';
             points.push({
-                id: row.id,
-                kind: 'header',
-                taskName: row.taskName,
-                completion: '',
-                assigned: '',
-                daysTaken: null,
+                id: number <= 1 ? 'mom' : `mom-${number}`,
+                taskName: revisionLabel(number),
+                completion,
+                assigned: approved ? String(revision?.decidedByName || manager) : manager,
+                daysTaken: daysBetween(previous, completion),
+                ...workflowStatus(approved, pendingOn),
             });
-            continue;
-        }
-        points.push({
-            id: row.id,
-            taskName: row.taskName,
-            completion: row.completion,
-            assigned: row.assigned,
-            daysTaken: daysBetween(previous, row.completion),
-            ...workflowStatus(row.taskStatus === 'completed', taskPendingOn(row)),
+            if (completion) previous = completion;
+            let rows = revisionTaskRows(order, revision);
+            if (index === 0) {
+                const lpo = lpoWorkflowRow(order);
+                if (lpo) rows = [lpo, ...rows.filter((row) => row.id !== 'mom-lpo')];
+            }
+            collected.push(...rows);
         });
-        if (row.completion) previous = row.completion;
+    } else {
+        collected.push(...taskRows(order));
     }
+
+    for (const row of byCompletionDate(collected)) previous = pushTaskPoint(points, row, previous);
     return points;
 }

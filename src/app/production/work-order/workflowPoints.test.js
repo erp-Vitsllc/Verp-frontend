@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { daysBetween, workflowPoints } from './workflowPoints.js';
+import { byCompletionDate, daysBetween, workflowPoints } from './workflowPoints.js';
 
 test('days between two dates is the calendar span, and the same day is 0', () => {
     assert.equal(daysBetween('2026-11-28', '2026-11-28'), 0);
@@ -50,6 +50,157 @@ test('days taken follows the previous completion through the MOM points', () => 
     assert.equal(byName.get('').daysTaken, null);
     assert.equal(byName.get('MR completion').daysTaken, 4);
     assert.equal(points.find((point) => point.kind === 'header').taskName, 'Site');
+});
+
+test('the MOM LPO row is the first task on the workflow', () => {
+    const points = workflowPoints({
+        createdOn: '2026-12-08',
+        createdByName: 'VISHNU PRASAD',
+        salesKickOff: { status: 'pending', pendingWith: 'NESMI SHAMSUDEEN' },
+        lpoMom: {
+            taskName: 'LPO (Not required)',
+            assigneeName: 'Raseel Muhammad',
+            completionDate: '2026-12-08',
+            taskStatus: '',
+            pendingWithName: '',
+        },
+    });
+    const names = points.map((point) => point.taskName);
+    assert.equal(names[3], 'LPO (Not required)');
+    assert.equal(names[4], 'Add BOQ preparation');
+    assert.equal(names.filter((name) => name === 'LPO (Not required)').length, 1);
+    const lpo = points.find((point) => point.id === 'mom-lpo');
+    assert.equal(lpo.assigned, 'Raseel Muhammad');
+    assert.equal(lpo.completion, '2026-12-08');
+    assert.equal(lpo.completed, false);
+    assert.equal(lpo.statusLabel, 'Pending on Raseel Muhammad');
+});
+
+test('a submitted MOM does not list the LPO row twice', () => {
+    const names = workflowPoints({
+        createdOn: '2026-12-08',
+        momStatus: 'approved',
+        momDecidedAt: '2026-12-09T10:00:00.000Z',
+        momReady: true,
+        momPublishedReady: true,
+        momPublished: [
+            { id: 'mom-lpo', taskName: 'LPO (Required)', assigneeName: 'Accounts', completionDate: '2026-12-08', taskStatus: 'completed' },
+            { id: 'boq', taskName: 'Add BOQ preparation', assigneeName: 'Buyer' },
+        ],
+        lpoMom: {
+            taskName: 'LPO (Not required)',
+            assigneeName: 'Raseel Muhammad',
+            completionDate: '2026-12-08',
+            taskStatus: 'completed',
+            pendingWithName: 'Completed',
+        },
+    }).map((point) => point.taskName);
+    assert.equal(names.filter((name) => name.startsWith('LPO (')).length, 1);
+    assert.equal(names.includes('LPO (Not required)'), true);
+    assert.equal(names.includes('LPO (Required)'), false);
+});
+
+test('MOM 2 lists only the row added after the first MOM', () => {
+    const points = workflowPoints({
+        createdOn: '2026-12-08',
+        createdByName: 'VISHNU PRASAD',
+        projectManagerName: 'VISHNU PRASAD',
+        momStatus: 'pending',
+        lpoMom: {
+            taskName: 'LPO (Required)',
+            assigneeName: 'MOHAMMED RAMEES K A',
+            completionDate: '',
+            taskStatus: '',
+        },
+        mom: [
+            { id: 'boq', taskName: 'Add BOQ preparation', assigneeName: 'Raseel Muhammad', taskStatus: 'completed', pendingWithName: 'Completed' },
+            { id: 'site', taskName: 'Site visit', assigneeName: 'NESMI SHAMSUDEEN', taskStatus: '', pendingWithName: '' },
+        ],
+        momRevisions: [
+            {
+                number: 1,
+                status: 'approved',
+                decidedAt: '2026-12-09T10:00:00.000Z',
+                decidedByName: 'VISHNU PRASAD',
+                rows: [
+                    { id: 'boq', taskName: 'Add BOQ preparation', assigneeName: 'Raseel Muhammad', completionDate: '2026-12-10', taskStatus: '' },
+                ],
+            },
+            {
+                number: 2,
+                status: 'pending',
+                rows: [
+                    { id: 'site', taskName: 'Site visit', assigneeName: 'NESMI SHAMSUDEEN', completionDate: '2026-12-18' },
+                ],
+            },
+        ],
+    });
+    const names = points.map((point) => point.taskName);
+    assert.deepEqual(names, [
+        'WO creation',
+        'Sales kick off',
+        'MOM',
+        'MOM 2',
+        'Add BOQ preparation',
+        'Site visit',
+        'LPO (Required)',
+    ]);
+    const first = points.find((point) => point.id === 'mom');
+    const second = points.find((point) => point.id === 'mom-2');
+    assert.equal(first.statusLabel, 'Completed');
+    assert.equal(first.assigned, 'VISHNU PRASAD');
+    assert.equal(second.statusLabel, 'Pending on VISHNU PRASAD');
+    assert.equal(points.find((point) => point.taskName === 'Add BOQ preparation').statusLabel, 'Completed');
+    assert.equal(points.filter((point) => point.taskName === 'Site visit').length, 1);
+});
+
+test('every MOM row on the work order is sorted by completion date', () => {
+    const names = workflowPoints({
+        createdOn: '2026-12-08',
+        projectManagerName: 'VISHNU PRASAD',
+        momRevisions: [
+            {
+                number: 1,
+                status: 'approved',
+                decidedAt: '2026-12-09T10:00:00.000Z',
+                decidedByName: 'VISHNU PRASAD',
+                rows: [
+                    { id: 'bill', taskName: 'Bill entry', assigneeName: 'Raseel Muhammad', completionDate: '2026-12-20' },
+                    { id: 'boq', taskName: 'Add BOQ preparation', assigneeName: 'Raseel Muhammad', completionDate: '2026-12-10' },
+                    { id: 'open', taskName: 'Close work order', assigneeName: 'Nesmi' },
+                ],
+            },
+            {
+                number: 2,
+                status: 'approved',
+                decidedAt: '2026-12-12T10:00:00.000Z',
+                decidedByName: 'VISHNU PRASAD',
+                rows: [
+                    { id: 'site', taskName: 'Site visit', assigneeName: 'NESMI SHAMSUDEEN', completionDate: '2026-12-15' },
+                ],
+            },
+        ],
+    }).map((point) => point.taskName);
+    assert.deepEqual(names, [
+        'WO creation',
+        'Sales kick off',
+        'MOM',
+        'MOM 2',
+        'Add BOQ preparation',
+        'Site visit',
+        'Bill entry',
+        'Close work order',
+    ]);
+});
+
+test('rows with no completion date stay after the dated MOM rows', () => {
+    const names = byCompletionDate([
+        { id: 'b', taskName: 'Bill entry', completion: '2026-12-20' },
+        { id: 'a', taskName: 'Add BOQ preparation', completion: '2026-12-10' },
+        { id: 'c', taskName: 'MR completion', completion: '' },
+        { id: 'h', kind: 'header', taskName: 'Site' },
+    ]).map((row) => row.taskName);
+    assert.deepEqual(names, ['Add BOQ preparation', 'Bill entry', 'MR completion', 'Site']);
 });
 
 test('a saved draft stays off the workflow until the MOM is submitted', () => {

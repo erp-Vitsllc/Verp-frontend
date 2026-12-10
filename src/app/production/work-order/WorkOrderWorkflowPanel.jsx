@@ -56,26 +56,24 @@ export default function WorkOrderWorkflowPanel({ order, onSaved }) {
     const { toast } = useToast();
     const [busy, setBusy] = useState(false);
     const kick = order?.salesKickOff || {};
-    const momApproved = Boolean(kick.momApproved) || order?.momStatus === 'approved';
-    const pending = kick.status === 'pending';
     const points = workflowPoints(order);
 
-    const complete = async () => {
+    const send = async (body, successTitle) => {
         setBusy(true);
         try {
             const response = await axiosInstance.patch(
                 `/WorkOrder/${order._id}`,
-                { completeSalesKickOff: true },
+                body,
                 { skipToast: true },
             );
             if (response.data?.workOrder) onSaved?.(response.data.workOrder);
             toast({
-                title: 'Sales kick off completed',
-                description: response.data?.emailMessage || 'Sales kick off is complete.',
+                title: successTitle,
+                description: response.data?.emailMessage || successTitle,
             });
         } catch (error) {
             toast({
-                title: 'Could not complete sales kick off',
+                title: 'Could not update sales kick off',
                 description: error?.response?.data?.message || 'Try again.',
                 variant: 'destructive',
             });
@@ -129,15 +127,26 @@ export default function WorkOrderWorkflowPanel({ order, onSaved }) {
                                         </span>
                                         <div className="min-w-0">
                                             <p className="text-[calc(14px*var(--erp-ui))] font-semibold leading-5 text-slate-800">{point.taskName || '—'}</p>
-                                            {point.id === 'sales' && pending ? (
+                                            {point.id === 'sales' && kick.viewerCanComplete ? (
                                                 <button
                                                     type="button"
-                                                    disabled={busy || !momApproved}
-                                                    title={momApproved ? 'Complete sales kick off' : 'Complete is available after the project manager approves the MOM'}
-                                                    onClick={complete}
+                                                    disabled={busy}
+                                                    title="Send sales kick off to the project manager for approval"
+                                                    onClick={() => send({ completeSalesKickOff: true }, 'Sent for approval')}
                                                     className={`mt-2 inline-flex h-8 w-fit items-center rounded-lg bg-[#2f6fed] px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 ${FOCUS}`}
                                                 >
                                                     {busy ? 'Saving…' : 'Complete'}
+                                                </button>
+                                            ) : null}
+                                            {point.id === 'sales' && kick.viewerCanApprove ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy}
+                                                    title="Approve sales kick off"
+                                                    onClick={() => send({ decideSalesKickOff: 'approve' }, 'Sales kick off completed')}
+                                                    className={`mt-2 inline-flex h-8 w-fit items-center rounded-lg bg-[#2f6fed] px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 ${FOCUS}`}
+                                                >
+                                                    {busy ? 'Saving…' : 'Approve'}
                                                 </button>
                                             ) : null}
                                             {point.id === 'sales' && kick.status === 'unassigned' ? (
@@ -145,9 +154,9 @@ export default function WorkOrderWorkflowPanel({ order, onSaved }) {
                                                     Not assigned. No active Project Coordinator is set on the flowchart.
                                                 </p>
                                             ) : null}
-                                            {point.id === 'sales' && pending && !momApproved ? (
+                                            {point.id === 'sales' && kick.awaitingApproval && !kick.viewerCanApprove ? (
                                                 <p className="mt-1 text-[calc(11px*var(--erp-ui))] leading-4 text-slate-500">
-                                                    Complete is available after the MOM is submitted and the project manager approves it.
+                                                    Waiting for {kick.pendingWith || 'the project manager'} to approve.
                                                 </p>
                                             ) : null}
                                         </div>

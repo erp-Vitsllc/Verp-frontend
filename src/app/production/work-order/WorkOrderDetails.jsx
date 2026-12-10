@@ -385,14 +385,12 @@ function lpoOverviewCopy(order, coordinatorName, mode = order?.lpoMode || 'requi
     if (mode === 'not_required') {
         return {
             status,
-            description: note || `LPO is not required. Waiting for ${salesperson} to add the description and attachment.`,
+            description: note || `LPO is not required. Anyone with permission can add the reason and document. ${salesperson} approves it next, then the project manager.`,
         };
     }
     return {
         status,
-            description: order?.lpoFollowUp === 'accounts'
-                ? `LPO is required. Waiting for ${coordinator} to add the LPO.`
-                : `LPO is required. Waiting for ${coordinator} to fill the details.`,
+        description: `LPO is required. Anyone with permission can upload the LPO. ${coordinator} approves it next, then the project manager.`,
     };
 }
 
@@ -509,7 +507,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const [followMode, setFollowMode] = useState('required');
     const [supportingNote, setSupportingNote] = useState('');
     const [supportFile, setSupportFile] = useState(null);
-    const [canComplete, setCanComplete] = useState(false);
     const [fileKey, setFileKey] = useState(0);
     const [formError, setFormError] = useState('');
     const [quoteOpen, setQuoteOpen] = useState(false);
@@ -544,7 +541,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             const response = await axiosInstance.get(`/WorkOrder/${id}`);
             const next = response.data?.workOrder || null;
             setOrder(next);
-            setCanComplete(Boolean(next?.viewerCanCompleteLpo));
             const approval = next?.lpoApproval;
             const draftMode = ['draft', 'pending', 'rejected'].includes(approval?.status) ? approval.mode : '';
             setChoice(draftMode || next?.lpoMode || 'required');
@@ -677,9 +673,6 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             const response = await axiosInstance.patch(`/WorkOrder/${id}`, body);
             const next = response.data?.workOrder || null;
             setOrder((current) => keepOrderFields(current, next));
-            if (next && Object.prototype.hasOwnProperty.call(next, 'viewerCanCompleteLpo')) {
-                setCanComplete(Boolean(next.viewerCanCompleteLpo));
-            }
             return response.data;
         } catch (err) {
             const message = err?.response?.data?.message || 'Could not update the work order';
@@ -902,7 +895,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         if (saved.approvalSent) {
             toast({
                 title: 'Sent for approval',
-                description: saved.emailMessage || `Waiting for ${order?.projectManagerName || 'the project manager'} to approve. The status stays unchanged until then.`,
+                description: saved.emailMessage || 'The status stays unchanged until it is approved.',
             });
             return;
         }
@@ -926,10 +919,10 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
         setRejectReason('');
         setEditingLpo(false);
         toast({
-            title: decision === 'approve' ? 'LPO approved' : 'LPO rejected',
-            description: decision === 'approve'
-                ? 'The status is updated.'
-                : 'The status stays the same.',
+            title: saved.forwarded ? 'Sent to the project manager' : (decision === 'approve' ? 'LPO approved' : 'LPO rejected'),
+            description: saved.forwarded
+                ? (saved.emailMessage || 'The project manager approves it next.')
+                : (decision === 'approve' ? 'The status is updated.' : 'The status stays the same.'),
         });
     };
 
@@ -1072,10 +1065,26 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const coordinatorName = order.lpoAssigneeName || (order.lpoFollowUp === 'accounts' ? 'Accounts' : 'the project coordinator');
     const lpoCopy = lpoOverviewCopy(order, coordinatorName);
     const approvalPending = order.lpoApproval?.status === 'pending';
+    const approvalStage = order.lpoApproval?.stage || 'manager';
     const approvalRejected = order.lpoApproval?.status === 'rejected';
     const viewerIsProjectManager = Boolean(order.viewerIsProjectManager);
+    const viewerCanDecideLpo = approvalPending && (
+        viewerIsProjectManager
+        || (approvalStage === 'accounts' && order.viewerIsAccounts)
+        || (approvalStage === 'salesperson' && order.viewerCanCompleteLpo)
+    );
+    const waitingApprover = approvalStage === 'accounts'
+        ? (order.lpoAssigneeName || 'Accounts')
+        : approvalStage === 'salesperson'
+            ? (order.salespersonName || 'the salesperson')
+            : (order.projectManagerName || 'the project manager');
+    const nextApproval = order.lpoFollowUp === 'accounts' && !order.viewerIsAccounts
+        ? `${order.lpoAssigneeName || 'Accounts'}, then ${order.projectManagerName || 'the project manager'}`
+        : order.lpoFollowUp === 'salesperson' && !order.viewerCanCompleteLpo
+            ? `${order.salespersonName || 'the salesperson'}, then ${order.projectManagerName || 'the project manager'}`
+            : (order.projectManagerName || 'the project manager');
     const canEditLpo = viewerIsProjectManager || (!order.lpoLocked && !approvalPending);
-    const canSubmitLpo = canEditLpo && (!order.lpoFollowUp || canComplete || viewerIsProjectManager);
+    const canSubmitLpo = canEditLpo;
     const mode = order.lpoFollowUp ? followMode : (choice || savedLpoMode);
     const pmCanRevise = viewerIsProjectManager && !order.lpoFollowUp && (Boolean(order.lpoLocked) || approvalPending);
     const lpoConfirm = viewerIsProjectManager ? 'OK' : 'Submit';
@@ -1088,8 +1097,10 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
     const stacked = tab === 'Overview';
     const invoiceError = /invoice/i.test(formError);
     const rows = lpoRows(order);
-    const canUploadLpo = (savedLpoMode === 'required' && rows.length === 0)
-        || (savedLpoMode === 'not_required' && !approvalPending);
+    const canUploadLpo = !approvalPending && (
+        (savedLpoMode === 'required' && rows.length === 0)
+        || savedLpoMode === 'not_required'
+    );
     const supportName = savedLpoMode === 'not_required'
         ? (order.supportingDocument?.name || order.lpoAlert?.attachmentName || '')
         : '';
@@ -1490,19 +1501,23 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                                 ? pmCanRevise
                                                     ? ' Edit, or choose Required, Not required, or LPO received. OK saves that change for everyone.'
                                                     : ' OK saves this LPO now.'
-                                                : ` Submit sends it to ${order.projectManagerName || 'the project manager'} for approval. A rejection needs a reason.`}
+                                                : ` Submit sends it to ${nextApproval} for approval. A rejection needs a reason.`}
                                         </>
                                     )}
                             </p>
                             {order.lpoLocked && !viewerIsProjectManager ? (
                                 <p className="mt-2 text-sm leading-6 text-slate-600">Only the project manager can update the LPO.</p>
                             ) : null}
-                            {approvalPending && viewerIsProjectManager ? (
+                            {approvalPending && viewerCanDecideLpo ? (
                                 <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
                                     <p className="text-sm font-semibold text-amber-950">
                                         {order.lpoApproval?.requestedByName || 'An employee'} asked to set this LPO to {lpoStatusLabel(order.lpoApproval?.mode)}.
                                     </p>
-                                    <p className="mt-2 text-sm text-amber-950">Change the fields below, then Approve or OK. That saves your edit. Reject needs a reason.</p>
+                                    <p className="mt-2 text-sm text-amber-950">
+                                        {approvalStage === 'manager' || viewerIsProjectManager
+                                            ? 'Approve saves this LPO. Reject needs a reason.'
+                                            : 'Approve sends this to the project manager. Reject needs a reason.'}
+                                    </p>
                                     {order.lpoApproval?.note ? <p className="mt-2 text-sm text-amber-950">Reason: {order.lpoApproval.note}</p> : null}
                                     {order.lpoApproval?.lpoNo ? (
                                         <p className="mt-2 text-sm text-amber-950">
@@ -1549,9 +1564,11 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                                     </div>
                                 </div>
                             ) : null}
-                            {approvalPending && !viewerIsProjectManager ? (
+                            {approvalPending && !viewerCanDecideLpo ? (
                                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                                    Waiting for {order.projectManagerName || 'the project manager'} to approve. The status stays {lpoCopy.status}.
+                                    Waiting for {waitingApprover} to approve.
+                                    {approvalStage === 'manager' ? '' : ' The project manager approves after that.'}
+                                    {' '}The status stays {lpoCopy.status}.
                                 </p>
                             ) : null}
 
@@ -2095,15 +2112,13 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                             <button
                                 type="button"
                                 disabled={saving || !canUploadLpo}
-                                title={savedLpoMode === 'not_required'
-                                    ? 'Upload an LPO. The project manager approves it, unless you are the project manager.'
-                                    : !canUploadLpo
-                                    ? (approvalPending
-                                        ? 'This LPO is waiting for the project manager'
-                                        : 'Upload LPO is available when LPO is required or not required')
-                                    : order.lpoFollowUp && !canSubmitLpo
-                                        ? (order.lpoFollowUp === 'accounts' ? 'Accounts adds this LPO' : 'This LPO is assigned to someone else')
-                                        : 'Open LPO received and save the LPO'}
+                                title={approvalPending
+                                    ? `This LPO is waiting for ${waitingApprover}`
+                                    : savedLpoMode === 'not_required'
+                                    ? 'Upload an LPO. The salesperson approves it, then the project manager, unless you are that person.'
+                                    : canUploadLpo
+                                        ? 'Anyone with permission can upload the LPO. Accounts approves it, then the project manager.'
+                                        : 'Upload LPO is available when LPO is required or not required'}
                                 onClick={openUploadLpo}
                                 className={`flex h-11 items-center justify-center gap-2 rounded-xl bg-[#2f6fed] text-sm font-semibold text-white hover:bg-[#245fe0] disabled:cursor-not-allowed disabled:bg-slate-300 ${FOCUS}`}
                             >

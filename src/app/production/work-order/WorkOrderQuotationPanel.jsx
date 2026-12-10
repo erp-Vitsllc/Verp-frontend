@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FileText, GripVertical, Paperclip, Printer } from 'lucide-react';
+import { Download, FileText, GripVertical, Paperclip, Pencil, Printer } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 
@@ -2967,6 +2967,8 @@ function submittedVendorLines(order) {
                 unitPrice: row.unitPrice ?? '',
                 total: row.total ?? '',
                 paymentTerms: row.paymentTerms || '',
+                accountId: row.accountId || '',
+                accountName: row.accountName || '',
                 vendorName,
             });
         });
@@ -2974,13 +2976,43 @@ function submittedVendorLines(order) {
     return rows;
 }
 
-function lpoStatusLabel(status) {
-    return status === 'close' ? 'Close' : 'Open';
+function poListDate(value) {
+    const text = String(value || '').trim();
+    const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return text || '—';
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function poStatusClass(status) {
+    const value = String(status || '').toUpperCase();
+    if (/APPROVED|BILLED/.test(value) && !/YET|PARTIAL/.test(value)) return 'font-semibold text-emerald-600';
+    if (/CLOSED|CANCEL/.test(value)) return 'font-semibold text-rose-600';
+    if (/PARTIAL/.test(value)) return 'font-semibold text-amber-500';
+    if (/YET/.test(value)) return 'font-semibold text-orange-500';
+    if (/ISSUED|OPEN/.test(value)) return 'font-semibold text-sky-600';
+    return 'font-semibold text-slate-500';
+}
+
+function localVendorLpoList(order, lpos) {
+    return lpos.map((entry) => ({
+        vendorName: entry.vendorName,
+        date: entry.lpoDate || '',
+        location: 'VEGA DXB',
+        purchaseOrderNumber: entry.lpoNo || '',
+        reference: order?.workOrderNo || '',
+        status: entry.status === 'close' ? 'CLOSED' : 'OPEN',
+        billedStatus: '',
+        amount: tableSummary(entry.rows).amount,
+        currency: 'AED',
+        deliveryDate: '',
+    })).sort((left, right) => String(right.date || '').localeCompare(String(left.date || '')));
 }
 
 const VENDOR_LPO_COLUMNS = [
     { key: 'drag', label: '', width: 36, min: 32, max: 72 },
     { key: 'description', label: 'Item details', width: 340, min: 160, max: 760 },
+    { key: 'account', label: 'Account', width: 200, min: 140, max: 360 },
     { key: 'quantity', label: 'Quantity', width: 110, min: 72, max: 220 },
     { key: 'rate', label: 'Rate', width: 120, min: 80, max: 240 },
     { key: 'amount', label: 'Amount', width: 130, min: 90, max: 260 },
@@ -2996,24 +3028,478 @@ function blankVendorLine(vendorName) {
         unitPrice: '',
         total: '',
         paymentTerms: '',
+        accountId: '',
+        accountName: '',
         vendorName,
     };
+}
+
+function AccountSelect({ value, name, accounts, onChange }) {
+    const id = String(value || '');
+    const known = accounts.some((account) => String(account.account_id || '') === id);
+    return (
+        <select
+            value={id}
+            onChange={(event) => {
+                const nextId = event.target.value;
+                const account = accounts.find((item) => String(item.account_id || '') === nextId);
+                onChange({
+                    accountId: nextId,
+                    accountName: String(account?.account_name || account?.name || '').trim(),
+                });
+            }}
+            aria-label="Account"
+            className={`h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-800 ${FOCUS}`}
+        >
+            <option value="">Select account</option>
+            {id && !known ? <option value={id}>{name || id}</option> : null}
+            {accounts.map((account) => {
+                const accountId = String(account.account_id || '');
+                if (!accountId) return null;
+                return (
+                    <option key={accountId} value={accountId}>
+                        {account.account_name || account.name}
+                    </option>
+                );
+            })}
+        </select>
+    );
+}
+
+const SUPPLY_PLACES = [
+    { code: 'DU', label: 'Dubai' },
+    { code: 'AZ', label: 'Abu Dhabi' },
+    { code: 'SH', label: 'Sharjah' },
+    { code: 'AJ', label: 'Ajman' },
+    { code: 'UQ', label: 'Umm Al Quwain' },
+    { code: 'RK', label: 'Ras Al Khaimah' },
+    { code: 'FU', label: 'Fujairah' },
+];
+
+function poLineAmount(row) {
+    const quantity = Number(row?.quantity);
+    const rate = Number(row?.unitPrice);
+    if (!Number.isFinite(quantity) || !Number.isFinite(rate)) return 0;
+    return Math.round(quantity * rate * 100) / 100;
+}
+
+function poLineTax(row) {
+    const percentage = Number(row?.taxPercentage);
+    if (!Number.isFinite(percentage)) return 0;
+    return Math.round(poLineAmount(row) * percentage) / 100;
+}
+
+async function readBlobError(error, fallback) {
+    const data = error?.response?.data;
+    if (data instanceof Blob) {
+        try {
+            const parsed = JSON.parse(await data.text());
+            if (parsed?.message) return parsed.message;
+        } catch {
+            /* The PDF error body was not JSON. */
+        }
+    }
+    return error?.response?.data?.message || error?.message || fallback;
+}
+
+function VendorPoDocument({ orderId, vendorName, number, canEdit, onEdit }) {
+    const [url, setUrl] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let objectUrl = '';
+        let ignore = false;
+        setLoading(true);
+        setError('');
+        setUrl('');
+        axiosInstance.get(`/WorkOrder/${orderId}/vendor-lpo-pdf`, {
+            params: { vendorName },
+            responseType: 'blob',
+            skipToast: true,
+        }).then((response) => {
+            if (ignore) return;
+            objectUrl = URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+            setUrl(objectUrl);
+        }).catch(async (loadError) => {
+            if (!ignore) setError(await readBlobError(loadError, 'Could not open the purchase order'));
+        }).finally(() => {
+            if (!ignore) setLoading(false);
+        });
+        return () => {
+            ignore = true;
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [orderId, vendorName]);
+
+    const download = () => {
+        if (!url) return;
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${number || 'purchase-order'}.pdf`;
+        link.click();
+    };
+
+    return (
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h4 className="text-sm font-semibold text-slate-900">{number || vendorName}</h4>
+                <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={!url} onClick={download} className={`inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${FOCUS}`}>
+                        <Download size={15} />
+                        Download
+                    </button>
+                    {canEdit ? (
+                        <button type="button" onClick={onEdit} className={`inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7C3AED] px-3 text-sm font-semibold text-white hover:bg-[#6D28D9] ${FOCUS}`}>
+                            <Pencil size={15} />
+                            Edit
+                        </button>
+                    ) : null}
+                </div>
+            </div>
+            {loading ? <p className="text-sm text-slate-500">Opening the purchase order…</p> : null}
+            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {url ? <iframe title={`${number || vendorName} purchase order`} src={url} className="h-[820px] w-full rounded-xl border border-slate-200 bg-slate-50" /> : null}
+        </div>
+    );
+}
+
+function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, purchaseOfficerName, onCancel, onSaved }) {
+    const { toast } = useToast();
+    const [form, setForm] = useState(null);
+    const [rows, setRows] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+    const [rejectReason, setRejectReason] = useState('');
+
+    useEffect(() => {
+        let ignore = false;
+        setLoading(true);
+        setError('');
+        axiosInstance.get(`/WorkOrder/${orderId}/vendor-lpo-form`, {
+            params: { vendorName },
+            skipToast: true,
+        }).then((response) => {
+            if (ignore) return;
+            const next = response.data?.form || null;
+            setForm(next);
+            setRows(Array.isArray(next?.rows) ? next.rows.map((row) => ({ ...row })) : []);
+        }).catch((loadError) => {
+            if (!ignore) setError(loadError?.response?.data?.message || 'Could not open the purchase order');
+        }).finally(() => {
+            if (!ignore) setLoading(false);
+        });
+        return () => {
+            ignore = true;
+        };
+    }, [orderId, vendorName]);
+
+    const subtotal = rows.reduce((sum, row) => sum + poLineAmount(row), 0);
+    const taxTotal = rows.reduce((sum, row) => sum + poLineTax(row), 0);
+
+    const patchRow = (index, patch) => {
+        setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, ...patch } : row)));
+    };
+
+    const saveForm = async () => {
+        if (!form || saving || !canSave) return;
+        setSaving(true);
+        setError('');
+        try {
+            const response = await updateWorkOrder(orderId, {
+                ...(form.mode === 'edit' ? { updateVendorZohoLpo: true } : { createVendorZohoLpo: true }),
+                vendorName: form.vendorName,
+                date: form.date,
+                deliveryDate: form.deliveryDate,
+                reference: form.reference,
+                purchaseOrderNumber: form.purchaseOrderNumber,
+                placeOfSupplyCode: form.placeOfSupplyCode,
+                paymentTerms: form.paymentTerms,
+                paymentTermsDays: form.paymentTermsDays,
+                locationId: form.locationId,
+                rows,
+            });
+            toast({
+                title: response.approvalSent
+                    ? 'Sent for approval'
+                    : (form.mode === 'edit' ? 'Purchase order updated' : 'Purchase order created'),
+                description: response.emailMessage || '',
+            });
+            onSaved?.(response.workOrder);
+        } catch (saveError) {
+            setError(saveError.message || 'Could not save the purchase order');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const decideForm = async (decision) => {
+        if (!form || saving || !canSave) return;
+        setSaving(true);
+        setError('');
+        try {
+            const response = await updateWorkOrder(orderId, {
+                decideVendorZohoLpo: decision,
+                rejectReason,
+                vendorName: form.vendorName,
+                date: form.date,
+                deliveryDate: form.deliveryDate,
+                reference: form.reference,
+                purchaseOrderNumber: form.purchaseOrderNumber,
+                placeOfSupplyCode: form.placeOfSupplyCode,
+                paymentTerms: form.paymentTerms,
+                paymentTermsDays: form.paymentTermsDays,
+                locationId: form.locationId,
+                rows,
+            });
+            toast({
+                title: decision === 'reject' ? 'Purchase order rejected' : 'Purchase order created',
+                description: response.emailMessage || '',
+            });
+            onSaved?.(response.workOrder);
+        } catch (saveError) {
+            setError(saveError.message || 'Could not update the purchase order');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (loading) return <p className="text-sm text-slate-500">Opening the purchase order…</p>;
+    if (!form) return <p className="text-sm text-rose-700">{error || 'Could not open the purchase order'}</p>;
+
+    const fieldClass = `mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`;
+    const lockedClass = 'mt-1 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm font-normal text-slate-700';
+
+    return (
+        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h4 className="text-sm font-semibold text-slate-900">{form.mode === 'edit' ? 'Edit purchase order' : 'New purchase order'}</h4>
+                {onCancel ? (
+                    <button type="button" onClick={onCancel} className={`text-sm font-semibold text-[#2f6fed] ${FOCUS}`}>Back to purchase order</button>
+                ) : null}
+            </div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <label className="text-xs font-semibold text-slate-500">
+                    Vendor name
+                    <input value={form.vendorName || ''} readOnly className={lockedClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Tax treatment
+                    <input value={form.taxTreatment || ''} readOnly className={lockedClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Billing address
+                    <textarea value={form.billingAddress || ''} readOnly rows={4} className="mt-1 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-sm font-normal text-slate-700" />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Delivery address
+                    <textarea value={form.deliveryAddress || form.locationName || ''} readOnly rows={4} className="mt-1 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-sm font-normal text-slate-700" />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Place of supply
+                    <select value={form.placeOfSupplyCode || 'DU'} onChange={(event) => setForm((current) => current && { ...current, placeOfSupplyCode: event.target.value })} className={fieldClass}>
+                        {SUPPLY_PLACES.map((place) => <option key={place.code} value={place.code}>{place.label}</option>)}
+                    </select>
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Location
+                    <input value={form.locationName || 'VEGA DXB'} readOnly className={lockedClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Purchase order#
+                    <input value={form.purchaseOrderNumber || ''} onChange={(event) => setForm((current) => current && { ...current, purchaseOrderNumber: event.target.value })} className={fieldClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Reference#
+                    <input value={form.reference || ''} onChange={(event) => setForm((current) => current && { ...current, reference: event.target.value })} className={fieldClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Date
+                    <input type="date" value={form.date || ''} onChange={(event) => setForm((current) => current && { ...current, date: event.target.value })} className={fieldClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Delivery date
+                    <input type="date" value={form.deliveryDate || ''} onChange={(event) => setForm((current) => current && { ...current, deliveryDate: event.target.value })} className={fieldClass} />
+                </label>
+                <label className="text-xs font-semibold text-slate-500">
+                    Payment terms
+                    <input value={form.paymentTerms || ''} onChange={(event) => setForm((current) => current && { ...current, paymentTerms: event.target.value })} className={fieldClass} />
+                </label>
+            </div>
+            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                <table className="w-full min-w-[980px] border-collapse text-left text-sm text-slate-700">
+                    <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr>
+                            {['Item details', 'Account', 'Quantity', 'Rate', 'Tax', 'Amount', ''].map((label) => (
+                                <th key={label || 'remove'} className={`border-b border-slate-200 px-2 py-3 ${label === 'Quantity' || label === 'Rate' || label === 'Amount' ? 'text-right' : ''}`}>{label}</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((row, index) => (
+                            <tr key={row.lineItemId || row.sourceKey || index} className="border-b border-slate-100 align-top">
+                                <td className="px-2 py-2">
+                                    <textarea value={row.description || ''} rows={2} onChange={(event) => patchRow(index, { description: event.target.value })} className={`w-full resize-y rounded-lg border border-slate-200 px-2 py-1.5 text-sm ${FOCUS}`} aria-label="Item details" />
+                                    <p className="mt-1 text-xs text-slate-400">{form.locationName || 'VEGA DXB'}</p>
+                                </td>
+                                <td className="px-2 py-2">
+                                    <AccountSelect value={row.accountId} name={row.accountName} accounts={accounts} onChange={(patch) => patchRow(index, patch)} />
+                                </td>
+                                <td className="px-2 py-2">
+                                    <input value={row.quantity ?? ''} onChange={(event) => patchRow(index, { quantity: event.target.value })} className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`} aria-label="Quantity" />
+                                </td>
+                                <td className="px-2 py-2">
+                                    <input value={row.unitPrice ?? ''} onChange={(event) => patchRow(index, { unitPrice: event.target.value })} className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`} aria-label="Rate" />
+                                </td>
+                                <td className="px-2 py-2">
+                                    <select
+                                        value={row.taxId || ''}
+                                        onChange={(event) => {
+                                            const tax = (form.taxes || []).find((item) => item.id === event.target.value);
+                                            patchRow(index, {
+                                                taxId: event.target.value,
+                                                taxName: tax?.name || '',
+                                                taxPercentage: tax?.percentage || 0,
+                                            });
+                                        }}
+                                        aria-label="Tax"
+                                        className={`h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm ${FOCUS}`}
+                                    >
+                                        <option value="">No tax</option>
+                                        {(form.taxes || []).map((tax) => (
+                                            <option key={tax.id} value={tax.id}>{tax.name || `${tax.percentage}%`}</option>
+                                        ))}
+                                    </select>
+                                </td>
+                                <td className="px-2 py-2 text-right tabular-nums text-slate-800">{money(poLineAmount(row))}</td>
+                                <td className="px-1 py-2 text-center">
+                                    <button type="button" aria-label="Delete row" onClick={() => setRows((current) => current.filter((_, rowIndex) => rowIndex !== index))} className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg font-semibold text-rose-600 hover:bg-rose-50 ${FOCUS}`}>×</button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <button
+                    type="button"
+                    onClick={() => setRows((current) => [...current, blankVendorLine(form.vendorName)])}
+                    className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
+                >
+                    Add new row
+                </button>
+                <div className="text-sm text-slate-600">
+                    <p>Subtotal: <span className="font-semibold tabular-nums text-slate-900">{money(subtotal)}</span></p>
+                    <p>Tax: <span className="font-semibold tabular-nums text-slate-900">{money(taxTotal)}</span></p>
+                    <p>Total: <span className="font-semibold tabular-nums text-slate-900">{money(subtotal + taxTotal)}</span></p>
+                </div>
+            </div>
+            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {form.approvalStatus === 'pending' && !directToZoho ? (
+                <p className="text-sm text-slate-600">Waiting for {purchaseOfficerName || 'the purchase officer'} to approve. It is created in Zoho after approval.</p>
+            ) : null}
+            {form.approvalStatus === 'rejected' && form.approvalReason ? (
+                <p className="text-sm text-rose-700">Rejected: {form.approvalReason}</p>
+            ) : null}
+            {form.mode !== 'edit' && form.approvalStatus !== 'pending' && !directToZoho ? (
+                <p className="text-sm text-slate-600">This purchase order goes to {purchaseOfficerName || 'the purchase officer'} for approval. It is created in Zoho after they approve.</p>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+                {form.approvalStatus === 'pending' && directToZoho ? (
+                    <button type="button" disabled={!canSave || saving} onClick={() => decideForm('approve')} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
+                        {saving ? 'Saving…' : 'Approve and create in Zoho'}
+                    </button>
+                ) : (
+                    <button type="button" disabled={!canSave || saving || (form.approvalStatus === 'pending' && !directToZoho)} onClick={saveForm} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
+                        {saving ? 'Saving…' : (form.mode === 'edit' ? 'Save' : (directToZoho ? 'Create in Zoho' : 'Send for approval'))}
+                    </button>
+                )}
+                {onCancel ? (
+                    <button type="button" onClick={onCancel} className={`inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}>Cancel</button>
+                ) : null}
+            </div>
+            {form.approvalStatus === 'pending' && directToZoho ? (
+                <div className="flex flex-wrap items-end gap-2">
+                    <label className="min-w-[240px] flex-1 text-xs font-semibold text-slate-500">
+                        Reject note
+                        <input value={rejectReason} onChange={(event) => setRejectReason(event.target.value)} className={fieldClass} />
+                    </label>
+                    <button type="button" disabled={!canSave || saving || !rejectReason.trim()} onClick={() => decideForm('reject')} className={`inline-flex h-11 items-center rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60 ${FOCUS}`}>
+                        Reject
+                    </button>
+                </div>
+            ) : null}
+            {!canSave ? <p className="text-sm text-slate-500">Only the project manager, purchase officer, or accounts can save this purchase order.</p> : null}
+        </div>
+    );
+}
+
+const LPO_LIST_COLUMNS = ['Date', 'Location', 'Purchase order#', 'Reference#', 'Vendor name', 'Status', 'Billed status', 'Amount', 'Delivery date'];
+
+function VendorLpoList({ rows, onOpen }) {
+    return (
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
+                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>
+                        {LPO_LIST_COLUMNS.map((label) => (
+                            <th key={label} className={`border-b border-slate-200 px-3 py-3 whitespace-nowrap ${label === 'Amount' ? 'text-right' : ''}`}>{label}</th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.length ? rows.map((row) => (
+                        <tr
+                            key={`${row.vendorName}-${row.purchaseOrderNumber}`}
+                            tabIndex={0}
+                            onClick={() => onOpen(row)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    onOpen(row);
+                                }
+                            }}
+                            className="cursor-pointer border-b border-slate-100 hover:bg-[#f4f7fb]"
+                        >
+                            <td className="px-3 py-3 whitespace-nowrap text-slate-700">{poListDate(row.date)}</td>
+                            <td className="px-3 py-3 whitespace-nowrap text-slate-700">{row.location || '—'}</td>
+                            <td className="px-3 py-3 whitespace-nowrap font-medium text-[#2f6fed]">{row.purchaseOrderNumber || '—'}</td>
+                            <td className="px-3 py-3 whitespace-nowrap text-slate-700">{row.reference || '—'}</td>
+                            <td className="px-3 py-3 text-slate-800">{row.vendorName}</td>
+                            <td className={`px-3 py-3 whitespace-nowrap uppercase ${poStatusClass(row.status)}`}>{row.status || '—'}</td>
+                            <td className={`px-3 py-3 whitespace-nowrap uppercase ${poStatusClass(row.billedStatus)}`}>{row.billedStatus || '—'}</td>
+                            <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums text-slate-800">
+                                {`${row.currency || 'AED'}${money(row.amount)}`}
+                            </td>
+                            <td className="px-3 py-3 whitespace-nowrap text-slate-700">{row.deliveryDate ? poListDate(row.deliveryDate) : '—'}</td>
+                        </tr>
+                    )) : (
+                        <tr>
+                            <td colSpan={LPO_LIST_COLUMNS.length} className="px-3 py-6 text-sm text-slate-500">No vendor LPOs have been added.</td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
+        </div>
+    );
 }
 
 function VendorLpo({ order, onSaved }) {
     const { toast } = useToast();
     const [lpos, setLpos] = useState(() => (Array.isArray(order?.vendorLpos) ? order.vendorLpos : []));
     const [active, setActive] = useState('');
-    const [saving, setSaving] = useState(false);
     const [composer, setComposer] = useState(null);
     const canGenerate = Boolean(order?.viewerCanGenerateVendorLpo);
+    const [accounts, setAccounts] = useState([]);
+    const [poList, setPoList] = useState(null);
+    const [editingPo, setEditingPo] = useState(false);
     const [colWidths, setColWidths] = useState({});
     const [rowHeights, setRowHeights] = useState({});
     const [dropAt, setDropAt] = useState(null);
     const colWidthsRef = useRef({});
     const rowHeightsRef = useRef({});
     const resizeRef = useRef(null);
-    const dragFrom = useRef(null);
     const dropAtRef = useRef(null);
     const composerDrag = useRef(null);
     const storedKey = JSON.stringify(Array.isArray(order?.vendorLpos) ? order.vendorLpos : []);
@@ -3021,20 +3507,59 @@ function VendorLpo({ order, onSaved }) {
     const vendorNames = useMemo(() => {
         const names = [];
         submitted.forEach((row) => {
+            if (lpos.some((entry) => sameName(entry.vendorName, row.vendorName))) return;
             if (!names.some((name) => sameName(name, row.vendorName))) names.push(row.vendorName);
         });
         return names;
-    }, [submitted]);
+    }, [submitted, lpos]);
+
+    useEffect(() => {
+        if (!order?._id) return undefined;
+        let ignore = false;
+        axiosInstance.get(`/WorkOrder/${order._id}/vendor-lpos`, { skipToast: true })
+            .then((response) => {
+                if (ignore) return;
+                const rows = response.data?.rows;
+                setPoList(Array.isArray(rows) ? rows : []);
+            })
+            .catch(() => {
+                if (!ignore) setPoList(null);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, [order?._id, storedKey]);
+
+    useEffect(() => {
+        let ignore = false;
+        axiosInstance.get('/zoho/bills/support', { skipToast: true })
+            .then((response) => {
+                if (ignore) return;
+                const list = response.data?.data?.accounts;
+                setAccounts(Array.isArray(list) ? list : []);
+            })
+            .catch(() => {
+                if (!ignore) setAccounts([]);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    useEffect(() => {
+        setEditingPo(false);
+    }, [active]);
 
     useEffect(() => {
         const stored = JSON.parse(storedKey);
         setLpos(stored);
         setActive((current) => {
-            if (current === 'all' && stored.length) return current;
-            if (stored.some((entry) => sameName(entry.vendorName, current))) return current;
-            return stored[0]?.vendorName || '';
+            if (current && current !== 'all') return current;
+            if (current === 'all' && (stored.length || vendorNames.length)) return 'all';
+            if (stored.length) return 'all';
+            return vendorNames[0] || '';
         });
-    }, [storedKey]);
+    }, [storedKey, vendorNames]);
 
     useEffect(() => {
         const move = (event) => {
@@ -3067,75 +3592,6 @@ function VendorLpo({ order, onSaved }) {
             document.body.style.userSelect = '';
         };
     }, []);
-
-    const save = async (next, title = 'Vendor LPO saved') => {
-        setSaving(true);
-        try {
-            const response = await updateWorkOrder(order._id, { saveVendorLpos: true, vendorLpos: next });
-            const saved = Array.isArray(response.workOrder?.vendorLpos) ? response.workOrder.vendorLpos : next;
-            setLpos(saved);
-            onSaved?.(response.workOrder);
-            toast({ title, description: response.emailMessage || '' });
-        } catch (err) {
-            toast({ title: 'Could not save', description: err.message, variant: 'destructive' });
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    const patchLpo = (vendorName, patch) => {
-        setLpos((current) => current.map((entry) => (
-            sameName(entry.vendorName, vendorName) ? { ...entry, ...patch } : entry
-        )));
-    };
-
-    const removeRow = (vendorName, key) => {
-        setLpos((current) => current.map((entry) => {
-            if (!sameName(entry.vendorName, vendorName)) return entry;
-            const row = (entry.rows || []).find((line) => vendorLineKey(line) === key);
-            if (!row) return entry;
-            return {
-                ...entry,
-                rows: entry.rows.filter((line) => vendorLineKey(line) !== key),
-                removed: [...(entry.removed || []), row],
-            };
-        }));
-    };
-
-    const addRow = (vendorName, afterKey = '') => {
-        const line = blankVendorLine(vendorName);
-        setLpos((current) => current.map((entry) => {
-            if (!sameName(entry.vendorName, vendorName)) return entry;
-            const rows = [...(entry.rows || [])];
-            const index = afterKey ? rows.findIndex((row) => vendorLineKey(row) === afterKey) : rows.length - 1;
-            rows.splice(index + 1, 0, line);
-            return { ...entry, rows };
-        }));
-    };
-
-    const patchLine = (vendorName, key, patch) => {
-        setLpos((current) => current.map((entry) => {
-            if (!sameName(entry.vendorName, vendorName)) return entry;
-            return {
-                ...entry,
-                rows: (entry.rows || []).map((row) => (
-                    vendorLineKey(row) === key ? syncLineTotal({ ...row, ...patch }) : row
-                )),
-            };
-        }));
-    };
-
-    const moveVendorRow = (vendorName, from, to) => {
-        setLpos((current) => current.map((entry) => {
-            if (!sameName(entry.vendorName, vendorName)) return entry;
-            const rows = [...(entry.rows || [])];
-            if (from == null || to == null || from < 0 || from >= rows.length) return entry;
-            if (from === to || from + 1 === to) return entry;
-            const [item] = rows.splice(from, 1);
-            rows.splice(from < to ? to - 1 : to, 0, item);
-            return { ...entry, rows };
-        }));
-    };
 
     const columnWidth = (key) => {
         const column = VENDOR_LPO_COLUMNS.find((item) => item.key === key);
@@ -3280,17 +3736,34 @@ function VendorLpo({ order, onSaved }) {
             setActive(composer.draft.vendorName);
             setComposer(null);
             onSaved?.(response.workOrder);
-            toast({ title: 'Purchase order created', description: response.emailMessage || '' });
+            toast({
+                title: response.approvalSent ? 'Sent for approval' : 'Purchase order created',
+                description: response.emailMessage || '',
+            });
         } catch (error) {
             setComposer((current) => current && { ...current, loading: false, error: error.message || 'Could not create the purchase order' });
         }
     };
 
-    const selected = lpos.find((entry) => sameName(entry.vendorName, active)) || null;
-    const showAll = active === 'all' && lpos.length > 0;
-    const addedRows = lpos.flatMap((entry) => (entry.rows || []).map((row) => ({ ...row, lpo: entry })));
-    const removedRows = lpos.flatMap((entry) => (entry.removed || []).map((row) => ({ ...row, lpo: entry })));
-    const addedSummary = tableSummary(addedRows);
+    const tabVendors = useMemo(() => {
+        const names = lpos.map((entry) => entry.vendorName).filter(Boolean);
+        vendorNames.forEach((name) => {
+            if (!names.some((item) => sameName(item, name))) names.push(name);
+        });
+        return names;
+    }, [lpos, vendorNames]);
+    const openListedVendor = (row) => {
+        const numbered = lpos.find((entry) => row?.purchaseOrderNumber && sameName(entry.lpoNo, row.purchaseOrderNumber));
+        const named = lpos.find((entry) => sameName(entry.vendorName, row?.vendorName));
+        const fromTabs = tabVendors.find((name) => sameName(name, row?.vendorName));
+        const name = numbered?.vendorName || named?.vendorName || fromTabs || String(row?.vendorName || '').trim();
+        if (!name) return;
+        setEditingPo(false);
+        setActive(name);
+    };
+    const selectedStored = lpos.find((entry) => sameName(entry.vendorName, active)) || null;
+    const selected = selectedStored || (tabVendors.some((name) => sameName(name, active)) ? { vendorName: active } : null);
+    const showAll = active === 'all' && tabVendors.length > 0;
 
     return (
         <div className="space-y-4">
@@ -3301,7 +3774,7 @@ function VendorLpo({ order, onSaved }) {
                 </div>
                 <button
                     type="button"
-                    disabled={!canGenerate || saving || composer?.loading}
+                    disabled={!canGenerate || composer?.loading}
                     title={canGenerate ? 'Create a Zoho purchase order' : 'Only the project manager, purchase officer, or accounts can generate an LPO'}
                     onClick={openGenerate}
                     className={`inline-flex h-10 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
@@ -3343,7 +3816,11 @@ function VendorLpo({ order, onSaved }) {
                             </button>
                         </div>
                     ) : (
-                        <p className="mt-2 text-sm text-slate-500">No vendor name has been added on a submitted material request.</p>
+                        <p className="mt-2 text-sm text-slate-500">
+                            {submitted.length
+                                ? 'Every vendor on the material requests already has an LPO.'
+                                : 'No vendor name has been added on a submitted material request.'}
+                        </p>
                     )}
                     {composer.error ? <p className="mt-3 text-sm text-rose-700">{composer.error}</p> : null}
                 </div>
@@ -3444,6 +3921,14 @@ function VendorLpo({ order, onSaved }) {
                                                 <textarea value={row.description || ''} rows={2} onChange={(event) => patchComposerRow(key, { description: event.target.value })} className={`w-full resize-y rounded-lg border border-slate-200 px-2 py-1.5 text-sm ${FOCUS}`} aria-label="Item details" />
                                             </td>
                                             <td className="px-2 py-2">
+                                                <AccountSelect
+                                                    value={row.accountId}
+                                                    name={row.accountName}
+                                                    accounts={accounts}
+                                                    onChange={(patch) => patchComposerRow(key, patch)}
+                                                />
+                                            </td>
+                                            <td className="px-2 py-2">
                                                 <input value={row.quantity ?? ''} onChange={(event) => patchComposerRow(key, { quantity: event.target.value })} className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`} aria-label="Quantity" />
                                             </td>
                                             <td className="px-2 py-2">
@@ -3464,33 +3949,19 @@ function VendorLpo({ order, onSaved }) {
                         <p className="text-sm text-slate-600">Total: <span className="font-semibold tabular-nums text-slate-900">{money(tableSummary(composer.rows).amount)}</span></p>
                     </div>
                     {composer.error ? <p className="text-sm text-rose-700">{composer.error}</p> : null}
+                    {order?.viewerIsPurchaseOfficer ? null : (
+                        <p className="text-sm text-slate-600">This purchase order goes to {order?.purchaseOfficerName || 'the purchase officer'} for approval. It is created in Zoho after they approve.</p>
+                    )}
                     <div className="flex flex-wrap gap-2">
                         <button type="button" disabled={composer.loading} onClick={createZohoLpo} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
-                            {composer.loading ? 'Creating…' : 'Create in Zoho'}
+                            {composer.loading ? 'Sending…' : (order?.viewerIsPurchaseOfficer ? 'Create in Zoho' : 'Send for approval')}
                         </button>
                         <button type="button" onClick={() => setComposer(null)} className={`inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 ${FOCUS}`}>Cancel</button>
                     </div>
                 </div>
             ) : null}
-            {lpos.length ? (
+            {tabVendors.length ? (
                 <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Vendor LPOs">
-                    {lpos.map((entry) => {
-                        const selectedTab = sameName(entry.vendorName, active);
-                        return (
-                            <button
-                                key={entry.vendorName}
-                                type="button"
-                                role="tab"
-                                aria-selected={selectedTab}
-                                onClick={() => setActive(entry.vendorName)}
-                                className={selectedTab
-                                    ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-[#2f6fed] ${FOCUS}`
-                                    : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
-                            >
-                                {entry.vendorName}
-                            </button>
-                        );
-                    })}
                     <button
                         type="button"
                         role="tab"
@@ -3502,245 +3973,59 @@ function VendorLpo({ order, onSaved }) {
                     >
                         LPO
                     </button>
+                    {tabVendors.map((vendorName) => {
+                        const selectedTab = sameName(vendorName, active);
+                        return (
+                            <button
+                                key={vendorName}
+                                type="button"
+                                role="tab"
+                                aria-selected={selectedTab}
+                                onClick={() => setActive(vendorName)}
+                                className={selectedTab
+                                    ? `inline-flex h-10 items-center rounded-xl border border-[#2f6fed] bg-[#e8f1ff] px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-[#2f6fed] ${FOCUS}`
+                                    : `inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-[calc(14px*var(--erp-ui))] font-semibold text-slate-700 hover:bg-[#f4f7fb] ${FOCUS}`}
+                            >
+                                {vendorName}
+                            </button>
+                        );
+                    })}
                 </div>
             ) : (
                 <p className="text-sm text-slate-500">Generate an LPO to open a tab for that vendor.</p>
             )}
             {selected ? (
-                <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-                    <h4 className="text-sm font-semibold text-slate-900">{selected.vendorName}</h4>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <label className="text-xs font-semibold text-slate-500">
-                            LPO no
-                            <input value={selected.lpoNo || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoNo: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`} />
-                        </label>
-                        <label className="text-xs font-semibold text-slate-500">
-                            Date
-                            <input type="date" value={selected.lpoDate || ''} onChange={(event) => patchLpo(selected.vendorName, { lpoDate: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`} />
-                        </label>
-                        <label className="text-xs font-semibold text-slate-500">
-                            Supplier name
-                            <input value={selected.vendorName} readOnly className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm font-normal text-slate-700" />
-                        </label>
-                        <label className="text-xs font-semibold text-slate-500">
-                            Status
-                            <select value={selected.status === 'close' ? 'close' : 'open'} onChange={(event) => patchLpo(selected.vendorName, { status: event.target.value })} className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`}>
-                                <option value="open">Open</option>
-                                <option value="close">Close</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                        <table
-                            className="table-fixed border-collapse text-left text-sm text-slate-700"
-                            style={{ width: VENDOR_LPO_COLUMNS.reduce((sum, column) => sum + columnWidth(column.key), 0) }}
-                        >
-                            <colgroup>
-                                {VENDOR_LPO_COLUMNS.map((column) => (
-                                    <col key={column.key} style={{ width: columnWidth(column.key) }} />
-                                ))}
-                            </colgroup>
-                            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                <tr>
-                                    {VENDOR_LPO_COLUMNS.map((column) => (
-                                        <th key={column.key} className={`relative border-b border-slate-200 px-2 py-3 ${column.key === 'quantity' || column.key === 'rate' || column.key === 'amount' ? 'text-right' : ''}`}>
-                                            <ResizeHandle
-                                                axis="col"
-                                                title="Drag to change width. Double-click to reset."
-                                                onResize={(event) => beginLpoResize('col', column.key, event)}
-                                                onReset={(event) => resetLpoSize('col', column.key, event)}
-                                            />
-                                            {column.label}
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {(selected.rows || []).map((row, index) => {
-                                    const rows = selected.rows || [];
-                                    const key = vendorLineKey(row);
-                                    const height = rowHeights[key];
-                                    const marker = dropAt === index
-                                        ? 'shadow-[inset_0_2px_0_0_#2f6fed]'
-                                        : dropAt === index + 1 && index === rows.length - 1
-                                            ? 'shadow-[inset_0_-2px_0_0_#2f6fed]'
-                                            : '';
-                                    return (
-                                        <tr
-                                            key={key}
-                                            className={`border-b border-slate-100 align-top ${marker}`}
-                                            style={height ? { height } : undefined}
-                                            onDragOver={(event) => {
-                                                if (dragFrom.current == null) return;
-                                                event.preventDefault();
-                                                const rect = event.currentTarget.getBoundingClientRect();
-                                                const next = event.clientY > rect.top + rect.height / 2 ? index + 1 : index;
-                                                dropAtRef.current = next;
-                                                setDropAt(next);
-                                            }}
-                                            onDrop={(event) => {
-                                                event.preventDefault();
-                                                moveVendorRow(selected.vendorName, dragFrom.current, dropAtRef.current);
-                                                dragFrom.current = null;
-                                                dropAtRef.current = null;
-                                                setDropAt(null);
-                                            }}
-                                        >
-                                            <td className="relative px-1 py-2 text-center">
-                                                <ResizeHandle
-                                                    axis="row"
-                                                    title="Drag to change height. Double-click to reset."
-                                                    onResize={(event) => beginLpoResize('row', key, event)}
-                                                    onReset={(event) => resetLpoSize('row', key, event)}
-                                                />
-                                                <div
-                                                    draggable
-                                                    aria-label="Drag row"
-                                                    title="Drag row"
-                                                    onDragStart={(event) => {
-                                                        dragFrom.current = index;
-                                                        dropAtRef.current = null;
-                                                        event.dataTransfer.effectAllowed = 'move';
-                                                        event.dataTransfer.setData('text/plain', String(index));
-                                                    }}
-                                                    onDragEnd={() => {
-                                                        dragFrom.current = null;
-                                                        dropAtRef.current = null;
-                                                        setDropAt(null);
-                                                    }}
-                                                    className="mx-auto flex h-8 w-6 cursor-grab items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing"
-                                                >
-                                                    <GripVertical size={16} />
-                                                </div>
-                                            </td>
-                                            <td className="relative px-2 py-2">
-                                                <textarea
-                                                    value={row.description == null ? (shownLineDescription(order, row) || '') : row.description}
-                                                    rows={2}
-                                                    onChange={(event) => patchLine(selected.vendorName, key, { description: event.target.value })}
-                                                    className={`w-full resize-y rounded-lg border border-slate-200 px-2 py-1.5 text-sm ${FOCUS}`}
-                                                    aria-label="Item details"
-                                                />
-                                            </td>
-                                            <td className="relative px-2 py-2">
-                                                <input
-                                                    value={row.quantity ?? ''}
-                                                    onChange={(event) => patchLine(selected.vendorName, key, { quantity: event.target.value })}
-                                                    className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`}
-                                                    aria-label="Quantity"
-                                                />
-                                            </td>
-                                            <td className="relative px-2 py-2">
-                                                <input
-                                                    value={row.unitPrice ?? ''}
-                                                    onChange={(event) => patchLine(selected.vendorName, key, { unitPrice: event.target.value })}
-                                                    className={`h-10 w-full rounded-lg border border-slate-200 px-2 text-right ${FOCUS}`}
-                                                    aria-label="Rate"
-                                                />
-                                            </td>
-                                            <td className="relative px-2 py-2 text-right tabular-nums text-slate-800">{money(row.total)}</td>
-                                            <td className="relative px-1 py-2 text-center">
-                                                <button
-                                                    type="button"
-                                                    aria-label="Delete row"
-                                                    title="Delete row"
-                                                    onClick={() => removeRow(selected.vendorName, key)}
-                                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg font-semibold text-rose-600 hover:bg-rose-50 ${FOCUS}`}
-                                                >
-                                                    ×
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <button
-                            type="button"
-                            onClick={() => addRow(selected.vendorName)}
-                            className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
-                        >
-                            Add new row
-                        </button>
-                        <p className="text-sm text-slate-600">
-                            Total: <span className="font-semibold tabular-nums text-slate-900">{money(tableSummary(selected.rows).amount)}</span>
-                        </p>
-                    </div>
-                    <button type="button" disabled={saving} onClick={() => save(lpos)} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
-                        {saving ? 'Saving…' : 'Save'}
-                    </button>
-                </div>
+                selected.zohoPurchaseOrderId && !editingPo ? (
+                    <VendorPoDocument
+                        orderId={order._id}
+                        vendorName={selected.vendorName}
+                        number={selected.lpoNo}
+                        canEdit={canGenerate}
+                        onEdit={() => setEditingPo(true)}
+                    />
+                ) : (
+                    <VendorPoEditor
+                        orderId={order._id}
+                        vendorName={selected.vendorName}
+                        accounts={accounts}
+                        canSave={canGenerate}
+                        directToZoho={Boolean(order?.viewerIsPurchaseOfficer)}
+                        purchaseOfficerName={order?.purchaseOfficerName || ''}
+                        onCancel={selected.zohoPurchaseOrderId ? () => setEditingPo(false) : null}
+                        onSaved={(workOrder) => {
+                            const saved = Array.isArray(workOrder?.vendorLpos) ? workOrder.vendorLpos : lpos;
+                            setLpos(saved);
+                            setEditingPo(false);
+                            onSaved?.(workOrder);
+                        }}
+                    />
+                )
             ) : null}
             {showAll ? (
-                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
-                    <h4 className="text-sm font-semibold text-slate-900">LPO</h4>
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                        <table className="w-full min-w-[980px] border-collapse text-sm">
-                            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                <tr>
-                                    {['Supplier name', 'Description', 'LPO no', 'Date', 'Amount', 'Status'].map((label) => (
-                                        <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {addedRows.length ? addedRows.map((row) => (
-                                    <tr key={`${row.lpo.vendorName}-${vendorLineKey(row)}`} className="border-b border-slate-100">
-                                        <td className="px-3 py-3 text-slate-800">{row.lpo.vendorName}</td>
-                                        <td className="px-3 py-3 text-slate-700">{shownLineDescription(order, row) || '—'}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.lpo.lpoNo || '—'}</td>
-                                        <td className="px-3 py-3 text-slate-700">{row.lpo.lpoDate || '—'}</td>
-                                        <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
-                                        <td className="px-3 py-3 text-slate-700">{lpoStatusLabel(row.lpo.status)}</td>
-                                    </tr>
-                                )) : (
-                                    <tr>
-                                        <td colSpan={6} className="px-3 py-6 text-sm text-slate-500">No LPO lines have been kept.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
-                        <span>Cash purchase: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.cash)}</span></span>
-                        <span>Credit: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.credit)}</span></span>
-                        <span>Subtotal: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.cash + addedSummary.credit)}</span></span>
-                        <span>Total: <span className="font-semibold tabular-nums text-slate-900">{money(addedSummary.amount)}</span></span>
-                    </p>
-                    <div>
-                        <h5 className="text-sm font-semibold text-slate-900">Removed</h5>
-                        <p className="mt-1 text-sm text-slate-500">Lines removed from a vendor LPO are listed here.</p>
-                    </div>
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                        <table className="w-full min-w-[760px] border-collapse text-sm">
-                            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                <tr>
-                                    {['Supplier name', 'Description', 'Amount'].map((label) => (
-                                        <th key={label} className="border-b border-slate-200 px-3 py-3">{label}</th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {removedRows.length ? removedRows.map((row) => (
-                                    <tr key={`removed-${row.lpo.vendorName}-${vendorLineKey(row)}`} className="border-b border-slate-100">
-                                        <td className="px-3 py-3 text-slate-800">{row.lpo.vendorName}</td>
-                                        <td className="px-3 py-3 text-slate-700">{shownLineDescription(order, row) || '—'}</td>
-                                        <td className="px-3 py-3 tabular-nums text-slate-700">{money(row.total)}</td>
-                                    </tr>
-                                )) : (
-                                    <tr>
-                                        <td colSpan={3} className="px-3 py-6 text-sm text-slate-500">No lines have been removed.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                    <button type="button" disabled={saving} onClick={() => save(lpos)} className={`inline-flex h-11 items-center rounded-xl bg-[#7C3AED] px-4 text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60 ${FOCUS}`}>
-                        {saving ? 'Saving…' : 'Save'}
-                    </button>
-                </div>
+                <VendorLpoList
+                    rows={poList || localVendorLpoList(order, lpos)}
+                    onOpen={openListedVendor}
+                />
             ) : null}
         </div>
     );
