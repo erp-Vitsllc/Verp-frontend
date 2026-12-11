@@ -870,6 +870,10 @@ function UtilityBillsPageContent() {
             if (!payload.keepOpen) {
                 setAddBillsOpen(false);
             }
+            toast({
+                title: 'Bills submitted',
+                description: res.data?.message || 'Each bill continues on its own notification.',
+            });
             invalidateAssetPendingInbox('tools');
             clearModuleNotificationFeedsCache();
             fetchPendingInboxCount({ force: true });

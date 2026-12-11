@@ -81,7 +81,8 @@ export default function ViewBillModal({
 
     const contract = Number(bill.monthlyRental) || 0;
     const actual = getBillTotalAmount(bill);
-    const difference = contract - actual;
+    const contractAdded = contract > 0.009;
+    const difference = contractAdded ? contract - actual : null;
     const status = String(bill.status || '');
     const isNotPaid = status === 'Approved';
     const isPaid = status === 'Paid';
@@ -286,21 +287,25 @@ export default function ViewBillModal({
                                     </td>
                                     <td
                                         className={`px-3 py-3.5 text-center tabular-nums font-semibold ${
-                                            actual > contract ? 'text-red-600' : 'text-gray-800'
+                                            contractAdded && actual > contract
+                                                ? 'text-red-600'
+                                                : 'text-gray-800'
                                         }`}
                                     >
                                         {formatBillMoney(actual)}
                                     </td>
                                     <td
                                         className={`px-3 py-3.5 text-center tabular-nums font-semibold ${
-                                            difference < 0
-                                                ? 'text-red-600'
-                                                : difference > 0
-                                                  ? 'text-emerald-600'
-                                                  : 'text-gray-500'
+                                            difference == null
+                                                ? 'text-gray-400'
+                                                : difference < 0
+                                                  ? 'text-red-600'
+                                                  : difference > 0
+                                                    ? 'text-emerald-600'
+                                                    : 'text-gray-500'
                                         }`}
                                     >
-                                        {formatBillMoney(Math.abs(difference))}
+                                        {difference == null ? '—' : formatBillMoney(Math.abs(difference))}
                                     </td>
                                     <td className="px-3 py-3.5 text-center text-xs text-gray-700">
                                         <div className="space-y-1">

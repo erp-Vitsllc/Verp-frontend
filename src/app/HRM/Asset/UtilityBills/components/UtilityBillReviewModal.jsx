@@ -946,7 +946,7 @@ export default function UtilityBillReviewModal({
                     );
                     const actualAmt = Number(r.actualAmount);
                     const contractAmt = Number(r.contractAmount || 0);
-                    const difference = contractAmt - actualAmt;
+                    const difference = contractAmt > 0.009 ? contractAmt - actualAmt : 0;
                     const lineTotals = sumLinePartyPayTotals(
                         Array.isArray(r.lineItems)
                             ? r.lineItems
@@ -1013,11 +1013,24 @@ export default function UtilityBillReviewModal({
             const res = await axiosInstance.put(`/UtilityBill/batch/${id}/respond`, body);
             const label = String(res.data?.statusLabel || res.data?.status || '');
             const returnedTo = String(res.data?.returnedTo || '').toLowerCase();
+            const draftedCount = Number(res.data?.draftedCount || 0);
+            const sentToHrCount = Number(res.data?.sentToHrCount || 0);
             const zohoSync = Array.isArray(res.data?.zohoSync) ? res.data.zohoSync : [];
             const zohoFailed = zohoSync.filter((r) => r && r.ok === false && !r.skipped);
             const zohoCreated = zohoSync.filter((r) => r && r.ok && !r.skipped);
             const differenceFailed = Boolean(res.data?.differenceJournalFailed);
             const differenceMsg = String(res.data?.message || '').trim();
+
+            if (decision === 'approve' && (draftedCount > 0 || sentToHrCount > 0)) {
+                toast({
+                    title: draftedCount > 0 ? 'Zoho draft' : 'Bills updated',
+                    description: String(res.data?.message || label),
+                });
+                onChanged?.();
+                setReloadKey((k) => k + 1);
+                if (!draftedCount) onClose?.();
+                return;
+            }
 
             if ((decision === 'approve' || decision === 'draft') && zohoFailed.length > 0) {
                 const firstMsg =
@@ -1410,10 +1423,16 @@ export default function UtilityBillReviewModal({
                                                 const hasActual =
                                                     row.actualAmount !== '' &&
                                                     Number.isFinite(actualNum);
-                                                const differenceSigned = hasActual
-                                                    ? Number(row.contractAmount || 0) - actualNum
-                                                    : 0;
-                                                const difference = Math.abs(differenceSigned);
+                                                const contractNum = Number(row.contractAmount || 0);
+                                                const contractAdded = contractNum > 0.009;
+                                                const differenceSigned =
+                                                    hasActual && contractAdded
+                                                        ? contractNum - actualNum
+                                                        : null;
+                                                const difference =
+                                                    differenceSigned == null
+                                                        ? null
+                                                        : Math.abs(differenceSigned);
                                                 const rowActive = Boolean(row.selected);
                                                 const resolved = resolveRowAttachment(
                                                     rows,
@@ -1422,8 +1441,9 @@ export default function UtilityBillReviewModal({
                                                 );
 
                                                 const isUnder =
+                                                    contractAdded &&
                                                     hasActual &&
-                                                    actualNum < Number(row.contractAmount || 0);
+                                                    actualNum < contractNum;
 
                                                 const associatedBills =
                                                     associatedZohoBillsFromRow(row);
@@ -1629,16 +1649,16 @@ export default function UtilityBillReviewModal({
                                                         </td>
                                                         <td
                                                             className={`px-4 py-3.5 text-center align-middle tabular-nums font-semibold ${
-                                                                !hasActual
+                                                                !hasActual || difference == null
                                                                     ? 'text-gray-400'
                                                                     : isUnder
                                                                       ? 'text-emerald-600'
                                                                       : 'text-red-600'
                                                             }`}
                                                         >
-                                                            {hasActual
-                                                                ? formatMoney(difference)
-                                                                : '—'}
+                                                            {difference == null
+                                                                ? '—'
+                                                                : formatMoney(difference)}
                                                         </td>
                                                         <td
                                                             className="px-2 py-3.5 text-center align-middle text-gray-700 text-xs max-w-[10rem]"
@@ -1669,7 +1689,7 @@ export default function UtilityBillReviewModal({
                                                                             <PayByDoneSummary
                                                                                 row={row}
                                                                                 difference={
-                                                                                    difference
+                                                                                    difference ?? 0
                                                                                 }
                                                                                 isUnder={isUnder}
                                                                                 disabled={!canOpen}
@@ -1704,7 +1724,7 @@ export default function UtilityBillReviewModal({
                                                               }) ? (
                                                                 <PayByDoneSummary
                                                                     row={row}
-                                                                    difference={difference}
+                                                                    difference={difference ?? 0}
                                                                     isUnder={isUnder}
                                                                     disabled
                                                                 />

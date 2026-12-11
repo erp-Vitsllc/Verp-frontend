@@ -219,8 +219,9 @@ function buildSummaryRow(entry, ym, bill, currentMonth) {
     const identity = summaryIdentityForMonth(entry, ym, bill, currentMonth);
     const contractAmount = identity.contractAmount;
     const billAmount = billDisplayAmount(bill);
+    const contractAdded = Number(contractAmount) > 0.009;
     const difference =
-        bill && billAmount != null && Number.isFinite(Number(contractAmount))
+        bill && billAmount != null && contractAdded
             ? Number(contractAmount) - Number(billAmount)
             : null;
     const status = summaryBillStatus(bill);
@@ -364,7 +365,12 @@ export function buildUtilityTypeMonthSummaryRows(args = {}) {
         const allRows = group.bills;
         const contractAmount = allRows.reduce((sum, row) => sum + (Number(row.contractAmount) || 0), 0);
         const billAmount = allRows.reduce((sum, row) => sum + (Number(row.billAmount) || 0), 0);
-        const difference = contractAmount - billAmount;
+        const contractedRows = allRows.filter(
+            (row) => row.difference != null && Number.isFinite(Number(row.difference)),
+        );
+        const difference = contractedRows.length
+            ? contractedRows.reduce((sum, row) => sum + Number(row.difference), 0)
+            : null;
         const status = monthAggregateStatus(allRows);
         const billRows = allRows;
 

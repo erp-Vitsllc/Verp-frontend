@@ -532,8 +532,14 @@ export function buildAssetNotificationPath(rawItem) {
             !type.includes('reminder') &&
             !type.includes('contract');
         if (isBillPaymentApproval) {
-            // Group submit notification → open bulk review modal (not one account details).
-            const batchId = String(meta?.batchId || item.id || '').trim();
+            const singleBillId = String(meta?.billId || '').trim();
+            const singlePath = String(meta?.detailsPath || meta?.reviewPath || '').trim();
+            if (meta?.individual === true && singleBillId && singlePath) {
+                return normalizeNotificationDestinationPath(singlePath);
+            }
+            const batchId = String(
+                meta?.batchId || (meta?.individual === true ? '' : item.id) || '',
+            ).trim();
             if (batchId) {
                 return `/HRM/Asset/UtilityBills?batchId=${encodeURIComponent(batchId)}`;
             }

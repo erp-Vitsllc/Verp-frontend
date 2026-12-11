@@ -249,3 +249,102 @@ export function isBillMonthSelectable(entries = [], bills = [], billMonth = '') 
     const billable = filterBillableEntriesForMonth(entries, bills, ym);
     return billable.length > 0;
 }
+
+function workflowPersonName(value, explicitName = '') {
+    const named = String(explicitName || '').trim();
+    if (named) return named;
+    if (!value || typeof value !== 'object') return '';
+    const full = `${value.firstName || ''} ${value.lastName || ''}`.trim();
+    return full || String(value.employeeId || value.name || '').trim();
+}
+
+function workflowPersonId(value) {
+    if (!value) return '';
+    if (typeof value === 'object') return String(value._id || value.id || '').trim();
+    return String(value).trim();
+}
+
+function pushUniqueName(list, name) {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    if (list.some((item) => item.toLowerCase() === clean.toLowerCase())) return;
+    list.push(clean);
+}
+
+/**
+ * People who moved this bill: created, approved (when someone approved),
+ * and the person who last wrote it to Zoho (when that happened).
+ */
+export function utilityBillWorkflowStages(bill) {
+    if (!bill) return [];
+    const created = workflowPersonName(bill.requestedBy, bill.requestedByName) || '—';
+    const stages = [{ key: 'created', label: 'Created by', name: created, tone: 'blue' }];
+
+    const status = String(bill.status || '');
+    const creatorId = workflowPersonId(bill.requestedBy);
+    const accountsName = workflowPersonName(bill.accountsApprovedBy, bill.accountsApprovedByName);
+    const hrName = workflowPersonName(bill.hrApprovedBy, bill.hrApprovedByName);
+    const accountsId = workflowPersonId(bill.accountsApprovedBy);
+    const hrId = workflowPersonId(bill.hrApprovedBy);
+    const passedApproval = status === 'Approved' || status === 'Paid';
+    const approvedNames = [];
+
+    const accountsCounts =
+        Boolean(accountsName) &&
+        (passedApproval || (accountsId && accountsId !== creatorId) || status === 'Pending HR');
+    const hrCounts =
+        Boolean(hrName) &&
+        (passedApproval ||
+            (hrId && hrId !== creatorId) ||
+            (status === 'Pending Accounts' && String(bill.firstPendingRole || '') === 'hr'));
+
+    if (accountsCounts) pushUniqueName(approvedNames, accountsName);
+    if (hrCounts) pushUniqueName(approvedNames, hrName);
+
+    if (!approvedNames.length && status === 'Approved') {
+        pushUniqueName(approvedNames, workflowPersonName(bill.actionedBy, bill.actionedByName));
+    }
+
+    if (approvedNames.length) {
+        stages.push({
+            key: 'approved',
+            label: 'Approved by',
+            name: approvedNames.join(', '),
+            tone: 'emerald',
+        });
+    }
+
+    if (status === 'Rejected') {
+        const rejected = workflowPersonName(bill.actionedBy, bill.actionedByName);
+        if (rejected) {
+            stages.push({
+                key: 'rejected',
+                label: 'Rejected by',
+                name: rejected,
+                tone: 'red',
+            });
+        }
+    }
+
+    const zohoStored = workflowPersonName(bill.zohoUpdatedBy, bill.zohoUpdatedByName);
+    let zohoName = zohoStored;
+    if (!zohoName && utilityBillIsInZoho(bill) && (status === 'Approved' || status === 'Paid')) {
+        const hrAt = Date.parse(bill.hrApprovedAt || '') || 0;
+        const accAt = Date.parse(bill.accountsApprovedAt || '') || 0;
+        if (hrAt || accAt) {
+            zohoName = hrAt >= accAt ? hrName || accountsName : accountsName || hrName;
+        } else {
+            zohoName = hrName || accountsName || approvedNames[approvedNames.length - 1] || '';
+        }
+    }
+    if (zohoName) {
+        stages.push({
+            key: 'zoho',
+            label: 'Zoho updated by',
+            name: zohoName,
+            tone: 'violet',
+        });
+    }
+
+    return stages;
+}

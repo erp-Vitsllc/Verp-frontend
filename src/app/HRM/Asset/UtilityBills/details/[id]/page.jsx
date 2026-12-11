@@ -51,7 +51,7 @@ import AddBillModal from '../../components/AddBillModal';
 import UtilityBillReviewModal from '../../components/UtilityBillReviewModal';
 import ActivateDeactivateUtilityModal from '../../components/ActivateDeactivateUtilityModal';
 import UtilityBillStatsCards from '../../components/UtilityBillStatsCards';
-import { billDisplayStatus, formatBillMoney, entryAvailableFromMonth, utilityBillIsInZoho, recentUtilityMonthKeys } from '../../utils/utilityBillStats';
+import { billDisplayStatus, formatBillMoney, entryAvailableFromMonth, utilityBillIsInZoho, utilityBillWorkflowStages, recentUtilityMonthKeys } from '../../utils/utilityBillStats';
 import {
     getBillAllocationParties,
     getBillTotalAmount,
@@ -132,6 +132,29 @@ function paymentByLabel(billOrMode) {
     return 'Awaiting workflow';
 }
 
+const BILL_STAGE_TONE = {
+    blue: {
+        box: 'bg-blue-50 border-blue-100',
+        label: 'text-blue-600',
+        name: 'text-blue-800',
+    },
+    emerald: {
+        box: 'bg-emerald-50 border-emerald-100',
+        label: 'text-emerald-600',
+        name: 'text-emerald-800',
+    },
+    red: {
+        box: 'bg-red-50 border-red-100',
+        label: 'text-red-600',
+        name: 'text-red-800',
+    },
+    violet: {
+        box: 'bg-violet-50 border-violet-100',
+        label: 'text-violet-600',
+        name: 'text-violet-800',
+    },
+};
+
 function statusBadgeClass(status) {
     const s = String(status || '');
     if (s === 'Pending Accounts') return 'bg-sky-50 text-sky-700 border-sky-200';
@@ -208,6 +231,7 @@ function summarizeBillGroup(list = []) {
     let unpaidCount = 0;
     let pendingCount = 0;
     let rejectedCount = 0;
+    let difference = null;
     const months = new Set();
 
     (list || []).forEach((bill) => {
@@ -215,6 +239,9 @@ function summarizeBillGroup(list = []) {
         const actual = getBillTotalAmount(bill);
         contractTotal += contract;
         actualTotal += actual;
+        if (contract > 0.009) {
+            difference = (difference || 0) + (contract - actual);
+        }
         const ym = billMonthKey(bill);
         if (ym) months.add(ym);
 
@@ -231,7 +258,7 @@ function summarizeBillGroup(list = []) {
         monthCount: months.size,
         contractTotal,
         actualTotal,
-        difference: contractTotal - actualTotal,
+        difference,
         paidCount,
         unpaidCount,
         pendingCount,
@@ -242,12 +269,15 @@ function summarizeBillGroup(list = []) {
 function BillGroupSummaryStats({ summary, compact = false }) {
     if (!summary?.billCount) return null;
 
+    const diffValue = summary.difference;
     const diffTone =
-        summary.difference < 0
-            ? 'text-red-600'
-            : summary.difference > 0
-              ? 'text-emerald-600'
-              : 'text-gray-700';
+        diffValue == null
+            ? 'text-gray-400'
+            : diffValue < 0
+              ? 'text-red-600'
+              : diffValue > 0
+                ? 'text-emerald-600'
+                : 'text-gray-700';
     const labelCls = 'text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-[0.08em] text-slate-400';
     const valueCls = compact
         ? 'text-sm font-semibold tabular-nums leading-tight'
@@ -306,7 +336,7 @@ function BillGroupSummaryStats({ summary, compact = false }) {
                 <div className="text-right min-w-[4.25rem]">
                     <p className={labelCls}>Diff</p>
                     <p className={`${valueCls} ${diffTone}`}>
-                        {formatBillMoney(summary.difference)}
+                        {diffValue == null ? '—' : formatBillMoney(diffValue)}
                     </p>
                 </div>
             </div>
@@ -458,6 +488,7 @@ function UtilityBillDetailsPageContent() {
             if (accountFromMonth && ym < accountFromMonth) return;
             const contract = Number(bill?.monthlyRental) || 0;
             const actual = getBillTotalAmount(bill);
+            if (!(contract > 0.009)) return;
             const difference = contract - actual;
             if (Math.abs(difference) < 0.01) return;
             const prev = byMonth.get(ym) || { ym, difference: 0, billCount: 0 };
@@ -541,15 +572,10 @@ function UtilityBillDetailsPageContent() {
         String(latestApprovalRequest?.status || '') === 'Rejected' &&
             latestApprovalRequest?.canCreatorResend,
     );
-    const approvalRequesterName =
-        String(latestApprovalRequest?.requestedByName || '').trim() || '—';
-    const approvalEmployeeName = approvalIsPending
-        ? String(latestApprovalRequest?.pendingWithName || '').trim() || '—'
-        : String(
-              latestApprovalRequest?.approvedByName ||
-                  latestApprovalRequest?.actionedByName ||
-                  '',
-          ).trim() || '—';
+    const approvalStages = useMemo(
+        () => utilityBillWorkflowStages(latestApprovalRequest),
+        [latestApprovalRequest],
+    );
 
     useEffect(() => {
         if (activeTab !== 'bills' && activeTab !== 'overview') {
@@ -829,9 +855,13 @@ function UtilityBillDetailsPageContent() {
         setSavingBill(true);
         try {
             if (payload.isEdit && payload.editBatchId) {
-                await axiosInstance.put(`/UtilityBill/batch/${payload.editBatchId}`, {
+                const res = await axiosInstance.put(`/UtilityBill/batch/${payload.editBatchId}`, {
                     resend: true,
                     rows: mappedRows,
+                });
+                toast({
+                    title: 'Sent again',
+                    description: res.data?.message || 'Each bill continues on its own notification.',
                 });
                 if (!payload.keepOpen) {
                     setAddBillOpen(false);
@@ -855,6 +885,10 @@ function UtilityBillDetailsPageContent() {
             if (!payload.keepOpen) {
                 setAddBillOpen(false);
             }
+            toast({
+                title: 'Bills submitted',
+                description: res.data?.message || 'Each bill continues on its own notification.',
+            });
             invalidateAssetPendingInbox('tools');
             clearModuleNotificationFeedsCache();
             if (payload.billMonth) {
@@ -1035,12 +1069,19 @@ function UtilityBillDetailsPageContent() {
             });
             const label = String(res.data?.statusLabel || res.data?.status || '');
             const returnedTo = String(res.data?.returnedTo || '').toLowerCase();
+            const draftedCount = Number(res.data?.draftedCount || 0);
+            const sentToHrCount = Number(res.data?.sentToHrCount || 0);
             const zohoSync = Array.isArray(res.data?.zohoSync) ? res.data.zohoSync : [];
             const zohoFailed = zohoSync.filter((row) => row && row.ok === false && !row.skipped);
             const zohoCreated = zohoSync.filter((row) => row && row.ok && !row.skipped);
             const differenceFailed = Boolean(res.data?.differenceJournalFailed);
 
-            if (decision === 'approve' && zohoFailed.length > 0) {
+            if (decision === 'approve' && (draftedCount > 0 || sentToHrCount > 0)) {
+                toast({
+                    title: draftedCount > 0 ? 'Zoho draft' : 'Bills updated',
+                    description: String(res.data?.message || label),
+                });
+            } else if (decision === 'approve' && zohoFailed.length > 0) {
                 toast({
                     variant: 'destructive',
                     title: 'Approved — Zoho sync failed',
@@ -1308,8 +1349,9 @@ function UtilityBillDetailsPageContent() {
                     {list.map((bill) => {
                         const contract = Number(bill.monthlyRental) || 0;
                         const total = getBillTotalAmount(bill);
-                        const difference = contract - total;
-                        const over = total > contract;
+                        const contractAdded = contract > 0.009;
+                        const difference = contractAdded ? contract - total : null;
+                        const over = contractAdded && total > contract;
                         const focused = String(bill._id) === String(focusBillId);
                         const pulsing =
                             String(bill._id) === String(pulseBillId) && pulseBillOn;
@@ -1445,23 +1487,25 @@ function UtilityBillDetailsPageContent() {
                                         </p>
                                     </div>
                                     <div className={`px-3 py-2 rounded-lg border ${
-                                        difference < 0
-                                            ? 'bg-red-50/30 border-red-100 text-red-700'
-                                            : difference > 0
-                                              ? 'bg-emerald-50/30 border-emerald-100 text-emerald-700'
-                                              : 'bg-gray-50/50 border-gray-100 text-gray-500'
+                                        difference == null
+                                            ? 'bg-gray-50/50 border-gray-100 text-gray-400'
+                                            : difference < 0
+                                              ? 'bg-red-50/30 border-red-100 text-red-700'
+                                              : difference > 0
+                                                ? 'bg-emerald-50/30 border-emerald-100 text-emerald-700'
+                                                : 'bg-gray-50/50 border-gray-100 text-gray-500'
                                     }`}>
                                         <p className="text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wider mb-0.5 opacity-80">
                                             Difference
                                         </p>
                                         <div className="flex items-center gap-1">
-                                            {difference < 0 ? (
+                                            {difference == null ? null : difference < 0 ? (
                                                 <TrendingDown size={12} className="shrink-0" />
                                             ) : difference > 0 ? (
                                                 <TrendingUp size={12} className="shrink-0" />
                                             ) : null}
                                             <p className="text-xs sm:text-sm font-semibold tabular-nums">
-                                                {formatBillMoney(difference)}
+                                                {difference == null ? '—' : formatBillMoney(difference)}
                                             </p>
                                         </div>
                                     </div>
@@ -1839,56 +1883,30 @@ function UtilityBillDetailsPageContent() {
                                 <div className="min-w-0 flex flex-col justify-between gap-2 sm:pl-1">
                                     {latestApprovalRequest ? (
                                         <>
-                                            <div className="grid grid-cols-1 gap-2 flex-1 content-center">
-                                                <div className="bg-blue-50 p-2 sm:p-2.5 rounded-lg border border-blue-100 min-w-0">
-                                                    <span className="text-[calc(10px*var(--erp-ui))] text-blue-600 font-medium uppercase tracking-wide">
-                                                        Requested by
-                                                    </span>
-                                                    <p
-                                                        title={approvalRequesterName}
-                                                        className="mt-0.5 text-xs sm:text-sm font-bold text-blue-800 truncate"
-                                                    >
-                                                        {approvalRequesterName}
-                                                    </p>
-                                                </div>
-                                                <div
-                                                    className={`p-2 sm:p-2.5 rounded-lg border min-w-0 ${
-                                                        latestApprovalRequest.status === 'Rejected'
-                                                            ? 'bg-red-50 border-red-100'
-                                                            : approvalIsPending
-                                                              ? 'bg-amber-50 border-amber-100'
-                                                              : 'bg-emerald-50 border-emerald-100'
-                                                    }`}
-                                                >
-                                                    <span
-                                                        className={`text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide ${
-                                                            latestApprovalRequest.status === 'Rejected'
-                                                                ? 'text-red-600'
-                                                                : approvalIsPending
-                                                                  ? 'text-amber-600'
-                                                                  : 'text-emerald-600'
-                                                        }`}
-                                                    >
-                                                        {approvalIsPending
-                                                            ? 'Approves by'
-                                                            : latestApprovalRequest.status ===
-                                                                'Rejected'
-                                                              ? 'Rejected by'
-                                                              : 'Approved by'}
-                                                    </span>
-                                                    <p
-                                                        title={approvalEmployeeName}
-                                                        className={`mt-0.5 text-xs sm:text-sm font-bold truncate ${
-                                                            latestApprovalRequest.status === 'Rejected'
-                                                                ? 'text-red-800'
-                                                                : approvalIsPending
-                                                                  ? 'text-amber-800'
-                                                                  : 'text-emerald-800'
-                                                        }`}
-                                                    >
-                                                        {approvalEmployeeName}
-                                                    </p>
-                                                </div>
+                                            <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto">
+                                                {approvalStages.map((stage) => {
+                                                    const tone =
+                                                        BILL_STAGE_TONE[stage.tone] ||
+                                                        BILL_STAGE_TONE.blue;
+                                                    return (
+                                                        <div
+                                                            key={stage.key}
+                                                            className={`p-2 sm:p-2.5 rounded-lg border min-w-0 ${tone.box}`}
+                                                        >
+                                                            <span
+                                                                className={`text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide ${tone.label}`}
+                                                            >
+                                                                {stage.label}
+                                                            </span>
+                                                            <p
+                                                                title={stage.name}
+                                                                className={`mt-0.5 text-xs sm:text-sm font-bold truncate ${tone.name}`}
+                                                            >
+                                                                {stage.name}
+                                                            </p>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
 
                                             <div className="grid grid-cols-2 gap-1.5 sm:gap-2 shrink-0">

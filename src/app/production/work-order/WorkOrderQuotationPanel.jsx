@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, FileText, GripVertical, Paperclip, Pencil, Printer } from 'lucide-react';
+import { ChevronDown, Download, FileText, GripVertical, Paperclip, Pencil, Printer, RefreshCw, Search } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 
@@ -2963,6 +2963,7 @@ function submittedVendorLines(order) {
                 sourceKey: row.sourceKey || '',
                 mrTitle: batch.title,
                 description: shownLineDescription(order, row),
+                matchDescription: mrDescription(row),
                 quantity: row.quantity ?? '',
                 unitPrice: row.unitPrice ?? '',
                 total: row.total ?? '',
@@ -3019,19 +3020,46 @@ const VENDOR_LPO_COLUMNS = [
     { key: 'actions', label: '', width: 52, min: 44, max: 96 },
 ];
 
-function blankVendorLine(vendorName) {
-    return {
-        sourceKey: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        mrTitle: '',
-        description: '',
-        quantity: '1',
-        unitPrice: '',
-        total: '',
-        paymentTerms: '',
-        accountId: '',
-        accountName: '',
-        vendorName,
-    };
+function vendorDescKey(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function remainingVendorLines(materialLines, formRows, storedLines = []) {
+    const pool = new Map();
+    (formRows || []).forEach((row) => {
+        const key = vendorDescKey(row?.description);
+        if (!key) return;
+        pool.set(key, (pool.get(key) || 0) + mrQtyNumber(row?.quantity));
+    });
+    const storedDesc = new Map();
+    (storedLines || []).forEach((row) => {
+        const source = String(row?.sourceKey || '').trim();
+        const key = vendorDescKey(row?.description);
+        if (source && key && !storedDesc.has(source)) storedDesc.set(source, key);
+    });
+    const remaining = [];
+    (materialLines || []).forEach((line) => {
+        const need = mrQtyNumber(line?.quantity);
+        if (need <= 0) return;
+        const keys = [];
+        [line?.description, line?.matchDescription, storedDesc.get(String(line?.sourceKey || '').trim())]
+            .map(vendorDescKey)
+            .forEach((key) => {
+                if (key && !keys.includes(key)) keys.push(key);
+            });
+        if (!keys.length) return;
+        let left = need;
+        keys.forEach((key) => {
+            if (left <= 0) return;
+            const have = pool.get(key) || 0;
+            const used = Math.min(left, have);
+            if (used > 0) pool.set(key, have - used);
+            left -= used;
+        });
+        left = Math.round(left * 1000) / 1000;
+        if (left > 0) remaining.push({ ...line, quantity: left });
+    });
+    return remaining;
 }
 
 function AccountSelect({ value, name, accounts, onChange }) {
@@ -3102,7 +3130,27 @@ async function readBlobError(error, fallback) {
     return error?.response?.data?.message || error?.message || fallback;
 }
 
-function VendorPoDocument({ orderId, vendorName, number, canEdit, onEdit }) {
+function ZohoSyncButton({ visible, syncing, error, onSync }) {
+    if (!visible && !error) return null;
+    return (
+        <div className="flex max-w-xl flex-col items-stretch gap-2 sm:items-end">
+            {visible ? (
+                <button
+                    type="button"
+                    disabled={syncing}
+                    onClick={onSync}
+                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60 ${FOCUS}`}
+                >
+                    <RefreshCw size={15} className={syncing ? 'animate-spin' : ''} />
+                    {syncing ? 'Syncing…' : 'Sync to the Zoho updates'}
+                </button>
+            ) : null}
+            {error ? <p className="whitespace-pre-line text-sm text-rose-700 sm:text-right">{error}</p> : null}
+        </div>
+    );
+}
+
+function VendorPoDocument({ orderId, vendorName, number, canEdit, onEdit, zohoChanged, syncing, syncError, onSync }) {
     const [url, setUrl] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
@@ -3144,7 +3192,8 @@ function VendorPoDocument({ orderId, vendorName, number, canEdit, onEdit }) {
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="text-sm font-semibold text-slate-900">{number || vendorName}</h4>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    <ZohoSyncButton visible={zohoChanged && canEdit} syncing={syncing} error={syncError} onSync={onSync} />
                     <button type="button" disabled={!url} onClick={download} className={`inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${FOCUS}`}>
                         <Download size={15} />
                         Download
@@ -3164,7 +3213,7 @@ function VendorPoDocument({ orderId, vendorName, number, canEdit, onEdit }) {
     );
 }
 
-function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, purchaseOfficerName, onCancel, onSaved }) {
+function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, purchaseOfficerName, onCancel, onSaved, materialLines = [], storedLines = [], zohoChanged = false, syncing = false, syncError = '', onSync }) {
     const { toast } = useToast();
     const [form, setForm] = useState(null);
     const [rows, setRows] = useState([]);
@@ -3172,6 +3221,7 @@ function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, 
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [rejectReason, setRejectReason] = useState('');
+    const [syncStamp, setSyncStamp] = useState(0);
 
     useEffect(() => {
         let ignore = false;
@@ -3193,10 +3243,32 @@ function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, 
         return () => {
             ignore = true;
         };
-    }, [orderId, vendorName]);
+    }, [orderId, vendorName, syncStamp]);
 
     const subtotal = rows.reduce((sum, row) => sum + poLineAmount(row), 0);
     const taxTotal = rows.reduce((sum, row) => sum + poLineTax(row), 0);
+    const pendingLines = remainingVendorLines(materialLines, rows, storedLines);
+
+    const addRemainingRow = () => {
+        const next = remainingVendorLines(materialLines, rows, storedLines)[0];
+        if (!next) return;
+        const sample = rows.find((row) => row.accountId || row.taxId) || rows[0] || {};
+        setRows((current) => [...current, {
+            sourceKey: next.sourceKey || '',
+            mrTitle: next.mrTitle || '',
+            description: next.description || '',
+            quantity: next.quantity ?? '',
+            unitPrice: next.unitPrice ?? '',
+            paymentTerms: next.paymentTerms || '',
+            accountId: next.accountId || sample.accountId || '',
+            accountName: next.accountName || sample.accountName || '',
+            taxId: sample.taxId || '',
+            taxName: sample.taxName || '',
+            taxPercentage: sample.taxPercentage || 0,
+            lineItemId: '',
+            vendorName: form?.vendorName || vendorName,
+        }]);
+    };
 
     const patchRow = (index, patch) => {
         setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, ...patch } : row)));
@@ -3265,6 +3337,17 @@ function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, 
         }
     };
 
+    const showZohoSync = canSave && (zohoChanged || Boolean(form?.zohoChanged));
+    const runSync = async () => {
+        if (!onSync || syncing) return;
+        try {
+            await onSync();
+            setSyncStamp((value) => value + 1);
+        } catch {
+            /* The purchase order view shows the material-request message. */
+        }
+    };
+
     if (loading) return <p className="text-sm text-slate-500">Opening the purchase order…</p>;
     if (!form) return <p className="text-sm text-rose-700">{error || 'Could not open the purchase order'}</p>;
 
@@ -3275,9 +3358,12 @@ function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, 
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="text-sm font-semibold text-slate-900">{form.mode === 'edit' ? 'Edit purchase order' : 'New purchase order'}</h4>
-                {onCancel ? (
-                    <button type="button" onClick={onCancel} className={`text-sm font-semibold text-[#2f6fed] ${FOCUS}`}>Back to purchase order</button>
-                ) : null}
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    <ZohoSyncButton visible={form.mode === 'edit' && showZohoSync} syncing={syncing} error={syncError} onSync={runSync} />
+                    {onCancel ? (
+                        <button type="button" onClick={onCancel} className={`text-sm font-semibold text-[#2f6fed] ${FOCUS}`}>Back to purchase order</button>
+                    ) : null}
+                </div>
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <label className="text-xs font-semibold text-slate-500">
@@ -3382,13 +3468,15 @@ function VendorPoEditor({ orderId, vendorName, accounts, canSave, directToZoho, 
                 </table>
             </div>
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <button
-                    type="button"
-                    onClick={() => setRows((current) => [...current, blankVendorLine(form.vendorName)])}
-                    className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
-                >
-                    Add new row
-                </button>
+                {pendingLines.length ? (
+                    <button
+                        type="button"
+                        onClick={addRemainingRow}
+                        className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}
+                    >
+                        Add new row
+                    </button>
+                ) : <span />}
                 <div className="text-sm text-slate-600">
                     <p>Subtotal: <span className="font-semibold tabular-nums text-slate-900">{money(subtotal)}</span></p>
                     <p>Tax: <span className="font-semibold tabular-nums text-slate-900">{money(taxTotal)}</span></p>
@@ -3485,6 +3573,102 @@ function VendorLpoList({ rows, onOpen }) {
     );
 }
 
+function VendorNameSelect({ value, options, onChange, disabled }) {
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const rootRef = useRef(null);
+    const inputRef = useRef(null);
+    const filtered = useMemo(() => {
+        const needle = query.trim().toLowerCase();
+        if (!needle) return options;
+        return options.filter((name) => String(name || '').toLowerCase().includes(needle));
+    }, [options, query]);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onPointerDown = (event) => {
+            if (!rootRef.current?.contains(event.target)) {
+                setOpen(false);
+                setQuery('');
+            }
+        };
+        document.addEventListener('mousedown', onPointerDown);
+        return () => document.removeEventListener('mousedown', onPointerDown);
+    }, [open]);
+
+    useEffect(() => {
+        if (open) inputRef.current?.focus();
+    }, [open]);
+
+    const choose = (name) => {
+        onChange(name);
+        setOpen(false);
+        setQuery('');
+    };
+
+    return (
+        <div ref={rootRef} className="relative mt-1">
+            <button
+                type="button"
+                disabled={disabled}
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                onClick={() => setOpen((current) => !current)}
+                className={`flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2 text-left text-sm font-normal text-slate-800 disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+            >
+                <span className="truncate">{value || 'Select vendor'}</span>
+                <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+            </button>
+            {open ? (
+                <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                    <div className="border-b border-slate-100 p-2">
+                        <label className="relative block">
+                            <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                ref={inputRef}
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search vendor"
+                                aria-label="Search vendor"
+                                className={`h-9 w-full rounded-md border border-slate-200 pl-8 pr-2 text-sm font-normal text-slate-800 ${FOCUS}`}
+                                onKeyDown={(event) => {
+                                    if (event.key === 'Escape') {
+                                        event.preventDefault();
+                                        setOpen(false);
+                                        setQuery('');
+                                        return;
+                                    }
+                                    if (event.key === 'Enter' && filtered[0]) {
+                                        event.preventDefault();
+                                        choose(filtered[0]);
+                                    }
+                                }}
+                            />
+                        </label>
+                    </div>
+                    <ul role="listbox" aria-label="Vendor" className="max-h-52 overflow-y-auto py-1">
+                        {filtered.length ? filtered.map((name) => (
+                            <li key={name}>
+                                <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected={name === value}
+                                    onClick={() => choose(name)}
+                                    className={`block w-full truncate px-3 py-2 text-left text-sm ${name === value ? 'bg-[#e8f1ff] font-medium text-[#2f6fed]' : 'text-slate-800 hover:bg-slate-50'}`}
+                                >
+                                    {name}
+                                </button>
+                            </li>
+                        )) : (
+                            <li className="px-3 py-2 text-sm text-slate-500">No matching vendor.</li>
+                        )}
+                    </ul>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
 function VendorLpo({ order, onSaved }) {
     const { toast } = useToast();
     const [lpos, setLpos] = useState(() => (Array.isArray(order?.vendorLpos) ? order.vendorLpos : []));
@@ -3494,6 +3678,8 @@ function VendorLpo({ order, onSaved }) {
     const [accounts, setAccounts] = useState([]);
     const [poList, setPoList] = useState(null);
     const [editingPo, setEditingPo] = useState(false);
+    const [syncingZoho, setSyncingZoho] = useState(false);
+    const [syncError, setSyncError] = useState('');
     const [colWidths, setColWidths] = useState({});
     const [rowHeights, setRowHeights] = useState({});
     const [dropAt, setDropAt] = useState(null);
@@ -3548,6 +3734,7 @@ function VendorLpo({ order, onSaved }) {
 
     useEffect(() => {
         setEditingPo(false);
+        setSyncError('');
     }, [active]);
 
     useEffect(() => {
@@ -3637,6 +3824,40 @@ function VendorLpo({ order, onSaved }) {
         setRowHeights(next);
     };
 
+    const syncFromZoho = async (vendorName) => {
+        if (syncingZoho) return;
+        setSyncingZoho(true);
+        setSyncError('');
+        try {
+            const response = await updateWorkOrder(order._id, {
+                syncVendorZohoLpo: true,
+                vendorName,
+            });
+            const saved = Array.isArray(response.workOrder?.vendorLpos) ? response.workOrder.vendorLpos : lpos;
+            setLpos(saved);
+            setPoList((current) => (
+                Array.isArray(current)
+                    ? current.map((row) => (sameName(row.vendorName, vendorName) ? { ...row, zohoChanged: false } : row))
+                    : current
+            ));
+            onSaved?.(response.workOrder);
+            toast({
+                title: 'Zoho updates saved',
+                description: response.emailMessage || '',
+            });
+        } catch (error) {
+            const message = error.message || 'Could not sync the Zoho purchase order';
+            setSyncError(message);
+            toast({
+                title: 'Could not sync the Zoho purchase order',
+                description: message,
+            });
+            throw error;
+        } finally {
+            setSyncingZoho(false);
+        }
+    };
+
     const openGenerate = () => {
         if (!canGenerate) return;
         setComposer({
@@ -3697,7 +3918,15 @@ function VendorLpo({ order, onSaved }) {
     const addComposerRow = () => {
         setComposer((current) => {
             if (!current?.draft) return current;
-            return { ...current, rows: [...current.rows, blankVendorLine(current.draft.vendorName)] };
+            const next = remainingVendorLines(
+                submitted.filter((row) => sameName(row.vendorName, current.draft.vendorName)),
+                current.rows,
+            )[0];
+            if (!next) return current;
+            return {
+                ...current,
+                rows: [...current.rows, syncLineTotal({ ...next, vendorName: current.draft.vendorName })],
+            };
         });
     };
 
@@ -3763,6 +3992,7 @@ function VendorLpo({ order, onSaved }) {
     };
     const selectedStored = lpos.find((entry) => sameName(entry.vendorName, active)) || null;
     const selected = selectedStored || (tabVendors.some((name) => sameName(name, active)) ? { vendorName: active } : null);
+    const selectedList = (Array.isArray(poList) ? poList : []).find((row) => sameName(row.vendorName, selected?.vendorName)) || null;
     const showAll = active === 'all' && tabVendors.length > 0;
 
     return (
@@ -3787,18 +4017,15 @@ function VendorLpo({ order, onSaved }) {
                     <p className="text-sm font-semibold text-slate-800">To whom do you want to send the LPO?</p>
                     {vendorNames.length ? (
                         <div className="mt-3 flex flex-wrap items-end gap-3">
-                            <label className="min-w-[260px] flex-1 text-xs font-semibold text-slate-500">
+                            <div className="min-w-[260px] flex-1 text-xs font-semibold text-slate-500">
                                 Vendor
-                                <select
+                                <VendorNameSelect
                                     value={composer.vendorName}
-                                    onChange={(event) => setComposer((current) => current && { ...current, vendorName: event.target.value, error: '' })}
-                                    className={`mt-1 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 ${FOCUS}`}
-                                >
-                                    {vendorNames.map((name) => (
-                                        <option key={name} value={name}>{name}</option>
-                                    ))}
-                                </select>
-                            </label>
+                                    options={vendorNames}
+                                    disabled={composer.loading}
+                                    onChange={(vendorName) => setComposer((current) => current && { ...current, vendorName, error: '' })}
+                                />
+                            </div>
                             <button
                                 type="button"
                                 disabled={composer.loading}
@@ -3945,7 +4172,12 @@ function VendorLpo({ order, onSaved }) {
                         </table>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <button type="button" onClick={addComposerRow} className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}>Add new row</button>
+                        {remainingVendorLines(
+                            submitted.filter((row) => sameName(row.vendorName, composer.draft.vendorName)),
+                            composer.rows,
+                        ).length ? (
+                            <button type="button" onClick={addComposerRow} className={`inline-flex h-10 items-center rounded-xl border border-[#e5edf6] bg-white px-4 text-sm font-semibold text-[#2f6fed] hover:bg-[#f4f7fb] ${FOCUS}`}>Add new row</button>
+                        ) : <span />}
                         <p className="text-sm text-slate-600">Total: <span className="font-semibold tabular-nums text-slate-900">{money(tableSummary(composer.rows).amount)}</span></p>
                     </div>
                     {composer.error ? <p className="text-sm text-rose-700">{composer.error}</p> : null}
@@ -4001,16 +4233,27 @@ function VendorLpo({ order, onSaved }) {
                         vendorName={selected.vendorName}
                         number={selected.lpoNo}
                         canEdit={canGenerate}
+                        zohoChanged={Boolean(selectedList?.zohoChanged)}
+                        syncing={syncingZoho}
+                        syncError={syncError}
+                        onSync={() => syncFromZoho(selected.vendorName)}
                         onEdit={() => setEditingPo(true)}
                     />
                 ) : (
                     <VendorPoEditor
+                        key={selected.vendorName}
                         orderId={order._id}
                         vendorName={selected.vendorName}
                         accounts={accounts}
                         canSave={canGenerate}
                         directToZoho={Boolean(order?.viewerIsPurchaseOfficer)}
                         purchaseOfficerName={order?.purchaseOfficerName || ''}
+                        materialLines={submitted.filter((row) => sameName(row.vendorName, selected.vendorName))}
+                        storedLines={Array.isArray(selectedStored?.rows) ? selectedStored.rows : []}
+                        zohoChanged={Boolean(selectedList?.zohoChanged)}
+                        syncing={syncingZoho}
+                        syncError={syncError}
+                        onSync={() => syncFromZoho(selected.vendorName)}
                         onCancel={selected.zohoPurchaseOrderId ? () => setEditingPo(false) : null}
                         onSaved={(workOrder) => {
                             const saved = Array.isArray(workOrder?.vendorLpos) ? workOrder.vendorLpos : lpos;

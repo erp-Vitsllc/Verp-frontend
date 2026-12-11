@@ -686,7 +686,8 @@ function collectPayloadRows(
             };
         }
         const contract = Number(row.contractAmount) || 0;
-        const difference = contract - actual;
+        const contractAdded = contract > 0.009;
+        const difference = contractAdded ? contract - actual : 0;
         const absDifference = Math.abs(difference);
 
         const assignedPay = payByFieldsFromAssignment(row);
