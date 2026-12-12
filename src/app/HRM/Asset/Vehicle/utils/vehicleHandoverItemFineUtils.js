@@ -309,6 +309,13 @@ export function canManageHandoverItemFines({
     return isHandoverHrStage(vehicle, historyEntry);
 }
 
+function resolveHandoverAssigneeName(assignee) {
+    if (!assignee || typeof assignee !== 'object') return '';
+    const fromParts = `${assignee.firstName || ''} ${assignee.lastName || ''}`.trim();
+    if (fromParts) return fromParts;
+    return String(assignee.employeeName || assignee.name || '').trim();
+}
+
 export function buildHandoverItemFineInitialData({
     vehicle,
     historyEntry,
@@ -329,17 +336,23 @@ export function buildHandoverItemFineInitialData({
     previousPhotoUrl = null,
     photoChanged = false,
 }) {
+    const person = assignee || historyEntry?.assignedTo || vehicle?.assignedTo || null;
     const employeeId =
+        person?.employeeId ||
         assignee?.employeeId ||
         historyEntry?.assignedTo?.employeeId ||
         vehicle?.assignedTo?.employeeId ||
         '';
+    const employeeName = resolveHandoverAssigneeName(person);
 
     const base = {
         vehicleId: vehicle?._id || '',
         assetId: vehicle?.assetId || '',
         employeeId,
-        assignedEmployees: employeeId ? [{ employeeId }] : [],
+        ...(employeeName ? { employeeName } : {}),
+        assignedEmployees: employeeId
+            ? [{ employeeId, ...(employeeName ? { employeeName } : {}) }]
+            : [],
         ...buildHandoverVehicleDamageFineTypeFields(),
         handoverApprovalContext: {
             historyId: historyEntry?._id ? String(historyEntry._id) : null,

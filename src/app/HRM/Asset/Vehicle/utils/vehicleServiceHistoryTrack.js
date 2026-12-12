@@ -16,12 +16,6 @@ import {
 } from './vehicleHandoverAssignWorkflow';
 import { resolveShopServiceFlowchartActors } from './vehicleShopServiceWorkflowActors';
 import { isOilServiceLive, isOilServiceScheduledWaiting } from './vehicleOilServiceAccess';
-import {
-    buildServiceEditTimelineEvents,
-    collectHistoryEditActivities,
-    collectRemarkEditActivities,
-    insertTimelineEventsAfterStep,
-} from './vehicleServiceEditTimeline';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
     'Initiate, HR, Accounts, Schedule, On Service, Complete Service, and Make Payment';
@@ -178,6 +172,22 @@ export function vehicleServiceHistorySubtitle(service) {
     return skipsHrAndAccounts(remark) ? SERVICE_HISTORY_WARRANTY_SUBTITLE : SERVICE_HISTORY_PAYING_SUBTITLE;
 }
 
+function rejectTargetKey(rejectStage, rows) {
+    const stageName = String(rejectStage || '').toLowerCase();
+    const has = (key) => rows.some((row) => row.key === key);
+    if (stageName === 'pending_hr' && has('hr')) return 'hr';
+    if ((stageName === 'pending_accounts' || stageName === 'pending_billing') && has('accounts')) return 'accounts';
+    if (
+        (stageName === 'scheduled' || stageName === 'scheduled_service' || stageName === 'pending_admin_return') &&
+        has('schedule')
+    ) {
+        return 'schedule';
+    }
+    if (stageName === 'pending_admin_officer') return has('admin') ? 'admin' : 'initiate';
+    const firstOpen = rows.find((row) => !row.done);
+    return firstOpen?.key || '';
+}
+
 function stepEvent(step, { done, active, rejected, date, detail }) {
     return {
         id: `service-history-${step.key}`,
@@ -194,10 +204,7 @@ function stepEvent(step, { done, active, rejected, date, detail }) {
     };
 }
 
-/**
- * @param {string} [activityLogKey] remark log used for schedule/initiate edit rows
- */
-export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows = [], { activityLogKey = '' } = {}) {
+export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows = []) {
     const remark = parseVehicleServiceRemark(service) || {};
     const serviceType = String(service?.serviceType || vehicleServiceTypeKey(service) || '').trim();
     const { stage, history, wf } = resolveWorkflow(asset, service);
@@ -374,46 +381,50 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
         });
     }
 
-    let activeIndex = rows.findIndex((row) => !row.done);
+    const sentBack = stage === 'rejected' || hasText(remark.workflowReturnNote);
+    const rejectKey = sentBack ? rejectTargetKey(lastReject?.stage, rows) : '';
+    const rejectIndex = rejectKey ? rows.findIndex((row) => row.key === rejectKey) : -1;
+    if (rejectIndex >= 0) {
+        rows.forEach((row, index) => {
+            if (index >= rejectIndex) row.done = false;
+        });
+        if (rejectIndex > 0) {
+            rows[rejectIndex - 1].done = false;
+            rows[rejectIndex - 1].sentBack = true;
+        }
+        rows[rejectIndex].rejected = true;
+        rows[rejectIndex].date = timestampOrNull(lastReject?.at) || rows[rejectIndex].date;
+    }
+
+    let activeIndex = rows.findIndex((row) => !row.done && !row.rejected);
     if (activeIndex < 0) activeIndex = -1;
-    const rejectedHere = stage === 'rejected' && activeIndex >= 0;
 
     const events = rows.map((row, index) => {
-        const active = index === activeIndex && !rejectedHere;
-        const rejected = rejectedHere && index === activeIndex;
+        const rejected = Boolean(row.rejected);
+        const active = Boolean(row.sentBack) || (index === activeIndex && !rejected);
         let detail = row.done ? row.doneDetail : active ? row.activeDetail : '';
         if (rejected) {
+            detail = returnNote ? `Rejected — ${returnNote}` : 'Rejected';
+        } else if (row.sentBack) {
             detail = returnNote
-                ? `Rejected — ${returnNote}. Returned to this step.`
-                : 'Rejected — returned to this step.';
-        } else if (active && returnNote && stage !== 'rejected') {
-            detail = `Returned — ${returnNote}`;
+                ? `Sent back to update. ${returnNote}`
+                : 'Sent back to update and submit again';
         }
         return stepEvent(
             { ...row, number: index + 1 },
             {
-                done: row.done,
-                active,
+                done: row.done && !rejected,
+                active: active && !rejected,
                 rejected,
-                date: row.date,
+                date: row.done || active || rejected ? row.date : null,
                 detail,
             },
         );
     });
 
-    if (events.length) events[events.length - 1].isLast = true;
-
-    const scheduleNumber = events.find((event) => event.id === 'service-history-schedule')?.stepNumber;
-    const editActivities = [
-        ...collectRemarkEditActivities(remark, activityLogKey),
-        ...collectHistoryEditActivities(history),
-    ];
-    const editEvents = buildServiceEditTimelineEvents(editActivities, { idPrefix: 'service-history-edit', slot: 'mid' });
-    const withEdits = scheduleNumber
-        ? insertTimelineEventsAfterStep(events, scheduleNumber, editEvents)
-        : events;
-    withEdits.forEach((row, index) => {
-        row.isLast = index === withEdits.length - 1;
+    events.forEach((row, index) => {
+        row.stepNumber = index + 1;
+        row.isLast = index === events.length - 1;
     });
-    return withEdits;
+    return events;
 }

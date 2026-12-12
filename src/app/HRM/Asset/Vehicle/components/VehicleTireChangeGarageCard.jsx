@@ -128,13 +128,15 @@ export default function VehicleTireChangeGarageCard({
         }
     };
 
-    const subtitle = scheduleGate.locked
-        ? scheduleGate.message
-        : !canManage
-          ? 'Waiting for Admin / Admin Officer to schedule / reschedule'
-          : canEditGarage
-            ? 'Admin / Admin Officer can schedule / reschedule anytime until Complete Service'
-            : 'Garage vendor and scheduled service window';
+    const subtitle = stage === 'rejected'
+        ? 'Sent back after rejection. Update this and submit again.'
+        : scheduleGate.locked
+          ? scheduleGate.message
+          : !canManage
+            ? 'Waiting for Admin / Admin Officer to schedule / reschedule'
+            : canEditGarage
+              ? 'Admin / Admin Officer can schedule / reschedule anytime until Complete Service'
+              : 'Garage vendor and scheduled service window';
 
     const card = (
         <FineFormCard

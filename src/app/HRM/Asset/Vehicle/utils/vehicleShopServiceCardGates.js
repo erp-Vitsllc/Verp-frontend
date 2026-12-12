@@ -184,10 +184,11 @@ export function resolveShopServiceCardGate({
                 };
             }
             if (stage === 'rejected') {
+                const note = String(remark.workflowReturnNote || '').trim();
                 return {
                     locked: true,
                     done: false,
-                    message: 'Rejected — returned to the previous step',
+                    message: note ? `Rejected — ${note}` : 'Rejected — sent back to update',
                 };
             }
             if (skipHrAccounts) {
