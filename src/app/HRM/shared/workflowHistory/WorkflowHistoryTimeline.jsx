@@ -105,8 +105,8 @@ function EventIcon({ event, size = 'default' }) {
                         : rejected
                           ? 'bg-red-500 border-red-500 text-white shadow-sm shadow-red-200'
                           : pending
-                            ? 'bg-white border-blue-500 text-blue-500 ring-4 ring-blue-50'
-                            : 'bg-white border-red-200 text-red-400'
+                            ? 'bg-white border-blue-500 text-blue-600 ring-4 ring-blue-50'
+                            : 'bg-white border-slate-200 text-slate-400'
                 }`}
             >
                 {approved ? (
@@ -319,14 +319,17 @@ export default function WorkflowHistoryTimeline({
                         idx > 0 ? (visibleEvents[idx - 1].connectorGreen ?? true) : connectorGreen;
                     const documentLinks = resolveEventLinks(event);
                     const showConnector = !useSpread && (!isLast || (isLast && useSpread && showTrailingLine));
+                    const pendingConnectorClass = layoutConfig?.connector?.pendingClass || 'bg-slate-200';
                     const connectorColorClass =
-                        isLast && useSpread && showTrailingLine
-                            ? prevConnectorGreen
+                        event.badgeVariant === 'rejected'
+                            ? 'bg-red-300'
+                            : isLast && useSpread && showTrailingLine
+                              ? prevConnectorGreen
+                                  ? 'bg-green-500'
+                                  : pendingConnectorClass
+                              : connectorGreen
                                 ? 'bg-green-500'
-                                : 'bg-red-200'
-                            : connectorGreen
-                              ? 'bg-green-500'
-                              : 'bg-red-200';
+                                : pendingConnectorClass;
 
                     return (
                         <div

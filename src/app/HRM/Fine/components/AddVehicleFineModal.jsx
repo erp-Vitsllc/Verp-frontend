@@ -26,6 +26,61 @@ import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoUpdateConfirmModal from './ZohoUpdateConfirmModal';
 import { toFineDateInputValue, toFineMonthInputValue } from '../utils/fineScheduleUtils';
 
+function personDisplayName(person) {
+    if (!person || typeof person !== 'object') return '';
+    const name = `${person.firstName || ''} ${person.lastName || ''}`.trim();
+    if (name) return name;
+    return String(person.employeeName || person.name || '').trim();
+}
+
+function companyDisplayName(company) {
+    if (!company) return '';
+    if (typeof company === 'string') {
+        const value = company.trim();
+        if (!value || /^[a-f0-9]{24}$/i.test(value)) return '';
+        return value;
+    }
+    return String(
+        company.nickName ||
+        company.companyShortName ||
+        company.companyName ||
+        company.name ||
+        '',
+    ).trim();
+}
+
+/** Current vehicle holder. Informational only — the fine is charged to the Employee dropdown. */
+function resolveVehicleAssigneeLabel(vehicle, employees = []) {
+    if (!vehicle) return '';
+
+    const assignee = vehicle.assignedTo;
+    if (assignee && typeof assignee === 'object') {
+        const name = personDisplayName(assignee);
+        if (name) return name;
+        const employeeId = String(assignee.employeeId || '').trim();
+        if (employeeId) {
+            const match = employees.find((emp) => String(emp.employeeId || '') === employeeId);
+            return personDisplayName(match) || employeeId;
+        }
+    }
+
+    if (typeof assignee === 'string' && assignee.trim()) {
+        const id = assignee.trim();
+        const match = employees.find(
+            (emp) =>
+                String(emp.employeeId || '') === id ||
+                String(emp._id || emp.id || '') === id,
+        );
+        const name = personDisplayName(match);
+        if (name) return name;
+    }
+
+    const companyName = companyDisplayName(vehicle.assignedCompany);
+    if (companyName) return companyName;
+
+    return 'Unassigned';
+}
+
 export default function AddVehicleFineModal({
     isOpen,
     onClose,
@@ -46,7 +101,6 @@ export default function AddVehicleFineModal({
     // Vehicles are now passed via props
     const [selectedVehicleId, setSelectedVehicleId] = useState('');
     const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
-    const [employeeName, setEmployeeName] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
 
     const [formData, setFormData] = useState({
@@ -366,17 +420,18 @@ export default function AddVehicleFineModal({
         );
     }, [employees, searchQuery]);
 
-    // Auto-fill employee name when employee is selected
-    useEffect(() => {
-        if (selectedEmployeeId) {
-            const emp = employees.find(e => e.employeeId === selectedEmployeeId);
-            if (emp) {
-                setEmployeeName(`${emp.firstName} ${emp.lastName}`);
-            }
-        } else {
-            setEmployeeName('');
-        }
-    }, [selectedEmployeeId, employees]);
+    const chargedEmployee = employees.find(
+        (emp) => String(emp.employeeId || '') === String(selectedEmployeeId || ''),
+    );
+    const chargedEmployeeName = chargedEmployee
+        ? `${chargedEmployee.firstName || ''} ${chargedEmployee.lastName || ''}`.trim()
+        : '';
+    const selectedVehicle = vehicleOptions.find(
+        (vehicle) => String(vehicle?._id || vehicle?.id || '') === String(selectedVehicleId || ''),
+    );
+    const assignedEmployeeLabel = selectedVehicle
+        ? resolveVehicleAssigneeLabel(selectedVehicle, employees)
+        : '';
 
     if (!isOpen) return null;
 
@@ -542,7 +597,7 @@ export default function AddVehicleFineModal({
                 allowMultipleImages,
                 existingImageCount: existingImages.length,
                 employee: selectedEmp,
-                employeeLabel: employeeName || selectedEmployeeId,
+                employeeLabel: chargedEmployeeName || selectedEmployeeId,
             }
         );
         setErrors(nextErrors);
@@ -617,7 +672,7 @@ export default function AddVehicleFineModal({
                         : originalBaseFromNetPayable(empPayable);
                 employeesList.push({
                     employeeId: selectedEmployeeId,
-                    employeeName: employeeName,
+                    employeeName: chargedEmployeeName || selectedEmployeeId,
                     employeeAmount: empBase.toFixed(2),
                     individualAmount: empPayable.toFixed(2),
                     fineAmount: empPayable.toFixed(2),
@@ -891,14 +946,15 @@ export default function AddVehicleFineModal({
                             {errors.employeeId && <p className="text-xs text-red-500 ml-1">{errors.employeeId}</p>}
                         </div>
 
-                        {/* Employee Name Auto-fill */}
+                        {/* Vehicle assignee — not the employee the fine is charged to */}
                         <div className="space-y-1.5">
-                            <label className="text-sm font-medium text-gray-700">Employee Name</label>
+                            <label className="text-sm font-medium text-gray-700">Assigned Employee</label>
                             <input
                                 type="text"
-                                value={employeeName}
+                                value={assignedEmployeeLabel}
                                 readOnly
-                                className="w-full h-11 px-4 rounded-xl border border-gray-200 bg-gray-100 text-gray-500 outline-none cursor-not-allowed"
+                                placeholder="Select a vehicle"
+                                className="w-full h-11 px-4 rounded-xl border border-gray-200 bg-gray-100 text-gray-600 outline-none cursor-not-allowed"
                             />
                         </div>
 

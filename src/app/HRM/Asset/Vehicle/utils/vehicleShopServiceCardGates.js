@@ -2,8 +2,8 @@
  * Sequential lock messages for shop services (Tire / Mechanical / Body / Accident),
  * matching Oil Service always-visible locked card shells.
  *
- * Page order matches Oil naming: Initiate → Schedule + HR (together) → Accounts → Complete → Make Payment
- * (Cash oil parallel: Schedule and HR unlock together after Initiate).
+ * Page order: Initiate → Admin Officer (when someone else started it) → HR → Accounts → Schedule → Complete → Make Payment.
+ * Warranty and other-party damage skip HR, Accounts, and payment.
  */
 
 import { parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
@@ -25,13 +25,48 @@ function isServiceCompletedLive(service) {
     return String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live';
 }
 
+function remarkOf(service) {
+    return parseVehicleServiceRemark(service) || {};
+}
+
+function payingShopService(service) {
+    const remark = remarkOf(service);
+    if (String(remark.amountMode || '').toLowerCase() === 'warranty') return false;
+    if (remark.hrApprovalNotRequired === true || remark.accountsApprovalNotRequired === true) return false;
+    if (String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty') return false;
+    return true;
+}
+
+function accountsQuoteApproved(service) {
+    const remark = remarkOf(service);
+    return Boolean(
+        String(remark.accountsQuoteApprovedAt || '').trim() ||
+            String(remark.accountsGarageApprovedAt || '').trim() ||
+            String(remark.accountsApprovedAt || '').trim(),
+    );
+}
+
 /**
  * Schedule/Reschedule stays editable after Initiate until Complete Service finishes.
  * Accounts Approve must NOT close Schedule.
  */
 export function isShopScheduleOpenForAdmin(workflowStage = '', service = null) {
     const stage = stageOf(workflowStage);
-    if (!stage || stage === 'pending' || stage === 'draft' || stage === 'rejected') {
+    if (!stage || stage === 'pending' || stage === 'draft') {
+        return false;
+    }
+    if (stage === 'rejected') {
+        return true;
+    }
+    const remark = remarkOf(service);
+    const garageDone = Boolean(
+        String(remark.garageSubmittedByName || '').trim() || remark.garageSubmittedAt,
+    );
+    // Paying services: garage opens after Accounts approves, including a reschedule.
+    if (payingShopService(service) && !accountsQuoteApproved(service)) {
+        return false;
+    }
+    if (stage === 'pending_admin_officer' && !garageDone && (payingShopService(service) || remark.serviceFlow === 'sequential')) {
         return false;
     }
     if (stage === 'complete' || stage === 'billed' || stage === 'pending_billing') {
@@ -107,7 +142,6 @@ export function resolveShopServiceCardGate({
 
     switch (cardKey) {
         case SHOP_SERVICE_CARD.SCHEDULE: {
-            // Only Complete Service (or billed/rejected) locks Schedule — never Accounts Approve.
             if (isShopScheduleOpenForAdmin(stage, service)) {
                 return {
                     locked: false,
@@ -124,8 +158,17 @@ export function resolveShopServiceCardGate({
                     message: 'Schedule saved — fields are read only',
                 };
             }
+            if (assignmentPending) {
+                return { locked: true, message: 'Complete Initiate Service and click Send first' };
+            }
             if (stage === 'rejected') {
                 return { locked: true, message: 'Schedule locked — request rejected' };
+            }
+            if (stage === 'pending_admin_officer') {
+                return { locked: true, message: 'Admin Officer must review this request first' };
+            }
+            if (payingShopService(service) && !accountsQuoteApproved(service)) {
+                return { locked: true, message: 'Complete HR Approval and Accounts Approve first' };
             }
             return {
                 locked: true,
@@ -133,6 +176,20 @@ export function resolveShopServiceCardGate({
             };
         }
         case SHOP_SERVICE_CARD.HR: {
+            if (stage === 'pending_admin_officer' && !skipHrAccounts) {
+                return {
+                    locked: true,
+                    done: false,
+                    message: 'Admin Officer must review this request first',
+                };
+            }
+            if (stage === 'rejected') {
+                return {
+                    locked: true,
+                    done: false,
+                    message: 'Rejected — returned to the previous step',
+                };
+            }
             if (skipHrAccounts) {
                 return {
                     locked: true,
@@ -176,7 +233,7 @@ export function resolveShopServiceCardGate({
             if (done) {
                 return { locked: false, message: '', active: false, done: true };
             }
-            if (stage === 'pending_accounts' || stage === 'pending_admin_officer') {
+            if (stage === 'pending_accounts') {
                 return {
                     locked: false,
                     message: '',

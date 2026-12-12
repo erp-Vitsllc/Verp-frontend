@@ -727,7 +727,7 @@ export default function VehicleBodyWorkQuoteApprovalCard({
                 title="HR Approval"
                 subtitle={
                     hrGate.locked
-                        ? 'Locked until Initiate Service is sent'
+                        ? hrGate.message || 'Locked until Initiate Service is sent'
                         : canEdit
                           ? 'Select one quotation, then approve once'
                           : hrGate.done

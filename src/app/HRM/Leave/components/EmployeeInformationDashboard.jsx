@@ -1031,19 +1031,28 @@ function eventPolicyNote(count, rule, daily) {
     return `${total} events · ${bundles} deduct${bundles === 1 ? '' : 's'} from event ${startsAt} · ${dayLabel} = ${formatAed(amount, 2)}`;
 }
 
+const FUTURE_CALENDAR_MONTHS = 24;
+
+function shiftMonthKey(monthKey, delta) {
+    const [year, month] = String(monthKey || '').split('-').map(Number);
+    if (!year || !month) return '';
+    const index = year * 12 + (month - 1) + Number(delta || 0);
+    const nextYear = Math.floor(index / 12);
+    const nextMonth = index % 12;
+    return `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}`;
+}
+
 function monthChoices(joinKey, todayKey) {
     const start = /^\d{4}-\d{2}-\d{2}$/.test(String(joinKey || ''))
         ? String(joinKey).slice(0, 7)
         : `${Number(todayKey.slice(0, 4)) - 5}-01`;
-    const end = todayKey.slice(0, 7);
+    const end = shiftMonthKey(todayKey.slice(0, 7), FUTURE_CALENDAR_MONTHS) || todayKey.slice(0, 7);
     const choices = [];
     let cursor = start > end ? end : start;
     while (cursor <= end && choices.length < 360) {
         choices.push(cursor);
-        const [year, month] = cursor.split('-').map(Number);
-        const nextYear = month === 12 ? year + 1 : year;
-        const nextMonth = month === 12 ? 1 : month + 1;
-        cursor = `${nextYear}-${String(nextMonth).padStart(2, '0')}`;
+        cursor = shiftMonthKey(cursor, 1);
+        if (!cursor) break;
     }
     return choices.reverse();
 }
@@ -1809,11 +1818,12 @@ function dayKind(record, { isFuture, isToday, isHoliday, isWeeklyOff }) {
     if (key === 'weekly_off' || isWeeklyOff) return 'weekend';
     // Waived time and a waived deduction are paid, so the day is green.
     if (hoursForgiven(record)) return 'present';
-    // A future day stays blank until leave is approved. Unauthorized leave is only a past day.
+    // A future working day stays blank until this employee has leave or a future update.
+    // Unauthorized leave is only a past day.
     const unapprovedFuture = Boolean(isFuture) && !requestApproved(record);
     if (shownEventKind(record) && !unapprovedFuture) return 'attention';
     if (key === 'on_office' || key === 'work_from_home') return 'present';
-    if (isFuture) return 'future';
+    if (isFuture) return plannedFutureKind(record) || 'future';
     if (key === 'unauthorized_leave' || key === 'not_marked') return 'absent';
     if (isToday) return 'future';
     if (!record) return 'absent';
@@ -1848,7 +1858,36 @@ function attentionLabel(record) {
     if (kind === 'mispunch') return 'Missed Punch';
     if (kind === 'early_go') return 'Early Go';
     if (kind === 'late_arrived') return 'Late Arrival';
+    const requested = String(record?.requestedStatusKey || '');
+    const requestKind = String(record?.leaveRequestKind || '');
+    if (requested === 'early_go' || requestKind === 'future_early') return 'Early Go';
+    if (requested === 'late_arrived' || requestKind === 'future_late' || requestKind === 'past_late') return 'Late Arrival';
+    if (requested === 'mispunch') return 'Missed Punch';
     return '';
+}
+
+const PLANNED_FUTURE_KIND = {
+    on_leave: 'annual',
+    sick_leave: 'sick',
+    authorized_leave: 'authorized',
+    compoff_leave: 'compoff',
+    late_arrived: 'attention',
+    early_go: 'attention',
+    future_annual: 'annual',
+    future_leave: 'authorized',
+    future_late: 'attention',
+    past_late: 'attention',
+    future_early: 'attention',
+};
+
+/** Leave or a future update that should stay visible before the day arrives. */
+function plannedFutureKind(record) {
+    if (!record) return '';
+    const decision = String(record.leaveRequestStatus || record.approvalStatus || '').trim().toLowerCase();
+    if (!decision || decision === 'rejected') return '';
+    const requested = String(record.requestedStatusKey || '').trim();
+    const requestKind = String(record.leaveRequestKind || '').trim();
+    return PLANNED_FUTURE_KIND[requested] || PLANNED_FUTURE_KIND[requestKind] || '';
 }
 
 function approvedPunchLabel(record) {
@@ -3665,9 +3704,15 @@ export default function EmployeeInformationDashboard({
     const joiningOpen = joiningMonthOpenDate(joinKey, employee.salaryProcessingStart);
     const countFrom = countStartForMonth(monthKey, joinKey, employee.salaryProcessingStart);
     const countTo = countEndForMonth(monthKey, todayKey);
+    const futureMonth = monthKey > currentMonth;
+    const leaveCountTo = futureMonth ? monthEndKey(monthKey) : countTo;
     const countedRecords = useMemo(
         () => recordsInWindow(monthRecords, countFrom, countTo),
         [monthRecords, countFrom, countTo],
+    );
+    const leaveMonthRecords = useMemo(
+        () => recordsInWindow(monthRecords, countFrom, leaveCountTo),
+        [monthRecords, countFrom, leaveCountTo],
     );
     const detailWindow = useMemo(() => {
         if (period === 'year') {
@@ -3725,7 +3770,7 @@ export default function EmployeeInformationDashboard({
     }, [period, employeeMongoId, detailWindow.from, detailWindow.to, monthKey]);
 
     const monthStats = useMemo(() => {
-        const leaveRows = recordsForLeaveCounts(countedRecords, profile?.events, countFrom, countTo);
+        const leaveRows = recordsForLeaveCounts(leaveMonthRecords, profile?.events, countFrom, leaveCountTo);
         const annual = leaveTallies(leaveRows, 'on_leave');
         const sick = leaveTallies(leaveRows, 'sick_leave');
         const authorized = leaveTallies(leaveRows, 'authorized_leave');
@@ -3737,7 +3782,7 @@ export default function EmployeeInformationDashboard({
         let missed = 0;
         let compoffUsed = 0;
         let compoffPending = 0;
-        countedRecords.forEach((row) => {
+        leaveMonthRecords.forEach((row) => {
             const stored = String(row?.statusKey || '');
             const date = String(row?.date || '');
             const weekday = WEEKDAY_KEYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
@@ -3759,7 +3804,7 @@ export default function EmployeeInformationDashboard({
             }
         });
         const countedCompoffDates = new Set(
-            countedRecords
+            leaveMonthRecords
                 .filter((row) => {
                     const stored = String(row?.statusKey || '');
                     return stored === 'compoff_leave' || isNextDayCompOffRow(row);
@@ -3803,16 +3848,16 @@ export default function EmployeeInformationDashboard({
             wfh,
             absent,
         };
-    }, [countedRecords, profile?.events, days, recordsByDate, holidayDates, offWeekdays, countFrom, countTo, joinKey]);
+    }, [leaveMonthRecords, profile?.events, days, recordsByDate, holidayDates, offWeekdays, countFrom, leaveCountTo, countTo, joinKey]);
 
     const attendanceMinutes = useMemo(() => {
         if (period === 'all') return { late: null, early: null };
-        const source = period === 'month' ? countedRecords : (profile?.events || []);
+        const source = period === 'month' ? leaveMonthRecords : (profile?.events || []);
         return {
             late: sumStatusMinutes(source, scheduleWeek, 'late_arrived', 'in'),
             early: sumStatusMinutes(source, scheduleWeek, 'early_go', 'out'),
         };
-    }, [period, countedRecords, profile?.events, scheduleWeek]);
+    }, [period, leaveMonthRecords, profile?.events, scheduleWeek]);
 
     const yearStats = useMemo(() => profilePeriodStats(profile), [profile]);
     const activeStats = period === 'all' ? allTimeStats || profilePeriodStats(null) : period === 'year' ? yearStats : monthStats;
@@ -4454,6 +4499,7 @@ export default function EmployeeInformationDashboard({
     })();
     const headerNote = (() => {
         if (period === 'month' && monthKey === currentMonth) return '(For current month, data up to yesterday)';
+        if (period === 'month' && monthKey > currentMonth) return '(Scheduled leave and future updates)';
         if (period === 'year' && String(profile?.year || monthKey.slice(0, 4)) === todayKey.slice(0, 4)) {
             return '(For current year, data up to yesterday)';
         }
@@ -4588,7 +4634,7 @@ export default function EmployeeInformationDashboard({
             return;
         }
         const keys = key === 'on_office' ? ['on_office', 'work_from_home'] : [key];
-        const source = period === 'month' ? countedRecords : profile?.events || [];
+        const source = period === 'month' ? leaveMonthRecords : profile?.events || [];
         const rows = (source || []).filter((row) => {
             if (key === 'compoff_leave') {
                 return String(row?.statusKey || '') === 'compoff_leave' || isNextDayCompOffRow(row);
@@ -5255,9 +5301,9 @@ export default function EmployeeInformationDashboard({
                             <>
                                 <div className="relative mb-2.5 flex h-9 items-center justify-center">
                                     <div className="inline-flex h-9 items-center rounded-lg border border-[#E6EDF5] bg-white">
-                                        <button type="button" onClick={() => shiftMonth(-1)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B]" aria-label="Previous month"><ChevronLeft size={16} /></button>
+                                        <button type="button" onClick={() => shiftMonth(-1)} disabled={!choices.includes(prevMonthKey)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B] disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous month"><ChevronLeft size={16} /></button>
                                         <span className="min-w-[8rem] text-center text-[calc(14px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{formatMonthLabel(monthKey)}</span>
-                                        <button type="button" onClick={() => shiftMonth(1)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B]" aria-label="Next month"><ChevronRight size={16} /></button>
+                                        <button type="button" onClick={() => shiftMonth(1)} disabled={!choices.includes(nextMonthKey)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B] disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next month"><ChevronRight size={16} /></button>
                                     </div>
                                     <button type="button" onClick={() => selectMonth(currentMonth)} className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">Today</button>
                                 </div>
@@ -5862,9 +5908,10 @@ export function AttendanceProfileCalendar({ forEmployeeId = '', className = '' }
         };
     }, [calendarPay, employeeName, holidayRows, monthKey, offWeekdays, payEmployee, payRates, processingStartDate, records, salaryLock, scheduleWeek, staffType, todayKey]);
 
+    const latestMonth = shiftMonthKey(currentMonth, FUTURE_CALENDAR_MONTHS);
     function shiftMonth(delta) {
         const next = format(addMonths(anchor, delta), 'yyyy-MM');
-        if (next > currentMonth) return;
+        if (delta > 0 && latestMonth && next > latestMonth) return;
         setMonthKey(next);
     }
 
@@ -5902,10 +5949,13 @@ export function AttendanceProfileCalendar({ forEmployeeId = '', className = '' }
                         <div className="inline-flex h-9 items-center rounded-lg border border-[#E6EDF5] bg-white">
                             <button type="button" onClick={() => shiftMonth(-1)} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B]" aria-label="Previous month"><ChevronLeft size={16} /></button>
                             <span className="min-w-[8rem] text-center text-[calc(14px*var(--erp-ui))] font-semibold text-[#1B2A4A]">{formatMonthLabel(monthKey)}</span>
-                            <button type="button" onClick={() => shiftMonth(1)} disabled={monthKey >= currentMonth} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B] disabled:opacity-30" aria-label="Next month"><ChevronRight size={16} /></button>
+                            <button type="button" onClick={() => shiftMonth(1)} disabled={Boolean(latestMonth) && monthKey >= latestMonth} className="inline-flex h-9 w-9 items-center justify-center text-[#64748B] disabled:opacity-30" aria-label="Next month"><ChevronRight size={16} /></button>
                         </div>
                         <button type="button" onClick={() => setMonthKey(currentMonth)} className="absolute right-0 h-9 rounded-lg border border-[#E6EDF5] bg-white px-3 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]">Today</button>
                     </div>
+                    {monthKey > currentMonth ? (
+                        <p className="mb-2 text-center text-[calc(11px*var(--erp-ui))] font-medium text-[#94A3B8]">Scheduled leave and future updates</p>
+                    ) : null}
                     <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-4">
                         <div className="min-w-0 flex-1">
                             <div className="mb-1.5 grid grid-cols-7 gap-x-[7px]">

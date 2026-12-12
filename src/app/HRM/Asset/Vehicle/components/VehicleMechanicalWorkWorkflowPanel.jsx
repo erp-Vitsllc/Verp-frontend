@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import axiosInstance from '@/utils/axios';
 import WorkflowHistoryTimeline from '@/app/HRM/shared/workflowHistory/WorkflowHistoryTimeline';
 import { buildMechanicalWorkDetailWorkflowEvents } from '../utils/vehicleMechanicalWorkDetailWorkflow';
-import { SHOP_SERVICE_WORKFLOW_SUBTITLE } from '../utils/vehicleShopServiceDetailWorkflow';
+import { vehicleServiceHistorySubtitle } from '../utils/vehicleServiceHistoryTrack';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '../utils/vehicleHandoverAssignWorkflowTrackerConfig';
+import VehicleServiceAdminOfficerGateCard from './VehicleServiceAdminOfficerGateCard';
 
 const { card, timeline, steps, header, list, text, connector, spread } =
     VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
 
-export default function VehicleMechanicalWorkWorkflowPanel({ asset, service, className = '' }) {
+export default function VehicleMechanicalWorkWorkflowPanel({ asset, service, className = '', onUpdated }) {
     const [flowchartRows, setFlowchartRows] = useState([]);
 
     useEffect(() => {
@@ -43,9 +44,10 @@ export default function VehicleMechanicalWorkWorkflowPanel({ asset, service, cla
         <div
             className={`flex w-full flex-col ${cardHeightClass} ${card.roundedClass} ${card.borderClass} ${card.backgroundClass} ${card.paddingClass} ${className}`}
         >
+            <VehicleServiceAdminOfficerGateCard asset={asset} service={service} onUpdated={onUpdated} />
             <WorkflowHistoryTimeline
                 title="Service Workflow History"
-                subtitle={SHOP_SERVICE_WORKFLOW_SUBTITLE}
+                subtitle={vehicleServiceHistorySubtitle(service)}
                 emptyMessage="No workflow activity recorded yet."
                 size={timeline.size}
                 verticalSpread={timeline.verticalSpread}

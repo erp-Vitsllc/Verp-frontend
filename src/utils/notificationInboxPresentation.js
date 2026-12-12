@@ -239,6 +239,7 @@ export function resolveNotificationIconVariant(typeOrItem) {
         case 'Probation Change':
             return 'probation-settings';
         case 'Left User Request':
+        case 'Attendance Suspension Request':
             return 'activation-profile';
         case 'Payment Approval':
         case 'Inventory Bill Draft':

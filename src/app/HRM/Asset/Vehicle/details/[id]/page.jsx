@@ -1515,6 +1515,9 @@ function VehicleDetailsPageContent() {
                 assetId: asset.assetId || '',
                 name: asset.assetName || asset.name || asset.assetId || 'Vehicle',
                 plateNumber: asset.plateNumber || asset.vehicleNumber || '',
+                assignedTo: asset.assignedTo || null,
+                assignedCompany: asset.assignedCompany || null,
+                status: asset.status || '',
             }]
             : []
     ), [asset]);

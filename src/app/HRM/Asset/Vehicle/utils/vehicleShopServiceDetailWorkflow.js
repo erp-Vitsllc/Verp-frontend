@@ -24,6 +24,7 @@ import {
     collectRemarkEditActivities,
     insertTimelineEventsAfterStep,
 } from './vehicleServiceEditTimeline';
+import { buildVehicleServiceHistoryEvents } from './vehicleServiceHistoryTrack';
 
 /** Same labels as Oil cash — kept local to avoid circular import with oil workflow utils. */
 export const SHOP_SERVICE_CASH_WORKFLOW_STEPS = [
@@ -37,7 +38,7 @@ export const SHOP_SERVICE_CASH_WORKFLOW_STEPS = [
 ];
 
 export const SHOP_SERVICE_WORKFLOW_SUBTITLE =
-    'Initiate, Schedule + HR Approval (together), Accounts, On Service, Complete Service, and Make Payment';
+    'Initiate, HR, Accounts, Schedule, On Service, Complete Service, and Make Payment';
 
 function isPlaceholderActor(name) {
     const n = String(name || '').trim();
@@ -158,6 +159,13 @@ function isGarageDone(remark, wf) {
 }
 
 function isHrDone(remark, stage, history = []) {
+    if (String(stage || '').toLowerCase() === 'rejected') {
+        const lastReject = [...history].reverse().find((row) => String(row?.action || '').toLowerCase() === 'reject');
+        const rejectStage = String(lastReject?.stage || '').toLowerCase();
+        if (!rejectStage || rejectStage === 'pending_hr' || rejectStage === 'scheduled' || rejectStage === 'scheduled_service') {
+            return false;
+        }
+    }
     if (
         String(remark.hrReviewApprovedAt || '').trim() ||
         String(remark.hrApprovedAt || '').trim() ||
@@ -176,6 +184,11 @@ function isHrDone(remark, stage, history = []) {
 }
 
 function isAccountsApproveDone(remark, stage, history = []) {
+    if (String(stage || '').toLowerCase() === 'rejected') {
+        const lastReject = [...history].reverse().find((row) => String(row?.action || '').toLowerCase() === 'reject');
+        const rejectStage = String(lastReject?.stage || '').toLowerCase();
+        if (rejectStage === 'pending_accounts' || rejectStage === 'pending_billing') return false;
+    }
     if (
         String(remark.accountsQuoteApprovedAt || '').trim() ||
         String(remark.accountsGarageApprovedAt || '').trim() ||
@@ -204,6 +217,14 @@ function isInitiateDone(remark, service) {
         return Boolean(remark.requestedByName);
     }
     return false;
+}
+
+function rejectedStepDetail(history) {
+    const lastReject = [...(history || [])].reverse().find((row) => String(row?.action || '').toLowerCase() === 'reject');
+    const note = String(lastReject?.note || '').trim();
+    return note
+        ? `Rejected — ${note}. Returned to the previous step.`
+        : 'Rejected — returned to the previous step to update and resubmit.';
 }
 
 function findHistory(history, predicate) {
@@ -281,6 +302,15 @@ function resolveActiveStepId({
  * @param {string} [activityLogKey] remark activity log key (optional)
  */
 export function buildShopServiceDetailWorkflowEvents(
+    asset,
+    service,
+    flowchartRows = [],
+    { activityLogKey = '' } = {},
+) {
+    return buildVehicleServiceHistoryEvents(asset, service, flowchartRows, { activityLogKey });
+}
+
+function buildShopServiceDetailWorkflowEventsLegacy(
     asset,
     service,
     flowchartRows = [],
@@ -520,6 +550,9 @@ export function buildShopServiceDetailWorkflowEvents(
                     ? 'Flowchart Accounts — Make Payment (Zoho)'
                     : 'Accounts submitted Make Payment (Zoho)';
         }
+        if (stage === 'rejected' && currentActiveStepId === step.id) {
+            detail = rejectedStepDetail(history);
+        }
 
         return buildStepEvent(step, {
             isDone: Boolean(stepDoneMap[step.id]),
@@ -559,6 +592,12 @@ function appendShopEditEventsBetweenScheduleAndHr(events, remark, history, activ
 
 /** Accident Repair: no quotation HR before garage — HR is On-Service approval. */
 export function buildAccidentRepairOilStyleWorkflowEvents(asset, service, flowchartRows = []) {
+    return buildVehicleServiceHistoryEvents(asset, service, flowchartRows, {
+        activityLogKey: 'accidentActivityLog',
+    });
+}
+
+function buildAccidentRepairOilStyleWorkflowEventsLegacy(asset, service, flowchartRows = []) {
     const remark = parseVehicleServiceRemark(service) || {};
     const { stage, history, wf } = resolveWorkflowForService(asset, service);
     const flowchartActors = resolveShopServiceFlowchartActors(flowchartRows);
@@ -735,6 +774,9 @@ export function buildAccidentRepairOilStyleWorkflowEvents(asset, service, flowch
                 : currentActiveStepId === 7
                   ? 'Flowchart Accounts — Make Payment (Zoho)'
                   : 'Accounts submitted Make Payment (Zoho)';
+        }
+        if (stage === 'rejected' && currentActiveStepId === step.id) {
+            detail = rejectedStepDetail(history);
         }
 
         return buildStepEvent(step, {

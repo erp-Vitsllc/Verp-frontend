@@ -445,6 +445,7 @@ function VehicleOilServiceDetailPageContent() {
                                 service={service}
                                 flowchartRows={flowchartRows}
                                 className="min-h-[320px] flex-1"
+                                onUpdated={refreshAfterMutation}
                             />
 
                             <VehicleServiceAttachmentsPanel

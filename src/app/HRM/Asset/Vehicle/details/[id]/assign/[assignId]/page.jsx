@@ -160,6 +160,9 @@ function VehicleHandoverAssignPageContent() {
                           assetId: vehicle.assetId || '',
                           name: vehicle.name || vehicle.assetId || 'Vehicle',
                           plateNumber: vehicle.plateNumber || '',
+                          assignedTo: vehicle.assignedTo || null,
+                          assignedCompany: vehicle.assignedCompany || null,
+                          status: vehicle.status || '',
                       },
                   ]
                 : [],

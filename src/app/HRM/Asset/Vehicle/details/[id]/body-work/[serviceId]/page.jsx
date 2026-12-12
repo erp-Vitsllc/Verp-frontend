@@ -469,6 +469,10 @@ function VehicleBodyWorkDetailPageContent() {
                                 asset={asset}
                                 service={service}
                                 className="min-h-[320px] flex-1"
+                                onUpdated={(updatedAsset) => {
+                                    if (updatedAsset) setAsset(updatedAsset);
+                                    void load({ silent: true, deferServiceSigning: true });
+                                }}
                             />
                             <VehicleServiceAttachmentsPanel
                                 service={service}

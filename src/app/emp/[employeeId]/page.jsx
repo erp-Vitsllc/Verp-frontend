@@ -88,6 +88,7 @@ import { outsideUaeProfileIdentitySatisfied } from '@/utils/outsideUaeIdentityDo
 import {
     applyLeftUserReadOnlySectionPermissions,
     isEmployeeLeftUser,
+    isHrOnlyEmployeeWorkChange,
 } from '@/utils/employeeWorkStatus';
 import { departmentOptions, statusOptions, getDesignationOptions } from './utils/constants';
 import { hasPermission, isAdmin, canViewAnyOf, crudAccess } from '@/utils/permissions';
@@ -6908,10 +6909,7 @@ function EmployeeProfilePageContent() {
                     .filter((change) => {
                         const id = String(change?._id || change?.id || '');
                         if (!id || !selectedIds.includes(id)) return false;
-                        return (
-                            String(change?.section || '').toLowerCase() === 'workdetails' &&
-                            String(change?.proposedData?.status || '').trim() === 'Left User'
-                        );
+                        return isHrOnlyEmployeeWorkChange(change);
                     })
                     .map((change) => String(change?._id || change?.id));
 
@@ -6938,11 +6936,11 @@ function EmployeeProfilePageContent() {
                     const otherSelectedCount = selectedIds.filter((id) => !selectedLeftUserIds.includes(id)).length;
                     toast({
                         variant: 'default',
-                        title: 'Left User sent to HR',
+                        title: 'Sent to HR for approval',
                         description:
                             otherSelectedCount > 0
-                                ? 'Left User needs HR approval (email + dashboard). Uncheck Left User and submit again to apply your other selected changes.'
-                                : 'Left User requires HR approval. HR has been notified by email and a dashboard task.',
+                                ? 'Attendance suspension and Left User need HR approval. Uncheck those rows and submit again to apply your other selected changes.'
+                                : 'This change is added only after Flowchart HR accepts it. HR has been notified.',
                     });
                     return;
                 }
@@ -7074,11 +7072,7 @@ function EmployeeProfilePageContent() {
         const hasLeftUserPending = (Array.isArray(employee?.pendingReactivationChanges)
             ? employee.pendingReactivationChanges
             : []
-        ).some(
-            (change) =>
-                String(change?.section || '').toLowerCase() === 'workdetails' &&
-                String(change?.proposedData?.status || '').trim() === 'Left User',
-        );
+        ).some((change) => isHrOnlyEmployeeWorkChange(change));
 
         if (activatingProfile || !employee) return false;
 
@@ -7086,7 +7080,7 @@ function EmployeeProfilePageContent() {
             toast({
                 variant: 'destructive',
                 title: 'HR approval required',
-                description: 'Only Flowchart HR can accept Left User. HR has been notified by email and dashboard.',
+                description: 'Only Flowchart HR can accept attendance suspension and Left User. HR has been notified.',
             });
             return false;
         }
@@ -8802,7 +8796,21 @@ function EmployeeProfilePageContent() {
         };
 
         if (isEmployeeLeftUser(employee)) {
-            return applyLeftUserReadOnlySectionPermissions(basePermissions);
+            const locked = applyLeftUserReadOnlySectionPermissions(basePermissions);
+            const canQueueWorkStatus =
+                isAdminUser ||
+                hasPermission('hrm_employees_view_work_employee', 'isEdit') ||
+                hasPermission('hrm_employees_view_work', 'isEdit') ||
+                hasPermission('hrm_employees_view_work_left_user', 'isEdit') ||
+                hasPermission('hrm_employees_view_work_attendance_suspend', 'isEdit');
+            if (canQueueWorkStatus) {
+                locked.work = {
+                    ...locked.work,
+                    view: true,
+                    edit: true,
+                };
+            }
+            return locked;
         }
 
         return basePermissions;

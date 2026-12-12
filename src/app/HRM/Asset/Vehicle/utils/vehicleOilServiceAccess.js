@@ -339,9 +339,9 @@ const CASH_ONLY_MESSAGE =
 
 /**
  * Sequential card gate: each card stays locked until the previous step is done.
- * Cash: Anyone Initiate → Admin Schedule + HR open together → Accounts (after HR once)
- *       → Complete (after Schedule submit + Accounts) → Accounts Make Payment (Zoho)
- * Warranty: Anyone Initiate → Admin Officer Schedule → Complete (after Schedule submit)
+ * Cash: Initiate → Admin Officer (if someone else started it) → HR → Accounts → Schedule
+ *       → Complete → Accounts Make Payment (Zoho).
+ * Warranty: Initiate → Admin Officer (if someone else started it) → Schedule → Complete.
  */
 export function resolveOilServiceCardGate(service, asset, cardKey) {
     const remark = parseVehicleServiceRemark(service) || {};
@@ -367,9 +367,6 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
             if (!initiated) {
                 return { locked: true, message: 'Complete Initiate Service and click Send first' };
             }
-            if (stage === 'rejected') {
-                return { locked: true, message: 'Schedule locked — request rejected' };
-            }
             if (workComplete || isBilled) {
                 return {
                     locked: false,
@@ -378,16 +375,37 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
                     message: 'Schedule saved — fields are read only',
                 };
             }
-            // Admin Officer can edit anytime after initiate until Complete Service.
+            if (stage === 'rejected') {
+                return { locked: false, message: '', active: true, done: scheduleComplete };
+            }
+            if (stage === 'pending_admin_officer') {
+                return { locked: true, message: 'Admin Officer must review this request first' };
+            }
+            if (isCash && !accountsDone) {
+                return { locked: true, message: 'Complete HR Approval and Accounts Approve first' };
+            }
             return { locked: false, message: '', active: true, done: scheduleComplete };
         }
         case OIL_SERVICE_CARD.HR: {
             if (!isCash) return { locked: true, message: CASH_ONLY_MESSAGE };
-            // Cash: Schedule + HR unlock together right after Initiate (parallel).
             if (!initiated) {
                 return {
                     locked: true,
-                    message: 'Complete Initiate Service first — Schedule and HR open together',
+                    message: 'Complete Initiate Service and click Send first',
+                };
+            }
+            if (stage === 'pending_admin_officer') {
+                return {
+                    locked: true,
+                    done: false,
+                    message: 'Admin Officer must review this request first',
+                };
+            }
+            if (stage === 'rejected') {
+                return {
+                    locked: true,
+                    done: false,
+                    message: 'Rejected — returned to the previous step',
                 };
             }
             return {

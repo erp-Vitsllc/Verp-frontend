@@ -892,6 +892,7 @@ export function mergeUserStatsWithModuleBundle(userStatsItems = [], bundle) {
         'Employee Document Expiry Reminder',
         'Probation Change',
         'Left User Request',
+        'Attendance Suspension Request',
         'Employee Document Not Renew',
         'Fine',
         'Group Fine Request',

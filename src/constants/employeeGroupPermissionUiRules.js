@@ -42,6 +42,8 @@ const EMPLOYEE_GROUP_DISABLED_PERMS_BY_ID = {
     hrm_employees_view_documents: E_ONLY_VIEW,
     hrm_employees_view_basic: ['isCreate', 'isDelete', 'isDownload'],
     hrm_employees_view_work_employee: ['isCreate', 'isDelete', 'isDownload'],
+    hrm_employees_view_work_attendance_suspend: ['isCreate', 'isDelete', 'isDownload'],
+    hrm_employees_view_work_left_user: ['isCreate', 'isDelete', 'isDownload'],
     hrm_employees_view_passport: E_DOC_CARD,
     hrm_employees_view_visa: E_DOC_CARD,
     hrm_employees_view_emirates_id: E_DOC_CARD,

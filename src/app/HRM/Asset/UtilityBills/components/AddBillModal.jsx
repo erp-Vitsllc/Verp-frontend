@@ -2099,9 +2099,9 @@ export default function AddBillModal({
                         </span>
                     </div>
 
-                    <div className="overflow-auto flex-1 min-h-0 px-4 sm:px-5 pb-3">
-                        <div className="rounded-xl border border-gray-200 overflow-hidden">
-                            <table className="min-w-[56rem] w-full text-sm table-fixed">
+                    <div className="flex-1 min-h-0 px-4 sm:px-5 pb-3 overflow-hidden">
+                        <div className="h-full rounded-xl border border-gray-200 overflow-auto">
+                            <table className="w-max min-w-full text-sm">
                                 <thead className="sticky top-0 z-10 bg-gray-50">
                                     <tr className="border-b border-gray-200 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                         <th className="w-12 px-3 py-3 text-center font-semibold">
@@ -2118,22 +2118,22 @@ export default function AddBillModal({
                                                 aria-label="Select all"
                                             />
                                         </th>
-                                        <th className="w-[12%] px-3 py-3 text-center font-semibold whitespace-nowrap">
+                                        <th className="px-3 py-3 text-center font-semibold whitespace-nowrap">
                                             Account No
                                         </th>
-                                        <th className="w-[12%] px-3 py-3 text-center font-semibold whitespace-nowrap">
+                                        <th className="px-3 py-3 text-center font-semibold whitespace-nowrap">
                                             Provider
                                         </th>
-                                        <th className="w-[12%] px-3 py-3 text-center font-semibold whitespace-nowrap">
+                                        <th className="px-3 py-3 text-center font-semibold whitespace-nowrap">
                                             Bill #
                                         </th>
-                                        <th className="w-[14%] px-3 py-3 text-center font-semibold whitespace-nowrap">
+                                        <th className="px-3 py-3 text-center font-semibold whitespace-nowrap">
                                             Bill Date
                                         </th>
-                                        <th className="w-[12%] px-3 py-3 text-center font-semibold whitespace-nowrap">
+                                        <th className="px-3 py-3 text-center font-semibold whitespace-nowrap min-w-[10.75rem]">
                                             Contract Amount
                                         </th>
-                                        <th className="w-[12%] px-3 py-3 text-center font-semibold whitespace-nowrap">
+                                        <th className="px-3 py-3 text-center font-semibold whitespace-nowrap min-w-[10.5rem]">
                                             Actual Amount
                                         </th>
                                         <th className="px-3 py-3 text-center font-semibold whitespace-nowrap">

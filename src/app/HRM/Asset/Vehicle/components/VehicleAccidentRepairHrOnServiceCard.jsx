@@ -45,8 +45,10 @@ export default function VehicleAccidentRepairHrOnServiceCard({
         (stage === 'pending_admin_officer' && hrStamp);
 
     // Oil-style: unlock with Schedule right after Initiate (not after garage).
-    const locked = assignmentPending;
-    const lockMessage = 'Complete Initiate Service first — Schedule and HR open together';
+    const locked = assignmentPending || stage === 'rejected';
+    const lockMessage = stage === 'rejected'
+        ? 'Rejected — returned to Schedule to update and resubmit'
+        : 'Complete Initiate Service first — Schedule and HR open together';
 
     const canApprove =
         canActHr &&
@@ -96,7 +98,7 @@ export default function VehicleAccidentRepairHrOnServiceCard({
                     title="HR Approval"
                     subtitle={
                         locked
-                            ? 'Locked until Initiate Service is sent'
+                            ? lockMessage
                             : hrDone
                               ? 'HR approved'
                               : canApprove

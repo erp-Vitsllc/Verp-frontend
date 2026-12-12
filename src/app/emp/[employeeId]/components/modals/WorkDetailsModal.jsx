@@ -77,7 +77,7 @@ const validateWorkDetailsForm = (form, setErrors, employee) => {
 };
 
 import { useRouter } from 'next/navigation';
-import { isAdmin, isPortalSuperUser } from '@/utils/permissions';
+import { hasPermission, isAdmin } from '@/utils/permissions';
 import {
     invalidateWorkLocationsCache,
     normalizeWorkLocationKey,
@@ -144,11 +144,6 @@ export default function WorkDetailsModal({
         }
     }, [isOpen, initialForm]);
 
-    useEffect(() => {
-        if (!isOpen) return;
-        setCanSuspendAttendance(isPortalSuperUser());
-    }, [isOpen]);
-
     const [isAddDeptModalOpen, setIsAddDeptModalOpen] = useState(false);
     const [isAddDesigModalOpen, setIsAddDesigModalOpen] = useState(false);
     const [isAddWorkLocationModalOpen, setIsAddWorkLocationModalOpen] = useState(false);
@@ -166,7 +161,19 @@ export default function WorkDetailsModal({
     const [assignedEmployees, setAssignedEmployees] = useState([]);
     const [isEmployeesListModalOpen, setIsEmployeesListModalOpen] = useState(false);
     const [companies, setCompanies] = useState([]);
-    const [canSuspendAttendance, setCanSuspendAttendance] = useState(false);
+    const canEditWorkDetails =
+        hasPermission('hrm_employees_view_work_employee', 'isEdit') ||
+        hasPermission('hrm_employees_view_work', 'isEdit');
+    const canSuspendAttendance =
+        canEditWorkDetails ||
+        hasPermission('hrm_employees_view_work_attendance_suspend', 'isEdit') ||
+        isAdmin() ||
+        Boolean(viewerIsDesignatedFlowchartHr);
+    const canSetOrUpdateLeftUser =
+        canEditWorkDetails ||
+        hasPermission('hrm_employees_view_work_left_user', 'isEdit') ||
+        isAdmin() ||
+        Boolean(viewerIsDesignatedFlowchartHr);
     const [suspendOpen, setSuspendOpen] = useState(false);
     const [suspendSaving, setSuspendSaving] = useState(false);
     const [suspendForm, setSuspendForm] = useState({ mode: 'range', fromDate: '', untilDate: '', description: '' });
@@ -186,6 +193,10 @@ export default function WorkDetailsModal({
     const canEditWorkStatus = isAdmin() || Boolean(viewerIsDesignatedFlowchartHr);
     const canEditContractJoiningDate = Boolean(viewerIsDesignatedFlowchartHr);
     const willApplyLeftUserImmediately = Boolean(viewerIsDesignatedFlowchartHr);
+    const hasFullWorkEdit = canEditWorkDetails || isAdmin();
+    const sensitiveOnlyLock = !hasFullWorkEdit && (canSuspendAttendance || canSetOrUpdateLeftUser);
+    const leftUserFieldLock = employee?.status === 'Left User' && !isAdmin();
+    const fieldDisabled = submitting || leftUserFieldLock || sensitiveOnlyLock;
 
     const closeLeftUserChecklist = () => {
         if (markingLeftUser) return;
@@ -289,9 +300,57 @@ export default function WorkDetailsModal({
         }
     };
 
+    const handleReturnFromLeftUser = async () => {
+        const employeeKey = employee?._id || employee?.id || employee?.employeeId;
+        if (!employeeKey || !canSetOrUpdateLeftUser) return;
+
+        setMarkingLeftUser(true);
+        try {
+            const res = await axiosInstance.post(`/Employee/${employeeKey}/return-left-user`);
+            const isQueued =
+                res.data?.queuedForHrApproval === true ||
+                String(res.data?.message || '').toLowerCase().includes('queued for hr');
+
+            if (isQueued) {
+                toast({
+                    title: 'Sent to HR for approval',
+                    description: 'Work status stays Left User until HR accepts the return to Probation.',
+                });
+                if (typeof onEmployeeRefresh === 'function') {
+                    await onEmployeeRefresh(true);
+                }
+                onClose();
+                return;
+            }
+
+            toast({
+                title: 'Returned to Probation',
+                description: res.data?.message || 'Employee work status updated. Reloading page…',
+            });
+            onClose();
+            if (typeof window !== 'undefined') {
+                window.location.reload();
+            }
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot update Left User',
+                description: error.response?.data?.message || 'Failed to update work status.',
+            });
+        } finally {
+            setMarkingLeftUser(false);
+        }
+    };
+
     const handleWorkStatusChange = async (value) => {
         if (value === 'Left User') {
+            if (!canSetOrUpdateLeftUser) return;
             void openLeftUserChecklist();
+            return;
+        }
+        if (value === 'Probation' && employee?.status === 'Left User') {
+            if (!canSetOrUpdateLeftUser) return;
+            void handleReturnFromLeftUser();
             return;
         }
         if (value === 'Termination' || value === 'Resignation') {
@@ -302,7 +361,7 @@ export default function WorkDetailsModal({
             });
             return;
         }
-        if (value === 'Probation' || value === 'Permanent') {
+        if ((value === 'Probation' || value === 'Permanent') && canEditWorkStatus) {
             handleChange('status', value);
         }
     };
@@ -311,13 +370,14 @@ export default function WorkDetailsModal({
         () => buildWorkStatusExitDropdownOptions({
             isAlreadyLeftUser: employee?.status === 'Left User',
             isAdmin: canEditWorkStatus,
+            canSetLeftUser: canSetOrUpdateLeftUser,
         }),
-        [employee?.status, canEditWorkStatus],
+        [employee?.status, canEditWorkStatus, canSetOrUpdateLeftUser],
     );
 
     const workStatusDropdownValue = resolveWorkStatusDropdownValue(employee, form.status);
     const workStatusDropdownDisabled =
-        !canEditWorkStatus ||
+        (!(canEditWorkStatus || canSetOrUpdateLeftUser)) ||
         submitting ||
         markingLeftUser;
 
@@ -738,8 +798,12 @@ export default function WorkDetailsModal({
         if (!employeeId) return;
         setSuspendSaving(true);
         try {
-            await axiosInstance.post(`/Employee/${employeeId}/attendance-suspension`, { action: 'activate' });
-            toast({ title: 'Attendance is active' });
+            const res = await axiosInstance.post(`/Employee/${employeeId}/attendance-suspension`, { action: 'activate' });
+            const queued = res.data?.queuedForHrApproval === true;
+            toast({
+                title: queued ? 'Sent to HR for approval' : 'Attendance is active',
+                description: queued ? 'Attendance stays unchanged until HR accepts.' : undefined,
+            });
             if (onEmployeeRefresh) await onEmployeeRefresh();
         } catch (err) {
             toast({
@@ -775,14 +839,18 @@ export default function WorkDetailsModal({
                 reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
                 reader.readAsDataURL(file);
             })));
-            await axiosInstance.post(`/Employee/${employeeId}/attendance-suspension`, {
+            const res = await axiosInstance.post(`/Employee/${employeeId}/attendance-suspension`, {
                 mode: permanent ? 'permanent' : 'range',
                 fromDate,
                 untilDate,
                 description,
                 attachments,
             });
-            toast({ title: 'Attendance suspended' });
+            const queued = res.data?.queuedForHrApproval === true;
+            toast({
+                title: queued ? 'Sent to HR for approval' : 'Attendance suspended',
+                description: queued ? 'Attendance stays unchanged until HR accepts.' : undefined,
+            });
             setSuspendOpen(false);
             setSuspendFiles([]);
             if (onEmployeeRefresh) await onEmployeeRefresh();
@@ -881,7 +949,7 @@ export default function WorkDetailsModal({
                                     value={form.dateOfJoining ? new Date(form.dateOfJoining).toISOString().split('T')[0] : ''}
                                     onChange={(val) => handleChange('dateOfJoining', val)}
                                     className={`w-full ${errors.dateOfJoining ? 'border-red-500 ring-2 ring-red-400' : 'border-[#E5E7EB]'}`}
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                     disabledDays={{ after: new Date() }}
                                 />
                                 {errors.dateOfJoining && (
@@ -911,7 +979,7 @@ export default function WorkDetailsModal({
                                             ? (errors.contractJoiningDate ? 'border-red-500 ring-2 ring-red-400' : 'border-[#E5E7EB]')
                                             : 'bg-gray-50 border-[#E5E7EB] cursor-not-allowed opacity-90'
                                     }`}
-                                    disabled={submitting || !canEditContractJoiningDate}
+                                    disabled={fieldDisabled || !canEditContractJoiningDate}
                                     disabledDays={canEditContractJoiningDate ? { after: new Date() } : undefined}
                                 />
                                 {errors.contractJoiningDate && (
@@ -934,7 +1002,7 @@ export default function WorkDetailsModal({
                                     value={typeof form.company === 'object' ? form.company?._id : (form.company || '')}
                                     onChange={(value) => handleChange('company', value)}
                                     placeholder="Select Company"
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                     error={!!errors.company}
                                 />
                                 {errors.company && (
@@ -958,7 +1026,7 @@ export default function WorkDetailsModal({
                                     onQuickAddFromSearch={!submitting ? handleQuickAddDepartment : undefined}
                                     placeholder="Select Department"
                                     addNewLabel="+ Add New Department"
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                     error={!!errors.department}
                                 />
                                 {errors.department && (
@@ -982,7 +1050,7 @@ export default function WorkDetailsModal({
                                     onQuickAddFromSearch={!submitting ? handleQuickAddDesignation : undefined}
                                     placeholder="Select Designation"
                                     addNewLabel="+ Add New Designation"
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                     error={!!errors.designation}
                                 />
                                 {errors.designation && (
@@ -1013,6 +1081,12 @@ export default function WorkDetailsModal({
                                 {errors.status && (
                                     <span className="text-xs text-red-500">{errors.status}</span>
                                 )}
+                                {leftUserFieldLock || sensitiveOnlyLock ? (
+                                    <p className="text-xs text-gray-400">Other work details stay locked. Left User and attendance changes apply only after HR approval.</p>
+                                ) : null}
+                                {canSetOrUpdateLeftUser && !willApplyLeftUserImmediately ? (
+                                    <p className="text-xs text-gray-400">Setting or updating Left User is sent to HR. It is added only after HR accepts.</p>
+                                ) : null}
                             </div>
                         </div>
 
@@ -1025,7 +1099,7 @@ export default function WorkDetailsModal({
                                     options={zohoOrgOptions}
                                     value={categoryZohoOrgId}
                                     loading={categoryOrgLoading}
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                     size="sm"
                                     onChange={(nextId) => {
                                         const id = String(nextId || '').trim();
@@ -1048,7 +1122,7 @@ export default function WorkDetailsModal({
                                         value={form.zohoCategoryAccountId || ''}
                                         name={form.zohoCategoryAccountName || ''}
                                         placeholder="Select category"
-                                        disabled={submitting}
+                                        disabled={fieldDisabled}
                                         onChange={({ id, name }) => {
                                             setForm((prev) => ({
                                                 ...prev,
@@ -1086,6 +1160,7 @@ export default function WorkDetailsModal({
                                                 return;
                                             }
                                             setSuspendForm({
+                                                mode: attendanceWindow.mode === 'permanent' ? 'permanent' : 'range',
                                                 fromDate: attendanceWindow.fromDate || '',
                                                 untilDate: attendanceWindow.untilDate || '',
                                                 description: attendanceWindow.description || '',
@@ -1094,7 +1169,7 @@ export default function WorkDetailsModal({
                                         }}
                                         disabled={!canSuspendAttendance || suspendSaving}
                                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${attendanceSuspended ? 'bg-slate-700' : 'bg-gray-300'} ${!canSuspendAttendance ? 'cursor-not-allowed opacity-70' : ''}`}
-                                        title={canSuspendAttendance ? 'Suspend attendance' : 'Only the portal super user can change this'}
+                                        title={canSuspendAttendance ? (willApplyLeftUserImmediately ? 'Suspend attendance' : 'Send attendance suspension to HR') : 'Work Details edit is required'}
                                     >
                                         <span
                                             className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${attendanceSuspended ? 'translate-x-6' : 'translate-x-1'}`}
@@ -1113,7 +1188,16 @@ export default function WorkDetailsModal({
                                     </p>
                                 ) : null}
                                 {!canSuspendAttendance ? (
-                                    <p className="text-xs text-gray-400">Only the portal super user can suspend attendance.</p>
+                                    <p className="text-xs text-gray-400">Work Details edit is required to suspend attendance.</p>
+                                ) : willApplyLeftUserImmediately ? (
+                                    <p className="text-xs text-gray-400">As HR, this applies immediately.</p>
+                                ) : (
+                                    <p className="text-xs text-gray-400">This is sent to HR and applies only after HR accepts.</p>
+                                )}
+                                {(employee?.pendingReactivationChanges || []).some(
+                                    (row) => String(row?.section || '').toLowerCase() === 'attendancesuspension',
+                                ) ? (
+                                    <p className="text-xs text-slate-600">Waiting for HR approval.</p>
                                 ) : null}
                             </div>
                         </div>
@@ -1137,7 +1221,7 @@ export default function WorkDetailsModal({
                                         value={String(form.probationPeriod !== undefined && form.probationPeriod !== null ? form.probationPeriod : '6')}
                                         onChange={(val) => handleChange('probationPeriod', Number(val))}
                                         placeholder="Select Probation Duration"
-                                        disabled={submitting}
+                                        disabled={fieldDisabled}
                                     />
                                     <span className="text-xs text-gray-500">
                                         Select the probation duration for reactivation (0 to 6 months).
@@ -1178,7 +1262,7 @@ export default function WorkDetailsModal({
                                     onQuickAddFromSearch={canManageWorkLocations ? handleQuickAddWorkLocation : undefined}
                                     placeholder="Select Work Location"
                                     addNewLabel="+ Add Work Location"
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                 />
                                 <p className="mt-1.5 text-xs text-gray-400">
                                     Active employees appear under this group on the Attendance page.
@@ -1198,7 +1282,7 @@ export default function WorkDetailsModal({
                                 <button
                                     type="button"
                                     onClick={() => handleChange('overtime', !form.overtime)}
-                                    disabled={submitting}
+                                    disabled={fieldDisabled}
                                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${form.overtime ? 'bg-blue-600' : 'bg-gray-300'}`}
                                 >
                                     <span
@@ -1220,7 +1304,7 @@ export default function WorkDetailsModal({
                                     value={form.primaryReportee || ''}
                                     onChange={(value) => handleChange('primaryReportee', value)}
                                     placeholder={reportingAuthorityLoading ? 'Loading...' : 'Select primary reportee'}
-                                    disabled={submitting || reportingAuthorityLoading}
+                                    disabled={fieldDisabled || reportingAuthorityLoading}
                                     error={!!errors.primaryReportee}
                                 />
                                 {errors.primaryReportee && (
@@ -1243,7 +1327,7 @@ export default function WorkDetailsModal({
                                     value={form.secondaryReportee || ''}
                                     onChange={(value) => handleChange('secondaryReportee', value)}
                                     placeholder={reportingAuthorityLoading ? 'Loading...' : 'Select secondary reportee (optional)'}
-                                    disabled={submitting || reportingAuthorityLoading}
+                                    disabled={fieldDisabled || reportingAuthorityLoading}
                                     error={!!errors.secondaryReportee}
                                 />
                                 {errors.secondaryReportee && (
@@ -1265,7 +1349,7 @@ export default function WorkDetailsModal({
                     <button
                         onClick={handleSubmit}
                         className="px-6 py-2 rounded-lg bg-[#4C6FFF] text-white font-semibold text-sm hover:bg-[#3A54D4] transition-colors disabled:opacity-50"
-                        disabled={submitting}
+                        disabled={fieldDisabled}
                     >
                         {submitting ? 'Updating...' : 'Update'}
                     </button>
@@ -1287,6 +1371,9 @@ export default function WorkDetailsModal({
                                 {suspendPermanent
                                     ? 'From the start date, punch in, punch out, and mark attendance stay blocked until attendance is activated again. Saved attendance is not changed.'
                                     : 'Punch in, punch out, and mark attendance stay blocked from the start date through the to date. Saved attendance is not changed.'}
+                                {willApplyLeftUserImmediately
+                                    ? ' As HR, this applies now.'
+                                    : ' It is not applied until HR accepts it.'}
                             </p>
                         </div>
                         <div className="px-5 py-4 overflow-y-auto space-y-3">
@@ -1414,7 +1501,7 @@ export default function WorkDetailsModal({
                                 disabled={suspendSaving || !suspendFormReady}
                                 className="px-4 py-2 text-sm font-medium text-white bg-slate-800 rounded-lg hover:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {suspendSaving ? 'Updating…' : 'Set as suspended'}
+                                {suspendSaving ? 'Updating…' : (willApplyLeftUserImmediately ? 'Set as suspended' : 'Send for HR approval')}
                             </button>
                         </div>
                     </div>
@@ -1615,7 +1702,7 @@ export default function WorkDetailsModal({
                                 disabled={!leftUserReadyToConfirm || markingLeftUser}
                                 className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {markingLeftUser ? 'Updating…' : 'Set Left User'}
+                                {markingLeftUser ? 'Updating…' : (willApplyLeftUserImmediately ? 'Set Left User' : 'Send for HR approval')}
                             </button>
                         </div>
                     </div>

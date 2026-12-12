@@ -16,6 +16,7 @@ import {
     dedupeScheduleEditActivities,
     insertTimelineEventsAfterStep,
 } from './vehicleServiceEditTimeline';
+import { buildVehicleServiceHistoryEvents } from './vehicleServiceHistoryTrack';
 
 /** Warranty (no payment) — Initiate → Schedule → On Service → Complete Service. */
 export const OIL_SERVICE_WORKFLOW_STEPS = [
@@ -576,6 +577,12 @@ function resolveOilScheduleDates(asset, service, remark = {}) {
 }
 
 export function buildOilServiceDetailWorkflowEvents(asset, service, flowchartRows = []) {
+    return buildVehicleServiceHistoryEvents(asset, service, flowchartRows, {
+        activityLogKey: 'oilActivityLog',
+    });
+}
+
+function buildOilServiceDetailWorkflowEventsLegacy(asset, service, flowchartRows = []) {
     const remark = parseVehicleServiceRemark(service) || {};
     const isCash = isOilServiceCashAmountMode(remark);
     const flowchartActors = resolveShopServiceFlowchartActors(flowchartRows);

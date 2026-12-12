@@ -43,6 +43,7 @@ export const DISABLED_WORK_STATUS_EXIT_OPTIONS = ['Termination', 'Resignation'];
 export function buildWorkStatusExitDropdownOptions({
     isAlreadyLeftUser = false,
     isAdmin = false,
+    canSetLeftUser = false,
 } = {}) {
     const baseOptions = [];
     if (isAdmin) {
@@ -54,6 +55,10 @@ export function buildWorkStatusExitDropdownOptions({
                 { value: 'Permanent', label: 'Permanent', disabled: false }
             );
         }
+    } else if (canSetLeftUser && isAlreadyLeftUser) {
+        baseOptions.push(
+            { value: 'Probation', label: 'Probation', disabled: false }
+        );
     }
 
     const exitOptions = WORK_STATUS_EXIT_OPTIONS.map((value) => {
@@ -61,12 +66,23 @@ export function buildWorkStatusExitDropdownOptions({
             return { value, label: `${value} (disabled)`, disabled: true };
         }
         if (value === 'Left User') {
-            return { value, label: 'Left User', disabled: false };
+            return {
+                value,
+                label: 'Left User',
+                disabled: isAlreadyLeftUser || !(isAdmin || canSetLeftUser),
+            };
         }
         return { value, label: value, disabled: false };
     });
 
     return [...baseOptions, ...exitOptions];
+}
+
+/** Attendance suspension and Left User apply only after Flowchart HR accepts. */
+export function isHrOnlyEmployeeWorkChange(change) {
+    const section = String(change?.section || '').toLowerCase();
+    if (section === 'attendancesuspension' || section === 'leftuserreturn') return true;
+    return section === 'workdetails' && String(change?.proposedData?.status || '').trim() === 'Left User';
 }
 
 export function resolveWorkStatusDropdownValue(employee, formStatus) {
