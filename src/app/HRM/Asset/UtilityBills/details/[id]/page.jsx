@@ -398,7 +398,7 @@ function UtilityBillDetailsPageContent() {
     /** Bill card that should flash light green (2 on/off pulses). */
     const [pulseBillId, setPulseBillId] = useState('');
     const [pulseBillOn, setPulseBillOn] = useState(false);
-    /** Bills tab / Latest Bills: open month expands bill cards below (height grows, no scroll). */
+    /** Bills tab / Latest Bills: open month expands inside a scrolling list. */
     const [billsBrowseMonth, setBillsBrowseMonth] = useState(null);
     /** YYYY-MM from payment-day notification click. */
     const [addBillPrefillMonth, setAddBillPrefillMonth] = useState('');
@@ -1084,10 +1084,21 @@ function UtilityBillDetailsPageContent() {
             const zohoCreated = zohoSync.filter((row) => row && row.ok && !row.skipped);
             const differenceFailed = Boolean(res.data?.differenceJournalFailed);
 
+            const draftReason = [
+                ...zohoFailed.map((row) => row?.message),
+                ...(Array.isArray(res.data?.bills)
+                    ? res.data.bills.map((row) => row?.zohoSyncError)
+                    : []),
+            ]
+                .map((text) => String(text || '').trim())
+                .find(Boolean);
             if (decision === 'approve' && (draftedCount > 0 || sentToHrCount > 0)) {
                 toast({
+                    variant: draftedCount > 0 ? 'destructive' : 'default',
                     title: draftedCount > 0 ? 'Zoho draft' : 'Bills updated',
-                    description: String(res.data?.message || label),
+                    description: [String(res.data?.message || label), draftReason]
+                        .filter(Boolean)
+                        .join(' '),
                 });
             } else if (decision === 'approve' && zohoFailed.length > 0) {
                 toast({
@@ -1641,7 +1652,7 @@ function UtilityBillDetailsPageContent() {
         setBillsBrowseMonth(ym);
     };
 
-    /** Last closed bill month + 5 previous — click a month to expand its bills (height grows, no scrollbar). */
+    /** Months from account start — click a month to expand its bills inside the scrolling list. */
     const renderRecentMonthsBrowse = () => {
         if (loadingBills) {
             return <p className="text-xs sm:text-sm text-gray-500 py-6 text-center">Loading bills…</p>;
@@ -1739,11 +1750,13 @@ function UtilityBillDetailsPageContent() {
     }
 
     return (
-        <div className="flex min-h-screen w-full max-w-full overflow-x-hidden" style={{ backgroundColor: '#F2F6F9' }}>
+        <div className="flex h-dvh min-h-0 w-full max-w-full overflow-hidden" style={{ backgroundColor: '#F2F6F9' }}>
             <Sidebar />
-            <div className="flex-1 flex flex-col min-w-0 w-full max-w-full">
-                <Navbar />
-                <div className="p-3 sm:p-5 lg:p-8 w-full max-w-full overflow-x-hidden" style={{ backgroundColor: '#F2F6F9' }}>
+            <div className="flex min-h-0 min-w-0 w-full max-w-full flex-1 flex-col overflow-hidden">
+                <div className="shrink-0">
+                    <Navbar />
+                </div>
+                <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-3 sm:p-5 lg:p-8 w-full max-w-full" style={{ backgroundColor: '#F2F6F9' }}>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6 lg:mb-8">
                         <div className="min-w-0">
                             <button
@@ -2084,11 +2097,12 @@ function UtilityBillDetailsPageContent() {
                                     {renderDetailFields()}
                                 </div>
                             </div>
-                            {/* Latest Bills — last closed month + 5 previous; expands without inner scrollbar */}
                             <div className={DETAIL_PAIR_COLUMN}>
-                                <div className="flex flex-col">
+                                <div className="lg:sticky lg:top-0">
                                     {renderBillsHeader('Latest Bills')}
-                                    {renderRecentMonthsBrowse()}
+                                    <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto overscroll-contain pr-0.5">
+                                        {renderRecentMonthsBrowse()}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2198,9 +2212,11 @@ function UtilityBillDetailsPageContent() {
                             )}
                         </div>
                     ) : (
-                        <div className="flex flex-col">
+                        <div>
                             {renderBillsHeader('All Bills')}
-                            {renderRecentMonthsBrowse()}
+                            <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto overscroll-contain pr-0.5">
+                                {renderRecentMonthsBrowse()}
+                            </div>
                         </div>
                     )}
                 </div>

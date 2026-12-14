@@ -1915,7 +1915,7 @@ export default function AddBillModal({
 
     return (
         <div className={`fixed inset-0 ${isEditMode ? 'z-[70]' : 'z-50'} flex items-center justify-center p-3 sm:p-4 bg-black/45`}>
-            <div className="bg-white rounded-xl shadow-lg w-full max-w-[72rem] max-h-[95dvh] overflow-hidden flex flex-col border border-gray-200">
+            <div className="bg-white rounded-xl shadow-lg w-full max-w-[72rem] max-h-[95dvh] min-h-0 overflow-hidden flex flex-col border border-gray-200">
                 <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-200 shrink-0 bg-white">
                     <div className="min-w-0 relative" ref={monthPickerRef}>
                         {isViewMode ? (
@@ -2099,8 +2099,8 @@ export default function AddBillModal({
                         </span>
                     </div>
 
-                    <div className="flex-1 min-h-0 px-4 sm:px-5 pb-3 overflow-hidden">
-                        <div className="h-full rounded-xl border border-gray-200 overflow-auto">
+                    <div className="min-h-0 px-4 pb-3 sm:px-5">
+                        <div className="max-h-[calc(95dvh-22rem)] overflow-auto overscroll-contain rounded-xl border border-gray-200">
                             <table className="w-max min-w-full text-sm">
                                 <thead className="sticky top-0 z-10 bg-gray-50">
                                     <tr className="border-b border-gray-200 text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">
@@ -2464,7 +2464,7 @@ export default function AddBillModal({
                                     : 'No accounts to bill.'}
                             </p>
                         ) : (
-                            <div className="pt-3">
+                            <div className="shrink-0 pt-3">
                                 <button
                                     type="button"
                                     disabled={saving || !rows.some((r) => r.selected) || hasDuplicateError}
