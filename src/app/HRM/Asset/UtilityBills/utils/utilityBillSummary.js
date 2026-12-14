@@ -78,6 +78,36 @@ export function summaryBillStatus(bill) {
     return SUMMARY_STATUS.NOT_PAID;
 }
 
+function pendingWithWhom(bill) {
+    const name = String(bill?.pendingWithName || '').trim();
+    if (name) return `Pending with ${name}`;
+    const status = String(bill?.status || '');
+    const role = String(bill?.pendingWithRole || '').trim().toLowerCase();
+    if (status === 'Pending HR' || role === 'hr') return 'Pending with HR';
+    return 'Pending with accounts';
+}
+
+/**
+ * Summary workflow status for one month bill:
+ * no bill yet → Pending with accounts;
+ * still pending → Pending with the person it is waiting on;
+ * already in Zoho → that Zoho bill number;
+ * otherwise → Pending with the person still holding it.
+ */
+export function summaryWorkflowStatus(bill) {
+    if (!bill) return 'Pending with accounts';
+    const status = String(bill.status || '');
+    if (status === 'Pending Accounts' || status === 'Pending HR') return pendingWithWhom(bill);
+    if (utilityBillEnteredInZoho(bill)) return String(bill.zohoBillNumber || '').trim() || 'Zoho bill';
+    return pendingWithWhom(bill);
+}
+
+export function summaryWorkflowBadgeClass(status) {
+    const value = String(status || '').trim().toLowerCase();
+    if (value.startsWith('pending with')) return 'bg-amber-50 text-amber-800 border-amber-200';
+    return 'bg-sky-50 text-sky-800 border-sky-200';
+}
+
 function assignedIsCompany(row) {
     return String(row?.assignedToType || '').trim().toLowerCase() === 'company';
 }
@@ -225,6 +255,7 @@ function buildSummaryRow(entry, ym, bill, currentMonth) {
             ? Number(contractAmount) - Number(billAmount)
             : null;
     const status = summaryBillStatus(bill);
+    const workflowStatus = summaryWorkflowStatus(bill);
     const assigneeName = identity.assigneeName;
 
     return {
@@ -242,6 +273,7 @@ function buildSummaryRow(entry, ym, bill, currentMonth) {
         billAmount,
         difference,
         status,
+        workflowStatus,
         bill,
         href: `/HRM/Asset/UtilityBills/details/${encodeURIComponent(String(entry.id || ''))}${
             bill?._id ? `?billId=${encodeURIComponent(String(bill._id))}` : ''
@@ -253,6 +285,7 @@ function buildSummaryRow(entry, ym, bill, currentMonth) {
             assigneeName,
             identity.source?.values?.provider,
             status,
+            workflowStatus,
         ]
             .filter(Boolean)
             .join(' ')
@@ -340,6 +373,18 @@ function monthAggregateStatus(billRows = []) {
     return SUMMARY_STATUS.NOT_UPDATED;
 }
 
+function monthWorkflowStatus(billRows = []) {
+    const labels = [...new Set(
+        (Array.isArray(billRows) ? billRows : [])
+            .map((row) => String(row?.workflowStatus || '').trim())
+            .filter(Boolean),
+    )];
+    if (!labels.length) return 'Pending with accounts';
+    const pending = labels.filter((label) => /^pending with /i.test(label));
+    if (pending.length) return pending.join(', ');
+    return labels.join(', ');
+}
+
 /**
  * Month-level summary: one parent row per month, with nested billed account rows.
  */
@@ -372,6 +417,7 @@ export function buildUtilityTypeMonthSummaryRows(args = {}) {
             ? contractedRows.reduce((sum, row) => sum + Number(row.difference), 0)
             : null;
         const status = monthAggregateStatus(allRows);
+        const workflowStatus = monthWorkflowStatus(allRows);
         const billRows = allRows;
 
         return {
@@ -384,15 +430,18 @@ export function buildUtilityTypeMonthSummaryRows(args = {}) {
             billAmount,
             difference,
             status,
+            workflowStatus,
             bills: billRows,
             searchText: [
                 group.monthLabel,
                 group.monthKey,
                 status,
+                workflowStatus,
                 ...billRows.flatMap((row) => [
                     row.accountNo,
                     row.assigneeName,
                     row.status,
+                    row.workflowStatus,
                 ]),
             ]
                 .filter(Boolean)

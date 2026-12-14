@@ -31,6 +31,8 @@ export default function VehicleHandoverAssignWorkflowPanel({
     canApprove = false,
     isHrStage = false,
     onApproveWithIncludedFines,
+    approvalBusy = false,
+    onApprovalBusyChange,
     onVehicleUpdated,
     onHistoryUpdated,
     onResponded,
@@ -153,6 +155,8 @@ export default function VehicleHandoverAssignWorkflowPanel({
                         canApprove={canApprove}
                         isHrStage={isHrStage}
                         onApproveWithIncludedFines={onApproveWithIncludedFines}
+                        approvalBusy={approvalBusy}
+                        onApprovalBusyChange={onApprovalBusyChange}
                         onScrollToAssessment={onScrollToAssessment}
                     />
                 </div>

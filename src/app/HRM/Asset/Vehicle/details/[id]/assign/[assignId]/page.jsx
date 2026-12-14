@@ -16,7 +16,13 @@ import VehicleHandoverReceiverAssessmentCard from '../../../../components/Vehicl
 import VehicleHandoverBodyConditionCard from '../../../../components/VehicleHandoverBodyConditionCard';
 import AddVehicleFineModal from '@/app/HRM/Fine/components/AddVehicleFineModal';
 import { invalidateAssetPendingInbox } from '@/app/HRM/Asset/utils/assetPendingInboxCount';
-import { isHandoverHrStage, isHandoverHistoryFullyApproved } from '../../../../utils/vehicleHandoverAssignActions';
+import {
+    applyVehicleAfterHandoverApproval,
+    isFlowchartAdminOfficerUser,
+    isHandoverHrStage,
+    isHandoverHistoryFullyApproved,
+    mergeHandoverHistoryAfterHrApproval,
+} from '../../../../utils/vehicleHandoverAssignActions';
 import {
     buildLiveHandoverEntry,
     isVehicleInspectionHandoverEntry,
@@ -28,9 +34,10 @@ import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '../../../../uti
 import { useHandoverAssignPermissions } from '../../../../hooks/useHandoverAssignPermissions';
 import { BODY_CONDITION_VIEW_FIELDS } from '../../../../utils/vehicleHandoverBodyCondition';
 import {
+    buildHandoverApprovalFineInitialData,
     buildHandoverItemFineInitialData,
-    buildHandoverVehicleDamageFineTypeFields,
     HANDOVER_DAMAGE_FINE_MODAL_PROPS,
+    resolveHandoverAggregateApprovalFine,
     canManageHandoverItemFines,
     indexHandoverItemFineInclusions,
     indexHandoverItemFineWaivers,
@@ -39,7 +46,6 @@ import {
 } from '../../../../utils/vehicleHandoverItemFineUtils';
 import {
     isReceiverAssessmentMarkedDone,
-    resolveVehicleAccessoryItemPrice,
 } from '../../../../utils/vehicleHandoverReceiverAssessment';
 import { enrichVehicleWithLocatorKm } from '../../../../utils/enrichVehicleWithLocatorKm';
 
@@ -116,6 +122,7 @@ function VehicleHandoverAssignPageContent() {
     const [handoverFines, setHandoverFines] = useState([]);
     const [itemFineInitialData, setItemFineInitialData] = useState(null);
     const [photoReviewBusy, setPhotoReviewBusy] = useState(false);
+    const [approvalBusy, setApprovalBusy] = useState(false);
     const approvalHeaderRef = useRef(null);
     const assessmentSectionRef = useRef(null);
 
@@ -129,6 +136,8 @@ function VehicleHandoverAssignPageContent() {
         canForceEditPhotos,
         isHandoverHrStage: handoverAtHrStage,
         isFlowchartHr,
+        currentUser,
+        flowchartAdminRow,
         flowchartRows,
         hrActiveHolder,
         loading: permissionsLoading,
@@ -231,8 +240,49 @@ function VehicleHandoverAssignPageContent() {
                     String(historyEntry?._id || ''),
             )
             .map((fine) => fine._id);
-        return [...new Set([...fromDetails, ...primary, ...fromFines].map((id) => String(id)).filter(Boolean))];
+        const ids = [...new Set([...fromDetails, ...primary, ...fromFines].map((id) => String(id)).filter(Boolean))];
+        return ids.filter((id) => {
+            const fine = handoverFines.find((row) => String(row?._id) === id);
+            const ctx = fine?.handoverApprovalContext;
+            const isAggregateDraft =
+                fine &&
+                String(fine.fineStatus || '') === 'Draft' &&
+                ctx &&
+                !ctx.itemType &&
+                !ctx.itemKey;
+            return !isAggregateDraft;
+        });
     }, [handoverFines, historyEntry]);
+
+    const aggregateHandoverFine = useMemo(
+        () => resolveHandoverAggregateApprovalFine(handoverFinesForUi, historyEntry?._id),
+        [handoverFinesForUi, historyEntry?._id],
+    );
+    const isHandoverAdminOfficer = useMemo(
+        () => isFlowchartAdminOfficerUser(currentUser, flowchartAdminRow),
+        [currentUser, flowchartAdminRow],
+    );
+    const handoverFullyApprovedForFine = isHandoverHistoryFullyApproved(historyEntry, vehicle, assetHistory);
+    const handoverFineAwaitingAdmin =
+        historyEntry?.details?.handoverFineAwaitingAdminOfficer === true &&
+        !String(historyEntry?.details?.handoverFineId || '').trim();
+    const aggregateFineIsDraft =
+        Boolean(aggregateHandoverFine?._id) &&
+        String(aggregateHandoverFine?.fineStatus || '') === 'Draft';
+    const showAddHandoverFine =
+        !permissionsLoading &&
+        !isInspectionHandover &&
+        handoverFullyApprovedForFine &&
+        isHandoverAdminOfficer &&
+        (handoverFineAwaitingAdmin || aggregateFineIsDraft);
+    const handoverFineWaitingNote =
+        !permissionsLoading &&
+        !isInspectionHandover &&
+        handoverFullyApprovedForFine &&
+        !isHandoverAdminOfficer &&
+        (handoverFineAwaitingAdmin || aggregateFineIsDraft)
+            ? 'Waiting for the Admin Officer to add the vehicle damage fine.'
+            : '';
 
     const canManageItemFines = useMemo(
         () =>
@@ -332,7 +382,7 @@ function VehicleHandoverAssignPageContent() {
                 setAssetHistory((prev) => mergeHistoryEntryIntoList(prev, updated));
                 toast({
                     title: 'Added in fine',
-                    description: `${itemLabel || itemKey} is marked for fine. Approve to create the draft fine row.`,
+                    description: `${itemLabel || itemKey} is marked for fine. After approval, the Admin Officer adds the vehicle damage fine.`,
                 });
             } catch (error) {
                 toast({
@@ -490,7 +540,7 @@ function VehicleHandoverAssignPageContent() {
     );
 
     const completeHandoverAcceptance = useCallback(
-        async (handoverFineId = null, handoverFineIds = null) => {
+        async (handoverFineId = null, handoverFineIds = null, options = {}) => {
             if (!vehicle?._id) return;
             setHandoverFineSubmitting(true);
             try {
@@ -506,19 +556,37 @@ function VehicleHandoverAssignPageContent() {
                     payload.handoverFineId = uniqueIds[0];
                     payload.handoverFineIds = uniqueIds;
                 }
-                await axiosInstance.put(
+                const respondRes = await axiosInstance.put(
                     `/AssetItem/${vehicle._id}/respond`,
                     payload,
                     { skipActionDedupe: true },
                 );
-                await refreshAll();
+                const savedVehicle = respondRes.data?.asset || (respondRes.data?._id ? respondRes.data : null);
+                if (historyEntry) {
+                    const nextHistory = mergeHandoverHistoryAfterHrApproval(historyEntry);
+                    setHistoryEntry(nextHistory);
+                    setAssetHistory((prev) => mergeHistoryEntryIntoList(prev, nextHistory));
+                    setVehicle((prev) => {
+                        const base = applyVehicleAfterHandoverApproval(prev, nextHistory);
+                        if (!savedVehicle?._id) return base;
+                        return {
+                            ...base,
+                            status: savedVehicle.status || base.status,
+                            acceptanceStatus: savedVehicle.acceptanceStatus || base.acceptanceStatus,
+                            pendingActionDetails: savedVehicle.pendingActionDetails ?? base.pendingActionDetails,
+                        };
+                    });
+                }
                 toast({
                     title: 'Approved',
-                    description: uniqueIds.length
-                        ? 'Handover approved. Draft fine rows are ready to edit amounts.'
-                        : 'Handover approved successfully.',
+                    description: options.adminFineFollowUp
+                        ? 'Handover approved. The Admin Officer will add the vehicle damage fine.'
+                        : uniqueIds.length
+                          ? 'Handover approved. Draft fine rows are ready to edit amounts.'
+                          : 'Handover approved successfully.',
                 });
                 invalidateAssetPendingInbox('vehicle');
+                void refreshAll();
             } catch (error) {
                 toast({
                     variant: 'destructive',
@@ -530,126 +598,81 @@ function VehicleHandoverAssignPageContent() {
                 setHandoverFineSubmitting(false);
             }
         },
-        [refreshAll, toast, vehicle?._id],
+        [historyEntry, refreshAll, toast, vehicle?._id],
     );
 
-    const createDraftFinesAndApprove = useCallback(
-        async (includedItems = []) => {
-            if (!vehicle?._id || !historyEntry?._id) return;
-            setHandoverFineSubmitting(true);
-            try {
-                const assignee = historyEntry?.assignedTo || vehicle?.assignedTo;
-                const createdIds = [];
+    const approveHandoverWithMarkedFines = useCallback(async () => {
+        await completeHandoverAcceptance(null, null, { adminFineFollowUp: true });
+    }, [completeHandoverAcceptance]);
 
-                for (const item of includedItems) {
-                    if (item.existingFine?._id) {
-                        createdIds.push(String(item.existingFine._id));
-                        continue;
-                    }
+    const openAdminHandoverFine = useCallback(() => {
+        const assignee = historyEntry?.assignedTo || vehicle?.assignedTo;
+        const employeeName = `${assignee?.firstName || ''} ${assignee?.lastName || ''}`.trim();
+        const existingFine = resolveHandoverAggregateApprovalFine(handoverFines, historyEntry?._id);
+        const seeded = buildHandoverApprovalFineInitialData({
+            vehicle,
+            historyEntry,
+            assetHistory: handoverAssetHistory,
+            handoverItemFineIndex,
+            handoverItemFineWaiverIndex,
+            assignee,
+        });
+        const vehicleLabel = [vehicle?.name, vehicle?.plateNumber].filter(Boolean).join(' ');
+        const seededDescription = [
+            vehicleLabel ? `Vehicle: ${vehicleLabel}` : '',
+            employeeName ? `Assignee: ${employeeName}` : '',
+            seeded.description || '',
+        ]
+            .filter(Boolean)
+            .join('\n\n');
+        const existingAttachments = Array.isArray(existingFine?.attachments) && existingFine.attachments.length
+            ? existingFine.attachments
+            : seeded.attachments;
 
-                    let suggestedAmount = null;
-                    let photo = null;
-                    let previousPhoto = null;
-                    let comment = null;
-                    let previousComment = null;
-                    let present = null;
-                    let previousPresent = null;
-                    let photoUrl = null;
-                    let previousPhotoUrl = null;
-                    let photoChanged = false;
-
-                    if (item.itemType === 'body') {
-                        const formRow = item.formRow || {};
-                        const comparison = item.comparison || {};
-                        photo = formRow.photo;
-                        previousPhoto = comparison.previous?.photo;
-                        comment = formRow.comment;
-                        previousComment = comparison.previous?.comment;
-                        photoUrl = comparison.current?.photoUrl;
-                        previousPhotoUrl = comparison.previous?.photoUrl;
-                        photoChanged = comparison.photoChanged;
-                    } else {
-                        const assessmentRow =
-                            historyEntry?.details?.receiverAssessment?.[item.itemKey] ||
-                            historyEntry?.details?.vehicleAssessmentReportByReceiver?.[item.itemKey] ||
-                            null;
-                        suggestedAmount = resolveVehicleAccessoryItemPrice(
-                            vehicle,
-                            item.itemKey,
-                            item.itemLabel,
-                            assessmentRow,
-                        );
-                        const comparison = item.comparison || {};
-                        photo = comparison.current?.photo ?? assessmentRow?.photo;
-                        previousPhoto = comparison.previous?.photo;
-                        present = comparison.current?.present ?? assessmentRow?.present;
-                        previousPresent = comparison.previous?.present;
-                        photoUrl = comparison.current?.photoUrl;
-                        previousPhotoUrl = comparison.previous?.photoUrl;
-                        photoChanged = comparison.photoChanged;
-                    }
-
-                    const initial = buildHandoverItemFineInitialData({
-                        vehicle,
-                        historyEntry,
-                        itemType: item.itemType,
-                        itemKey: item.itemKey,
-                        itemLabel: item.itemLabel,
-                        suggestedAmount,
-                        assignee,
-                        photo,
-                        previousPhoto,
-                        comment,
-                        previousComment,
-                        present,
-                        previousPresent,
-                        photoUrl,
-                        previousPhotoUrl,
-                        photoChanged,
-                    });
-
-                    const { data } = await axiosInstance.post(
-                        '/Fine',
-                        {
-                            ...initial,
-                            ...buildHandoverVehicleDamageFineTypeFields(),
-                            fineStatus: 'Draft',
-                            fineAmount: initial.fineAmount || '',
-                            responsibleFor: 'Employee',
-                        },
-                        { skipActionDedupe: true },
-                    );
-                    const fineId = data?.fines?.[0]?._id || data?.fine?._id || data?._id;
-                    if (fineId) createdIds.push(String(fineId));
-                }
-
-                await completeHandoverAcceptance(createdIds[0] || null, createdIds);
-            } catch (error) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Approval failed',
-                    description:
-                        error.response?.data?.message ||
-                        error.message ||
-                        'Could not create draft fines and approve handover.',
-                });
-            } finally {
-                setHandoverFineSubmitting(false);
-            }
-        },
-        [completeHandoverAcceptance, historyEntry, toast, vehicle],
-    );
+        setItemFineInitialData({
+            ...seeded,
+            handoverApprovalFine: false,
+            assetName: vehicle?.name || vehicle?.assetId || '',
+            employeeName,
+            assignedEmployees: seeded.employeeId
+                ? [{ employeeId: seeded.employeeId, ...(employeeName ? { employeeName } : {}) }]
+                : [],
+            description: existingFine?.description || seededDescription,
+            attachments: existingAttachments,
+            ...(existingFine?._id
+                ? {
+                      _id: existingFine._id,
+                      fineStatus: existingFine.fineStatus,
+                      fineAmount: existingFine.fineAmount != null ? String(existingFine.fineAmount) : seeded.fineAmount,
+                      serviceCharge: existingFine.serviceCharge != null ? String(existingFine.serviceCharge) : '',
+                      discount: existingFine.discount != null ? String(existingFine.discount) : '',
+                      responsibleFor: existingFine.responsibleFor || 'Employee',
+                      payableDuration: String(existingFine.payableDuration || '1'),
+                      monthStart: existingFine.monthStart || '',
+                      fineSource: existingFine.fineSource || '',
+                      attachment: existingFine.attachment || existingAttachments?.[0] || null,
+                  }
+                : {}),
+        });
+        pendingHandoverApprovalRef.current = false;
+        setShowHandoverFineModal(true);
+    }, [
+        handoverAssetHistory,
+        handoverFines,
+        handoverItemFineIndex,
+        handoverItemFineWaiverIndex,
+        historyEntry,
+        vehicle,
+    ]);
 
     const handleHandoverFineCreated = useCallback(
         async () => {
             pendingHandoverApprovalRef.current = false;
             setShowHandoverFineModal(false);
             setItemFineInitialData(null);
-            if (vehicle) {
-                await fetchHandoverFines(vehicle);
-            }
+            await refreshAll();
         },
-        [fetchHandoverFines, vehicle],
+        [refreshAll],
     );
 
     const handleHandoverFineModalClose = useCallback(() => {
@@ -880,8 +903,14 @@ function VehicleHandoverAssignPageContent() {
                             canApprove={canApprove}
                             isHrStage={isHrReviewStage}
                             onApproveWithIncludedFines={
-                                isInspectionHandover ? undefined : createDraftFinesAndApprove
+                                isInspectionHandover ? undefined : approveHandoverWithMarkedFines
                             }
+                            showAddHandoverFine={showAddHandoverFine}
+                            addHandoverFineLabel={aggregateFineIsDraft ? 'Edit fine draft' : 'Add Fine'}
+                            onAddHandoverFine={openAdminHandoverFine}
+                            handoverFineWaitingNote={handoverFineWaitingNote}
+                            approvalBusy={approvalBusy}
+                            onApprovalBusyChange={setApprovalBusy}
                             handoverItemFines={handoverItemFineIndexForUi}
                             handoverItemFineWaivers={handoverItemFineWaiversForUi}
                             handoverItemFineInclusions={handoverItemFineInclusionsForUi}
@@ -1014,8 +1043,10 @@ function VehicleHandoverAssignPageContent() {
                                         canApprove={canApprove}
                                         isHrStage={isHrReviewStage}
                                         onApproveWithIncludedFines={
-                                            isInspectionHandover ? undefined : createDraftFinesAndApprove
+                                            isInspectionHandover ? undefined : approveHandoverWithMarkedFines
                                         }
+                                        approvalBusy={approvalBusy}
+                                        onApprovalBusyChange={setApprovalBusy}
                                         onVehicleUpdated={handleVehicleUpdated}
                                         onHistoryUpdated={setHistoryEntry}
                                         onResponded={handleHandoverResponded}

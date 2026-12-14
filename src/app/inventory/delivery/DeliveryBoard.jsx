@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { isSystemSuperUser } from '@/utils/permissions';
 import AddDeliveryModal, { formatDoDate } from './AddDeliveryModal';
 import { PURCHASE_APPROVALS_CHANGED, listPurchaseApprovals } from '../purchaseApprovalApi';
@@ -45,6 +45,62 @@ function deliverySortValue(row, key) {
     if (key === 'amount') return Number(row.amount) || 0;
     if (key === 'status') return deliveryStatusLabel(row);
     return row[key] || '';
+}
+
+function deliverySearchText(row) {
+    const lines = [
+        ...(Array.isArray(row?.lines) ? row.lines : []),
+        ...(Array.isArray(row?.pendingEdit?.lines) ? row.pendingEdit.lines : []),
+    ];
+    const parts = [
+        row?.deliveryNo,
+        formatDoDate(row?.doDate),
+        row?.doDate,
+        row?.deliveryType,
+        row?.projectName,
+        row?.workOrderNo,
+        row?.customerName,
+        row?.deliveryAddress,
+        row?.contactPersonName,
+        row?.contactNumber,
+        row?.createdByName,
+        row?.approverName,
+        row?.note,
+        row?.attachment?.name,
+        deliveryStatusLabel(row),
+        money(row?.amount),
+        row?.amount,
+        row?.editSubmittedBy,
+        row?.pendingEdit?.projectName,
+        row?.pendingEdit?.customerName,
+        row?.pendingEdit?.contactPersonName,
+        row?.pendingEdit?.contactNumber,
+        row?.pendingEdit?.workOrderNo,
+        row?.pendingEdit?.deliveryAddress,
+        row?.pendingEdit?.note,
+        ...lines.flatMap((line) => [
+            line?.itemName,
+            line?.description,
+            line?.detail,
+            line?.brandName,
+            line?.modelNumber,
+            line?.categoryName,
+            line?.subcategoryName,
+            line?.quantity,
+            line?.unit,
+        ]),
+    ];
+    return parts
+        .map((part) => String(part ?? '').trim())
+        .filter((part) => part && part !== '—')
+        .join(' ')
+        .toLowerCase();
+}
+
+function deliveryMatches(row, query) {
+    const needle = String(query || '').trim().toLowerCase();
+    if (!needle) return true;
+    return deliverySearchText(row).includes(needle);
 }
 
 function SortHeading({ label, columnKey, sortKey, sortDir, onSort, align }) {
@@ -99,6 +155,7 @@ export default function DeliveryBoard() {
     const openedHeld = useRef('');
     const openedDelivery = useRef('');
     const bellRef = useRef(null);
+    const [query, setQuery] = useState('');
     const [sortKey, setSortKey] = useState('');
     const [sortDir, setSortDir] = useState('asc');
     const [page, setPage] = useState(1);
@@ -270,16 +327,20 @@ export default function DeliveryBoard() {
         ...myDrafts.map((row) => ({ ...row, notice: 'draft' })),
     ];
     const officerHeld = purchasingOfficer ? heldApprovals : [];
+    const filteredRows = useMemo(
+        () => rows.filter((row) => deliveryMatches(row, query)),
+        [rows, query],
+    );
     const sortedRows = useMemo(() => {
-        if (!sortKey) return rows;
+        if (!sortKey) return filteredRows;
         const factor = sortDir === 'desc' ? -1 : 1;
-        return [...rows].sort((left, right) => {
+        return [...filteredRows].sort((left, right) => {
             const a = deliverySortValue(left, sortKey);
             const b = deliverySortValue(right, sortKey);
             if (typeof a === 'number' && typeof b === 'number') return (a - b) * factor;
             return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }) * factor;
         });
-    }, [rows, sortKey, sortDir]);
+    }, [filteredRows, sortKey, sortDir]);
     const { pageCount, currentPage, from, to } = pageWindow(sortedRows.length, page, pageSize);
     const pageRows = slicePage(sortedRows, currentPage, pageSize);
 
@@ -384,6 +445,19 @@ export default function DeliveryBoard() {
                 </div>
             </div>
 
+            <label className="relative mt-4 block max-w-md">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                    value={query}
+                    onChange={(event) => {
+                        setQuery(event.target.value);
+                        setPage(1);
+                    }}
+                    placeholder="Search DO no, customer, project, date, status, item..."
+                    aria-label="Search deliveries"
+                    className="h-10 w-full rounded-xl border border-[#E6EDF5] bg-white pl-9 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#7C3AED]"
+                />
+            </label>
             {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
             {savedNote ? <p className="mt-4 text-sm text-emerald-700">{savedNote}</p> : null}
 
@@ -418,6 +492,10 @@ export default function DeliveryBoard() {
                         ) : rows.length === 0 ? (
                             <tr>
                                 <td colSpan={10} className="px-4 py-10 text-center text-slate-500">No delivery orders yet.</td>
+                            </tr>
+                        ) : pageRows.length === 0 ? (
+                            <tr>
+                                <td colSpan={10} className="px-4 py-10 text-center text-slate-500">No deliveries match this search.</td>
                             </tr>
                         ) : pageRows.map((row) => (
                             <tr

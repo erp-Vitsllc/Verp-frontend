@@ -138,6 +138,11 @@ const BILL_STAGE_TONE = {
         label: 'text-blue-600',
         name: 'text-blue-800',
     },
+    amber: {
+        box: 'bg-amber-50 border-amber-100',
+        label: 'text-amber-700',
+        name: 'text-amber-900',
+    },
     emerald: {
         box: 'bg-emerald-50 border-emerald-100',
         label: 'text-emerald-600',
@@ -386,7 +391,7 @@ function UtilityBillDetailsPageContent() {
     const [flowchartRows, setFlowchartRows] = useState([]);
     const [reviewBatchId, setReviewBatchId] = useState('');
     const [reviewBillId, setReviewBillId] = useState('');
-    const [approvalActing, setApprovalActing] = useState(false);
+    const [approvalActingId, setApprovalActingId] = useState('');
     const [statusChangeOpen, setStatusChangeOpen] = useState(false);
     const [statusChangeSaving, setStatusChangeSaving] = useState(false);
     const [pendingStatusChange, setPendingStatusChange] = useState(null);
@@ -1053,19 +1058,22 @@ function UtilityBillDetailsPageContent() {
         setReviewBillId('');
     };
 
-    const handleHeaderApproval = async (decision) => {
-        const id = latestApprovalRequest?.batchId || latestApprovalRequest?._id;
-        const billId = String(latestApprovalRequest?._id || '').trim();
-        if (!id || !billId || !approvalCanAct || approvalActing) return;
+    const handleBillApproval = async (bill, decision) => {
+        const id = bill?.batchId || bill?._id;
+        const billId = String(bill?._id || '').trim();
+        const canAct =
+            ['Pending Accounts', 'Pending HR'].includes(String(bill?.status || '')) &&
+            Boolean(bill?.canApproveReject);
+        if (!id || !billId || !canAct || approvalActingId) return;
         if (decision === 'reject') {
             const ok = window.confirm('Reject this bill request?');
             if (!ok) return;
         }
-        setApprovalActing(true);
+        setApprovalActingId(billId);
         try {
             const res = await axiosInstance.put(`/UtilityBill/batch/${id}/respond`, {
                 decision,
-                rows: billId ? [{ billId, entryId: latestApprovalRequest?.entryId || '' }] : [],
+                rows: billId ? [{ billId, entryId: bill?.entryId || '' }] : [],
             });
             const label = String(res.data?.statusLabel || res.data?.status || '');
             const returnedTo = String(res.data?.returnedTo || '').toLowerCase();
@@ -1134,7 +1142,7 @@ function UtilityBillDetailsPageContent() {
                 description: err?.response?.data?.message || 'Please try again, or use Edit to change details.',
             });
         } finally {
-            setApprovalActing(false);
+            setApprovalActingId('');
         }
     };
 
@@ -1359,6 +1367,9 @@ function UtilityBillDetailsPageContent() {
                         const isPaid = bill.status === 'Paid';
                         const inZoho = utilityBillIsInZoho(bill);
                         const canApproveReject = Boolean(bill.canApproveReject);
+                        const billPending = ['Pending Accounts', 'Pending HR'].includes(String(bill.status || ''));
+                        const showCardDecision = billPending && canApproveReject;
+                        const decidingThisBill = approvalActingId === String(bill._id || '');
                         const canCreatorResend = Boolean(bill.canCreatorResend);
                         const showCardEdit =
                             !inZoho &&
@@ -1556,6 +1567,30 @@ function UtilityBillDetailsPageContent() {
                                         ) : ''}
                                     </span>
                                     <div className="inline-flex items-center gap-1.5 shrink-0">
+                                        {showCardDecision ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    disabled={Boolean(approvalActingId)}
+                                                    onClick={() => handleBillApproval(bill, 'reject')}
+                                                    title="Reject this bill"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-red-200 text-red-700 hover:bg-red-50 text-xs font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    <X size={12} />
+                                                    {decidingThisBill ? 'Saving…' : 'Reject'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={Boolean(approvalActingId)}
+                                                    onClick={() => handleBillApproval(bill, 'approve')}
+                                                    title="Approve this bill"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    <Check size={12} />
+                                                    {decidingThisBill ? 'Saving…' : 'Approve'}
+                                                </button>
+                                            </>
+                                        ) : null}
                                         <button
                                             type="button"
                                             onClick={() => setViewBill(bill)}
@@ -1913,7 +1948,7 @@ function UtilityBillDetailsPageContent() {
                                                 {approvalCanResubmitRejected ? (
                                                     <button
                                                         type="button"
-                                                        disabled={approvalActing}
+                                                        disabled={Boolean(approvalActingId)}
                                                         onClick={() =>
                                                             openRejectedResubmit(latestApprovalRequest)
                                                         }
@@ -1926,7 +1961,7 @@ function UtilityBillDetailsPageContent() {
                                                 ) : approvalCanCreatorResend ? (
                                                     <button
                                                         type="button"
-                                                        disabled={approvalActing}
+                                                        disabled={Boolean(approvalActingId)}
                                                         onClick={() =>
                                                             openBillReview(latestApprovalRequest)
                                                         }
@@ -1939,7 +1974,7 @@ function UtilityBillDetailsPageContent() {
                                                 ) : approvalCanEdit ? (
                                                     <button
                                                         type="button"
-                                                        disabled={approvalActing}
+                                                        disabled={Boolean(approvalActingId)}
                                                         onClick={() =>
                                                             openBillReview(latestApprovalRequest)
                                                         }
@@ -1948,7 +1983,7 @@ function UtilityBillDetailsPageContent() {
                                                                 ? 'Edit bill details before paying'
                                                                 : 'Edit bill details before approving'
                                                         }
-                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className={`${approvalCanPay ? '' : 'col-span-2 '}inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50`}
                                                     >
                                                         <Pencil size={12} />
                                                         Edit
@@ -1956,10 +1991,10 @@ function UtilityBillDetailsPageContent() {
                                                 ) : (
                                                     <span />
                                                 )}
-                                                {approvalCanCreatorResend || approvalCanResubmitRejected ? null : approvalCanPay ? (
+                                                {approvalCanCreatorResend || approvalCanResubmitRejected || !approvalCanPay ? null : (
                                                     <button
                                                         type="button"
-                                                        disabled={approvalActing}
+                                                        disabled={Boolean(approvalActingId)}
                                                         onClick={() =>
                                                             openBillReview(latestApprovalRequest)
                                                         }
@@ -1968,29 +2003,6 @@ function UtilityBillDetailsPageContent() {
                                                     >
                                                         <CreditCard size={13} />
                                                         Pay
-                                                    </button>
-                                                ) : approvalCanAct ? (
-                                                    <button
-                                                        type="button"
-                                                        disabled={approvalActing}
-                                                        onClick={() => handleHeaderApproval('reject')}
-                                                        title="Reject this request"
-                                                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
-                                                    >
-                                                        <X size={13} />
-                                                        {approvalActing ? 'Saving…' : 'Reject'}
-                                                    </button>
-                                                ) : null}
-                                                {approvalCanCreatorResend || approvalCanPay || !approvalCanAct ? null : (
-                                                    <button
-                                                        type="button"
-                                                        disabled={approvalActing}
-                                                        onClick={() => handleHeaderApproval('approve')}
-                                                        title="Approve this request"
-                                                        className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-teal-200 bg-teal-500 px-2 py-1.5 text-[calc(11px*var(--erp-ui))] sm:text-xs font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50"
-                                                    >
-                                                        <Check size={13} />
-                                                        {approvalActing ? 'Saving…' : 'Approve'}
                                                     </button>
                                                 )}
                                             </div>

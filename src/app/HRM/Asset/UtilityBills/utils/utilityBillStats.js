@@ -109,10 +109,14 @@ export function summarizeUtilityBills(bills = []) {
 
 export function billDisplayStatus(bill) {
     if (!bill) return '';
+    const status = String(bill.status || '');
+    const pendingName = String(bill.pendingWithName || '').trim();
+    if (status === 'Pending Accounts') return `Verified by ${pendingName || 'Accounts'}`;
+    if (status === 'Pending HR') return `Approved by ${pendingName || 'HR'}`;
     if (bill.statusLabel) return bill.statusLabel;
-    if (bill.status === 'Approved') return 'not paid';
-    if (bill.status === 'Paid') return 'paid';
-    return String(bill.status || '');
+    if (status === 'Approved') return 'not paid';
+    if (status === 'Paid') return 'paid';
+    return status;
 }
 
 /** True when this ERP bill already has a Zoho Books bill id / number. */
@@ -264,16 +268,11 @@ function workflowPersonId(value) {
     return String(value).trim();
 }
 
-function pushUniqueName(list, name) {
-    const clean = String(name || '').trim();
-    if (!clean) return;
-    if (list.some((item) => item.toLowerCase() === clean.toLowerCase())) return;
-    list.push(clean);
-}
-
 /**
- * People who moved this bill: created, approved (when someone approved),
+ * People who moved this bill: created, verified by Accounts, approved by HR,
  * and the person who last wrote it to Zoho (when that happened).
+ * A pending stage names the person it is waiting on. Once that stage is done,
+ * only the person who actually acted is shown.
  */
 export function utilityBillWorkflowStages(bill) {
     if (!bill) return [];
@@ -286,30 +285,47 @@ export function utilityBillWorkflowStages(bill) {
     const hrName = workflowPersonName(bill.hrApprovedBy, bill.hrApprovedByName);
     const accountsId = workflowPersonId(bill.accountsApprovedBy);
     const hrId = workflowPersonId(bill.hrApprovedBy);
+    const pendingName = String(bill.pendingWithName || '').trim();
     const passedApproval = status === 'Approved' || status === 'Paid';
-    const approvedNames = [];
 
-    const accountsCounts =
+    const accountsActed =
         Boolean(accountsName) &&
-        (passedApproval || (accountsId && accountsId !== creatorId) || status === 'Pending HR');
-    const hrCounts =
+        (passedApproval ||
+            status === 'Pending HR' ||
+            status === 'Rejected' ||
+            (accountsId && accountsId !== creatorId));
+    const hrActed =
         Boolean(hrName) &&
         (passedApproval ||
+            status === 'Rejected' ||
             (hrId && hrId !== creatorId) ||
             (status === 'Pending Accounts' && String(bill.firstPendingRole || '') === 'hr'));
 
-    if (accountsCounts) pushUniqueName(approvedNames, accountsName);
-    if (hrCounts) pushUniqueName(approvedNames, hrName);
-
-    if (!approvedNames.length && status === 'Approved') {
-        pushUniqueName(approvedNames, workflowPersonName(bill.actionedBy, bill.actionedByName));
+    const verifiedName = accountsActed
+        ? accountsName
+        : status === 'Pending Accounts'
+          ? pendingName || 'Accounts'
+          : '';
+    if (verifiedName) {
+        stages.push({
+            key: 'verified',
+            label: 'Verified by',
+            name: verifiedName,
+            tone: 'amber',
+        });
     }
 
-    if (approvedNames.length) {
+    let approvedName = hrActed ? hrName : '';
+    if (!approvedName && status === 'Pending HR') approvedName = pendingName || 'HR';
+    if (!approvedName && passedApproval) {
+        const actor = workflowPersonName(bill.actionedBy, bill.actionedByName);
+        if (actor && actor.toLowerCase() !== verifiedName.toLowerCase()) approvedName = actor;
+    }
+    if (approvedName) {
         stages.push({
             key: 'approved',
             label: 'Approved by',
-            name: approvedNames.join(', '),
+            name: approvedName,
             tone: 'emerald',
         });
     }
@@ -334,7 +350,7 @@ export function utilityBillWorkflowStages(bill) {
         if (hrAt || accAt) {
             zohoName = hrAt >= accAt ? hrName || accountsName : accountsName || hrName;
         } else {
-            zohoName = hrName || accountsName || approvedNames[approvedNames.length - 1] || '';
+            zohoName = hrName || accountsName || approvedName || verifiedName || '';
         }
     }
     if (zohoName) {

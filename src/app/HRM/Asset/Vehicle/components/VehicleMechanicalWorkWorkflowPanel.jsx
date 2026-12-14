@@ -44,7 +44,12 @@ export default function VehicleMechanicalWorkWorkflowPanel({ asset, service, cla
         <div
             className={`flex w-full flex-col ${cardHeightClass} ${card.roundedClass} ${card.borderClass} ${card.backgroundClass} ${card.paddingClass} ${className}`}
         >
-            <VehicleServiceAdminOfficerGateCard asset={asset} service={service} onUpdated={onUpdated} />
+            <VehicleServiceAdminOfficerGateCard
+                asset={asset}
+                service={service}
+                flowchartRows={flowchartRows}
+                onUpdated={onUpdated}
+            />
             <WorkflowHistoryTimeline
                 title="Service Workflow History"
                 subtitle={vehicleServiceHistorySubtitle(service)}

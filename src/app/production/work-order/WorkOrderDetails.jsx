@@ -405,6 +405,16 @@ function materialMoney(value) {
     return safe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function materialLineAmount(row) {
+    const qty = Number(row?.quantity);
+    const price = Number(row?.unitPrice);
+    if (Number.isFinite(qty) && Number.isFinite(price)) {
+        return Math.round(qty * price * 100) / 100;
+    }
+    const stored = Number(row?.total);
+    return Number.isFinite(stored) ? stored : null;
+}
+
 function materialLineName(row) {
     const written = String(row?.description || '').trim();
     if (written) return written;
@@ -431,6 +441,145 @@ function approvedMaterialLines(order) {
         });
     }
     return rows;
+}
+
+function materialSheetDate(value) {
+    const key = String(value || '').trim().slice(0, 10);
+    const iso = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+    return key;
+}
+
+function deliveredMaterialLines(order) {
+    const source = Array.isArray(order?.deliveredMaterials) ? order.deliveredMaterials : [];
+    return source.filter((row) => row && row.kind !== 'header').map((row) => {
+        const quantity = row.quantity ?? row.qty ?? '';
+        const unitPrice = row.unitPrice ?? row.unit ?? '';
+        return {
+            date: materialSheetDate(row.doDate || row.date || ''),
+            billNo: String(row.billNo || row.billNumber || '').trim(),
+            quantity,
+            unitPrice,
+            amount: materialLineAmount({ quantity, unitPrice, total: row.total }),
+        };
+    });
+}
+
+function MaterialSheet({ title, icon, columns, rows, empty }) {
+    const subTotal = rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+    return (
+        <section className="min-w-0 rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
+            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
+                {icon} {title}
+            </h2>
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full min-w-[520px] border-collapse text-sm">
+                    <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr>
+                            {columns.map((column) => (
+                                <th
+                                    key={column.key}
+                                    className={`border-b border-slate-200 px-3 py-3 ${column.align === 'right' ? 'text-right' : 'text-left'} ${column.className || ''}`}
+                                >
+                                    {column.label}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.length ? rows.map((row) => (
+                            <tr key={row.key} className="border-b border-slate-100 align-middle">
+                                {columns.map((column) => (
+                                    <td
+                                        key={column.key}
+                                        className={`px-3 py-3 ${column.align === 'right' ? 'text-right tabular-nums' : ''} ${column.key === 'description' ? 'text-slate-800' : 'text-slate-700'}`}
+                                    >
+                                        {row.cells[column.key]}
+                                    </td>
+                                ))}
+                            </tr>
+                        )) : (
+                            <tr>
+                                <td colSpan={columns.length} className="px-3 py-6 text-center text-sm text-slate-500">{empty}</td>
+                            </tr>
+                        )}
+                    </tbody>
+                    <tfoot>
+                        <tr className="bg-slate-50">
+                            <td colSpan={columns.length - 1} className="border-t border-slate-200 px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                Sub total
+                            </td>
+                            <td className="border-t border-slate-200 px-3 py-3 text-right text-base font-bold tabular-nums text-slate-900">
+                                {materialMoney(subTotal)}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    );
+}
+
+const ACTUAL_BOQ_COLUMNS = [
+    { key: 'si', label: 'SI', className: 'w-12' },
+    { key: 'description', label: 'Description' },
+    { key: 'qty', label: 'QTY', align: 'right' },
+    { key: 'unit', label: 'Unit', align: 'right' },
+    { key: 'total', label: 'Total', align: 'right' },
+];
+
+const DELIVERED_COLUMNS = [
+    { key: 'date', label: 'DO date' },
+    { key: 'bill', label: 'Bill no' },
+    { key: 'qty', label: 'QTY', align: 'right' },
+    { key: 'unit', label: 'Unit', align: 'right' },
+    { key: 'total', label: 'Total', align: 'right' },
+];
+
+function ActualMaterialBoqSections({ order }) {
+    const boqRows = approvedMaterialLines(order).map((row, index) => {
+        const amount = materialLineAmount(row);
+        return {
+            key: `${row.sourceKey || row.description || 'material'}-${index}`,
+            amount,
+            cells: {
+                si: index + 1,
+                description: materialLineName(row),
+                qty: row.quantity ?? '',
+                unit: materialMoney(row.unitPrice),
+                total: amount == null ? '' : materialMoney(amount),
+            },
+        };
+    });
+    const deliveredRows = deliveredMaterialLines(order).map((row, index) => ({
+        key: `${row.billNo || row.date || 'delivery'}-${index}`,
+        amount: row.amount,
+        cells: {
+            date: row.date || '—',
+            bill: row.billNo || '—',
+            qty: row.quantity ?? '',
+            unit: row.unitPrice === '' || row.unitPrice == null ? '' : materialMoney(row.unitPrice),
+            total: row.amount == null ? '' : materialMoney(row.amount),
+        },
+    }));
+    return (
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+            <MaterialSheet
+                title="Actual material BOQ"
+                icon={<FileText size={16} className="text-[#2f6fed]" />}
+                columns={ACTUAL_BOQ_COLUMNS}
+                rows={boqRows}
+                empty="No approved materials yet."
+            />
+            <MaterialSheet
+                title="Delivered material"
+                icon={<ClipboardList size={16} className="text-[#2f6fed]" />}
+                columns={DELIVERED_COLUMNS}
+                rows={deliveredRows}
+                empty="No delivered material yet."
+            />
+        </div>
+    );
 }
 
 function approvedMaterialRequest(order) {
@@ -1297,7 +1446,7 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
             <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
                 <div className="space-y-4">
                     <div className="flex gap-1 overflow-x-auto rounded-2xl border border-[#e6eef6] bg-white p-1.5">
-                        {['Overview', 'LPO', 'Quotation', 'Invoices', 'Bills', 'Budget', 'MOM', 'Material', 'Delivery', 'Workflow', 'History', 'Old documents'].map((item) => (
+                        {Object.values(WORK_ORDER_TAB_SLUGS).map((item) => (
                             <button
                                 key={item}
                                 type="button"
@@ -1990,36 +2139,8 @@ export default function WorkOrderDetails({ id, tabSlug = '', viewSlug = '' }) {
                         />
                     ) : null}
 
-                    {tab === 'Material' ? (
-                        <section className="rounded-2xl border border-[#e6eef6] bg-white p-4 shadow-[0_10px_28px_-22px_rgba(15,23,42,0.4)] sm:p-5">
-                            <h2 className="mb-4 flex items-center gap-2 text-[calc(15px*var(--erp-ui))] font-semibold text-slate-800">
-                                <FileText size={16} className="text-[#2f6fed]" /> Material
-                            </h2>
-                            {approvedMaterialLines(order).length ? (
-                                <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                                    <table className="w-full min-w-[520px] border-collapse text-sm">
-                                        <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                            <tr>
-                                                {['Material', 'Qty', 'Price'].map((label) => (
-                                                    <th key={label} className={`border-b border-slate-200 px-3 py-3 ${label === 'Material' ? '' : 'text-right'}`}>{label}</th>
-                                                ))}
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {approvedMaterialLines(order).map((row, index) => (
-                                                <tr key={`${row.sourceKey || row.description || 'material'}-${index}`} className="border-b border-slate-100">
-                                                    <td className="px-3 py-3 text-slate-800">{materialLineName(row)}</td>
-                                                    <td className="px-3 py-3 text-right tabular-nums text-slate-700">{row.quantity ?? ''}</td>
-                                                    <td className="px-3 py-3 text-right tabular-nums text-slate-700">{materialMoney(row.unitPrice)}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <p className="text-sm text-slate-500">No approved materials yet.</p>
-                            )}
-                        </section>
+                    {tab === WORK_ORDER_TAB_SLUGS.material ? (
+                        <ActualMaterialBoqSections order={order} />
                     ) : null}
 
                     {tab === 'Delivery' ? (

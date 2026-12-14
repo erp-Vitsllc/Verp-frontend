@@ -204,7 +204,7 @@ export function resolveHandoverAggregateApprovalFine(fines = [], historyId) {
             const ctx = fine?.handoverApprovalContext;
             if (!ctx || String(ctx.historyId || '') !== targetHistoryId) return false;
             if (ctx.itemType && ctx.itemKey) return false;
-            return Boolean(fine.handoverHrApproval || fine.handoverApprovalFine);
+            return true;
         }) || null
     );
 }

@@ -1718,14 +1718,16 @@ export default function AddLossDamageModal({ isOpen, onClose, onSuccess, employe
                         )}
                     </div>
 
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-gray-700">Fine Source</label>
-                        <ZohoVendorSelect
-                            value={formData.fineSource}
-                            onChange={(nextValue) => setFormData((prev) => ({ ...prev, fineSource: nextValue }))}
-                            placeholder="Select vendor..."
-                        />
-                    </div>
+                    {!isInitialRequest && (
+                        <div className="space-y-1.5">
+                            <label className="text-sm font-medium text-gray-700">Fine Source</label>
+                            <ZohoVendorSelect
+                                value={formData.fineSource}
+                                onChange={(nextValue) => setFormData((prev) => ({ ...prev, fineSource: nextValue }))}
+                                placeholder="Select vendor..."
+                            />
+                        </div>
+                    )}
 
                     <div className="space-y-1.5">
                         <label className="text-sm font-medium text-gray-700">Description <span className="text-red-500">*</span></label>

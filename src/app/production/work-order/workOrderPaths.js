@@ -6,7 +6,7 @@ export const WORK_ORDER_TAB_SLUGS = {
     bills: 'Bills',
     budget: 'Budget',
     mom: 'MOM',
-    material: 'Material',
+    material: 'Actual material BOQ',
     delivery: 'Delivery',
     workflow: 'Workflow',
     history: 'History',

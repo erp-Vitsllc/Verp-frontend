@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, MoreVertical, Paperclip, Receipt, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Bell, Check, Download, MoreVertical, Receipt, Search, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
 import { mapDashboardNotificationToRow } from '@/utils/notificationInboxPresentation';
@@ -29,20 +29,20 @@ function shown(value) {
 
 function statusClass(status) {
     const value = String(status || '').toLowerCase();
-    if (value === 'draft' || value === 'pending') return 'bg-amber-50 text-amber-700';
-    if (value === 'approved') return 'bg-emerald-50 text-emerald-700';
+    if (value === 'draft' || value === 'pending' || value.startsWith('pending with')) return 'bg-amber-50 text-amber-700';
+    if (value === 'approved' || value === 'completed') return 'bg-emerald-50 text-emerald-700';
     return 'bg-slate-100 text-slate-600';
 }
 
 const COLUMNS = [
-    { key: 'order', label: 'Sl.No' },
+    { key: 'createdAt', label: 'Created Date' },
     { key: 'billNo', label: 'Bill No' },
     { key: 'vendorName', label: 'Vendor Name' },
     { key: 'paymentTerms', label: 'Payment Terms' },
     { key: 'purchaseDate', label: 'Purchase Date' },
     { key: 'lpoNo', label: 'LPO No' },
+    { key: 'attachment', label: 'View' },
     { key: 'status', label: 'Status' },
-    { key: 'attachment', label: 'Attachment' },
     { key: '', label: 'Action' },
 ];
 
@@ -54,10 +54,52 @@ function addedStamp(bill) {
     return 0;
 }
 
-function billSortValue(bill, key, index) {
-    if (key === 'order') return index;
+function formatCreatedDate(bill) {
+    const stamp = addedStamp(bill);
+    if (!stamp) return '';
+    return new Date(stamp).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function billSortValue(bill, key) {
+    if (key === 'createdAt') return addedStamp(bill);
     if (key === 'attachment') return bill.attachment?.name || '';
     return bill[key] || '';
+}
+
+function billSearchText(bill) {
+    const lines = Array.isArray(bill?.lines) ? bill.lines : [];
+    const parts = [
+        formatCreatedDate(bill),
+        bill?.billNo,
+        bill?.vendorName,
+        bill?.paymentTerms,
+        formatPurchaseDate(bill?.purchaseDate),
+        bill?.purchaseDate,
+        bill?.lpoNo,
+        bill?.attachment?.name,
+        bill?.status,
+        bill?.purchaseType,
+        bill?.value,
+        bill?.submittedByName,
+        ...lines.flatMap((line) => [
+            line?.itemName,
+            line?.description,
+            line?.quantity,
+            line?.unitPrice,
+            line?.total,
+        ]),
+    ];
+    return parts
+        .map((part) => String(part ?? '').trim())
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+}
+
+function billMatches(bill, query) {
+    const needle = String(query || '').trim().toLowerCase();
+    if (!needle) return true;
+    return billSearchText(bill).includes(needle);
 }
 
 function SortHeading({ label, columnKey, sortKey, sortDir, onSort }) {
@@ -101,8 +143,9 @@ export default function BillsBoard() {
     const [menuId, setMenuId] = useState('');
     const [menuPos, setMenuPos] = useState(null);
     const [deletingId, setDeletingId] = useState('');
-    const [sortKey, setSortKey] = useState('');
-    const [sortDir, setSortDir] = useState('asc');
+    const [query, setQuery] = useState('');
+    const [sortKey, setSortKey] = useState('createdAt');
+    const [sortDir, setSortDir] = useState('desc');
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState('10');
     const menuRef = useRef(null);
@@ -152,7 +195,7 @@ export default function BillsBoard() {
     const removeBill = async (bill) => {
         if (bill.deleteDisabled || deletingId) return;
         const label = bill.billNo || 'this bill';
-        const warning = bill.status === 'Draft'
+        const warning = bill.isDraft || bill.status === 'Draft'
             ? `Delete draft bill ${label}?`
             : bill.awaitingApproval && !bill.stockApplied
                 ? `Delete ${label}? This bill is still waiting for approval.`
@@ -166,7 +209,7 @@ export default function BillsBoard() {
             await deleteInventoryBill(bill.id);
             toast({
                 title: 'Bill deleted',
-                description: bill.status === 'Draft'
+                description: bill.isDraft || bill.status === 'Draft'
                     ? 'The draft was removed.'
                     : bill.stockApplied
                         ? 'The bill was removed and its stock was taken off the items.'
@@ -254,19 +297,23 @@ export default function BillsBoard() {
     );
 
     const viewedBill = viewEntryId ? rows.find((bill) => bill.id === viewEntryId) : null;
+    const filteredRows = useMemo(
+        () => rows.filter((bill) => billMatches(bill, query)),
+        [rows, query],
+    );
     const sortedRows = useMemo(() => {
-        const indexed = rows.map((bill, index) => ({ bill, index }));
+        const indexed = filteredRows.map((bill, index) => ({ bill, index }));
         if (!sortKey) {
             return [...indexed].sort((left, right) => addedStamp(right.bill) - addedStamp(left.bill));
         }
         const factor = sortDir === 'desc' ? -1 : 1;
         return [...indexed].sort((left, right) => {
-            const a = billSortValue(left.bill, sortKey, left.index);
-            const b = billSortValue(right.bill, sortKey, right.index);
+            const a = billSortValue(left.bill, sortKey);
+            const b = billSortValue(right.bill, sortKey);
             if (typeof a === 'number' && typeof b === 'number') return (a - b) * factor;
             return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }) * factor;
         });
-    }, [rows, sortKey, sortDir]);
+    }, [filteredRows, sortKey, sortDir]);
     const { pageCount, currentPage, from, to } = pageWindow(sortedRows.length, page, pageSize);
     const pageRows = slicePage(sortedRows, currentPage, pageSize);
 
@@ -326,6 +373,19 @@ export default function BillsBoard() {
                     </button>
                 </div>
             </div>
+            <label className="relative mt-4 block max-w-md">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                    value={query}
+                    onChange={(event) => {
+                        setQuery(event.target.value);
+                        setPage(1);
+                    }}
+                    placeholder="Search bill no, vendor, date, LPO, status, item..."
+                    aria-label="Search bills"
+                    className="h-10 w-full rounded-xl border border-[#E6EDF5] bg-white pl-9 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-500"
+                />
+            </label>
             {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
             {waitingBills.length ? (
                 <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -357,7 +417,11 @@ export default function BillsBoard() {
                             <tr>
                                 <td colSpan={COLUMNS.length} className="px-4 py-10 text-center text-slate-500">No bills yet.</td>
                             </tr>
-                        ) : pageRows.map(({ bill }, index) => (
+                        ) : pageRows.length === 0 ? (
+                            <tr>
+                                <td colSpan={COLUMNS.length} className="px-4 py-10 text-center text-slate-500">No bills match this search.</td>
+                            </tr>
+                        ) : pageRows.map(({ bill }) => (
                             <tr
                                 key={bill.id}
                                 onClick={() => {
@@ -368,7 +432,7 @@ export default function BillsBoard() {
                                 }}
                                 className="cursor-pointer border-b border-slate-100 text-slate-700 hover:bg-slate-50"
                             >
-                                <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-slate-500">{from + index}</td>
+                                <td className="whitespace-nowrap px-4 py-3.5">{shown(formatCreatedDate(bill))}</td>
                                 <td className="whitespace-nowrap px-4 py-3.5">{shown(bill.billNo)}</td>
                                 <td className="max-w-[220px] px-4 py-3.5 align-top">
                                     {bill.vendorId ? (
@@ -388,28 +452,24 @@ export default function BillsBoard() {
                                 <td className="whitespace-nowrap px-4 py-3.5">{shown(formatPurchaseDate(bill.purchaseDate))}</td>
                                 <td className="whitespace-nowrap px-4 py-3.5">{shown(bill.lpoNo)}</td>
                                 <td className="whitespace-nowrap px-4 py-3.5">
-                                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(bill.status)}`}>
-                                        {shown(bill.status)}
-                                    </span>
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3.5">
                                     {bill.attachment?.url ? (
                                         <a
                                             href={bill.attachment.url}
                                             target="_blank"
                                             rel="noreferrer"
                                             onClick={(event) => event.stopPropagation()}
-                                            className="inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:underline"
+                                            title="View attachment"
+                                            aria-label="View attachment"
+                                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 hover:bg-indigo-50"
                                         >
-                                            <Paperclip className="h-3.5 w-3.5" />
-                                            {bill.attachment.name || 'Attachment'}
+                                            <Download className="h-4 w-4" />
                                         </a>
-                                    ) : bill.attachment?.name ? (
-                                        <span className="inline-flex items-center gap-1.5 text-slate-600">
-                                            <Paperclip className="h-3.5 w-3.5" />
-                                            {bill.attachment.name}
-                                        </span>
                                     ) : 'N/A'}
+                                </td>
+                                <td className="max-w-[240px] px-4 py-3.5">
+                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(bill.status)}`}>
+                                        {shown(bill.status)}
+                                    </span>
                                 </td>
                                 <td className="whitespace-nowrap px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
                                     <div className="flex items-center gap-2">

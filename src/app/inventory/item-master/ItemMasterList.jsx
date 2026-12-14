@@ -960,6 +960,24 @@ export default function ItemMasterList() {
         whenActive();
     };
 
+    const openBrand = (row) => {
+        openCatalogRow('brand', row, () => {
+            if (!vendorBrandsOnly) {
+                showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id });
+                return;
+            }
+            const name = String(row?.name || '').trim();
+            const params = new URLSearchParams();
+            if (name) params.set('brand', name);
+            const query = params.toString();
+            navigateFromList(
+                router,
+                query ? `/inventory/vendor-management?${query}` : '/inventory/vendor-management',
+                listHref,
+            );
+        });
+    };
+
     const openEdit = (kind, row) => {
         if (row?.held || row?.approvalId) {
             const approval = (catalogApprovals.approvals || []).find((item) => item.id === row.approvalId);
@@ -1362,7 +1380,7 @@ export default function ItemMasterList() {
             ) : null}
             {tab === 'brand' && vendorBrandsOnly ? (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#EAF3FF] px-3 py-2 text-sm text-slate-700">
-                    <p>Showing only brands used by at least one vendor.</p>
+                    <p>Showing only brands used by at least one vendor. Click a brand to open those vendors.</p>
                     <button type="button" onClick={() => { clearVendorBrandFilter(); setPage(1); }} className="font-semibold text-blue-700 hover:underline">
                         Show all
                     </button>
@@ -1591,7 +1609,7 @@ export default function ItemMasterList() {
                             { label: 'Amount', key: 'stockAmount', money: true },
                         ]}
                         onOpen={(columnKey, row) => openCount('brand', columnKey, row)}
-                        onRow={(row) => openCatalogRow('brand', row, () => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id }))}
+                        onRow={openBrand}
                         onEdit={(access.canEditBrand || access.canDeleteBrand || catalogApprovals.canDecide || visibleBrands.some((row) => ownsPending(row))) ? (row) => openEdit('brand', row) : null}
                         onDelete={(access.canEditBrand || access.canDeleteBrand || catalogApprovals.canDecide || visibleBrands.some((row) => ownsPending(row))) ? (row) => removeCatalog('brand', row) : null}
                         canEditRow={(row) => mayEditCatalog(access.canEditBrand, row)}
@@ -1605,6 +1623,7 @@ export default function ItemMasterList() {
                 ) : (
                     <BrandThumbnailGrid
                         rows={thumbnailBrands}
+                        openNoun={vendorBrandsOnly ? 'vendors' : 'items'}
                         loading={catalogLoading && brands.length === 0}
                         empty={visibleBrands.length > 0 && thumbnailBrands.length === 0
                             ? (brandStock === 'out'
@@ -1619,7 +1638,7 @@ export default function ItemMasterList() {
                         pageSize={pageSize}
                         onPageChange={setPage}
                         onPageSizeChange={changePageSize}
-                        onOpen={(row) => openCatalogRow('brand', row, () => showItems({ caption: `brand ${row.name || ''}`.trim(), brandId: row._id }))}
+                        onOpen={openBrand}
                         onEdit={(row) => openEdit('brand', row)}
                         onDelete={(row) => removeCatalog('brand', row)}
                         canEditRow={(row) => mayEditCatalog(access.canEditBrand, row)}
@@ -1870,7 +1889,7 @@ function BrandViewSwitch({ value, onChange }) {
     );
 }
 
-function BrandThumbnailGrid({ rows, loading, empty, images, imagesLoading, page, pageSize, onPageChange, onPageSizeChange, onOpen, onEdit = null, onDelete = null, canEditRow = null, canDeleteRow = null, deletingId = '' }) {
+function BrandThumbnailGrid({ rows, loading, empty, images, imagesLoading, page, pageSize, onPageChange, onPageSizeChange, onOpen, openNoun = 'items', onEdit = null, onDelete = null, canEditRow = null, canDeleteRow = null, deletingId = '' }) {
     const limit = thumbPageLimit(pageSize);
     const range = pageWindow(rows.length, page, limit);
     const pageRows = slicePage(rows, range.currentPage, limit);
@@ -1890,7 +1909,7 @@ function BrandThumbnailGrid({ rows, loading, empty, images, imagesLoading, page,
                                 <button
                                     type="button"
                                     title={name}
-                                    aria-label={row.approvalStatus === 'pending' ? `Review ${name}` : `Show items for ${name}`}
+                                    aria-label={row.approvalStatus === 'pending' ? `Review ${name}` : `Show ${openNoun} for ${name}`}
                                     onClick={() => onOpen(row)}
                                     className={`flex aspect-square w-full min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-[#E6EDF5] shadow-sm transition hover:border-blue-300 hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${image ? 'bg-white p-2' : 'bg-[#F8FAFC]'}`}
                                 >

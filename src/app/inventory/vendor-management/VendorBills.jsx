@@ -10,7 +10,7 @@ function statusClass(status) {
     const value = String(status || '').toLowerCase();
     if (value.includes('draft')) return 'bg-amber-50 text-amber-700';
     if (value.includes('submit')) return 'bg-blue-50 text-blue-700';
-    if (value.includes('created') || value.includes('posted') || value.includes('approv')) return 'bg-emerald-50 text-emerald-700';
+    if (value.includes('created') || value.includes('posted') || value.includes('approv') || value.includes('completed')) return 'bg-emerald-50 text-emerald-700';
     if (value.includes('overdue')) return 'bg-red-50 text-red-700';
     if (value.includes('partial') || value.includes('unpaid') || value.includes('pending')) return 'bg-amber-50 text-amber-700';
     if (value.includes('paid')) return 'bg-emerald-50 text-emerald-700';

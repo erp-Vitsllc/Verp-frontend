@@ -236,6 +236,42 @@ export function isHandoverHistoryAwaitingHrApproval(historyEntry, vehicle = null
     return false;
 }
 
+/** Drop the live HR step on the vehicle as soon as Approve succeeds, before the heavy refetch. */
+export function applyVehicleAfterHandoverApproval(vehicle, historyEntry = null) {
+    if (!vehicle) return vehicle;
+    const pendingSource =
+        vehicle.pendingActionDetails && typeof vehicle.pendingActionDetails === 'object'
+            ? vehicle.pendingActionDetails
+            : {};
+    const pending = { ...pendingSource };
+    const isReturn =
+        pending.vehicleHandoverFlow?.isReturn === true ||
+        String(historyEntry?.details?.handoverKind || '').trim() === 'vehicle_return';
+    delete pending.vehicleHandoverFlow;
+    if (isReturn) {
+        delete pending.returnHandoverContext;
+        return {
+            ...vehicle,
+            status: 'Unassigned',
+            acceptanceStatus: 'Accepted',
+            actionRequiredBy: null,
+            assignedTo: null,
+            assignedToType: null,
+            assignedCompany: null,
+            assignedBy: null,
+            pendingAction: null,
+            pendingActionDetails: pending,
+        };
+    }
+    return {
+        ...vehicle,
+        status: 'Assigned',
+        acceptanceStatus: 'Accepted',
+        actionRequiredBy: null,
+        pendingActionDetails: pending,
+    };
+}
+
 /** Optimistic client merge after HR approves — keeps workflow UI in sync before refetch completes. */
 export function mergeHandoverHistoryAfterHrApproval(historyEntry, actor = null) {
     if (!historyEntry) return historyEntry;

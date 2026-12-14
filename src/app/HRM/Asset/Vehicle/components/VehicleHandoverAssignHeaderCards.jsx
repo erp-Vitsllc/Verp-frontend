@@ -104,10 +104,16 @@ export default function VehicleHandoverAssignHeaderCards({
     canApprove = false,
     isHrStage = false,
     onApproveWithIncludedFines,
+    approvalBusy = false,
+    onApprovalBusyChange,
     handoverItemFines = {},
     handoverItemFineWaivers = {},
     handoverItemFineInclusions = {},
     approvedHandoverFineIds = [],
+    showAddHandoverFine = false,
+    addHandoverFineLabel = 'Add Fine',
+    onAddHandoverFine,
+    handoverFineWaitingNote = '',
     canReviewInspection = false,
     canSubmitInspectionForHr = false,
     onScrollToAssessment,
@@ -265,12 +271,26 @@ export default function VehicleHandoverAssignHeaderCards({
                                 className="col-span-2"
                             />
                         ) : handoverFullyApproved ? (
-                            approvedHandoverFineIds.length > 0 ? (
+                            approvedHandoverFineIds.length > 0 || showAddHandoverFine || handoverFineWaitingNote ? (
                                 <div className="col-span-2 space-y-2 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
                                     <p className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-amber-800">
-                                        Handover fines (Draft)
+                                        {showAddHandoverFine || handoverFineWaitingNote
+                                            ? 'Vehicle damage fine'
+                                            : 'Handover fines (Draft)'}
                                     </p>
+                                    {handoverFineWaitingNote ? (
+                                        <p className="text-xs font-medium text-amber-900">{handoverFineWaitingNote}</p>
+                                    ) : null}
                                     <div className="flex flex-wrap gap-2">
+                                        {showAddHandoverFine ? (
+                                            <button
+                                                type="button"
+                                                onClick={onAddHandoverFine}
+                                                className="inline-flex items-center rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-[calc(11px*var(--erp-ui))] font-bold text-amber-900 hover:bg-amber-100"
+                                            >
+                                                {addHandoverFineLabel}
+                                            </button>
+                                        ) : null}
                                         {approvedHandoverFineIds.map((fineId) => (
                                             <a
                                                 key={fineId}
@@ -297,6 +317,8 @@ export default function VehicleHandoverAssignHeaderCards({
                                 canApprove={canApprove}
                                 isHrStage={isHrStage}
                                 onApproveWithIncludedFines={onApproveWithIncludedFines}
+                                approvalBusy={approvalBusy}
+                                onApprovalBusyChange={onApprovalBusyChange}
                                 onScrollToAssessment={onScrollToAssessment}
                                 hideWhenInactive
                                 className="col-span-2"

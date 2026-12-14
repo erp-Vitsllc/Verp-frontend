@@ -21,6 +21,7 @@ import {
     isHandoverHistoryFullyApproved,
     isHandoverHistoryRejected,
     isHandoverReportsCompleteForEntry,
+    applyVehicleAfterHandoverApproval,
     mergeHandoverHistoryAfterHrApproval,
 } from '../utils/vehicleHandoverAssignActions';
 import {
@@ -48,6 +49,8 @@ export default function VehicleHandoverAssignActions({
     isHrStage = false,
     onApproveWithIncludedFines,
     onScrollToAssessment,
+    approvalBusy = false,
+    onApprovalBusyChange,
     className = '',
     hideWhenInactive = false,
 }) {
@@ -117,10 +120,17 @@ export default function VehicleHandoverAssignActions({
         vehicle,
     ]);
 
+    const busy = actionLoading || approvalBusy;
+
+    const setBusy = (value) => {
+        setActionLoading(value);
+        onApprovalBusyChange?.(value);
+    };
+
     const submitResponse = async ({ action, comments = '', handoverFineId = null, handoverFineIds = null }) => {
-        if (!vehicle?._id || submitInFlightRef.current) return;
+        if (!vehicle?._id || submitInFlightRef.current || approvalBusy) return;
         submitInFlightRef.current = true;
-        setActionLoading(true);
+        setBusy(true);
         try {
             const payload = { action, comments };
             if (handoverFineId) payload.handoverFineId = handoverFineId;
@@ -133,34 +143,37 @@ export default function VehicleHandoverAssignActions({
                 payload,
                 HANDOVER_RESPONSE_CONFIG,
             );
-            const detailRes = await axiosInstance.get(`/AssetItem/detail/${vehicle._id}`);
-            const nextVehicle = detailRes.data || res.data?.asset || res.data;
-            onVehicleUpdated?.(nextVehicle);
 
             const historyId = historyEntry?._id;
             const wasHrApproval =
                 isHrStage ||
                 String(getEffectiveHandoverStage(vehicle, historyEntry, assetHistory) || '').toLowerCase() === 'hr';
+            const savedVehicle = res.data?.asset || (res.data?._id ? res.data : null);
 
-            if (historyId && !String(historyId).startsWith('live-')) {
-                if (action === 'Accept' && wasHrApproval) {
-                    onHistoryUpdated?.(mergeHandoverHistoryAfterHrApproval(historyEntry));
-                }
-                try {
-                    if (onResponded) {
-                        await onResponded();
-                    } else {
-                        const historyRes = await axiosInstance.get(
-                            `/AssetItem/history-record/${historyId}`,
-                            { skipToast: true },
-                        );
-                        onHistoryUpdated?.(historyRes.data);
-                    }
-                } catch {
-                    /* non-fatal */
-                }
-            } else if (onResponded) {
-                await onResponded();
+            if (action === 'Accept' && wasHrApproval) {
+                const nextHistory = mergeHandoverHistoryAfterHrApproval(historyEntry);
+                onHistoryUpdated?.(nextHistory);
+                onVehicleUpdated?.(
+                    savedVehicle?._id
+                        ? {
+                              ...vehicle,
+                              status: savedVehicle.status || 'Assigned',
+                              acceptanceStatus: savedVehicle.acceptanceStatus || 'Accepted',
+                              actionRequiredBy: null,
+                              pendingActionDetails:
+                                  savedVehicle.pendingActionDetails ??
+                                  applyVehicleAfterHandoverApproval(vehicle, nextHistory).pendingActionDetails,
+                          }
+                        : applyVehicleAfterHandoverApproval(vehicle, nextHistory),
+                );
+            } else if (savedVehicle?._id) {
+                onVehicleUpdated?.({
+                    ...vehicle,
+                    status: savedVehicle.status ?? vehicle.status,
+                    acceptanceStatus: savedVehicle.acceptanceStatus ?? vehicle.acceptanceStatus,
+                    actionRequiredBy: savedVehicle.actionRequiredBy ?? null,
+                    pendingActionDetails: savedVehicle.pendingActionDetails ?? vehicle.pendingActionDetails,
+                });
             }
 
             toast({
@@ -173,6 +186,20 @@ export default function VehicleHandoverAssignActions({
                           : 'Handover approved successfully.',
             });
             invalidateAssetPendingInbox('vehicle');
+
+            // Photos and the full history reload after the status is already on screen.
+            if (historyId && !String(historyId).startsWith('live-')) {
+                if (onResponded) {
+                    void onResponded();
+                } else {
+                    void axiosInstance
+                        .get(`/AssetItem/history-record/${historyId}`, { skipToast: true })
+                        .then((historyRes) => onHistoryUpdated?.(historyRes.data))
+                        .catch(() => {});
+                }
+            } else if (onResponded) {
+                void onResponded();
+            }
         } catch (error) {
             if (error?.silent || error?.code === 'ACTION_DEDUPED') return;
             toast({
@@ -183,7 +210,7 @@ export default function VehicleHandoverAssignActions({
             throw error;
         } finally {
             submitInFlightRef.current = false;
-            setActionLoading(false);
+            setBusy(false);
         }
     };
 
@@ -195,7 +222,7 @@ export default function VehicleHandoverAssignActions({
 
     const handleConfirm = async (event) => {
         event?.preventDefault?.();
-        if (actionLoading || submitInFlightRef.current) return;
+        if (busy || submitInFlightRef.current) return;
         if (confirmMode === 'reject' && !rejectionReason.trim()) {
             toast({
                 variant: 'destructive',
@@ -216,11 +243,11 @@ export default function VehicleHandoverAssignActions({
         try {
             if (confirmMode === 'accept' && includedFineItems.length > 0 && onApproveWithIncludedFines) {
                 setConfirmOpen(false);
-                setActionLoading(true);
+                setBusy(true);
                 try {
                     await onApproveWithIncludedFines(includedFineItems);
                 } finally {
-                    setActionLoading(false);
+                    setBusy(false);
                 }
                 return;
             }
@@ -262,12 +289,12 @@ export default function VehicleHandoverAssignActions({
                             <button
                                 type="button"
                                 onClick={() => openConfirm('accept')}
-                                disabled={actionLoading || !!acceptBlockedReason}
+                                disabled={busy || !!acceptBlockedReason}
                                 title={acceptBlockedReason || undefined}
                                 className={`${ACTION_BOX} border-green-100 bg-green-50 text-green-700 hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-50`}
                             >
                                 <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide">Approve</span>
-                                {actionLoading ? (
+                                {busy ? (
                                     <Loader2 size={16} className="shrink-0 animate-spin" />
                                 ) : (
                                     <Check size={16} className="shrink-0" />
@@ -276,7 +303,7 @@ export default function VehicleHandoverAssignActions({
                             <button
                                 type="button"
                                 onClick={() => openConfirm('reject')}
-                                disabled={actionLoading}
+                                disabled={busy}
                                 className={`${ACTION_BOX} border-red-100 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50`}
                             >
                                 <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide">Reject</span>
@@ -328,15 +355,18 @@ export default function VehicleHandoverAssignActions({
                                     includedFineItems.length > 0 ? (
                                         <>
                                             <p>
-                                                These sections are marked for fine. Are you sure you want to add them
-                                                and approve this handover?
+                                                These sections are marked for fine. Approving the handover sends the
+                                                task to the Admin Officer.
                                             </p>
                                             <ul className="list-disc pl-5 text-slate-700">
                                                 {includedLabels.map((label) => (
                                                     <li key={label}>{label}</li>
                                                 ))}
                                             </ul>
-                                            <p>Draft fine rows will be created so amounts can be edited afterward.</p>
+                                            <p>
+                                                The Admin Officer adds one vehicle damage fine. HR does not create or
+                                                approve that fine from here.
+                                            </p>
                                         </>
                                     ) : (
                                         <p>
@@ -359,9 +389,9 @@ export default function VehicleHandoverAssignActions({
                         />
                     ) : null}
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={actionLoading}>Cancel</AlertDialogCancel>
-                        <AlertDialogAction disabled={actionLoading} onClick={handleConfirm}>
-                            {actionLoading ? <Loader2 className="animate-spin" size={16} /> : null}
+                        <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction disabled={busy} onClick={handleConfirm}>
+                            {busy ? <Loader2 className="animate-spin" size={16} /> : null}
                             {confirmMode === 'accept' ? 'OK' : 'Reject'}
                         </AlertDialogAction>
                     </AlertDialogFooter>

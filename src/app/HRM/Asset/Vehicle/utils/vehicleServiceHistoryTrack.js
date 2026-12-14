@@ -312,11 +312,11 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     if (!initiatorIsAdmin || returnedToAdmin) {
         rows.push({
             key: 'admin',
-            label: `Created by ${adminActor}`,
+            label: `Admin Officer Approval by ${adminActor}`,
             done: adminDone,
             date: adminDate,
-            doneDetail: explicitAdminAccept ? 'Admin Officer sent this to the next step' : 'Admin Officer notified',
-            activeDetail: 'Admin Officer reviews this request, then it moves on',
+            doneDetail: 'Admin Officer approved and sent this on',
+            activeDetail: 'Waiting for Admin Officer approval',
         });
     }
 

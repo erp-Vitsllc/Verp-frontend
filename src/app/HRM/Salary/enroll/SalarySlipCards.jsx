@@ -10,6 +10,7 @@ import {
     formatAed,
     mapComponent,
     money,
+    payrollAmount,
     pickComponent,
 } from './salarySlipEdit';
 
@@ -110,8 +111,8 @@ function overtimeDaysCount(slip) {
 
 function formulaEarningAmount(slip, name) {
     const daily = daySalaryOf(slip);
-    if (name === 'Overtime Hours') return money((daily / 10) * overtimeHoursCount(slip));
-    if (name === 'Overtime Days') return money(daily * overtimeDaysCount(slip));
+    if (name === 'Overtime Hours') return payrollAmount((daily / 10) * overtimeHoursCount(slip));
+    if (name === 'Overtime Days') return payrollAmount(daily * overtimeDaysCount(slip));
     return null;
 }
 
@@ -306,7 +307,7 @@ function patchLeaveTicketOnSlip(onPatch, { yearlyName, monthName, overrideKey, s
 }
 
 function sumThisMonth(rows, read) {
-    return money((Array.isArray(rows) ? rows : []).reduce((sum, row) => sum + money(read(row)), 0));
+    return (Array.isArray(rows) ? rows : []).reduce((sum, row) => sum + payrollAmount(read(row)), 0);
 }
 
 const CARD_TO_BALANCE_TYPE = {
@@ -335,7 +336,7 @@ function liveDeductionAmount(slip, name) {
     if (name === 'Utility Excess') {
         return sumThisMonth(slip?.utilities, (item) => item.thisMonthAmount ?? item.thisMonth);
     }
-    return money(pickComponent(slip?.deductions, name).amount);
+    return payrollAmount(pickComponent(slip?.deductions, name).amount);
 }
 
 function patchThisMonthDeduction(onPatch, type, value) {
@@ -360,9 +361,9 @@ function patchManualOtherDeduction(onPatch, patch) {
 }
 
 function liveSalaryAmount(slip, name) {
-    const yearly = money(pickComponent(slip?.yearlyEarnings, name).amount);
+    const yearly = payrollAmount(pickComponent(slip?.yearlyEarnings, name).amount);
     if (yearly > 0) return yearly;
-    return money(pickComponent(slip?.earnings, name).amount);
+    return payrollAmount(pickComponent(slip?.earnings, name).amount);
 }
 
 function liveMonthlyEarningAmount(slip, name) {
@@ -375,11 +376,11 @@ function liveMonthlyEarningAmount(slip, name) {
 }
 
 function liveBenefitAmount(slip, yearlyName, monthName, summaryAmount) {
-    const fromSummary = money(summaryAmount);
+    const fromSummary = payrollAmount(summaryAmount);
     if (fromSummary > 0) return fromSummary;
-    const yearly = money(pickComponent(slip?.yearlyEarnings, yearlyName).amount);
+    const yearly = payrollAmount(pickComponent(slip?.yearlyEarnings, yearlyName).amount);
     if (yearly > 0) return yearly;
-    return money(pickComponent(slip?.earnings, monthName).amount);
+    return payrollAmount(pickComponent(slip?.earnings, monthName).amount);
 }
 
 function monthlyPeriodLabel(name, slip) {
@@ -412,8 +413,8 @@ function AmountCell({ label, amount, tone, onChange, max, disabled }) {
 
     const commit = (raw) => {
         if (!editable) return;
-        const next = raw === '' || raw === '.' ? 0 : money(raw);
-        const capped = cap != null && cap > 0 ? clampThisMonthDeduction(next, cap) : next;
+        const next = raw === '' || raw === '.' ? 0 : payrollAmount(raw);
+        const capped = cap != null ? clampThisMonthDeduction(next, cap) : next;
         onChange(capped);
         setDraft(moneyInputValue(capped));
     };
@@ -443,7 +444,7 @@ function AmountCell({ label, amount, tone, onChange, max, disabled }) {
                         return;
                     }
                     const next = money(raw);
-                    onChange(cap != null && cap > 0 ? clampThisMonthDeduction(next, cap) : next);
+                    onChange(cap != null ? clampThisMonthDeduction(next, cap) : next);
                 }}
                 onBlur={() => {
                     setFocused(false);
@@ -566,16 +567,9 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
         'Ticket',
         ticketBenefit.amount,
     );
-    const leaveRemaining = money(leaveBenefit.remaining);
-    const ticketRemaining = money(ticketBenefit.remaining);
-    const leaveTotalBalance =
-        money(leaveBenefit.max) ||
-        money(leaveBenefit.due) ||
-        money(leaveRemaining + leaveSalaryAmount);
-    const ticketTotalBalance =
-        money(ticketBenefit.max) ||
-        money(ticketBenefit.due) ||
-        money(ticketRemaining + airTicketAmount);
+    // Same unpaid balance as Leave Salary & Ticket Payments. A settled balance stays 0.
+    const leaveTotalBalance = Math.max(0, money(leaveBenefit.remaining));
+    const ticketTotalBalance = Math.max(0, money(ticketBenefit.remaining));
     const annualEarningRows = [
         {
             key: 'leave-salary',
@@ -587,8 +581,8 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
             label: 'Annual leave salary',
             amount: leaveSalaryAmount,
             totalBalance: leaveTotalBalance,
-            afterUpdate: money(Math.max(0, leaveTotalBalance - leaveSalaryAmount)),
-            max: leaveTotalBalance,
+            afterUpdate: Math.max(0, money(leaveTotalBalance - leaveSalaryAmount)),
+            max: money(Math.max(leaveTotalBalance, leaveSalaryAmount)),
         },
         {
             key: 'air-ticket',
@@ -600,8 +594,8 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
             label: 'Annual leave air ticket',
             amount: airTicketAmount,
             totalBalance: ticketTotalBalance,
-            afterUpdate: money(Math.max(0, ticketTotalBalance - airTicketAmount)),
-            max: ticketTotalBalance,
+            afterUpdate: Math.max(0, money(ticketTotalBalance - airTicketAmount)),
+            max: money(Math.max(ticketTotalBalance, airTicketAmount)),
         },
     ].map((row) => ({
         ...row,
@@ -609,8 +603,8 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
             <AmountCell
                 label={row.label}
                 amount={row.amount}
-                max={row.max > 0 ? row.max : undefined}
-                disabled={locked}
+                max={row.max}
+                disabled={locked || !(row.max > 0)}
                 onChange={
                     locked
                         ? undefined
@@ -635,7 +629,7 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
     }).map((item, index) => {
         if (item.attendanceComponent) {
             const source = pickComponent(slip?.deductions, item.attendanceComponent);
-            const amount = money(source.amount);
+            const amount = payrollAmount(source.amount);
             const period = String(source.basis || '').trim() || '0';
             return {
                 key: item.name,
@@ -650,7 +644,7 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
             Number(lopDays[item.dayKey]) ||
             parseLeadingNumber(pickComponent(slip?.deductions, item.name).basis);
         const multiplier = multipliers[item.multiplierKey];
-        const amount = money(pickComponent(slip?.deductions, item.name).amount);
+        const amount = payrollAmount(pickComponent(slip?.deductions, item.name).amount);
         const period = daysTimesLabel(days, multiplier);
         return {
             key: item.name,
@@ -684,7 +678,7 @@ export default function SalarySlipCards({ slip, onPatch, locked = false }) {
     const manualOtherDescription = String(manualOther.description || '');
     const otherDeductionRows = OTHER_DEDUCTION_ROWS.map((item, index) => {
         if (item.name === 'Other deduction') {
-            const amount = Math.max(0, money(manualOther.amount));
+            const amount = Math.max(0, payrollAmount(manualOther.amount));
             const description = manualOtherDescription.trim();
             return {
                 key: item.name,

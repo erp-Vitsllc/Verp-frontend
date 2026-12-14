@@ -14,6 +14,7 @@ import {
     monthDifferenceTone,
     SUMMARY_STATUS,
     summaryStatusBadgeClass,
+    summaryWorkflowBadgeClass,
 } from '../utils/utilityBillSummary';
 
 const MONTH_COLUMNS = [
@@ -22,6 +23,7 @@ const MONTH_COLUMNS = [
     { key: 'contractAmount', label: 'Contract Amount', type: 'number' },
     { key: 'billAmount', label: 'Bill Amount', type: 'number' },
     { key: 'difference', label: 'Difference', type: 'number' },
+    { key: 'workflowStatus', label: 'Status', type: 'string' },
 ];
 
 const BILL_COLUMNS = [
@@ -31,6 +33,7 @@ const BILL_COLUMNS = [
     { key: 'billAmount', label: 'Bill Amount', type: 'number' },
     { key: 'difference', label: 'Difference', type: 'number' },
     { key: 'status', label: 'Vendor payment status', type: 'string' },
+    { key: 'workflowStatus', label: 'Status', type: 'string' },
 ];
 
 
@@ -40,6 +43,18 @@ function StatusBadge({ status }) {
             className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${summaryStatusBadgeClass(status)}`}
         >
             {status}
+        </span>
+    );
+}
+
+function WorkflowStatusBadge({ status }) {
+    const label = String(status || '').trim() || 'Pending with accounts';
+    return (
+        <span
+            title={label}
+            className={`inline-flex max-w-[16rem] items-center truncate rounded-full border px-2 py-0.5 text-[calc(10px*var(--erp-ui))] font-semibold normal-case tracking-normal ${summaryWorkflowBadgeClass(label)}`}
+        >
+            {label}
         </span>
     );
 }
@@ -360,10 +375,13 @@ function FragmentMonth({
                 >
                     {formatSummaryMoney(monthRow.difference)}
                 </td>
+                <td className="px-2 sm:px-4 lg:px-6 py-2.5 sm:py-3 whitespace-nowrap">
+                    <WorkflowStatusBadge status={monthRow.workflowStatus} />
+                </td>
             </tr>
             {expanded ? (
                 <tr className="bg-slate-50/80">
-                    <td colSpan={5} className="px-2 sm:px-4 lg:px-6 py-3">
+                    <td colSpan={MONTH_COLUMNS.length} className="px-2 sm:px-4 lg:px-6 py-3">
                         {!sortedBillRows.length ? (
                             <p className="text-xs text-gray-500">No bill rows for this month.</p>
                         ) : (
@@ -434,6 +452,9 @@ function FragmentMonth({
                                                 </td>
                                                 <td className="px-2 sm:px-3 py-2 whitespace-nowrap">
                                                     <StatusBadge status={row.status} />
+                                                </td>
+                                                <td className="px-2 sm:px-3 py-2 whitespace-nowrap">
+                                                    <WorkflowStatusBadge status={row.workflowStatus} />
                                                 </td>
                                                 <td className="px-2 sm:px-3 py-2 whitespace-nowrap text-right">
                                                     {row.billId ? (

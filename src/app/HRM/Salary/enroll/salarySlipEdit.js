@@ -76,6 +76,16 @@ export function money(value) {
     return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
 }
 
+/** Whole dirham. More than 0.50 rounds up. 0.50 and below rounds down. */
+export function payrollAmount(value) {
+    const n = money(value);
+    const sign = n < 0 ? -1 : 1;
+    const cents = Math.round(Math.abs(n) * 100 + Number.EPSILON);
+    const dirhams = Math.floor(cents / 100);
+    const fils = cents % 100;
+    return sign * (fils > 50 ? dirhams + 1 : dirhams);
+}
+
 export function formatAed(value) {
     return `AED ${money(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -134,9 +144,12 @@ function monthShareOf(row) {
 function liabilitySummary(type, rows, readTotal, readPaid, readThisMonth) {
     const list = (Array.isArray(rows) ? rows : []).filter(isApprovedLiability);
     const open = list.filter((row) => outstandingOfLiability(row, readTotal, readPaid) > 0);
-    const total = money(open.reduce((sum, row) => sum + outstandingOfLiability(row, readTotal, readPaid), 0));
-    const monthShare = money(open.reduce((sum, row) => sum + monthShareOf(row), 0));
-    const thisMonthDeduction = money(Math.min(sumMoney(list, readThisMonth), total));
+    const total = open.reduce((sum, row) => sum + payrollAmount(outstandingOfLiability(row, readTotal, readPaid)), 0);
+    const monthShare = open.reduce((sum, row) => sum + payrollAmount(monthShareOf(row)), 0);
+    const thisMonthDeduction = Math.min(
+        list.reduce((sum, row) => sum + payrollAmount(readThisMonth(row)), 0),
+        total,
+    );
     return {
         type,
         count: open.length,
@@ -144,7 +157,7 @@ function liabilitySummary(type, rows, readTotal, readPaid, readThisMonth) {
         total,
         monthShare,
         thisMonthDeduction,
-        remainingAfterDeduction: money(Math.max(0, total - thisMonthDeduction)),
+        remainingAfterDeduction: Math.max(0, total - thisMonthDeduction),
     };
 }
 
