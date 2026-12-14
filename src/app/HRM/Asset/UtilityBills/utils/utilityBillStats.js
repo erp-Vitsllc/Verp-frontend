@@ -294,12 +294,19 @@ export function utilityBillWorkflowStages(bill) {
             status === 'Pending HR' ||
             status === 'Rejected' ||
             (accountsId && accountsId !== creatorId));
+    const hrAt = Date.parse(bill.hrApprovedAt || '') || 0;
+    const accAt = Date.parse(bill.accountsApprovedAt || '') || 0;
+    const hrIsCreator = Boolean(hrId) && hrId === creatorId;
+    const hrApprovedAfterAccounts = hrAt > 0 && accAt > 0 && hrAt > accAt;
+    const hrApprovedBeforeAccounts =
+        hrAt > 0 && !accAt && String(bill.firstPendingRole || '') === 'hr';
+    const hrStampedBeforeAccounts = hrAt > 0 && accAt > 0 && hrAt <= accAt;
     const hrActed =
         Boolean(hrName) &&
-        (passedApproval ||
-            status === 'Rejected' ||
-            (hrId && hrId !== creatorId) ||
-            (status === 'Pending Accounts' && String(bill.firstPendingRole || '') === 'hr'));
+        !hrStampedBeforeAccounts &&
+        (hrApprovedAfterAccounts ||
+            hrApprovedBeforeAccounts ||
+            (!hrIsCreator && (passedApproval || status === 'Rejected')));
 
     const verifiedName = accountsActed
         ? accountsName
@@ -317,10 +324,6 @@ export function utilityBillWorkflowStages(bill) {
 
     let approvedName = hrActed ? hrName : '';
     if (!approvedName && status === 'Pending HR') approvedName = pendingName || 'HR';
-    if (!approvedName && passedApproval) {
-        const actor = workflowPersonName(bill.actionedBy, bill.actionedByName);
-        if (actor && actor.toLowerCase() !== verifiedName.toLowerCase()) approvedName = actor;
-    }
     if (approvedName) {
         stages.push({
             key: 'approved',

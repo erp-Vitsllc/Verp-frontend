@@ -87,6 +87,29 @@ describe('utilityBillWorkflowStages', () => {
         );
     });
 
+    it('does not show HR approved when that name was stamped before Accounts', () => {
+        assert.deepEqual(
+            labels({
+                status: 'Approved',
+                requestedBy: 'creator-1',
+                requestedByName: 'Raseel Muhammad',
+                accountsApprovedBy: 'accounts-1',
+                accountsApprovedByName: 'Mohammed Ramees K A',
+                accountsApprovedAt: '2026-12-14T12:00:00Z',
+                hrApprovedBy: 'creator-1',
+                hrApprovedByName: 'Raseel Muhammad',
+                hrApprovedAt: '2026-12-14T10:00:00Z',
+                zohoUpdatedByName: 'Mohammed Ramees K A',
+                zohoBillId: 'zb-1',
+            }),
+            [
+                'Created by: Raseel Muhammad',
+                'Verified by: Mohammed Ramees K A',
+                'Zoho updated by: Mohammed Ramees K A',
+            ],
+        );
+    });
+
     it('shows who rejected, without an approved row that never happened', () => {
         assert.deepEqual(
             labels({
