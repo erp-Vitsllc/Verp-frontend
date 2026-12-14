@@ -48,11 +48,6 @@ export default function VerpPrivacyPolicyContent() {
                 management. This policy explains how we collect, use, store, and
                 protect information when you use the application.
             </p>
-            <p className="mt-4 text-base leading-relaxed text-gray-600 md:text-lg">
-                This page is public. You do not need an account, a password, or a
-                login to read it. Anyone who opens this link can read the full
-                policy.
-            </p>
 
             <div className="mt-10 space-y-9">
                 <Section title="Introduction">
