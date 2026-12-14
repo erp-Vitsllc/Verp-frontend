@@ -43,6 +43,7 @@ import {
     Zap,
 } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
+import { buildEmployeeLeaveRows, tallyLeaveDays } from '../utils/leaveSpanDuration';
 import { MonthPicker } from '@/components/ui/date-picker';
 import { holidayAppliesToStaff } from '@/utils/holidayScope';
 import { getEmployeeInitials } from '@/utils/employeeProfileImage';
@@ -351,6 +352,24 @@ function formatDayLabel(dateKey) {
     const [year, month, day] = dateKey.split('-').map(Number);
     const monthName = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][month - 1];
     return `${String(day).padStart(2, '0')}-${monthName}-${year}`;
+}
+
+function formatLeaveDayCount(value) {
+    const days = Math.round((Number(value) || 0) * 100) / 100;
+    return Number.isInteger(days) ? String(days) : String(days);
+}
+
+function selectedLeaveCalendarHref(row, { employeeMongoId = '', employeeName = '' } = {}) {
+    const params = new URLSearchParams();
+    params.set('onlyLeave', '1');
+    if (employeeMongoId) params.set('employeeId', String(employeeMongoId));
+    const name = String(employeeName || '').trim();
+    if (name) params.set('employeeName', name);
+    if (row?.fromKey) params.set('from', row.fromKey);
+    if (row?.toKey) params.set('to', row.toKey);
+    if (row?.statusKey) params.set('leaveKey', row.statusKey);
+    if (row?.groupId) params.set('approvalId', row.groupId);
+    return `/HRM/Leave/annual-leave?${params.toString()}`;
 }
 
 function employmentTypeLabel(status) {
@@ -1746,6 +1765,8 @@ function recordsForLeaveCounts(attendanceRows, events, from, to) {
             leaveRequestStatus: event.leaveRequestStatus || existing.leaveRequestStatus || 'approved',
             requestedStatusKey: event.requestedStatusKey || eventKey,
             leaveRequestGroupId: event.leaveRequestGroupId || existing.leaveRequestGroupId || '',
+            leaveRequestFromDate: event.leaveRequestFromDate || existing.leaveRequestFromDate || '',
+            leaveRequestToDate: event.leaveRequestToDate || existing.leaveRequestToDate || '',
             leaveRequestDayPart: event.leaveRequestDayPart || existing.leaveRequestDayPart || '',
             leaveDeductionTimes: event.leaveDeductionTimes || existing.leaveDeductionTimes,
         });
@@ -1753,35 +1774,14 @@ function recordsForLeaveCounts(attendanceRows, events, from, to) {
     return [...byDate.values()];
 }
 
-function leaveTallies(records, key) {
-    const groups = new Map();
-    let used = 0;
-    for (const row of records) {
-        const status = String(row?.statusKey || '');
-        const requested = String(row?.requestedStatusKey || '');
-        const previous = String(row?.previousStatusKey || '');
-        const decision = String(row?.leaveRequestStatus || '').toLowerCase();
-        const countsAsUsed =
-            decision !== 'rejected' &&
-            (status === key || requested === key || previous === key);
-        if (countsAsUsed) used += leaveDayWeight(row, key === 'authorized_leave');
-        const isRequest = decision && (requested === key || status === key);
-        const isDirect = !decision && status === key;
-        if (!isRequest && !isDirect) continue;
-        const id = String(row?.leaveRequestGroupId || `${row?.date || ''}-${key}`);
-        const prev = groups.get(id) || { status: isDirect ? 'direct' : decision };
-        if (decision === 'pending') prev.status = 'pending';
-        else if (prev.status !== 'pending') prev.status = isDirect ? 'direct' : decision || prev.status;
-        groups.set(id, prev);
-    }
-    let requested = 0;
-    let approved = 0;
-    for (const group of groups.values()) {
-        if (group.status === 'rejected') continue;
-        requested += 1;
-        if (group.status === 'approved' || group.status === 'direct') approved += 1;
-    }
-    return { requested, approved, used: roundLeaveCount(used) };
+function leaveTallies(records, key, window = {}) {
+    const tally = tallyLeaveDays(records, key, window);
+    return {
+        requested: tally.requested,
+        approved: tally.approved,
+        used: tally.used,
+        pending: tally.pending,
+    };
 }
 
 function recordsInWindow(records, from, to) {
@@ -3466,6 +3466,7 @@ export default function EmployeeInformationDashboard({
     const [groupMenuOpen, setGroupMenuOpen] = useState(false);
     const [prepPage, setPrepPage] = useState(1);
     const [taskPage, setTaskPage] = useState(1);
+    const [leavePage, setLeavePage] = useState(1);
     const [slipPay, setSlipPay] = useState(null);
     const groupMenuRef = useRef(null);
 
@@ -3714,6 +3715,11 @@ export default function EmployeeInformationDashboard({
         () => recordsInWindow(monthRecords, countFrom, leaveCountTo),
         [monthRecords, countFrom, leaveCountTo],
     );
+    const leaveSpanTo = monthEndKey(monthKey);
+    const leaveSpanRecords = useMemo(
+        () => recordsInWindow(monthRecords, countFrom, leaveSpanTo),
+        [monthRecords, countFrom, leaveSpanTo],
+    );
     const detailWindow = useMemo(() => {
         if (period === 'year') {
             const year = String(profile?.year || monthKey.slice(0, 4));
@@ -3770,11 +3776,13 @@ export default function EmployeeInformationDashboard({
     }, [period, employeeMongoId, detailWindow.from, detailWindow.to, monthKey]);
 
     const monthStats = useMemo(() => {
-        const leaveRows = recordsForLeaveCounts(leaveMonthRecords, profile?.events, countFrom, leaveCountTo);
-        const annual = leaveTallies(leaveRows, 'on_leave');
-        const sick = leaveTallies(leaveRows, 'sick_leave');
-        const authorized = leaveTallies(leaveRows, 'authorized_leave');
-        const unauthorized = leaveTallies(leaveRows, 'unauthorized_leave');
+        const leaveWindow = { from: countFrom, to: leaveSpanTo };
+        const leaveRows = recordsForLeaveCounts(leaveSpanRecords, profile?.events, leaveWindow.from, leaveWindow.to);
+        const annual = leaveTallies(leaveRows, 'on_leave', leaveWindow);
+        const sick = leaveTallies(leaveRows, 'sick_leave', leaveWindow);
+        const authorized = leaveTallies(leaveRows, 'authorized_leave', leaveWindow);
+        const unauthorized = leaveTallies(leaveRows, 'unauthorized_leave', leaveWindow);
+        const compoffLeave = leaveTallies(leaveRows, 'compoff_leave', leaveWindow);
         let present = 0;
         let wfh = 0;
         let lateIn = 0;
@@ -3839,8 +3847,8 @@ export default function EmployeeInformationDashboard({
             sick,
             authorized,
             unauthorized,
-            compoffUsed: roundLeaveCount(compoffUsed),
-            compoffPending,
+            compoffUsed: roundLeaveCount(Math.max(compoffUsed, compoffLeave.used)),
+            compoffPending: Math.max(compoffPending, compoffLeave.pending),
             lateIn,
             earlyOut,
             missed,
@@ -3848,7 +3856,7 @@ export default function EmployeeInformationDashboard({
             wfh,
             absent,
         };
-    }, [leaveMonthRecords, profile?.events, days, recordsByDate, holidayDates, offWeekdays, countFrom, leaveCountTo, countTo, joinKey]);
+    }, [leaveMonthRecords, leaveSpanRecords, leaveSpanTo, profile?.events, days, recordsByDate, holidayDates, offWeekdays, countFrom, leaveCountTo, countTo, joinKey]);
 
     const attendanceMinutes = useMemo(() => {
         if (period === 'all') return { late: null, early: null };
@@ -3927,6 +3935,25 @@ export default function EmployeeInformationDashboard({
         });
         return [...byDate.values()];
     }, [period, spanRecords, monthRecords, detailWindow.from, detailWindow.to]);
+    const employeeLeaveRows = useMemo(() => {
+        const byKey = new Map();
+        const add = (row) => {
+            if (!row) return;
+            const date = String(row.date || '');
+            const group = String(row.leaveRequestGroupId || '');
+            const key = `${group}|${date}|${row.statusKey || ''}|${row.requestedStatusKey || ''}`;
+            const existing = byKey.get(key);
+            if (!existing || (!existing.leaveRequestFromDate && row.leaveRequestFromDate)) byKey.set(key, row);
+        };
+        const source = period === 'month' ? leaveSpanRecords : [...detailRecords, ...leaveSpanRecords];
+        source.forEach(add);
+        (profile?.events || []).forEach((event) => {
+            const date = String(event?.date || '');
+            if (period === 'month' && date && !date.startsWith(monthKey)) return;
+            add(event);
+        });
+        return buildEmployeeLeaveRows([...byKey.values()], { todayKey });
+    }, [period, leaveSpanRecords, detailRecords, profile?.events, monthKey, todayKey]);
     const overtimeRange = detailWindow.from && detailWindow.to
         ? `${formatDayLabel(detailWindow.from)} to ${formatDayLabel(detailWindow.to)}`
         : '—';
@@ -4484,6 +4511,9 @@ export default function EmployeeInformationDashboard({
     const compOffPageRows = compOffRows.slice((compOffPageSafe - 1) * CARD_PAGE_SIZE, compOffPageSafe * CARD_PAGE_SIZE);
     const pendingPageRows = pending.slice((prepPageSafe - 1) * CARD_PAGE_SIZE, prepPageSafe * CARD_PAGE_SIZE);
     const taskPageRows = workTasks.slice((taskPageSafe - 1) * CARD_PAGE_SIZE, taskPageSafe * CARD_PAGE_SIZE);
+    const leavePageCount = Math.max(1, Math.ceil(employeeLeaveRows.length / CARD_PAGE_SIZE));
+    const leavePageSafe = Math.min(leavePage, leavePageCount);
+    const leavePageRows = employeeLeaveRows.slice((leavePageSafe - 1) * CARD_PAGE_SIZE, leavePageSafe * CARD_PAGE_SIZE);
     const oldestMonth = choices[choices.length - 1] || currentMonth;
     const newestMonth = choices[0] || currentMonth;
     const headerRange = (() => {
@@ -5369,7 +5399,7 @@ export default function EmployeeInformationDashboard({
                             <LeaveBox tone="bg-[#ECFDF3]" iconBg="bg-[#22C55E]" icon={Plus} title="Sick Leave" columns="grid-cols-4">
                                 <LeaveStat label="Requested" value={showValue(activeStats.sick.requested)} />
                                 <LeaveStat label="Approved" value={showValue(activeStats.sick.approved)} />
-                                <LeaveStat label="Used" value={sickUsed} />
+                                <LeaveStat label="Used" value={showValue(activeStats.sick.used)} />
                                 <LeaveStat label="Balance" value={sickRemaining} accent />
                             </LeaveBox>
                             <LeaveBox tone="bg-[#F0FDFA]" iconBg="bg-[#2DD4BF]" icon={Clock} title="Comp Off" columns="grid-cols-4">
@@ -5526,18 +5556,81 @@ export default function EmployeeInformationDashboard({
                         />
                     </section>
 
-                    <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#E6EDF5] bg-white px-4 py-3.5">
-                        <div className="flex min-w-0 items-center gap-3">
-                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]"><CalendarDays size={18} strokeWidth={2.25} /></span>
-                            <div className="min-w-0">
-                                <p className="text-[calc(14px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">Annual Attendance Calendar</p>
-                                <p className="mt-0.5 truncate text-[calc(12px*var(--erp-ui))] leading-tight text-[#94A3B8]">View full year attendance with monthly breakdown and summary statistics.</p>
+                    <section className="overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white">
+                        <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]"><CalendarDays size={18} strokeWidth={2.25} /></span>
+                                <div className="min-w-0">
+                                    <p className="text-[calc(14px*var(--erp-ui))] font-bold leading-tight text-[#1B2A4A]">Annual Attendance Calendar</p>
+                                    <p className="mt-0.5 truncate text-[calc(12px*var(--erp-ui))] leading-tight text-[#94A3B8]">Each leave shows the days taken, how many are already used, and how many are still ahead.</p>
+                                </div>
                             </div>
+                            <Link href={annualCalendarHref || '/HRM/Leave/annual-leave'} className="inline-flex h-9 shrink-0 items-center rounded-lg bg-[#2563EB] px-3.5 text-[calc(13px*var(--erp-ui))] font-semibold text-white">
+                                View Annual Calendar
+                            </Link>
                         </div>
-                        <Link href={annualCalendarHref || '/HRM/Leave/annual-leave'} className="inline-flex h-9 shrink-0 items-center rounded-lg bg-[#2563EB] px-3.5 text-[calc(13px*var(--erp-ui))] font-semibold text-white">
-                            View Annual Calendar
-                        </Link>
-                    </div>
+                        <div className="overflow-x-auto border-t border-[#EEF2F6]">
+                            <table className="w-full min-w-[920px] border-collapse text-left">
+                                <thead>
+                                    <tr className="border-b border-[#EEF2F6]">
+                                        <th className={TH}>Leave</th>
+                                        <th className={TH}>Applied date</th>
+                                        <th className={TH}>From date</th>
+                                        <th className={TH}>To date</th>
+                                        <th className={TH}>Days taken</th>
+                                        <th className={TH}>Used</th>
+                                        <th className={TH}>Unused</th>
+                                        <th className={`${TH} w-[5.5rem]`}>View</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {leavePageRows.length ? leavePageRows.map((row) => {
+                                        const href = selectedLeaveCalendarHref(row, {
+                                            employeeMongoId,
+                                            employeeName: employee?.name || employee?.employeeName || '',
+                                        });
+                                        return (
+                                            <tr key={row.id} className="border-b border-[#F4F7FB] last:border-0">
+                                                <td className={`${TD} whitespace-nowrap font-medium`}>{row.leaveType}</td>
+                                                <td className={`${TD} whitespace-nowrap`}>{formatDayLabel(row.appliedKey)}</td>
+                                                <td className={`${TD} whitespace-nowrap`}>{formatDayLabel(row.fromKey)}</td>
+                                                <td className={`${TD} whitespace-nowrap`}>{formatDayLabel(row.toKey)}</td>
+                                                <td className={`${TD} whitespace-nowrap tabular-nums font-semibold`}>{formatLeaveDayCount(row.daysTaken)}</td>
+                                                <td className={`${TD} whitespace-nowrap tabular-nums`}>{formatLeaveDayCount(row.used)}</td>
+                                                <td className={`${TD} whitespace-nowrap tabular-nums`}>{formatLeaveDayCount(row.unused)}</td>
+                                                <td className={TD}>
+                                                    <Link
+                                                        href={href}
+                                                        onClick={(event) => handleNavigateFromListClick(
+                                                            event,
+                                                            router,
+                                                            href,
+                                                            `${window.location.pathname}${window.location.search}`,
+                                                        )}
+                                                        className={OUTLINE_BTN}
+                                                    >
+                                                        View
+                                                    </Link>
+                                                </td>
+                                            </tr>
+                                        );
+                                    }) : (
+                                        <tr>
+                                            <td colSpan={8} className="px-3 py-6 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
+                                                No leave in this period.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                        <CardPageBar
+                            page={leavePageSafe}
+                            pageCount={leavePageCount}
+                            total={employeeLeaveRows.length}
+                            onPage={setLeavePage}
+                        />
+                    </section>
 
                     <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white">
                         <div className="flex items-start justify-between gap-4 border-b border-[#EEF2F6] px-4 py-3">

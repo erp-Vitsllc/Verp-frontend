@@ -439,7 +439,7 @@ export default function LoginPage() {
                                 By logging in you agree to our{" "}
                                 <a className="text-cyan-500 font-medium">Terms & Conditions</a>{" "}
                                 and{" "}
-                                <a className="text-cyan-500 font-medium">Privacy Policy</a>.
+                                <a href="/privacypolicy" className="text-cyan-500 font-medium">Privacy Policy</a>.
                             </label>
                         </div>
                         {errors.agree && (

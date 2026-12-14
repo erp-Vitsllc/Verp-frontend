@@ -12,6 +12,9 @@ export const SUMMARY_STATUS = {
     PAID: 'paid',
 };
 
+/** Workflow label when no bill was entered for that account and month. */
+export const NOT_UPDATED_WORKFLOW_STATUS = 'Not updated';
+
 function sameType(a, b) {
     return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 }
@@ -89,13 +92,13 @@ function pendingWithWhom(bill) {
 
 /**
  * Summary workflow status for one month bill:
- * no bill yet → Pending with accounts;
- * still pending → Pending with the person it is waiting on;
+ * no bill entered → Not updated (it is not pending, because nothing was added);
+ * bill entered and still pending → Pending with the person it is waiting on;
  * already in Zoho → that Zoho bill number;
  * otherwise → Pending with the person still holding it.
  */
 export function summaryWorkflowStatus(bill) {
-    if (!bill) return 'Pending with accounts';
+    if (!bill) return NOT_UPDATED_WORKFLOW_STATUS;
     const status = String(bill.status || '');
     if (status === 'Pending Accounts' || status === 'Pending HR') return pendingWithWhom(bill);
     if (utilityBillEnteredInZoho(bill)) return String(bill.zohoBillNumber || '').trim() || 'Zoho bill';
@@ -104,6 +107,7 @@ export function summaryWorkflowStatus(bill) {
 
 export function summaryWorkflowBadgeClass(status) {
     const value = String(status || '').trim().toLowerCase();
+    if (value === SUMMARY_STATUS.NOT_UPDATED) return 'bg-gray-100 text-gray-600 border-gray-200';
     if (value.startsWith('pending with')) return 'bg-amber-50 text-amber-800 border-amber-200';
     return 'bg-sky-50 text-sky-800 border-sky-200';
 }
@@ -366,20 +370,34 @@ export function buildUtilityTypeSummaryRows({
 }
 
 function monthAggregateStatus(billRows = []) {
-    const list = Array.isArray(billRows) ? billRows : [];
+    const list = (Array.isArray(billRows) ? billRows : []).filter(
+        (row) => row?.status !== SUMMARY_STATUS.NOT_UPDATED,
+    );
     if (!list.length) return SUMMARY_STATUS.NOT_UPDATED;
     if (list.every((row) => row.status === SUMMARY_STATUS.PAID)) return SUMMARY_STATUS.PAID;
     if (list.some((row) => row.status === SUMMARY_STATUS.NOT_PAID)) return SUMMARY_STATUS.NOT_PAID;
     return SUMMARY_STATUS.NOT_UPDATED;
 }
 
+function isNotUpdatedWorkflow(label) {
+    return String(label || '').trim().toLowerCase() === SUMMARY_STATUS.NOT_UPDATED;
+}
+
+/**
+ * Month status uses only bills that were entered.
+ * A not-updated account was never added for that month, so it does not
+ * turn the month into “Pending with accounts”.
+ */
 function monthWorkflowStatus(billRows = []) {
+    const entered = (Array.isArray(billRows) ? billRows : []).filter(
+        (row) => row?.status !== SUMMARY_STATUS.NOT_UPDATED && row?.bill,
+    );
     const labels = [...new Set(
-        (Array.isArray(billRows) ? billRows : [])
+        entered
             .map((row) => String(row?.workflowStatus || '').trim())
-            .filter(Boolean),
+            .filter((label) => label && !isNotUpdatedWorkflow(label)),
     )];
-    if (!labels.length) return 'Pending with accounts';
+    if (!labels.length) return NOT_UPDATED_WORKFLOW_STATUS;
     const pending = labels.filter((label) => /^pending with /i.test(label));
     if (pending.length) return pending.join(', ');
     return labels.join(', ');

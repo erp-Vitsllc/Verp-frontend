@@ -24,26 +24,7 @@ import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskActio
 import MarkAttendanceDetailsModal, {
     getMarkFormConfig,
 } from './MarkAttendanceDetailsModal';
-
-async function openStoredLeaveFile(event, file) {
-    event.preventDefault();
-    event.stopPropagation();
-    const ready = String(file?.url || '').trim();
-    if (/^https?:\/\//i.test(ready)) {
-        window.open(ready, '_blank', 'noopener,noreferrer');
-        return;
-    }
-    const attendanceId = String(file?.attendanceId || '').trim();
-    const response = await axiosInstance.get(`/Attendance/attachment/${attendanceId || 'lookup'}`, {
-        params: {
-            employeeMongoId: file?.employeeMongoId || '',
-            date: file?.date || '',
-            name: file?.name || '',
-        },
-    });
-    const url = String(response?.data?.url || '').trim();
-    if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
-}
+import { openAttendanceLeaveFile } from '@/app/HRM/Attendance/utils/openAttendanceLeaveFile';
 import {
     PunchLocationPinCell,
     PunchTypeCell,
@@ -1429,18 +1410,25 @@ function AttendanceChangeReviewModal({ open, employee, mark, deciding, rejectFir
                     {change.attachmentName ? (
                         <p>
                             <span className="text-slate-500">Attachment: </span>
-                            {change.attachmentUrl ? (
-                                <a
-                                    href={change.attachmentUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="font-semibold text-blue-600 hover:underline break-all"
-                                >
-                                    {change.attachmentName}
-                                </a>
-                            ) : (
-                                <span className="break-all">{change.attachmentName}</span>
-                            )}
+                            <button
+                                type="button"
+                                className="font-semibold text-blue-600 hover:underline"
+                                onClick={async () => {
+                                    try {
+                                        await openAttendanceLeaveFile({
+                                            url: change.attachmentUrl || '',
+                                            attendanceId: mark?.attendanceId || '',
+                                            employeeMongoId: employee?.id || '',
+                                            date: change.date || mark?.date || '',
+                                            name: change.attachmentName,
+                                        });
+                                    } catch (error) {
+                                        window.alert(error?.message || 'The file could not be opened.');
+                                    }
+                                }}
+                            >
+                                View
+                            </button>
                         </p>
                     ) : null}
                     {rejecting ? (
@@ -1541,6 +1529,7 @@ function EmployeeRow({
     blink = false,
 }) {
     const router = useRouter();
+    const { toast } = useToast();
     const [menuOpen, setMenuOpen] = useState(false);
     const [anchorRect, setAnchorRect] = useState(null);
     const buttonRef = useRef(null);
@@ -1800,17 +1789,29 @@ function EmployeeRow({
                                 {attachment ? (
                                     <button
                                         type="button"
-                                        title={`Open ${attachment}`}
-                                        onClick={(event) => openStoredLeaveFile(event, {
-                                            url: attachmentUrl,
-                                            attendanceId: mark?.attendanceId || '',
-                                            employeeMongoId: employee?.id || '',
-                                            date: mark?.date || '',
-                                            name: attachment,
-                                        })}
+                                        title={`View ${attachment}`}
+                                        onClick={async (event) => {
+                                            event.preventDefault();
+                                            event.stopPropagation();
+                                            try {
+                                                await openAttendanceLeaveFile({
+                                                    url: attachmentUrl,
+                                                    attendanceId: mark?.attendanceId || '',
+                                                    employeeMongoId: employee?.id || '',
+                                                    date: mark?.date || dateKey || '',
+                                                    name: attachment,
+                                                });
+                                            } catch (error) {
+                                                toast({
+                                                    variant: 'destructive',
+                                                    title: 'Attachment',
+                                                    description: error?.message || 'The file could not be opened.',
+                                                });
+                                            }
+                                        }}
                                         className="max-w-[220px] truncate text-left text-[calc(11px*var(--erp-ui))] font-bold text-blue-700 underline"
                                     >
-                                        Open {attachment}
+                                        {sick ? 'View PDF' : 'View'}
                                     </button>
                                 ) : null}
                             </>
@@ -3365,6 +3366,7 @@ export default function MarkAttendanceTable({
                 }
                 attachmentName={leaveDecide?.mark?.pendingChange?.attachmentName || leaveDecide?.mark?.attachmentName || ''}
                 attachmentUrl={leaveDecide?.mark?.pendingChange?.attachmentUrl || leaveDecide?.mark?.attachmentUrl || ''}
+                attendanceId={leaveDecide?.mark?.attendanceId || ''}
                 kind={leaveDecide?.mark?.leaveRequestKind || 'leave'}
                 fromDate={leaveDecide?.mark?.leaveRequestFromDate || ''}
                 toDate={leaveDecide?.mark?.leaveRequestToDate || ''}

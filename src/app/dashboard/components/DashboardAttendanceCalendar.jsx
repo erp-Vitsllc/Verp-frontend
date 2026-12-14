@@ -1480,6 +1480,9 @@ export default function DashboardAttendanceCalendar({
                     decideModal?.record?.leaveRequestReason || decideModal?.record?.reason || ''
                 }
                 attachmentName={decideModal?.record?.attachmentName || ''}
+                attachmentUrl={decideModal?.record?.attachmentUrl || ''}
+                attendanceId={decideModal?.record?._id || ''}
+                employeeMongoId={decideModal?.record?.employeeMongoId || viewEmployeeId || ''}
                 kind={decideModal?.record?.leaveRequestKind || 'leave'}
                 fromDate={decideModal?.record?.leaveRequestFromDate || ''}
                 toDate={decideModal?.record?.leaveRequestToDate || ''}

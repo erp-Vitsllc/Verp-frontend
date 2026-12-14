@@ -9,6 +9,7 @@ import {
     performLogout,
     touchActivity,
 } from '@/utils/authSession';
+import { isPrivacyPolicyPath } from '@/utils/notFoundRedirect';
 
 const IdleSessionContext = createContext({
     remainingMs: IDLE_TIMEOUT_MS,
@@ -37,17 +38,18 @@ export function IdleSessionProvider({ children }) {
     const logoutTriggeredRef = useRef(false);
 
     const isLoginRoute = pathname === '/login' || pathname?.startsWith('/login/');
-    const isIdleTrackingActive = isAuthenticated() && !isLoginRoute;
+    const isPolicyRoute = isPrivacyPolicyPath(pathname);
+    const isIdleTrackingActive = isAuthenticated() && !isLoginRoute && !isPolicyRoute;
 
     const syncRemaining = useCallback(() => {
         setRemainingMs(getRemainingIdleMs());
     }, []);
 
     const recordActivity = useCallback(() => {
-        if (!isAuthenticated() || isLoginRoute) return;
+        if (!isAuthenticated() || isLoginRoute || isPolicyRoute) return;
         touchActivity();
         syncRemaining();
-    }, [isLoginRoute, syncRemaining]);
+    }, [isLoginRoute, isPolicyRoute, syncRemaining]);
 
     useEffect(() => {
         logoutTriggeredRef.current = false;

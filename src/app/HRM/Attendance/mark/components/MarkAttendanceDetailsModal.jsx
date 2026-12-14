@@ -7,6 +7,7 @@ import Select from 'react-select';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { weekForStaffType, normalizeWorkLocationKey } from '@/utils/workLocations';
+import { ERP_PDF_ACCEPT, guardAttachmentFileChange, validateErpPdfFile } from '@/utils/uploadFileTypes';
 
 const WEEKDAY_KEYS = [
     'sunday',
@@ -323,6 +324,13 @@ export default function MarkAttendanceDetailsModal({
             setError('An attachment is required for sick leave.');
             return;
         }
+        if (markKey === 'sick_leave' && attachment) {
+            const attachmentCheck = validateErpPdfFile(attachment);
+            if (!attachmentCheck.ok) {
+                setError(attachmentCheck.message);
+                return;
+            }
+        }
         if (config.showReason && !config.reasonOptional && !reason.trim()) {
             setError('Reason is required.');
             return;
@@ -439,7 +447,7 @@ export default function MarkAttendanceDetailsModal({
 
                     {markKey === 'sick_leave' ? (
                         <p className="text-xs text-gray-500">
-                            Reason and attachment are required for this day. This goes to the primary reportee, then HR.
+                            Reason and a PDF up to 5 MB are required for this day. This goes to the primary reportee, then HR.
                         </p>
                     ) : null}
 
@@ -540,8 +548,26 @@ export default function MarkAttendanceDetailsModal({
                             <input
                                 ref={fileRef}
                                 type="file"
+                                accept={markKey === 'sick_leave' ? ERP_PDF_ACCEPT : undefined}
                                 className="hidden"
-                                onChange={(e) => setAttachment(e.target.files?.[0] || null)}
+                                onChange={(event) => {
+                                    if (markKey !== 'sick_leave') {
+                                        setAttachment(event.target.files?.[0] || null);
+                                        return;
+                                    }
+                                    const result = guardAttachmentFileChange(
+                                        event,
+                                        (_, file) => {
+                                            setAttachment(file);
+                                            if (file) setError('');
+                                        },
+                                        { allowPdf: true, allowJpeg: false },
+                                    );
+                                    if (result?.blocked) {
+                                        setAttachment(null);
+                                        setError(result.message);
+                                    }
+                                }}
                             />
                             <div className="flex items-center gap-2">
                                 <button
@@ -557,7 +583,9 @@ export default function MarkAttendanceDetailsModal({
                                         {attachment.name}
                                     </span>
                                 ) : (
-                                    <span className="text-xs text-gray-400">No file selected</span>
+                                    <span className="text-xs text-gray-400">
+                                        {markKey === 'sick_leave' ? 'PDF only, maximum 5 MB' : 'No file selected'}
+                                    </span>
                                 )}
                             </div>
                         </div>

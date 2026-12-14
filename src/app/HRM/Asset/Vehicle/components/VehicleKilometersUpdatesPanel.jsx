@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, Plus, RotateCcw, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
-import { DatePicker, MonthPicker } from '@/components/ui/date-picker';
+import { MonthPicker } from '@/components/ui/date-picker';
 
 const WEEKDAY_INDEX = {
     sunday: 0,
@@ -20,11 +20,6 @@ const WEEKDAY_INDEX = {
 function currentMonthKey() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-}
-
-function todayKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 function monthKeyOrEmpty(value) {
@@ -86,7 +81,7 @@ function offDayStatus(use) {
     return 'Classify';
 }
 
-function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick }) {
+function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick, excessOnly = false }) {
     const dates = month?.dates || [];
     const rows = month?.rows || [];
     const totals = month?.totals || {};
@@ -100,6 +95,7 @@ function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick }) {
                         <th className="sticky left-0 z-20 bg-slate-50 px-2 py-2 text-left font-bold border-b border-r border-slate-200 min-w-[3.25rem]">Sl no</th>
                         <th className="sticky left-[3.25rem] z-20 bg-slate-50 px-2 py-2 text-left font-bold border-b border-r border-slate-200 min-w-[6.5rem]">Vehicle no</th>
                         <th className="sticky left-[9.75rem] z-20 bg-slate-50 px-2 py-2 text-left font-bold border-b border-r border-slate-200 min-w-[11rem]">Driver</th>
+                        <th className="px-2 py-2 text-right font-bold border-b border-r border-slate-200 whitespace-nowrap min-w-[5.75rem]">Added KM</th>
                         {dates.map((date) => (
                             <th key={date} className="px-2 py-2 text-right font-bold border-b border-slate-200 whitespace-nowrap min-w-[5.5rem]">
                                 <div>{dateHeading(date)}</div>
@@ -116,10 +112,14 @@ function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick }) {
                             <td className="sticky left-0 z-10 bg-white px-2 py-1.5 border-r border-slate-200 text-slate-500">{index + 1}</td>
                             <td className="sticky left-[3.25rem] z-10 bg-white px-2 py-1.5 border-r border-slate-200 font-semibold text-slate-800 whitespace-nowrap">{row.plate || '—'}</td>
                             <td className="sticky left-[9.75rem] z-10 bg-white px-2 py-1.5 border-r border-slate-200 text-slate-700 whitespace-nowrap">{row.driver || 'UNASSIGNED'}</td>
+                            <td className="px-2 py-1.5 border-r border-slate-200 text-right tabular-nums font-semibold text-slate-800 whitespace-nowrap">{kmText(savedLimit(row))}</td>
                             {dates.map((date) => {
                                 const cap = savedLimit(row);
                                 const km = Number(row.days?.[date]) || 0;
                                 const over = excessOf(km, cap);
+                                if (excessOnly && over <= 0) {
+                                    return <td key={date} className="px-2 py-1.5 border-l border-slate-100" />;
+                                }
                                 const review = reviews?.[`${row.vehicleId}|${date}`];
                                 const note = dayNotes.get(date);
                                 const offDay = km > 0 && (note === 'Holiday' || note === 'Weekend');
@@ -165,7 +165,7 @@ function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick }) {
                         </tr>
                     )) : (
                         <tr>
-                            <td colSpan={3 + dates.length} className="px-4 py-6 text-center text-slate-500">No vehicles match this filter.</td>
+                            <td colSpan={4 + dates.length} className="px-4 py-6 text-center text-slate-500">No vehicles match this filter.</td>
                         </tr>
                     )}
                     {rows.length ? (
@@ -173,6 +173,7 @@ function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick }) {
                             <td className="sticky left-0 z-10 bg-slate-100 px-2 py-2 border-r border-slate-200 tabular-nums">{kmText(grand)}</td>
                             <td className="sticky left-[3.25rem] z-10 bg-slate-100 px-2 py-2 border-r border-slate-200" />
                             <td className="sticky left-[9.75rem] z-10 bg-slate-100 px-2 py-2 border-r border-slate-200">Total</td>
+                            <td className="bg-slate-100 px-2 py-2 border-r border-slate-200" />
                             {dates.map((date) => (
                                 <td key={date} className="px-2 py-2 text-right tabular-nums">
                                     {kmText(totals[date])}
@@ -186,7 +187,7 @@ function DaySheet({ month, dayNotes, reviews, offDayUses, onDayClick }) {
     );
 }
 
-function AddDailyKmLimitModal({ vehicles, projectCoordinatorSet, onClose, onSaved }) {
+function AddDailyKmLimitForm({ vehicles, projectCoordinatorSet, onClose, onSaved }) {
     const { toast } = useToast();
     const [vehicleId, setVehicleId] = useState('');
     const [employeeId, setEmployeeId] = useState('');
@@ -262,88 +263,79 @@ function AddDailyKmLimitModal({ vehicles, projectCoordinatorSet, onClose, onSave
         ? vehicles.filter((item) => item.employeeId === employeeId)
         : vehicles;
 
-    return createPortal(
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={onClose}>
-            <div
-                role="dialog"
-                aria-labelledby="daily-km-limit-title"
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100"
-                onClick={(event) => event.stopPropagation()}
-            >
-                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-teal-50/50">
-                    <div>
-                        <h2 id="daily-km-limit-title" className="text-sm font-black uppercase tracking-widest text-teal-800">
-                            Add limit
-                        </h2>
-                        <p className="text-xs text-slate-500 mt-1">Daily kilometers allowed before a day counts as excess.</p>
-                    </div>
-                    <button type="button" onClick={onClose} className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-white" title="Close">
-                        <X size={18} />
-                    </button>
-                </div>
-                <div className="p-5 space-y-4">
-                    <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+    return (
+        <div className="px-4 sm:px-6 py-4 bg-slate-50/70 border-b border-slate-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
                         Vehicle no
-                        <select
-                            value={vehicleId}
-                            onChange={(event) => applyVehicle(event.target.value)}
-                            className="h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold normal-case tracking-normal text-slate-800"
-                        >
-                            <option value="">Select vehicle</option>
-                            {vehicles.map((vehicle) => (
-                                <option key={vehicle.vehicleId} value={vehicle.vehicleId}>{vehicle.plate || '—'}</option>
-                            ))}
-                        </select>
                     </label>
-                    <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Employee name
-                        <select
-                            value={employeeId}
-                            onChange={(event) => applyEmployee(event.target.value)}
-                            className="h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold normal-case tracking-normal text-slate-800"
-                        >
-                            <option value="">{selected && !selected.employeeId ? 'Unassigned' : 'Select employee'}</option>
-                            {employees.map((employee) => (
-                                <option key={employee.id} value={employee.id}>{employee.name}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Limit value
-                        <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            inputMode="decimal"
-                            value={limitValue}
-                            onChange={(event) => setLimitValue(event.target.value)}
-                            placeholder="Kilometers per day"
-                            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold normal-case tracking-normal text-slate-800"
-                        />
-                    </label>
-                    {employeeVehicles.length > 1 && employeeId ? (
-                        <p className="text-xs text-slate-500">This employee has more than one vehicle. The first plate is filled in; change the vehicle if you need another.</p>
-                    ) : null}
-                    {projectCoordinatorSet === false ? (
-                        <p className="text-xs text-slate-500">No project coordinator is on the flowchart. Saving stores the limit only. Excess email, notification, bell, and task stay off until a coordinator is added.</p>
-                    ) : null}
-                </div>
-                <div className="flex justify-end gap-2 px-5 py-4 border-t border-slate-100 bg-slate-50/70">
-                    <button type="button" onClick={onClose} className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-600">
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        onClick={save}
-                        disabled={saving}
-                        className="h-9 px-4 rounded-lg bg-teal-700 text-sm font-semibold text-white disabled:opacity-50"
+                    <select
+                        value={vehicleId}
+                        onChange={(event) => applyVehicle(event.target.value)}
+                        className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-teal-500/20"
                     >
-                        {saving ? 'Saving…' : 'Save'}
-                    </button>
+                        <option value="">Select vehicle</option>
+                        {vehicles.map((vehicle) => (
+                            <option key={vehicle.vehicleId} value={vehicle.vehicleId}>{vehicle.plate || '—'}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        Employee name
+                    </label>
+                    <select
+                        value={employeeId}
+                        onChange={(event) => applyEmployee(event.target.value)}
+                        className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-teal-500/20"
+                    >
+                        <option value="">{selected && !selected.employeeId ? 'Unassigned' : 'Select employee'}</option>
+                        {employees.map((employee) => (
+                            <option key={employee.id} value={employee.id}>{employee.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className="block text-[calc(10px*var(--erp-ui))] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+                        Limit value
+                    </label>
+                    <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        value={limitValue}
+                        onChange={(event) => setLimitValue(event.target.value)}
+                        placeholder="Kilometers per day"
+                        className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-teal-500/20"
+                    />
                 </div>
             </div>
-        </div>,
-        document.body,
+            {employeeVehicles.length > 1 && employeeId ? (
+                <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-2">This employee has more than one vehicle. The first plate is filled in; change the vehicle if you need another.</p>
+            ) : null}
+            {projectCoordinatorSet === false ? (
+                <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-2">No project coordinator is on the flowchart. Saving stores the limit only. Excess email, notification, bell, and task stay off until a coordinator is added.</p>
+            ) : null}
+            <div className="mt-3 flex items-center justify-end gap-2">
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-600 hover:bg-white"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    onClick={save}
+                    disabled={saving}
+                    className="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest disabled:opacity-50"
+                >
+                    {saving ? 'Saving…' : 'Save'}
+                </button>
+            </div>
+        </div>
     );
 }
 
@@ -611,51 +603,83 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
     const [limitOpen, setLimitOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [openKey, setOpenKey] = useState(() => monthKeyOrEmpty(initialMonthKey) || currentMonthKey());
-    const [dateMode, setDateMode] = useState('month');
     const [usageMode, setUsageMode] = useState('all');
     const [monthKey, setMonthKey] = useState(() => monthKeyOrEmpty(initialMonthKey) || currentMonthKey());
-    const [customFrom, setCustomFrom] = useState(() => `${currentMonthKey()}-01`);
-    const [customTo, setCustomTo] = useState(todayKey);
     const [holidayDates, setHolidayDates] = useState(() => new Set());
     const [weekendDays, setWeekendDays] = useState(() => new Set([0, 6]));
     const openedMonth = useRef('');
+    const monthKeyRef = useRef(monthKey);
+    const loadedMonths = useRef(new Set());
+    const requestSeq = useRef(0);
+    monthKeyRef.current = monthKey;
 
-    const load = useCallback(async () => {
+    const applyKilometerPayload = useCallback((data, replaceMonths) => {
+        const list = Array.isArray(data?.months) ? data.months : [];
+        setMonths((prev) => {
+            if (replaceMonths) return list;
+            const map = new Map(prev.map((month) => [month.monthKey, month]));
+            list.forEach((month) => {
+                if (month?.monthKey) map.set(month.monthKey, month);
+            });
+            return [...map.values()].sort((left, right) => String(right.monthKey).localeCompare(String(left.monthKey)));
+        });
+        setVehicles(Array.isArray(data?.vehicles) ? data.vehicles : []);
+        setProjectCoordinatorSet(data?.projectCoordinatorSet !== false);
+        setViewerIsAdminOfficer(Boolean(data?.viewerIsAdminOfficer));
+        setViewerIsProjectCoordinator(Boolean(data?.viewerIsProjectCoordinator));
+        const reviewMap = {};
+        (Array.isArray(data?.excessReviews) ? data.excessReviews : []).forEach((row) => {
+            if (row?.vehicleId && row?.date) reviewMap[`${row.vehicleId}|${row.date}`] = row;
+        });
+        setExcessReviews(reviewMap);
+        const useMap = {};
+        (Array.isArray(data?.offDayUses) ? data.offDayUses : []).forEach((row) => {
+            if (row?.vehicleId && row?.date) useMap[`${row.vehicleId}|${row.date}`] = row;
+        });
+        setOffDayUses(useMap);
+    }, []);
+
+    const load = useCallback(async ({ monthKey: key, force = false } = {}) => {
+        const resolvedKey = key || monthKeyRef.current;
+        if (!force && loadedMonths.current.has(resolvedKey)) {
+            requestSeq.current += 1;
+            setLoading(false);
+            return;
+        }
+
+        const seq = ++requestSeq.current;
         setLoading(true);
         try {
-            const res = await axiosInstance.get('/VehicleFuel/kilometer-updates');
-            const list = Array.isArray(res.data?.months) ? res.data.months : [];
-            setMonths(list);
-            setVehicles(Array.isArray(res.data?.vehicles) ? res.data.vehicles : []);
-            setProjectCoordinatorSet(res.data?.projectCoordinatorSet !== false);
-            setViewerIsAdminOfficer(Boolean(res.data?.viewerIsAdminOfficer));
-            setViewerIsProjectCoordinator(Boolean(res.data?.viewerIsProjectCoordinator));
-            const reviewMap = {};
-            (Array.isArray(res.data?.excessReviews) ? res.data.excessReviews : []).forEach((row) => {
-                if (row?.vehicleId && row?.date) reviewMap[`${row.vehicleId}|${row.date}`] = row;
+            const res = await axiosInstance.get('/VehicleFuel/kilometer-updates', {
+                params: { monthKey: resolvedKey },
             });
-            setExcessReviews(reviewMap);
-            const useMap = {};
-            (Array.isArray(res.data?.offDayUses) ? res.data.offDayUses : []).forEach((row) => {
-                if (row?.vehicleId && row?.date) useMap[`${row.vehicleId}|${row.date}`] = row;
-            });
-            setOffDayUses(useMap);
+            if (seq !== requestSeq.current) return;
+            applyKilometerPayload(res.data, false);
+            if (resolvedKey) loadedMonths.current.add(resolvedKey);
         } catch (error) {
+            if (seq !== requestSeq.current) return;
             toast({
                 variant: 'destructive',
                 title: 'Kilometers updates',
                 description: error?.response?.data?.message || 'Could not load kilometer updates.',
             });
-            setMonths([]);
-            setVehicles([]);
+            if (!loadedMonths.current.size) {
+                setMonths([]);
+                setVehicles([]);
+            }
         } finally {
-            setLoading(false);
+            if (seq === requestSeq.current) setLoading(false);
         }
-    }, [toast]);
+    }, [applyKilometerPayload, toast]);
+
+    const reload = useCallback(() => {
+        loadedMonths.current = new Set();
+        load({ monthKey: monthKeyRef.current, force: true });
+    }, [load]);
 
     useEffect(() => {
-        load();
-    }, [load]);
+        load({ monthKey });
+    }, [load, monthKey]);
 
     useEffect(() => {
         let cancelled = false;
@@ -696,33 +720,33 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
         return notes;
     }, [holidayDates, months, weekendDays]);
 
+    const isOffDay = useCallback((date) => (
+        weekendDays.has(weekdayIndex(date)) || holidayDates.has(date)
+    ), [holidayDates, weekendDays]);
+
     const visibleMonths = useMemo(() => {
-        const from = customFrom && customTo && customFrom > customTo ? customTo : customFrom;
-        const to = customFrom && customTo && customFrom > customTo ? customFrom : customTo;
         return months.map((month) => {
-            let dates = (month.dates || []).filter((date) => {
-                if (dateMode === 'month') return date.startsWith(monthKey);
-                if (dateMode === 'off') return weekendDays.has(weekdayIndex(date)) || holidayDates.has(date);
-                if (dateMode === 'custom') return Boolean(from && to) && date >= from && date <= to;
-                return true;
-            });
-            if (usageMode === 'weekends') {
-                dates = dates.filter((date) => weekendDays.has(weekdayIndex(date)));
+            let dates = (month.dates || []).filter((date) => date.startsWith(monthKey));
+            if (usageMode === 'off') {
+                dates = dates.filter((date) => isOffDay(date));
             }
+            const limitedRows = (month.rows || []).filter((row) => savedLimit(row) != null);
             if (usageMode === 'excess') {
-                dates = dates.filter((date) => (month.rows || []).some((row) => excessOf(row.days?.[date], savedLimit(row)) > 0));
+                dates = dates.filter((date) => limitedRows.some((row) => excessOf(row.days?.[date], savedLimit(row)) > 0));
             }
             const sourceRows = usageMode === 'excess'
-                ? (month.rows || []).filter((row) => dates.some((date) => excessOf(row.days?.[date], savedLimit(row)) > 0))
-                : (month.rows || []);
+                ? limitedRows.filter((row) => dates.some((date) => excessOf(row.days?.[date], savedLimit(row)) > 0))
+                : limitedRows;
             const rows = sourceRows.map((row) => {
                 const cap = savedLimit(row);
                 let kmUsed = 0;
                 let excessUsed = 0;
                 dates.forEach((date) => {
                     const km = Number(row.days?.[date]) || 0;
+                    const over = excessOf(km, cap);
+                    if (usageMode === 'excess' && over <= 0) return;
                     kmUsed += km;
-                    excessUsed += excessOf(km, cap);
+                    excessUsed += over;
                 });
                 return {
                     ...row,
@@ -732,7 +756,11 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
             });
             const totals = {};
             dates.forEach((date) => {
-                const sum = rows.reduce((total, row) => total + (Number(row.days?.[date]) || 0), 0);
+                const sum = rows.reduce((total, row) => {
+                    const km = Number(row.days?.[date]) || 0;
+                    if (usageMode === 'excess' && excessOf(km, savedLimit(row)) <= 0) return total;
+                    return total + km;
+                }, 0);
                 totals[date] = Number(sum.toFixed(2));
             });
             return {
@@ -744,18 +772,17 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                 excessUsed: Number(rows.reduce((total, row) => total + row.excessUsed, 0).toFixed(2)),
             };
         }).filter((month) => month.dates.length > 0);
-    }, [customFrom, customTo, dateMode, holidayDates, monthKey, months, usageMode, weekendDays]);
+    }, [isOffDay, monthKey, months, usageMode]);
 
     useEffect(() => {
-        if (dateMode !== 'month') {
-            openedMonth.current = '';
-            return;
-        }
         const key = visibleMonths[0]?.monthKey || '';
-        if (!key || openedMonth.current === `${dateMode}:${key}`) return;
-        openedMonth.current = `${dateMode}:${key}`;
+        if (!key || openedMonth.current === key) return;
+        openedMonth.current = key;
         setOpenKey(key);
-    }, [dateMode, visibleMonths]);
+    }, [visibleMonths]);
+
+    const selectedMonthLoaded = months.some((month) => month.monthKey === monthKey);
+    const showBlockingLoading = loading && !selectedMonthLoaded;
 
     return (
         <div className="bg-white rounded-2xl border border-teal-200 shadow-sm mb-4 sm:mb-6 overflow-hidden">
@@ -766,13 +793,13 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                         Kilometers Updates
                     </h2>
                     <p className="text-xs text-slate-500 mt-1">
-                        Filter the days, then open a month. Excess is the kilometers above a saved daily limit. A vehicle with no limit is unlimited and has no excess.
+                        Only vehicles with a saved daily limit are listed. Excess usage keeps only the vehicles and days in this month that went over that limit. Weekend and holidays uses the flowchart weekend and the holidays set in HR.
                     </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                     <button
                         type="button"
-                        onClick={load}
+                        onClick={reload}
                         disabled={loading}
                         className="p-2 text-slate-500 hover:text-teal-700 hover:bg-white rounded-lg border border-slate-200 bg-white disabled:opacity-50"
                         title="Refresh"
@@ -791,36 +818,9 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
             </div>
 
             <div className="px-4 sm:px-6 py-3 border-b border-slate-100 bg-white flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Date
-                    <select
-                        value={dateMode}
-                        onChange={(event) => setDateMode(event.target.value)}
-                        className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold normal-case tracking-normal text-slate-800"
-                    >
-                        <option value="month">Month</option>
-                        <option value="all">All</option>
-                        <option value="off">Weekends and holidays</option>
-                        <option value="custom">Custom</option>
-                    </select>
-                </label>
-                {dateMode === 'month' ? (
-                    <div className="min-w-[11rem]">
-                        <MonthPicker value={monthKey} onChange={setMonthKey} placeholder="Select month" />
-                    </div>
-                ) : null}
-                {dateMode === 'custom' ? (
-                    <div className="flex flex-wrap items-end gap-2">
-                        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Start
-                            <DatePicker value={customFrom} onChange={setCustomFrom} placeholder="Start date" className="w-[10.5rem]" />
-                        </label>
-                        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            End
-                            <DatePicker value={customTo} onChange={setCustomTo} placeholder="End date" className="w-[10.5rem]" />
-                        </label>
-                    </div>
-                ) : null}
+                <div className="min-w-[11rem]">
+                    <MonthPicker value={monthKey} onChange={setMonthKey} placeholder="Select month" />
+                </div>
                 <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Show
                     <select
@@ -829,13 +829,13 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                         className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold normal-case tracking-normal text-slate-800"
                     >
                         <option value="all">All</option>
-                        <option value="weekends">Weekends</option>
+                        <option value="off">Weekend and holidays</option>
                         <option value="excess">Excess usage</option>
                     </select>
                 </label>
                 <button
                     type="button"
-                    onClick={() => setLimitOpen(true)}
+                    onClick={() => setLimitOpen((open) => !open)}
                     className="ml-auto self-end inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 text-sm font-semibold text-white"
                 >
                     <Plus size={15} />
@@ -843,13 +843,13 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                 </button>
             </div>
             {limitOpen ? (
-                <AddDailyKmLimitModal
+                <AddDailyKmLimitForm
                     vehicles={vehicles}
                     projectCoordinatorSet={projectCoordinatorSet}
                     onClose={() => setLimitOpen(false)}
                     onSaved={() => {
                         setLimitOpen(false);
-                        load();
+                        reload();
                     }}
                 />
             ) : null}
@@ -859,7 +859,7 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                     onClose={() => setReasonCell(null)}
                     onSaved={() => {
                         setReasonCell(null);
-                        load();
+                        reload();
                     }}
                 />
             ) : null}
@@ -869,17 +869,19 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                     onClose={() => setOffDayCell(null)}
                     onSaved={() => {
                         setOffDayCell(null);
-                        load();
+                        reload();
                     }}
                 />
             ) : null}
 
             <div className="p-3 sm:p-4 space-y-3 bg-slate-50/70">
-                {loading && !months.length ? (
+                {showBlockingLoading ? (
                     <p className="px-2 py-8 text-center text-sm text-slate-500">Loading kilometer updates…</p>
                 ) : null}
-                {!loading && !visibleMonths.length ? (
-                    <p className="px-2 py-8 text-center text-sm text-slate-500">No days match these filters.</p>
+                {!showBlockingLoading && !loading && !visibleMonths.length ? (
+                    <p className="px-2 py-8 text-center text-sm text-slate-500">
+                        {usageMode === 'excess' ? 'No excess usage in this month.' : 'No days match these filters.'}
+                    </p>
                 ) : null}
                 {visibleMonths.map((month) => {
                     const open = openKey === month.monthKey;
@@ -914,6 +916,7 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                                     dayNotes={dayNotes}
                                     reviews={excessReviews}
                                     offDayUses={offDayUses}
+                                    excessOnly={usageMode === 'excess'}
                                     onDayClick={(cell) => {
                                         if (cell.offDay && viewerIsProjectCoordinator) {
                                             setOffDayCell(cell);

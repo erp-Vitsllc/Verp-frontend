@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Paperclip, X } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';
 import axiosInstance from '@/utils/axios';
-import { ERP_ATTACHMENT_ACCEPT, ERP_ATTACHMENT_HINT, guardAttachmentFileChange, readErpFileAsDataUrl, validateErpUploadFile } from '@/utils/uploadFileTypes';
+import { ERP_ATTACHMENT_ACCEPT, ERP_ATTACHMENT_HINT, ERP_PDF_ACCEPT, guardAttachmentFileChange, readErpFileAsDataUrl, validateErpPdfFile, validateErpUploadFile } from '@/utils/uploadFileTypes';
 import { buildAnnualLeaveShade, buildAnnualLeaveValidationLines, describeAnnualLeaveRange } from '@/app/HRM/Leave/utils/annualLeaveShade';
 import { LeaveShadeLegend } from '@/app/HRM/Leave/utils/LeaveShadeLegend';
 import { indexLeaveSalaryVisibility, processingStartForEmployee } from '@/app/HRM/Leave/utils/leaveSalaryVisibility';
@@ -538,11 +538,18 @@ export default function AttendanceFutureRequestModal({
     };
 
     const handleAttachmentChange = (event) => {
-        const result = guardAttachmentFileChange(event, (_, file) => {
-            setAttachment(file);
-            if (file) setLocalError('');
-        });
-        if (result?.blocked) setLocalError(result.message);
+        const result = guardAttachmentFileChange(
+            event,
+            (_, file) => {
+                setAttachment(file);
+                if (file) setLocalError('');
+            },
+            isSickLeave ? { allowPdf: true, allowJpeg: false } : {},
+        );
+        if (result?.blocked) {
+            setAttachment(null);
+            setLocalError(result.message);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -613,7 +620,7 @@ export default function AttendanceFutureRequestModal({
             return;
         }
         if (attachment) {
-            const check = validateErpUploadFile(attachment);
+            const check = isSickLeave ? validateErpPdfFile(attachment) : validateErpUploadFile(attachment);
             if (!check.ok) {
                 setLocalError(check.message);
                 return;
@@ -685,7 +692,7 @@ export default function AttendanceFutureRequestModal({
                                 </p>
                             ) : isSickLeave ? (
                                 <p className="text-xs text-slate-400 mt-1">
-                                    Choose an unauthorized leave day from this month. Reason and attachment are required. This goes to your primary reportee, then HR.
+                                    Choose an unauthorized leave day from this month. Reason and a PDF up to 5 MB are required. This goes to your primary reportee, then HR.
                                 </p>
                             ) : !isAnnualLeave ? (
                                 <p className="text-xs text-slate-400 mt-1">
@@ -1026,7 +1033,7 @@ export default function AttendanceFutureRequestModal({
                         <input
                             ref={fileRef}
                             type="file"
-                            accept={ERP_ATTACHMENT_ACCEPT}
+                            accept={isSickLeave ? ERP_PDF_ACCEPT : ERP_ATTACHMENT_ACCEPT}
                             className="hidden"
                             onChange={handleAttachmentChange}
                         />
@@ -1046,7 +1053,7 @@ export default function AttendanceFutureRequestModal({
                                     {attachment
                                         ? 'Click to change'
                                         : attachmentRequired
-                                          ? `Required. ${ERP_ATTACHMENT_HINT}`
+                                          ? 'Required. PDF only, maximum 5 MB'
                                           : ERP_ATTACHMENT_HINT}
                                 </span>
                             </span>

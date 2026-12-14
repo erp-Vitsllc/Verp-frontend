@@ -571,6 +571,8 @@ export default function LeaveCalendarView({
     onLeaveBarClick,
     onLeaveBarDoubleClick,
     approvalId = '',
+    onlySelectedLeave = false,
+    selectedLeaveKey = '',
     fillViewport = false,
 }) {
     const gridRef = useRef(null);
@@ -656,7 +658,8 @@ export default function LeaveCalendarView({
                 params: {
                     from: monthFrom,
                     to: monthTo,
-                    leaveType: kindFilter === 'annual' ? 'annual' : 'all',
+                    leaveType: !onlySelectedLeave && kindFilter === 'annual' ? 'annual' : 'all',
+                    ...(onlySelectedLeave && employeeId ? { employeeId } : {}),
                 },
                 skipToast: true,
             });
@@ -667,7 +670,7 @@ export default function LeaveCalendarView({
         } finally {
             setLoading(false);
         }
-    }, [kindFilter, monthFrom, monthTo]);
+    }, [employeeId, kindFilter, monthFrom, monthTo, onlySelectedLeave]);
 
     useEffect(() => {
         if (listMode) return;
@@ -1032,11 +1035,29 @@ export default function LeaveCalendarView({
                 groupEmployeeIds.has(String(entry.employeeMongoId || '')),
             );
         }
-        if (kindFilter === 'annual') {
+        if (!onlySelectedLeave && kindFilter === 'annual') {
             visible = visible.filter((entry) => String(entry.statusKey || '') === 'on_leave');
         }
+        if (onlySelectedLeave) {
+            visible = visible.filter((entry) => {
+                const sameEmployee = !employeeId
+                    || String(entry.employeeMongoId || '') === String(employeeId)
+                    || String(entry.employeeId || '') === String(employeeId);
+                if (!sameEmployee) return false;
+                const date = String(entry.date || '');
+                if (
+                    isValidDateKey(from)
+                    && isValidDateKey(to)
+                    && (!isValidDateKey(date) || date < from || date > to)
+                ) {
+                    return false;
+                }
+                if (selectedLeaveKey && String(entry.statusKey || '') !== selectedLeaveKey) return false;
+                return true;
+            });
+        }
         return visible;
-    }, [entries, groupEmployeeIds, kindFilter, salaryVisibility]);
+    }, [employeeId, entries, from, groupEmployeeIds, kindFilter, onlySelectedLeave, salaryVisibility, selectedLeaveKey, to]);
 
     const draftSpan = useMemo(
         () =>
@@ -1195,9 +1216,15 @@ export default function LeaveCalendarView({
                 <div className="flex shrink-0 flex-col gap-4 border-b border-[#E5E7EB] px-5 py-4">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">
-                            {listMode ? 'Annual Leave Calendar List' : 'Leave Calendar'}
-                        </h2>
+                        <div className="min-w-0">
+                            <h2 className="text-[calc(15px*var(--erp-ui))] font-semibold text-[#111827]">
+                                {listMode && !onlySelectedLeave ? 'Annual Leave Calendar List' : 'Leave Calendar'}
+                            </h2>
+                            {onlySelectedLeave ? (
+                                <p className="text-[calc(12px*var(--erp-ui))] text-[#6B7280]">Showing only the selected leave.</p>
+                            ) : null}
+                        </div>
+                        {onlySelectedLeave ? null : (
                         <button
                             type="button"
                             onClick={() => {
@@ -1214,7 +1241,8 @@ export default function LeaveCalendarView({
                             {listMode ? <CalendarDays size={14} /> : <List size={14} />}
                             {listMode ? 'Leave Calendar' : 'Annual Leave Calendar List'}
                         </button>
-                        {listMode ? null : (
+                        )}
+                        {listMode || onlySelectedLeave ? null : (
                         <div className="flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] p-0.5">
                             {CALENDAR_KIND_FILTERS.map((opt) => {
                                 const active = kindFilter === opt.key;

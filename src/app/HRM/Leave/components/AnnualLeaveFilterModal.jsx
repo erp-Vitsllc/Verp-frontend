@@ -11,6 +11,7 @@ import {
 } from '../utils/leaveSalaryVisibility';
 import { buildAnnualLeaveShade, buildAnnualLeaveValidationLines, describeAnnualLeaveRange } from '../utils/annualLeaveShade';
 import { LeaveShadeLegend } from '../utils/LeaveShadeLegend';
+import { leaveDurationLabel } from '../utils/leaveSpanDuration';
 
 function dateKeyToLocalDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || '').trim())) return null;
@@ -426,6 +427,8 @@ export default function AnnualLeaveFilterModal({
 
     if (!open || (!embedded && !mounted)) return null;
 
+    const durationLabel = leaveDurationLabel({ startDateKey: startDate, endDateKey: endDate });
+
     const form = (
         <>
             <div
@@ -603,7 +606,16 @@ export default function AnnualLeaveFilterModal({
                             />
                         </div>
                     </div>
-                    {shade ? <LeaveShadeLegend className="mt-2" /> : null}
+                    {shade || durationLabel ? (
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                            {shade ? <LeaveShadeLegend /> : <span />}
+                            {durationLabel ? (
+                                <p className="shrink-0 text-[calc(12px*var(--erp-ui))] font-semibold text-[#111827]">
+                                    Duration taken: <span className="tabular-nums">{durationLabel}</span>
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
                     {hrRevision ? (
                         <p className="mt-2 text-left text-[calc(11px*var(--erp-ui))] font-medium leading-snug text-[#1D4ED8]">
                             Flowchart HR can change this approved leave. Closed days and coworkers already on leave do not block it.

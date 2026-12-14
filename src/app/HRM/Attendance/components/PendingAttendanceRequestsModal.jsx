@@ -18,6 +18,7 @@ import { mapPendingInboxToRow } from '@/utils/notificationInboxPresentation';
 import NotificationInboxModal from '@/components/notifications/NotificationInboxModal';
 import { buildEmployeeHubDashboardPath, isEmployeeHubRequestItem } from '@/utils/employeeHubRequest';
 import { notifyAttendancePendingInboxChanged } from '../utils/attendancePendingInboxCount';
+import { openAttendanceLeaveFile } from '../utils/openAttendanceLeaveFile';
 import { attendanceRequestMarkHref } from '../utils/markAttendanceHref';
 import AttendanceLeaveDecideModal from '@/app/dashboard/components/AttendanceLeaveDecideModal';
 import ConfirmAlertDialog from '@/components/ConfirmAlertDialog';
@@ -400,6 +401,7 @@ export default function PendingAttendanceRequestsModal({
                     reason={review.reason || review.leaveRequestReason || ''}
                     attachmentName={review.attachmentName || ''}
                     attachmentUrl={review.attachmentUrl || ''}
+                    attendanceId={review.id || review.requestObjectId || ''}
                     hrReview={waitingOnHr}
                     deciding={deciding}
                     onClose={() => {
@@ -508,18 +510,25 @@ export default function PendingAttendanceRequestsModal({
                             {review.attachmentName ? (
                                 <p>
                                     <span className="text-slate-500">Attachment: </span>
-                                    {review.attachmentUrl ? (
-                                        <a
-                                            href={review.attachmentUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="font-semibold text-blue-600 hover:underline break-all"
-                                        >
-                                            {review.attachmentName}
-                                        </a>
-                                    ) : (
-                                        review.attachmentName
-                                    )}
+                                    <button
+                                        type="button"
+                                        className="font-semibold text-blue-600 hover:underline"
+                                        onClick={async () => {
+                                            try {
+                                                await openAttendanceLeaveFile({
+                                                    url: review.attachmentUrl || '',
+                                                    attendanceId: review.id || review.requestObjectId || '',
+                                                    employeeMongoId: review.employeeMongoId || '',
+                                                    date: review.date || '',
+                                                    name: review.attachmentName,
+                                                });
+                                            } catch (error) {
+                                                window.alert(error?.message || 'The file could not be opened.');
+                                            }
+                                        }}
+                                    >
+                                        View
+                                    </button>
                                 </p>
                             ) : null}
                             {rejecting ? (

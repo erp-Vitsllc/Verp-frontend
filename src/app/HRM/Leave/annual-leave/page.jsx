@@ -128,6 +128,8 @@ function AnnualLeavePageContent() {
     const leaveType = normalizeLeaveMode(searchParams.get('leaveType'));
     const employeeName = String(searchParams.get('employeeName') || '').trim();
     const approvalId = String(searchParams.get('approvalId') || '').trim();
+    const onlyLeave = searchParams.get('onlyLeave') === '1';
+    const leaveKey = String(searchParams.get('leaveKey') || '').trim();
     const sourceEmployeeId = String(searchParams.get('sourceEmployeeId') || '').trim();
     const sourceEmployeeName = String(searchParams.get('sourceEmployeeName') || '').trim();
     const sourceFrom = String(searchParams.get('sourceFrom') || '').trim();
@@ -979,6 +981,8 @@ function AnnualLeavePageContent() {
                             fillViewport
                             onLeaveBarClick={handleCalendarLeaveClick}
                             onLeaveBarDoubleClick={handleCalendarLeaveDoubleClick}
+                            onlySelectedLeave={onlyLeave}
+                            selectedLeaveKey={leaveKey}
                         />
                         </section>
                     </div>

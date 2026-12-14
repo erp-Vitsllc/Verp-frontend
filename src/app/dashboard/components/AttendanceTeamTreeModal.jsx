@@ -8,6 +8,7 @@ import { notifyAttendancePendingInboxChanged } from '@/app/HRM/Attendance/utils/
 import MarkAttendanceDetailsModal, {
     getMarkFormConfig,
 } from '@/app/HRM/Attendance/mark/components/MarkAttendanceDetailsModal';
+import { readErpFileAsDataUrl } from '@/utils/uploadFileTypes';
 
 const MARK_OPTIONS = [
     { key: 'work_from_home', label: 'Work from home' },
@@ -193,6 +194,9 @@ export default function AttendanceTeamTreeModal({
         setSaving(true);
         setError('');
         try {
+            const attachmentData = payload.attachmentFile
+                ? await readErpFileAsDataUrl(payload.attachmentFile)
+                : '';
             const res = await axiosInstance.post('/Attendance/team/mark', {
                 employeeMongoIds: ids,
                 statusKey: payload.markKey || payload.statusKey,
@@ -201,6 +205,7 @@ export default function AttendanceTeamTreeModal({
                 timeOut: payload.timeOut ?? '',
                 reason: payload.reason || '',
                 attachmentName: payload.attachmentName || '',
+                attachmentData,
                 leavePayType: payload.leavePayType || '',
             });
             const pending = Array.isArray(res.data?.pending) ? res.data.pending : [];

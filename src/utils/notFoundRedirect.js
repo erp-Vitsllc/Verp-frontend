@@ -1,10 +1,19 @@
 export const NOT_FOUND_PATH = '/system-unavailable';
 
-const PUBLIC_PATH_PREFIXES = ['/login', '/print', '/privacy-policy'];
+const PUBLIC_PATH_PREFIXES = ['/login', '/print', '/privacy-policy', '/privacypolicy'];
 
 export function isPublicPath(pathname) {
     const path = String(pathname || '');
     return PUBLIC_PATH_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+/** Privacy policy pages stay readable with no account and no login redirect. */
+export function isPrivacyPolicyPath(pathname) {
+    const path = String(pathname || '');
+    return path === '/privacy-policy'
+        || path === '/privacypolicy'
+        || path.startsWith('/privacy-policy/')
+        || path.startsWith('/privacypolicy/');
 }
 
 export function isOnNotFoundPage() {

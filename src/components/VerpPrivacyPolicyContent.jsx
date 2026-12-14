@@ -1,4 +1,4 @@
-const LAST_UPDATED = 'September 21, 2026';
+const LAST_UPDATED = 'December 14, 2026';
 
 const collectedItems = [
     'Employee name',
@@ -39,31 +39,38 @@ export default function VerpPrivacyPolicyContent() {
     return (
         <article>
             <h1 className="text-3xl font-bold tracking-tight text-gray-800 md:text-4xl">
-                VERP Employee Portal Privacy Policy
+                VERP ERP Privacy Policy
             </h1>
             <p className="mt-4 text-base leading-relaxed text-gray-600 md:text-lg">
-                VERP Employee Portal is an employee HR, attendance, and workplace
-                management application provided by VEGA DIGITAL IT SOLUTIONS LLC.
-                This policy explains how we collect, use, store, and protect
-                information when you use the application.
+                VERP is the enterprise resource planning (ERP) application provided
+                by VEGA DIGITAL IT SOLUTIONS LLC. It covers the employee mobile app
+                and the VERP web portal used for HR, attendance, and workplace
+                management. This policy explains how we collect, use, store, and
+                protect information when you use the application.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-gray-600 md:text-lg">
+                This page is public. You do not need an account, a password, or a
+                login to read it. Anyone who opens this link can read the full
+                policy.
             </p>
 
             <div className="mt-10 space-y-9">
                 <Section title="Introduction">
                     <p>
-                        This Privacy Policy describes how VERP Employee Portal collects,
-                        uses, stores, and protects user information. It applies to
-                        authorized employees and other authorized users of the
-                        application. By using VERP Employee Portal, you acknowledge that
-                        information is processed as described in this policy and as
-                        required for employment, HR, and workplace operations.
+                        This Privacy Policy describes how VERP collects, uses, stores,
+                        and protects user information in the ERP application, including
+                        the employee mobile app. It applies to authorized employees and
+                        other authorized users of the application. By using VERP, you
+                        acknowledge that information is processed as described in this
+                        policy and as required for employment, HR, and workplace
+                        operations.
                     </p>
                 </Section>
 
                 <Section title="Information We Collect">
                     <p>
-                        Depending on the features your organization uses, VERP Employee
-                        Portal may collect the following categories of information:
+                        Depending on the features your organization uses, VERP may
+                        collect the following categories of information:
                     </p>
                     <ul className="list-disc space-y-1.5 pl-5">
                         {collectedItems.map((item) => (
@@ -143,9 +150,9 @@ export default function VerpPrivacyPolicyContent() {
 
                 <Section title="Children’s Privacy">
                     <p>
-                        VERP Employee Portal is intended for authorized employees and
-                        authorized users. It is not designed for children, and it is not
-                        directed at children.
+                        VERP is intended for authorized employees and authorized users.
+                        It is not designed for children, and it is not directed at
+                        children.
                     </p>
                 </Section>
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
+import { openAttendanceLeaveFile } from '@/app/HRM/Attendance/utils/openAttendanceLeaveFile';
 
 function isPunchCorrectionKind(kind) {
     const key = String(kind || '');
@@ -45,6 +46,7 @@ export default function AttendanceLeaveDecideModal({
     reason = '',
     attachmentName = '',
     attachmentUrl = '',
+    attendanceId = '',
     kind = 'leave',
     fromDate = '',
     toDate = '',
@@ -75,6 +77,8 @@ export default function AttendanceLeaveDecideModal({
     const [deductionChoice, setDeductionChoice] = useState('authorized');
     const [requestedHours, setRequestedHours] = useState('0');
     const [sickAllowance, setSickAllowance] = useState(null);
+    const [openingFile, setOpeningFile] = useState(false);
+    const [fileError, setFileError] = useState('');
 
     const isSickRequest =
         String(requestedStatusKey || '') === 'sick_leave' || /sick/i.test(String(requestedLabel || ''));
@@ -82,6 +86,8 @@ export default function AttendanceLeaveDecideModal({
     useEffect(() => {
         if (!isOpen) return;
         setLocalError('');
+        setFileError('');
+        setOpeningFile(false);
         setEditingTimes(false);
         setRejecting(Boolean(rejectFirst));
         setRejectReason('');
@@ -183,6 +189,42 @@ export default function AttendanceLeaveDecideModal({
         </label>
     ) : null;
 
+    const openAttachment = async () => {
+        setFileError('');
+        setOpeningFile(true);
+        try {
+            await openAttendanceLeaveFile({
+                url: attachmentUrl,
+                attendanceId,
+                employeeMongoId,
+                date: dateKey,
+                name: attachmentName,
+            });
+        } catch (error) {
+            setFileError(error?.message || 'The file could not be opened.');
+        } finally {
+            setOpeningFile(false);
+        }
+    };
+
+    const attachmentLine = attachmentName ? (
+        <p>
+            <span className="text-slate-500">Attachment: </span>
+            <button
+                type="button"
+                disabled={openingFile}
+                onClick={openAttachment}
+                className="font-semibold text-blue-600 hover:underline disabled:opacity-50"
+            >
+                {openingFile ? 'Opening…' : 'View PDF'}
+            </button>
+        </p>
+    ) : (
+        <p>
+            <span className="text-slate-500">Attachment: </span>—
+        </p>
+    );
+
     const sickUsedUp =
         isSickRequest &&
         sickAllowance &&
@@ -209,15 +251,8 @@ export default function AttendanceLeaveDecideModal({
                             <span className="text-slate-500">Reason: </span>
                             <span className="whitespace-pre-wrap">{String(reason || '').trim() || '—'}</span>
                         </p>
-                        <p>
-                            <span className="text-slate-500">Attachment: </span>
-                            {attachmentName || '—'}
-                            {attachmentUrl ? (
-                                <a href={attachmentUrl} target="_blank" rel="noreferrer" className="ml-2 font-semibold text-blue-600 hover:underline">
-                                    Open
-                                </a>
-                            ) : null}
-                        </p>
+                        {attachmentLine}
+                        {fileError ? <p className="text-xs text-rose-500">{fileError}</p> : null}
                         {sickUsedUp ? (
                             <p className="text-xs text-rose-600">
                                 This year’s sick leave allowance is already used. Approve is unavailable.
@@ -297,11 +332,15 @@ export default function AttendanceLeaveDecideModal({
                         {attachmentName ? (
                             <p className="text-slate-700 text-sm mt-2">
                                 <span className="text-slate-500 text-xs uppercase tracking-wide font-semibold">Attachment </span>
-                                {attachmentUrl ? (
-                                    <a href={attachmentUrl} target="_blank" rel="noreferrer" className="font-semibold text-blue-600 hover:underline">
-                                        {attachmentName}
-                                    </a>
-                                ) : attachmentName}
+                                <button
+                                    type="button"
+                                    disabled={openingFile}
+                                    onClick={openAttachment}
+                                    className="font-semibold text-blue-600 hover:underline disabled:opacity-50"
+                                >
+                                    {openingFile ? 'Opening…' : 'View'}
+                                </button>
+                                {fileError ? <span className="mt-1 block text-xs text-rose-500">{fileError}</span> : null}
                             </p>
                         ) : null}
                         {hrReview ? null : changedBy ? <p className="text-xs text-slate-500 mt-2">Changed by {changedBy}</p> : null}

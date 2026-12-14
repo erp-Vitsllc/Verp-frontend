@@ -12,6 +12,7 @@ import {
     filterSummaryRows,
     formatSummaryMoney,
     monthDifferenceTone,
+    NOT_UPDATED_WORKFLOW_STATUS,
     SUMMARY_STATUS,
     summaryStatusBadgeClass,
     summaryWorkflowBadgeClass,
@@ -48,7 +49,7 @@ function StatusBadge({ status }) {
 }
 
 function WorkflowStatusBadge({ status }) {
-    const label = String(status || '').trim() || 'Pending with accounts';
+    const label = String(status || '').trim() || NOT_UPDATED_WORKFLOW_STATUS;
     return (
         <span
             title={label}

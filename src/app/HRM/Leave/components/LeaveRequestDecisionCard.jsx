@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { leaveDurationLabel } from '../utils/leaveSpanDuration';
 
 function clockInputValue(value) {
     const match = /^(\d{1,2}):(\d{2})/.exec(String(value || '').trim());
@@ -66,6 +67,7 @@ export default function LeaveRequestDecisionCard({
                 ? row.startDate
                 : `${row.startDate} → ${row.endDate}`
             : row.startDate || '';
+    const durationLabel = leaveDurationLabel(row);
 
     return (
         <div className="flex h-full min-h-0 flex-col">
@@ -76,6 +78,11 @@ export default function LeaveRequestDecisionCard({
                 </p>
                 {dateLabel ? (
                     <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#667085]">{dateLabel}</p>
+                ) : null}
+                {durationLabel ? (
+                    <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] font-semibold text-[#111827]">
+                        Duration taken: {durationLabel}
+                    </p>
                 ) : null}
                 {row.requestedDate ? (
                     <p className="mt-0.5 text-[calc(11px*var(--erp-ui))] text-[#667085]">Requested date: {row.requestedDate}</p>

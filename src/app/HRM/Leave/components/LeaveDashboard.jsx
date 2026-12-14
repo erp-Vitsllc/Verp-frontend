@@ -20,6 +20,7 @@ import ErpErrorBanner from '@/components/ErpErrorBanner';
 import { navigateFromList } from '@/utils/listReturnNavigation';
 import { attendanceRequestMarkHref } from '@/app/HRM/Attendance/utils/markAttendanceHref';
 import { notifyLeavePendingInboxChanged } from '../utils/leavePendingInboxCount';
+import { leaveDurationLabel } from '../utils/leaveSpanDuration';
 import {
     ALL_LEAVE_YEAR,
     filterLeaveEntriesBySalary,
@@ -217,7 +218,7 @@ function LeaveApprovalTable({
     if (!rows.length) {
         return (
             <tr>
-                <td colSpan={9} className="px-2 py-8 text-center text-[#6B7280]">
+                <td colSpan={10} className="px-2 py-8 text-center text-[#6B7280]">
                     {emptyLabel}
                 </td>
             </tr>
@@ -276,6 +277,9 @@ function LeaveApprovalTable({
                 <td className="px-2 py-3 whitespace-nowrap">{row.requestedDate || '—'}</td>
                 <td className="px-2 py-3">{row.startDate}</td>
                 <td className="px-2 py-3">{row.endDate}</td>
+                <td className="px-2 py-3 whitespace-nowrap font-medium text-[#111827]">
+                    {leaveDurationLabel(row) || '—'}
+                </td>
                 <td className="px-2 py-3 max-w-[180px]">
                     <span className="block truncate" title={row.reason || ''}>
                         {row.reason || '—'}
@@ -435,6 +439,19 @@ function buildAvailability(selectedEmployee) {
     };
 }
 
+function dubaiYesterdayKey() {
+    const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Dubai',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(new Date());
+    const [year, month, day] = today.split('-').map(Number);
+    const previous = new Date(Date.UTC(year, month - 1, day - 1));
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${previous.getUTCFullYear()}-${pad(previous.getUTCMonth() + 1)}-${pad(previous.getUTCDate())}`;
+}
+
 function countAvailabilityFromEntries(entries, employeeMongoId) {
     const counts = { ...EMPTY_AVAILABILITY };
     for (const entry of entries || []) {
@@ -455,7 +472,7 @@ function countAvailabilityFromEntries(entries, employeeMongoId) {
                 counts.compoffLeave += weight;
                 break;
             case 'on_leave':
-                counts.annualLeaveTaken += weight;
+                if (String(entry.date || '') <= dubaiYesterdayKey()) counts.annualLeaveTaken += weight;
                 break;
             default:
                 break;
@@ -1262,7 +1279,7 @@ export default function LeaveDashboard({
                         </div>
                     ) : null}
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[760px] text-left text-sm">
+                        <table className="w-full min-w-[860px] text-left text-sm">
                             <thead className="sticky top-0 z-[1] bg-white">
                                 <tr className="border-b border-[#E5E7EB] text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                                     <th className="px-2 py-2">Name</th>
@@ -1270,6 +1287,7 @@ export default function LeaveDashboard({
                                     <th className="px-2 py-2">Requested Date</th>
                                     <th className="px-2 py-2">Start Date</th>
                                     <th className="px-2 py-2">End Date</th>
+                                    <th className="px-2 py-2">Duration</th>
                                     <th className="px-2 py-2">Reason</th>
                                     <th className="px-2 py-2">Attachment</th>
                                     <th className="px-2 py-2">Status</th>
@@ -1279,7 +1297,7 @@ export default function LeaveDashboard({
                             <tbody>
                                 {pendingLoading ? (
                                     <tr>
-                                        <td colSpan={9} className="px-2 py-8 text-center text-[#6B7280]">
+                                        <td colSpan={10} className="px-2 py-8 text-center text-[#6B7280]">
                                             Loading leave requests...
                                         </td>
                                     </tr>

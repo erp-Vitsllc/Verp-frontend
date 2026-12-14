@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Paperclip, X } from 'lucide-react';
-import { ERP_ATTACHMENT_ACCEPT, ERP_ATTACHMENT_HINT, guardAttachmentFileChange, readErpFileAsDataUrl, validateErpUploadFile } from '@/utils/uploadFileTypes';
+import { ERP_ATTACHMENT_ACCEPT, ERP_ATTACHMENT_HINT, ERP_PDF_ACCEPT, guardAttachmentFileChange, readErpFileAsDataUrl, validateErpPdfFile, validateErpUploadFile } from '@/utils/uploadFileTypes';
 
 const LEAVE_OPTIONS = [
     {
@@ -65,12 +65,21 @@ export default function AttendanceLeaveRequestModal({
         onClose?.();
     };
 
+    const sickLeave = selectedKey === 'sick_leave';
+
     const handleAttachmentChange = (event) => {
-        const result = guardAttachmentFileChange(event, (_, file) => {
-            setAttachment(file);
-            if (file) setLocalError('');
-        });
-        if (result?.blocked) setLocalError(result.message);
+        const result = guardAttachmentFileChange(
+            event,
+            (_, file) => {
+                setAttachment(file);
+                if (file) setLocalError('');
+            },
+            sickLeave ? { allowPdf: true, allowJpeg: false } : {},
+        );
+        if (result?.blocked) {
+            setAttachment(null);
+            setLocalError(result.message);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -108,7 +117,7 @@ export default function AttendanceLeaveRequestModal({
             return;
         }
         if (attachment) {
-            const attachmentCheck = validateErpUploadFile(attachment);
+            const attachmentCheck = sickLeave ? validateErpPdfFile(attachment) : validateErpUploadFile(attachment);
             if (!attachmentCheck.ok) {
                 setLocalError(attachmentCheck.message);
                 return;
@@ -222,7 +231,7 @@ export default function AttendanceLeaveRequestModal({
                         <div className="space-y-3">
                             <p className="text-xs text-slate-500">
                                 {selectedKey === 'sick_leave'
-                                    ? 'Full days. Pick the dates, a reason, and an attachment. This goes to your primary reportee, then HR.'
+                                    ? 'Full days. Pick the dates, a reason, and a PDF up to 5 MB. This goes to your primary reportee, then HR.'
                                     : 'Pick the dates and a reason. This goes to your primary reportee, then HR.'}
                             </p>
                             <div className="grid grid-cols-2 gap-2">
@@ -332,7 +341,7 @@ export default function AttendanceLeaveRequestModal({
                         <input
                             ref={fileRef}
                             type="file"
-                            accept={ERP_ATTACHMENT_ACCEPT}
+                            accept={sickLeave ? ERP_PDF_ACCEPT : ERP_ATTACHMENT_ACCEPT}
                             className="hidden"
                             onChange={handleAttachmentChange}
                         />
@@ -352,7 +361,7 @@ export default function AttendanceLeaveRequestModal({
                                     {attachment
                                         ? 'Click to change'
                                         : selectedKey === 'sick_leave'
-                                          ? `Required · ${ERP_ATTACHMENT_HINT}`
+                                          ? 'Required · PDF only, maximum 5 MB'
                                           : `Optional · ${ERP_ATTACHMENT_HINT}`}
                                 </span>
                             </span>

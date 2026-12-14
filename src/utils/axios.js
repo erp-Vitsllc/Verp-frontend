@@ -3,6 +3,7 @@ import { toast } from '@/hooks/use-toast';
 import { clearAuthSession } from '@/utils/authSession';
 import { registerActionGuardInterceptors } from '@/utils/actionRequestGuard';
 import {
+    isPrivacyPolicyPath,
     redirectToNotFound,
     shouldApiErrorRedirectToNotFound,
 } from '@/utils/notFoundRedirect';
@@ -214,7 +215,8 @@ axiosInstance.interceptors.response.use(
 
                     clearAuthSession();
 
-                    if (window.location.pathname !== '/login') {
+                    // The privacy policy stays on this page even if a stored token is missing or invalid.
+                    if (window.location.pathname !== '/login' && !isPrivacyPolicyPath(window.location.pathname)) {
                         setTimeout(() => {
                             const currentPath = window.location.pathname;
                             window.location.href = `/login?redirectTo=${encodeURIComponent(currentPath)}`;

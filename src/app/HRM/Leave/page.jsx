@@ -102,6 +102,10 @@ function resolvePeriodRange(periodKey, customFromMonth, customToMonth) {
     const year = now.getFullYear();
     const month = now.getMonth();
 
+    if (periodKey === 'all') {
+        return { from: '2000-01-01', to: `${year}-12-31` };
+    }
+
     if (periodKey === 'current_month') {
         return {
             from: `${year}-${pad2(month + 1)}-01`,
@@ -135,13 +139,11 @@ function resolvePeriodRange(periodKey, customFromMonth, customToMonth) {
         };
     }
 
-    return {
-        from: `${year}-${pad2(month + 1)}-01`,
-        to: `${year}-${pad2(month + 1)}-${pad2(lastDayOfMonth(year, month))}`,
-    };
+    return { from: '2000-01-01', to: `${year}-12-31` };
 }
 
 const PERIOD_OPTIONS = [
+    { key: 'all', label: 'All' },
     { key: 'current_month', label: 'Current month' },
     { key: 'current_year', label: 'Current year' },
     { key: 'prev_month', label: 'Previous month' },
@@ -186,6 +188,23 @@ function formatDisplayDate(dateKey) {
     } catch {
         return dateKey;
     }
+}
+
+function dubaiYesterdayKey() {
+    const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Dubai',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(new Date());
+    const [year, month, day] = today.split('-').map(Number);
+    const previous = new Date(Date.UTC(year, month - 1, day - 1));
+    return `${previous.getUTCFullYear()}-${pad2(previous.getUTCMonth() + 1)}-${pad2(previous.getUTCDate())}`;
+}
+
+function annualLeaveDateCountsAsTaken(dateKey) {
+    const date = String(dateKey || '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= dubaiYesterdayKey();
 }
 
 function formatRangeLabel(from, to) {
@@ -387,7 +406,7 @@ export default function LeavePage() {
     const [staffTab, setStaffTab] = useState('all');
     const [calendarMonth, setCalendarMonth] = useState(() => currentMonthKey());
     const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
-    const [periodKey, setPeriodKey] = useState('current_month');
+    const [periodKey, setPeriodKey] = useState('all');
     const [customFromMonth, setCustomFromMonth] = useState(() => `${new Date().getFullYear()}-01`);
     const [customToMonth, setCustomToMonth] = useState(() => currentMonthKey());
     const [filterOpen, setFilterOpen] = useState(false);
@@ -542,6 +561,7 @@ export default function LeavePage() {
                 .filter((entry) => String(entry.employeeMongoId || '') === String(selectedEmployeeId))
                 .filter((entry) => !entry.isPending)
                 .filter((entry) => leaveStatusKeys.has(String(entry.statusKey || '')))
+                .filter((entry) => String(entry.statusKey || '') !== 'on_leave' || annualLeaveDateCountsAsTaken(entry.date))
                 .map((entry) => ({
                     id: entry.id || `${entry.date}-${entry.statusKey}`,
                     date: entry.date,
@@ -585,6 +605,7 @@ export default function LeavePage() {
                     .filter((entry) => String(entry.employeeMongoId || '') === countModal.employeeMongoId)
                     .filter((entry) => !entry.isPending)
                     .filter((entry) => String(entry.statusKey || '') === countModal.statusKey)
+                    .filter((entry) => countModal.statusKey !== 'on_leave' || annualLeaveDateCountsAsTaken(entry.date))
                     .map((entry) => ({
                         id: entry.id || `${entry.date}-${entry.statusKey}`,
                         date: entry.date,
@@ -804,16 +825,17 @@ export default function LeavePage() {
         return () => document.removeEventListener('keydown', onKey);
     }, [customModalOpen]);
 
-    const periodLabel = PERIOD_OPTIONS.find((option) => option.key === periodKey)?.label || 'Filter';
+    const periodLabel = PERIOD_OPTIONS.find((option) => option.key === periodKey)?.label || 'All';
+    const periodSpanLabel = periodKey === 'all' ? 'All' : formatRangeLabel(periodRange.from, periodRange.to);
 
     const activeColumns = isEmployeeFiltered ? DETAIL_COLUMNS : TABLE_COLUMNS;
     const tableLoading = isEmployeeFiltered ? detailLoading : loading;
     const tableRows = isEmployeeFiltered ? sortedDetailLeaves : sortedRows;
     const detailTitle = selectedEmployee
-        ? `${selectedEmployee.employeeName || 'Employee'}'s leaves on (${formatRangeLabel(periodRange.from, periodRange.to)})`
+        ? `${selectedEmployee.employeeName || 'Employee'}'s leaves on (${periodSpanLabel})`
         : selectedEmployeeOption?.value
-          ? `${String(selectedEmployeeOption.label || 'Employee').replace(/\s*\([^)]*\)\s*$/, '')}'s leaves on (${formatRangeLabel(periodRange.from, periodRange.to)})`
-          : `Leaves on (${formatRangeLabel(periodRange.from, periodRange.to)})`;
+          ? `${String(selectedEmployeeOption.label || 'Employee').replace(/\s*\([^)]*\)\s*$/, '')}'s leaves on (${periodSpanLabel})`
+          : `Leaves on (${periodSpanLabel})`;
 
     return (
         <PermissionGuard moduleId="hrm_leave" permissionType="view">
@@ -1096,7 +1118,7 @@ export default function LeavePage() {
                             open={Boolean(countModal)}
                             employeeName={countModal?.employeeName || ''}
                             leaveLabel={countModal?.label || ''}
-                            periodLabel={formatRangeLabel(periodRange.from, periodRange.to)}
+                            periodLabel={periodSpanLabel}
                             rows={countRows}
                             loading={countLoading}
                             error={countError}
