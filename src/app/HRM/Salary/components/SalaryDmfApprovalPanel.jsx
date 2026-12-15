@@ -56,6 +56,7 @@ export default function SalaryDmfApprovalPanel({
     onOpenStartConfirmChange,
     payrollStage = '',
     payrollAction = '',
+    pendingTaskNames = [],
 }) {
     const { toast } = useToast();
     const [busy, setBusy] = useState(false);
@@ -72,6 +73,12 @@ export default function SalaryDmfApprovalPanel({
     const showStart = Boolean(ready && dmf?.canStart);
     const inFlight = status === 'pending' || status === 'approved' || status === 'rejected';
     const showPanel = isMonth || showStart || inFlight || confirmStart || openStartConfirm;
+    const pendingNames = (Array.isArray(pendingTaskNames) ? pendingTaskNames : [])
+        .map((name) => String(name || '').trim())
+        .filter(Boolean);
+    const pendingTaskMessage = isMonth && pendingNames.length
+        ? `${pendingNames.join(', ')} are task pending`
+        : '';
 
     const steps = useMemo(() => {
         const rows = (Array.isArray(dmf?.steps) ? dmf.steps : []).filter((step) => {
@@ -156,6 +163,13 @@ export default function SalaryDmfApprovalPanel({
     }
 
     async function handleApprove() {
+        if (pendingTaskMessage) {
+            toast({
+                title: pendingTaskMessage,
+                variant: 'destructive',
+            });
+            return false;
+        }
         const payload = await call('approve');
         if (!payload) return false;
         const next = payload?.dmf || payload;
@@ -355,9 +369,11 @@ export default function SalaryDmfApprovalPanel({
                     <div className="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
                         <h3 className="text-base font-bold text-slate-800">Approve this payroll?</h3>
                         <p className="mt-3 text-sm text-slate-600">
-                            {String(dmf?.currentStepKey || '') === 'management'
-                                ? 'Confirm Management approval. Update Zoho opens after this. Create slot opens after the journal is published. Nothing is paid from the email link.'
-                                : 'Confirm HR approval. Management then receives the payroll summary. Nothing is approved from the email link.'}
+                            {pendingTaskMessage
+                                ? pendingTaskMessage
+                                : String(dmf?.currentStepKey || '') === 'management'
+                                  ? 'Confirm Management approval. Update Zoho opens after this. Create slot opens after the journal is published. Nothing is paid from the email link.'
+                                  : 'Confirm HR approval. Management then receives the payroll summary. Nothing is approved from the email link.'}
                         </p>
                         <div className="mt-5 flex justify-end gap-2">
                             <button
@@ -373,7 +389,7 @@ export default function SalaryDmfApprovalPanel({
                                     const payload = await handleApprove();
                                     if (payload) setApproveConfirm(false);
                                 }}
-                                disabled={disabled}
+                                disabled={disabled || Boolean(pendingTaskMessage)}
                                 className="h-10 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
                             >
                                 {busy ? 'Approving…' : 'Confirm approval'}

@@ -511,7 +511,7 @@ export default function BillsBoard() {
                                                 setMenuId((current) => (current === bill.id ? '' : bill.id));
                                             }}
                                             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-                                        >
+                                         >
                                             <MoreVertical size={16} />
                                         </button>
                                         {menuId === bill.id && menuPos ? (

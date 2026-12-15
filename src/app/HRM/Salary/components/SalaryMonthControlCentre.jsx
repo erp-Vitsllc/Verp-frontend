@@ -2636,6 +2636,26 @@ export default function SalaryMonthControlCentre({ monthKey }) {
         });
     }, [monthRoster, derived.pendingRequests, processedPaymentIds]);
     const monthPayrollReady = everyEmployeeReady;
+    const pendingTaskNames = useMemo(() => {
+        if (String(monthDmf?.status || '').toLowerCase() === 'approved') return [];
+        const requests = Array.isArray(derived.pendingRequests) ? derived.pendingRequests : [];
+        const enrolledIds = new Set(
+            monthRoster
+                .filter((emp) => emp.enrolled !== false)
+                .map((emp) => employeeIdKey(emp.employeeId))
+                .filter(Boolean),
+        );
+        const byId = new Map();
+        for (const row of requests) {
+            const id = employeeIdKey(row.employeeId);
+            if (!id || (enrolledIds.size && !enrolledIds.has(id))) continue;
+            if (byId.has(id)) continue;
+            const emp = monthRoster.find((item) => employeeIdKey(item.employeeId) === id);
+            const name = String(emp?.name || row.name || id).trim();
+            if (name) byId.set(id, name);
+        }
+        return [...byId.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    }, [derived.pendingRequests, monthRoster, monthDmf?.status]);
     const showAccountsSubmit =
         canStartMonthApproval && everyEmployeeReady && readinessChecks.percent === 100;
     const approverOnlyTitle = pendingForLabel
@@ -2707,6 +2727,7 @@ export default function SalaryMonthControlCentre({ monthKey }) {
                         hideStart
                         payrollStage={payrollStage}
                         payrollAction={payrollAction}
+                        pendingTaskNames={pendingTaskNames}
                         openStartConfirm={Boolean(approvalPrompt)}
                         onOpenStartConfirmChange={setApprovalPrompt}
                         startButtonClass="spcc-btn spcc-btn--primary"
