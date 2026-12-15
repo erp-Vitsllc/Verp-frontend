@@ -20,6 +20,7 @@ import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/V
 import VehicleOilServicePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServicePreviousHistoryPanel';
 import VehicleOilServiceDetailsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailsPanel';
 import VehicleOilCashPaymentApprovalCard from '@/app/HRM/Asset/Vehicle/components/VehicleOilCashPaymentApprovalCard';
+import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
 import { isPortalSuperUser, parseStoredSessionUser } from '@/utils/permissions';
 import {
     canUserManageOilService,
@@ -383,17 +384,14 @@ function VehicleOilServiceDetailPageContent() {
                                 className="w-full shrink-0"
                             />
 
-                            <VehicleOilServiceScheduleCard
+                            <VehicleServiceAdminOfficerGateCard
                                 asset={asset}
                                 service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canManage={canAdminOilSteps}
+                                flowchartRows={flowchartRows}
                                 onUpdated={refreshAfterMutation}
-                                className="w-full shrink-0"
                             />
 
-                            {/* Approve Service: HR Approval | Accounts Approve */}
+                            {/* Cash: HR Approval, then Accounts Approve, then Schedule. */}
                             <VehicleOilCashPaymentApprovalCard
                                 mode="approvals"
                                 asset={asset}
@@ -403,6 +401,16 @@ function VehicleOilServiceDetailPageContent() {
                                 canActHr={canActAsHr}
                                 canActAccounts={canActAsAccounts}
                                 workflowStage={oilWorkflowStage}
+                                onUpdated={refreshAfterMutation}
+                                className="w-full shrink-0"
+                            />
+
+                            <VehicleOilServiceScheduleCard
+                                asset={asset}
+                                service={service}
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                canManage={canAdminOilSteps}
                                 onUpdated={refreshAfterMutation}
                                 className="w-full shrink-0"
                             />

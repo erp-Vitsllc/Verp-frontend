@@ -165,7 +165,7 @@ function buildInitialBillingState(service) {
 }
 
 /**
- * Cash oil — Schedule + HR open together after Initiate; Accounts after HR once; Make Payment after Complete.
+ * Cash oil — HR Approval, then Accounts Approve, then Schedule. Make Payment after Complete.
  * mode="approvals": HR Approval | Accounts Approve (Accounts opens only after HR once).
  * mode="payment": Make Payment (Zoho), unlocks after Complete Service.
  */
@@ -1028,7 +1028,7 @@ export default function VehicleOilCashPaymentApprovalCard({
                             hrLocked
                                 ? hrLockMessage || 'Locked until Initiate Service is sent'
                                 : hrActiveStage
-                                  ? 'Open with Schedule — select quotation, then approve once'
+                                  ? 'Select a quotation, then approve once'
                                   : hrDone
                                     ? 'HR approved this schedule'
                                     : 'Waiting for HR'

@@ -398,8 +398,11 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
 
     let activeIndex = rows.findIndex((row) => !row.done && !row.rejected);
     if (activeIndex < 0) activeIndex = -1;
+    // Show finished steps and the one that is pending now. Later steps appear when this one is done.
+    const visibleEnd = activeIndex < 0 ? rows.length - 1 : Math.max(activeIndex, rejectIndex);
+    const visibleRows = rows.slice(0, visibleEnd + 1);
 
-    const events = rows.map((row, index) => {
+    const events = visibleRows.map((row, index) => {
         const rejected = Boolean(row.rejected);
         const active = Boolean(row.sentBack) || (index === activeIndex && !rejected);
         let detail = row.done ? row.doneDetail : active ? row.activeDetail : '';

@@ -22,6 +22,7 @@ import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/compo
 import VehicleMechanicalWorkPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkPreviousHistoryPanel';
 import VehicleMechanicalWorkDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDriverHistoryPanel';
 import VehicleMechanicalWorkWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkWorkflowPanel';
+import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import {
     canUserManageOilService,
@@ -368,6 +369,15 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 onDraftStateChange={handleDraftStateChange}
                                 flowchartRows={flowchartRows}
                                 className="w-full shrink-0"
+                            />
+                            <VehicleServiceAdminOfficerGateCard
+                                asset={asset}
+                                service={service}
+                                flowchartRows={flowchartRows}
+                                onUpdated={(updatedAsset) => {
+                                    if (updatedAsset) setAsset(updatedAsset);
+                                    void load({ silent: true, deferServiceSigning: true });
+                                }}
                             />
                             {showMechanicalWorkGarageCard(assignmentPending, mechanicalWorkflowStage) ? (
                                 <VehicleMechanicalWorkGarageCard

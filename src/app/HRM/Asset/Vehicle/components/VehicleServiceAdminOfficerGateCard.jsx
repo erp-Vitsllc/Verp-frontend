@@ -19,7 +19,7 @@ function workflowStageFor(asset, service) {
     return String(remark.workflowStage || '').toLowerCase();
 }
 
-/** Shown only while a non-admin initiate is waiting for the Admin Officer. */
+/** Main-column card. Shown only while a non-admin initiate is waiting for the Admin Officer. */
 export default function VehicleServiceAdminOfficerGateCard({
     asset,
     service,
@@ -106,7 +106,7 @@ export default function VehicleServiceAdminOfficerGateCard({
     };
 
     return (
-        <div className={`mb-4 rounded-xl border border-blue-200 bg-white p-4 shadow-sm ${className}`}>
+        <div className={`w-full shrink-0 rounded-xl border border-blue-200 bg-white p-4 shadow-sm ${className}`}>
             <p className="text-sm font-semibold text-slate-800">Admin Officer Approval</p>
             <p className="mt-1 text-xs text-slate-500">
                 {canAct

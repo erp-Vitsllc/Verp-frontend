@@ -26,7 +26,7 @@ export const OIL_SERVICE_WORKFLOW_STEPS = [
     { id: 4, label: 'Complete Service', role: 'Admin Officer' },
 ];
 
-/** Cash — Initiate → Schedule + HR (parallel) → Accounts → On Service → Complete → Make Payment. */
+/** Cash page order is HR → Accounts → Schedule. These ids stay with the legacy tracker. */
 export const OIL_SERVICE_CASH_WORKFLOW_STEPS = [
     { id: 1, label: 'Initiate Service', role: 'Creator' },
     { id: 2, label: 'Schedule and Reschedule', role: 'Admin Officer' },

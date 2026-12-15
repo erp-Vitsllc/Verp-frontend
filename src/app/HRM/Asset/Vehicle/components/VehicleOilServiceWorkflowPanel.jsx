@@ -8,7 +8,6 @@ import { vehicleServiceHistorySubtitle } from '../utils/vehicleServiceHistoryTra
 import { vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '../utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { fetchFlowchartRows } from '@/utils/flowchartRowsCache';
-import VehicleServiceAdminOfficerGateCard from './VehicleServiceAdminOfficerGateCard';
 
 const { card, timeline, steps, header, list, text, connector, spread } =
     VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
@@ -18,7 +17,6 @@ export default function VehicleOilServiceWorkflowPanel({
     service,
     flowchartRows: flowchartRowsProp,
     className = '',
-    onUpdated,
 }) {
     const isTireChange = vehicleServiceTypeKey(service) === 'Tire Change';
     const [flowchartRowsLocal, setFlowchartRowsLocal] = useState(() =>
@@ -65,12 +63,6 @@ export default function VehicleOilServiceWorkflowPanel({
         <div
             className={`flex w-full flex-col ${cardHeightClass} ${card.roundedClass} ${card.borderClass} ${card.backgroundClass} ${card.paddingClass} ${className}`}
         >
-            <VehicleServiceAdminOfficerGateCard
-                asset={asset}
-                service={service}
-                flowchartRows={flowchartRows}
-                onUpdated={onUpdated}
-            />
             <WorkflowHistoryTimeline
                 title="Service Workflow History"
                 subtitle={vehicleServiceHistorySubtitle(service)}
