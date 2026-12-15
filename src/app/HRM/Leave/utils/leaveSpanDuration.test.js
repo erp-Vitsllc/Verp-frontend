@@ -49,6 +49,26 @@ test('a 15-day annual leave request counts as 15 used days, not 1 request', () =
     assert.equal(leaveGroupDayCount(rows, { from: '2026-12-01', to: '2026-12-31' }), 15);
 });
 
+test('approved days after yesterday are not used and do not come out of the balance count', () => {
+    const rows = [{
+        date: '2026-12-07',
+        statusKey: 'on_leave',
+        requestedStatusKey: 'on_leave',
+        leaveRequestStatus: 'approved',
+        leaveRequestGroupId: 'future-annual',
+        leaveRequestFromDate: '2026-12-07',
+        leaveRequestToDate: '2027-01-05',
+    }];
+    const december = tallyLeaveDays(rows, 'on_leave', {
+        from: '2026-12-01',
+        to: '2026-12-31',
+        usedThrough: '2026-12-14',
+    });
+    assert.equal(december.requested, 25);
+    assert.equal(december.approved, 25);
+    assert.equal(december.used, 8);
+});
+
 test('days outside the selected month are left out of that month count', () => {
     const rows = [{
         date: '2026-12-20',

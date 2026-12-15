@@ -3776,7 +3776,7 @@ export default function EmployeeInformationDashboard({
     }, [period, employeeMongoId, detailWindow.from, detailWindow.to, monthKey]);
 
     const monthStats = useMemo(() => {
-        const leaveWindow = { from: countFrom, to: leaveSpanTo };
+        const leaveWindow = { from: countFrom, to: leaveSpanTo, usedThrough: countTo };
         const leaveRows = recordsForLeaveCounts(leaveSpanRecords, profile?.events, leaveWindow.from, leaveWindow.to);
         const annual = leaveTallies(leaveRows, 'on_leave', leaveWindow);
         const sick = leaveTallies(leaveRows, 'sick_leave', leaveWindow);

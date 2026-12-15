@@ -615,6 +615,7 @@ function VehicleHandoverAssignPageContent() {
             assetHistory: handoverAssetHistory,
             handoverItemFineIndex,
             handoverItemFineWaiverIndex,
+            handoverItemFineInclusionIndex,
             assignee,
         });
         const vehicleLabel = [vehicle?.name, vehicle?.plateNumber].filter(Boolean).join(' ');
@@ -660,6 +661,7 @@ function VehicleHandoverAssignPageContent() {
         handoverAssetHistory,
         handoverFines,
         handoverItemFineIndex,
+        handoverItemFineInclusionIndex,
         handoverItemFineWaiverIndex,
         historyEntry,
         vehicle,

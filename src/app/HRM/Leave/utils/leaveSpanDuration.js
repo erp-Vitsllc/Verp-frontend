@@ -75,7 +75,11 @@ export function leaveGroupDayCount(rows, { authorized = false, from = '', to = '
     return doubled ? days * 2 : days;
 }
 
-/** Requested, approved, and used are leave days, not the number of requests. */
+/**
+ * Requested and approved are the full leave span inside the selected period.
+ * Used is only the days already taken. Pass `usedThrough` (yesterday for the
+ * current month) so a future approved day stays approved and is not used.
+ */
 export function tallyLeaveDays(records, key, window = {}) {
     const requestGroups = new Map();
     const usedGroups = new Map();
@@ -114,9 +118,14 @@ export function tallyLeaveDays(records, key, window = {}) {
         if (group.status === 'approved' || group.status === 'direct') approved += days;
         if (group.status === 'pending') pending += days;
     }
+    const hasUsedCutoff = Object.prototype.hasOwnProperty.call(window, 'usedThrough');
+    const usedTo = hasUsedCutoff ? String(window.usedThrough || '') : options.to;
     let used = 0;
-    for (const rows of usedGroups.values()) {
-        used += leaveGroupDayCount(rows, options);
+    if (usedTo) {
+        const usedOptions = { authorized, from: options.from, to: usedTo };
+        for (const rows of usedGroups.values()) {
+            used += leaveGroupDayCount(rows, usedOptions);
+        }
     }
     const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
     return {

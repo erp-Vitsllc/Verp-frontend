@@ -76,7 +76,15 @@ function buildHandoverDamageAttachments({
         }
 
         const url = explicitUrl || resolveAssessmentMediaUrl(value);
-        const publicId = extractPhotoPublicId(value);
+        const extractedId = extractPhotoPublicId(value);
+        const identityKey =
+            identity &&
+            !identity.startsWith('http') &&
+            !identity.startsWith('data:') &&
+            !identity.startsWith('blob:')
+                ? identity
+                : '';
+        const publicId = extractedId || identityKey;
 
         if (!url && !publicId) return;
 
@@ -130,9 +138,14 @@ function mergeHandoverDamageAttachments(attachmentLists = []) {
     return attachments;
 }
 
-function isHandoverItemIncludedInApprovalFine({ hasFine = false, changed = false, isWaived = false } = {}) {
+function isHandoverItemIncludedInApprovalFine({
+    hasFine = false,
+    changed = false,
+    isWaived = false,
+    isIncluded = false,
+} = {}) {
     if (isWaived) return false;
-    return hasFine || changed;
+    return hasFine || changed || isIncluded;
 }
 
 function buildHandoverDamageDescription({
@@ -495,6 +508,7 @@ export function buildHandoverApprovalFineInitialData({
     assetHistory = [],
     handoverItemFineIndex = {},
     handoverItemFineWaiverIndex = {},
+    handoverItemFineInclusionIndex = {},
     assignee = null,
 } = {}) {
     const employeeId =
@@ -543,11 +557,17 @@ export function buildHandoverApprovalFineInitialData({
     BODY_CONDITION_VIEW_FIELDS.forEach((view) => {
         const existingFine = resolveHandoverItemFine(handoverItemFineIndex, 'body', view.key);
         const isWaived = isHandoverItemFineWaived(handoverItemFineWaiverIndex, 'body', view.key);
+        const isIncluded = isHandoverItemFineIncluded(
+            handoverItemFineInclusionIndex,
+            'body',
+            view.key,
+        );
         const formRow = bodyForm[view.key] || {};
         const comparison = bodyComparisonByKey[view.key] || {};
+        const currentPhoto = formRow.photo || comparison.current?.photo;
         const hasPreviousBaseline =
             hasAssessmentPhoto(comparison.previous?.photo) || Boolean(comparison.previous?.photoUrl);
-        const hasCurrentPhoto = hasAssessmentPhoto(formRow.photo);
+        const hasCurrentPhoto = hasAssessmentPhoto(currentPhoto);
         const rawChanged =
             hasCurrentPhoto &&
             formRow.photoSource === BODY_CONDITION_PHOTO_SOURCE.NEW &&
@@ -556,7 +576,7 @@ export function buildHandoverApprovalFineInitialData({
         const changed = resolveHandoverComparisonChanged(rawChanged, historyEntry);
         const hasFine = Boolean(existingFine);
 
-        if (!isHandoverItemIncludedInApprovalFine({ hasFine, changed, isWaived })) return;
+        if (!isHandoverItemIncludedInApprovalFine({ hasFine, changed, isWaived, isIncluded })) return;
 
         bodyDescriptions.push(
             buildHandoverDamageDescription({
@@ -571,11 +591,9 @@ export function buildHandoverApprovalFineInitialData({
 
         attachmentLists.push(
             buildHandoverDamageAttachments({
-                photo: formRow.photo,
-                previousPhoto: comparison.previous?.photo,
+                photo: currentPhoto,
                 itemLabel: view.label,
                 photoUrl: comparison.current?.photoUrl,
-                previousPhotoUrl: comparison.previous?.photoUrl,
             }),
         );
 
@@ -588,11 +606,16 @@ export function buildHandoverApprovalFineInitialData({
     RECEIVER_ASSESSMENT_ITEMS.forEach((item) => {
         const existingFine = resolveHandoverItemFine(handoverItemFineIndex, 'accessory', item.key);
         const isWaived = isHandoverItemFineWaived(handoverItemFineWaiverIndex, 'accessory', item.key);
+        const isIncluded = isHandoverItemFineIncluded(
+            handoverItemFineInclusionIndex,
+            'accessory',
+            item.key,
+        );
         const comparison = accessoryComparisonByKey[item.key] || {};
         const changed = resolveHandoverComparisonChanged(comparison.changed, historyEntry);
         const hasFine = Boolean(existingFine);
 
-        if (!isHandoverItemIncludedInApprovalFine({ hasFine, changed, isWaived })) return;
+        if (!isHandoverItemIncludedInApprovalFine({ hasFine, changed, isWaived, isIncluded })) return;
 
         accessoryDescriptions.push(
             buildHandoverDamageDescription({
@@ -608,10 +631,8 @@ export function buildHandoverApprovalFineInitialData({
         attachmentLists.push(
             buildHandoverDamageAttachments({
                 photo: comparison.current?.photo,
-                previousPhoto: comparison.previous?.photo,
                 itemLabel: item.label,
                 photoUrl: comparison.current?.photoUrl,
-                previousPhotoUrl: comparison.previous?.photoUrl,
             }),
         );
 

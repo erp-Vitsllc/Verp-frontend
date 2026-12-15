@@ -25,6 +25,41 @@ import { validateApprovedFineScheduleEdit } from '../utils/validateFineDeduction
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoUpdateConfirmModal from './ZohoUpdateConfirmModal';
 import { toFineDateInputValue, toFineMonthInputValue } from '../utils/fineScheduleUtils';
+import { fetchSignedAssessmentMediaUrl } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverImageUtils';
+
+function storedDamageImageRows(initialData) {
+    const source = Array.isArray(initialData?.attachments) && initialData.attachments.length > 0
+        ? initialData.attachments
+        : initialData?.attachment?.url || initialData?.attachment?.publicId
+            ? [initialData.attachment]
+            : [];
+
+    return source.flatMap((att, index) => {
+        const publicId = String(att?.publicId || '').trim();
+        const rawUrl = String(att?.url || '').trim();
+        const displayUrl = rawUrl.startsWith('http') || rawUrl.startsWith('data:') ? rawUrl : '';
+        if (!publicId && !displayUrl) return [];
+        return [{
+            id: `existing-${index}-${publicId || index}`,
+            name: att?.name || `Image ${index + 1}`,
+            url: displayUrl,
+            publicId,
+            existing: true,
+        }];
+    });
+}
+
+function durableFineImagePayload(item) {
+    const publicId = String(item?.publicId || '').trim();
+    const rawUrl = String(item?.url || '').trim();
+    const url = rawUrl.startsWith('https://') || rawUrl.startsWith('http://') ? rawUrl : '';
+    if (!publicId && !url) return null;
+    return {
+        name: item.name,
+        ...(url ? { url } : {}),
+        ...(publicId ? { publicId } : {}),
+    };
+}
 
 function personDisplayName(person) {
     if (!person || typeof person !== 'object') return '';
@@ -248,28 +283,7 @@ export default function AddVehicleFineModal({
                 zohoVendorName: initialData.zohoVendorName || initialData.fineSource || '',
             });
 
-            const savedImages = [];
-            if (Array.isArray(initialData.attachments) && initialData.attachments.length > 0) {
-                initialData.attachments.forEach((att, index) => {
-                    if (att?.url) {
-                        savedImages.push({
-                            id: `existing-${index}`,
-                            name: att.name || `Image ${index + 1}`,
-                            url: att.url,
-                            publicId: att.publicId || '',
-                            existing: true,
-                        });
-                    }
-                });
-            } else if (initialData.attachment?.url) {
-                savedImages.push({
-                    id: 'existing-0',
-                    name: initialData.attachment.name || 'Image 1',
-                    url: initialData.attachment.url || '',
-                    existing: true,
-                });
-            }
-            setExistingImages(savedImages);
+            setExistingImages(storedDamageImageRows(initialData));
             setImageAttachments([]);
 
         } else if (isOpen) {
@@ -301,6 +315,37 @@ export default function AddVehicleFineModal({
 
         }
     }, [isOpen, initialData, employees]);
+
+    useEffect(() => {
+        if (!isOpen || !allowMultipleImages) return undefined;
+        const pending = existingImages.filter((item) => item.publicId && !item.url);
+        if (!pending.length) return undefined;
+
+        let cancelled = false;
+        Promise.all(
+            pending.map(async (item) => {
+                try {
+                    const signed = await fetchSignedAssessmentMediaUrl(item.publicId);
+                    return { id: item.id, url: typeof signed === 'string' ? signed : '' };
+                } catch {
+                    return { id: item.id, url: '' };
+                }
+            }),
+        ).then((results) => {
+            if (cancelled) return;
+            const signedById = new Map(
+                results.filter((row) => row.url).map((row) => [row.id, row.url]),
+            );
+            if (!signedById.size) return;
+            setExistingImages((prev) => prev.map((item) => (
+                signedById.has(item.id) ? { ...item, url: signedById.get(item.id) } : item
+            )));
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [allowMultipleImages, existingImages, isOpen]);
 
     useEffect(() => {
         const fetchFleetVehicles = async () => {
@@ -774,12 +819,8 @@ export default function AddVehicleFineModal({
                     mimeType: item.mime,
                 }));
                 const keptExisting = existingImages
-                    .filter((item) => item.url)
-                    .map((item) => ({
-                        url: item.url,
-                        name: item.name,
-                        ...(item.publicId ? { publicId: item.publicId } : {}),
-                    }));
+                    .map((item) => durableFineImagePayload(item))
+                    .filter(Boolean);
                 if (newUploads.length || keptExisting.length) {
                     payload.attachments = [...keptExisting, ...newUploads];
                     payload.attachment = payload.attachments[0];
