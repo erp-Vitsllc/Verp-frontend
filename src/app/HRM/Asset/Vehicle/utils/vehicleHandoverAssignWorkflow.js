@@ -8,6 +8,28 @@ export const HANDOVER_ASSIGN_WORKFLOW_STEPS = [
     { id: 3, label: 'HR Approval', role: 'HR' },
 ];
 
+const HANDOVER_ADMIN_FINE_STEP = { id: 4, label: 'Vehicle Damage Fine', role: 'AdminOfficer' };
+
+function handoverHasAdminFineStep(historyEntry) {
+    const details = historyEntry?.details || {};
+    if (details.handoverFineAwaitingAdminOfficer === true) return true;
+    if (String(details.handoverFineId || '').trim()) return true;
+    if (Array.isArray(details.handoverFineIds) && details.handoverFineIds.some((id) => String(id || '').trim())) {
+        return true;
+    }
+    return details.handoverApprovedWithFine === true;
+}
+
+function handoverAdminFineDone(historyEntry) {
+    const details = historyEntry?.details || {};
+    const fineId = String(details.handoverFineId || '').trim();
+    const fineIds = Array.isArray(details.handoverFineIds)
+        ? details.handoverFineIds.some((id) => String(id || '').trim())
+        : false;
+    if (details.handoverFineAwaitingAdminOfficer === true && !fineId && !fineIds) return false;
+    return Boolean(fineId || fineIds);
+}
+
 
 function handoverHrActuallyActed(historyEntry) {
     if (!historyEntry) return false;
@@ -253,14 +275,32 @@ export function buildHandoverAssignWorkflowEvents({
 }) {
     const meta = historyEntry?.details?.vehicleHandoverWorkflow || null;
     const needsHrStep = handoverAssignWorkflowNeedsHrStep(vehicle, historyEntry, assetHistory);
-    const steps = needsHrStep
+    const showAdminFine = handoverHasAdminFineStep(historyEntry);
+    const adminFineDone = showAdminFine && handoverAdminFineDone(historyEntry);
+    let steps = needsHrStep
         ? HANDOVER_ASSIGN_WORKFLOW_STEPS
         : HANDOVER_ASSIGN_WORKFLOW_STEPS.filter((step) => step.id !== 3);
-    const { currentActiveStepId, isRejected } = resolveHandoverAssignWorkflowState(
+    if (showAdminFine) {
+        steps = [
+            ...steps,
+            {
+                ...HANDOVER_ADMIN_FINE_STEP,
+                detail: adminFineDone
+                    ? 'Vehicle damage fine added.'
+                    : 'Waiting for the Admin Officer to add the vehicle damage fine.',
+            },
+        ];
+    }
+    const resolved = resolveHandoverAssignWorkflowState(
         vehicle,
         historyEntry,
         { needsHrStep, assetHistory },
     );
+    let currentActiveStepId = resolved.currentActiveStepId;
+    const isRejected = resolved.isRejected;
+    if (showAdminFine && !isRejected) {
+        currentActiveStepId = adminFineDone ? 5 : 4;
+    }
 
     const assignDate = historyEntry?.date || historyEntry?.createdAt || null;
 
@@ -293,6 +333,9 @@ export function buildHandoverAssignWorkflowEvents({
                 nameFromFlowchartRow(flowchartHrRow) ||
                 'HR'
             );
+        }
+        if (step.id === 4) {
+            return nameFromFlowchartRow(flowchartAdminRow) || 'Admin Officer';
         }
         return '—';
     };

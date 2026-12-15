@@ -1331,6 +1331,8 @@ function VehicleAssetPageContent() {
                         {accessKmOpen ? (
                             <VehicleKilometersUpdatesPanel
                                 initialMonthKey={String(searchParams.get('monthKey') || '').trim()}
+                                focusVehicleId={String(searchParams.get('excessVehicle') || '').trim()}
+                                focusDate={String(searchParams.get('excessDate') || '').trim()}
                                 onClose={handleAccessOverlayBack}
                                 listReturnHref={vehicleListHref}
                             />

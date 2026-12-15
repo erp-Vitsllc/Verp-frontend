@@ -339,11 +339,19 @@ function AddDailyKmLimitForm({ vehicles, projectCoordinatorSet, onClose, onSaved
     );
 }
 
-function ExcessReasonModal({ cell, onClose, onSaved }) {
+function ExcessReasonModal({ cell, viewerIsHr = false, viewerIsAdminOfficer = false, onClose, onSaved }) {
     const { toast } = useToast();
-    const [reason, setReason] = useState(cell?.review?.status === 'Rejected' ? '' : (cell?.review?.reason || ''));
-    const [saving, setSaving] = useState(false);
     const locked = cell?.review?.status === 'Pending' || cell?.review?.status === 'Approved';
+    const canSubmit = viewerIsAdminOfficer && !locked;
+    const [reason, setReason] = useState(
+        cell?.review?.status === 'Rejected' && viewerIsAdminOfficer ? '' : (cell?.review?.reason || ''),
+    );
+    const [saving, setSaving] = useState(false);
+    const [deciding, setDeciding] = useState('');
+    const [rejecting, setRejecting] = useState(false);
+    const [rejectNote, setRejectNote] = useState('');
+    const waitingForHr = cell?.review?.status === 'Pending';
+    const hrCanDecide = waitingForHr && viewerIsHr;
 
     const submit = async () => {
         const text = reason.trim();
@@ -368,6 +376,36 @@ function ExcessReasonModal({ cell, onClose, onSaved }) {
             });
         } finally {
             setSaving(false);
+        }
+    };
+
+    const decide = async (decision) => {
+        if (decision === 'reject' && !rejectNote.trim()) {
+            setRejecting(true);
+            toast({ variant: 'destructive', title: 'Reason', description: 'Enter a reason to reject.' });
+            return;
+        }
+        setDeciding(decision);
+        try {
+            await axiosInstance.post('/VehicleFuel/excess-reasons/decision', {
+                vehicleId: cell.vehicleId,
+                date: cell.date,
+                decision,
+                note: decision === 'reject' ? rejectNote.trim() : '',
+            });
+            toast({
+                title: decision === 'approve' ? 'Accepted' : 'Rejected',
+                description: 'The task is updated.',
+            });
+            onSaved();
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: decision === 'approve' ? 'Accept' : 'Reject',
+                description: error?.response?.data?.message || 'Could not update this approval.',
+            });
+        } finally {
+            setDeciding('');
         }
     };
 
@@ -396,25 +434,61 @@ function ExcessReasonModal({ cell, onClose, onSaved }) {
                         <textarea
                             value={reason}
                             onChange={(event) => setReason(event.target.value)}
-                            readOnly={locked}
+                            readOnly={!canSubmit}
                             rows={4}
                             placeholder="Why this day went over the limit"
                             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-800"
                         />
                     </label>
-                    {cell.review?.status === 'Pending' ? <p className="text-xs text-slate-500">This reason is with HR for approval.</p> : null}
-                    {cell.review?.status === 'Approved' ? <p className="text-xs text-emerald-700">HR approved this reason.</p> : null}
-                    {cell.review?.status === 'Rejected' ? <p className="text-xs text-rose-700">HR rejected the last reason. Enter a new one and submit.</p> : null}
+                    {cell.review?.status === 'Pending' && !hrCanDecide ? <p className="text-xs text-slate-500">This reason is with HR for approval.</p> : null}
+                    {cell.review?.status === 'Approved' ? <p className="text-xs text-emerald-700">HR accepted this reason.</p> : null}
+                    {cell.review?.status === 'Rejected' ? (
+                        <p className="text-xs text-rose-700">
+                            HR rejected the last reason{cell.review?.hrNote ? `: ${cell.review.hrNote}` : ''}.{viewerIsAdminOfficer ? ' Enter a new one and submit.' : ''}
+                        </p>
+                    ) : null}
+                    {hrCanDecide && rejecting ? (
+                        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Rejection reason
+                            <textarea
+                                value={rejectNote}
+                                onChange={(event) => setRejectNote(event.target.value)}
+                                rows={3}
+                                placeholder="Why this reason is rejected"
+                                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-800"
+                            />
+                        </label>
+                    ) : null}
                 </div>
                 <div className="flex justify-end gap-2 px-5 py-4 border-t border-slate-100 bg-slate-50/70">
                     <button type="button" onClick={onClose} className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-600">
                         Close
                     </button>
-                    {locked ? null : (
+                    {hrCanDecide ? (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => void decide('reject')}
+                                disabled={Boolean(deciding)}
+                                className="h-9 px-4 rounded-lg border border-rose-200 bg-rose-50 text-sm font-semibold text-rose-700 disabled:opacity-50"
+                            >
+                                {deciding === 'reject' ? 'Rejecting…' : 'Reject'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void decide('approve')}
+                                disabled={Boolean(deciding)}
+                                className="h-9 px-4 rounded-lg bg-emerald-600 text-sm font-semibold text-white disabled:opacity-50"
+                            >
+                                {deciding === 'approve' ? 'Accepting…' : 'Accept'}
+                            </button>
+                        </>
+                    ) : null}
+                    {canSubmit ? (
                         <button type="button" onClick={submit} disabled={saving} className="h-9 px-4 rounded-lg bg-yellow-500 text-sm font-semibold text-yellow-950 disabled:opacity-50">
                             {saving ? 'Submitting…' : 'Submit'}
                         </button>
-                    )}
+                    ) : null}
                 </div>
             </div>
         </div>,
@@ -589,12 +663,18 @@ function OffDayUseModal({ cell, onClose, onSaved }) {
     );
 }
 
-export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', onClose }) {
+export default function VehicleKilometersUpdatesPanel({
+    initialMonthKey = '',
+    focusVehicleId = '',
+    focusDate = '',
+    onClose,
+}) {
     const { toast } = useToast();
     const [months, setMonths] = useState([]);
     const [vehicles, setVehicles] = useState([]);
     const [projectCoordinatorSet, setProjectCoordinatorSet] = useState(true);
     const [viewerIsAdminOfficer, setViewerIsAdminOfficer] = useState(false);
+    const [viewerIsHr, setViewerIsHr] = useState(false);
     const [viewerIsProjectCoordinator, setViewerIsProjectCoordinator] = useState(false);
     const [excessReviews, setExcessReviews] = useState({});
     const [offDayUses, setOffDayUses] = useState({});
@@ -608,6 +688,7 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
     const [holidayDates, setHolidayDates] = useState(() => new Set());
     const [weekendDays, setWeekendDays] = useState(() => new Set([0, 6]));
     const openedMonth = useRef('');
+    const openedFocus = useRef('');
     const monthKeyRef = useRef(monthKey);
     const loadedMonths = useRef(new Set());
     const requestSeq = useRef(0);
@@ -626,6 +707,7 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
         setVehicles(Array.isArray(data?.vehicles) ? data.vehicles : []);
         setProjectCoordinatorSet(data?.projectCoordinatorSet !== false);
         setViewerIsAdminOfficer(Boolean(data?.viewerIsAdminOfficer));
+        setViewerIsHr(Boolean(data?.viewerIsHr));
         setViewerIsProjectCoordinator(Boolean(data?.viewerIsProjectCoordinator));
         const reviewMap = {};
         (Array.isArray(data?.excessReviews) ? data.excessReviews : []).forEach((row) => {
@@ -680,6 +762,37 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
     useEffect(() => {
         load({ monthKey });
     }, [load, monthKey]);
+
+    useEffect(() => {
+        const vehicleId = String(focusVehicleId || '').trim();
+        const date = String(focusDate || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !vehicleId || loading) return;
+        const key = `${vehicleId}|${date}`;
+        if (openedFocus.current === key) return;
+        const month = months.find((item) => item.monthKey === date.slice(0, 7));
+        const row = month?.rows?.find((item) => String(item.vehicleId) === vehicleId);
+        if (!month || !row) return;
+        const cap = savedLimit(row);
+        const km = Number(row.days?.[date]) || 0;
+        const over = excessOf(km, cap);
+        const review = excessReviews[key];
+        if (over <= 0 && !review) return;
+        openedFocus.current = key;
+        setOpenKey(month.monthKey);
+        setReasonCell({
+            vehicleId: row.vehicleId,
+            plate: row.plate,
+            driver: row.driver,
+            date,
+            km,
+            excess: over,
+            limit: cap,
+            review,
+            offDay: false,
+            kind: '',
+            use: null,
+        });
+    }, [excessReviews, focusDate, focusVehicleId, loading, months]);
 
     useEffect(() => {
         let cancelled = false;
@@ -856,6 +969,8 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
             {reasonCell ? (
                 <ExcessReasonModal
                     cell={reasonCell}
+                    viewerIsHr={viewerIsHr}
+                    viewerIsAdminOfficer={viewerIsAdminOfficer}
                     onClose={() => setReasonCell(null)}
                     onSaved={() => {
                         setReasonCell(null);
@@ -923,7 +1038,9 @@ export default function VehicleKilometersUpdatesPanel({ initialMonthKey = '', on
                                             return;
                                         }
                                         if (cell.excess > 0) {
-                                            if (!viewerIsAdminOfficer) {
+                                            const reviewStatus = cell.review?.status;
+                                            const canOpenReview = reviewStatus === 'Pending' || reviewStatus === 'Approved' || reviewStatus === 'Rejected';
+                                            if (!viewerIsAdminOfficer && !canOpenReview) {
                                                 toast({
                                                     title: 'Admin officer',
                                                     description: 'Only the flowchart admin officer can enter the reason for this day.',

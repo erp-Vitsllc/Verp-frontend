@@ -484,9 +484,21 @@ export function buildAssetNotificationPath(rawItem) {
     }
 
     if (typeRaw === 'Vehicle Excess Km Approval') {
-        const path = String(meta?.detailsPath || '').trim();
-        if (path.startsWith('/task-manager/')) return path;
-        return '/task-manager';
+        const date = String(meta?.date || item.extra2 || '').trim();
+        const vehicleId = String(meta?.vehicleId || assetId || '').trim();
+        const monthKey = /^\d{4}-\d{2}-\d{2}$/.test(date)
+            ? date.slice(0, 7)
+            : String(meta?.monthKey || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && vehicleId && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+            const params = new URLSearchParams({
+                access: 'kilometers',
+                monthKey,
+                excessVehicle: vehicleId,
+                excessDate: date,
+            });
+            return `/HRM/Asset/Vehicle?${params.toString()}`;
+        }
+        return '/HRM/Asset/Vehicle?access=kilometers';
     }
     if (typeRaw === 'Vehicle Off Day Km' || typeRaw === 'Vehicle Excess Fuel Limit' || type.includes('excess fuel limit')) {
         const monthKey = String(meta?.monthKey || '').trim();

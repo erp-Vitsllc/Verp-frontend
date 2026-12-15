@@ -84,6 +84,7 @@ export function isPendingInboxRowVisible(row) {
         } catch {
             meta = null;
         }
+        if (meta?.handoverFineTask === true) return true;
         if (meta?.isBulkAssignment === true) {
             const bulkAssets = Array.isArray(row.bulkAssets) ? row.bulkAssets : [];
             if (bulkAssets.length && !bulkAssets.some((asset) => isAssignmentAcknowledgmentStillPending(asset))) {
