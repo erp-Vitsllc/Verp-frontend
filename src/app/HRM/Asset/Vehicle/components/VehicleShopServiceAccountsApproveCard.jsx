@@ -6,6 +6,8 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { normalizeMongoId, parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import VehicleServiceLockedSection from './VehicleServiceLockedSection';
 import { SegmentedToggle } from './VehicleServicePaymentTypeMethodFields';
 import {
@@ -396,7 +398,18 @@ export default function VehicleShopServiceAccountsApproveCard({
                                 : ''}
                         </p>
                     ) : canApprove ? (
-                        <div className="mt-4 flex justify-end">
+                        <div className="mt-4">
+                            {serviceAwaitingResendStep(remark) === 'accounts' ? (
+                                <VehicleServiceReturnNote remark={remark} />
+                            ) : null}
+                            <div className="flex justify-end gap-2">
+                            <VehicleServiceRejectButton
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                rejectFrom="accounts"
+                                onUpdated={onUpdated}
+                                disabled={busy}
+                            />
                             <button
                                 type="button"
                                 onClick={() => void handleApprove()}
@@ -404,8 +417,9 @@ export default function VehicleShopServiceAccountsApproveCard({
                                 className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                             >
                                 {busy ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
-                                {busy ? 'Working…' : 'Approve'}
+                                {busy ? 'Working…' : serviceForwardLabel(remark, 'accounts', 'Approve')}
                             </button>
+                            </div>
                         </div>
                     ) : stage === 'pending_hr' || gate.locked ? null : (
                         <p className="mt-3 text-xs text-amber-800">

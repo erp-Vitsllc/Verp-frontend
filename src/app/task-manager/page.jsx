@@ -30,7 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 import { formatCommandCenterNotificationMessage } from '@/utils/dashboardCommandCenterInbox';
 import { taskNameLines } from '@/app/task-manager/taskNameLines';
 import { clusterWorkOrderTasks, listedTaskNumber, paginateWorkOrderBlocks, taskNameWithChecklistSection, tasksInBlocks, workOrderDisplayNumbers, workOrderPendingTitle } from '@/app/task-manager/workOrderTaskLabel';
-import { completionApprovalStatus, listStatus, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
+import { completionApprovalStatus, listStatus, matchesStatusFilter, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
 import { finishedWorkRoles, openTaskTabs, pinnedAssignee, taskHasReassignee, taskWaitingOnRequester, viewerIsCurrentHolder, viewerRequestedTask } from '@/app/task-manager/taskInbox';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { basePersonName, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from '@/app/task-manager/taskRolePeople';
@@ -819,12 +819,7 @@ function taskMatchesListFilters(task, options) {
     } else if (typeFilter !== 'All Types' && displayTaskType(task.taskCategory) !== typeFilter) {
         return false;
     }
-    const finished = shown === 'Completed' || shown === 'Closed';
-    if (finished && status !== 'Completed' && status !== 'All Status') return false;
-    if (includeStatus && !finished) {
-        if (status === 'Pending' && !isOpenPending(shown)) return false;
-        if (status !== 'All Status' && status !== 'Pending' && shown !== status) return false;
-    }
+    if (includeStatus && !matchesStatusFilter(task, status)) return false;
     if (priority !== 'All Priority' && task.priority !== priority) return false;
     if (activeRange?.openOnly && !taskIsOpenState(task)) return false;
     if (!taskMatchesDateRange(task, activeRange)) return false;
@@ -1409,13 +1404,10 @@ function TaskManagerContent() {
                 ))
                 .map((task) => rowForViewer(task, viewer));
         }
-        const statusForList = stateFilter === 'closed'
-            ? (status === 'Completed' || status === 'Rejected' ? status : 'All Status')
-            : status;
         return tasks
             .filter((task) => (
                 taskOnBoard(task, board, viewer, stateFilter)
-                && taskMatchesListFilters(task, { ...listFilter, status: statusForList, includeStatus: true, workOrderNumbers })
+                && taskMatchesListFilters(task, { ...listFilter, status, includeStatus: true, workOrderNumbers })
             ))
             .map((task) => rowForViewer(task, viewer));
     }, [tasks, board, viewer, listFilter, titles, typeFilter, query, stateFilter, status, priority, projectBucket, workOrderNumbers]);

@@ -8,6 +8,8 @@ import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import VehicleGarageZohoBillRetry from './VehicleGarageZohoBillRetry';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import VehicleServiceLockedSection from './VehicleServiceLockedSection';
@@ -1365,7 +1367,20 @@ export default function VehicleServiceAccountsZohoBillingCard({
                     </div>
 
                     {canAct || canEditAmounts ? (
-                        <div className="mt-4 flex justify-end gap-2">
+                        <div className="mt-4">
+                            {serviceAwaitingResendStep(remark) === 'payment' ? (
+                                <VehicleServiceReturnNote remark={remark} />
+                            ) : null}
+                        <div className="flex justify-end gap-2">
+                            {canAct ? (
+                                <VehicleServiceRejectButton
+                                    vehicleId={vehicleId}
+                                    serviceId={serviceId}
+                                    rejectFrom="payment"
+                                    onUpdated={onUpdated}
+                                    disabled={busy}
+                                />
+                            ) : null}
                             {canEditAmounts ? (
                                 <button
                                     type="button"
@@ -1388,9 +1403,10 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                 ) : (
                                     <CheckCircle2 size={16} />
                                 )}
-                                {busy ? 'Working…' : 'Submit to Zoho (Billed)'}
+                                {busy ? 'Working…' : serviceForwardLabel(remark, 'payment', 'Submit to Zoho (Billed)')}
                             </button>
                             ) : null}
+                        </div>
                         </div>
                     ) : awaitingBilling ? (
                         <p className="mt-3 text-xs text-amber-800">

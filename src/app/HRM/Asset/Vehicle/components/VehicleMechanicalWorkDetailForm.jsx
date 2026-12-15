@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ClipboardList, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
+import { serviceForwardLabel, serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
+import { VehicleServiceDeleteButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import { useToast } from '@/hooks/use-toast';
 import {
     extractStorageReference,
@@ -1234,7 +1236,11 @@ export default function VehicleMechanicalWorkDetailForm({
                     ) : null}
 
                     {assignmentPending && canEditAssignment ? (
-                        <div className="mt-4 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
+                        <div className="mt-4 border-t border-gray-100 pt-4">
+                            {serviceAwaitingResendStep(remark) === 'initiate' ? (
+                                <VehicleServiceReturnNote remark={remark} />
+                            ) : null}
+                        <div className="flex flex-wrap justify-end gap-3">
                             <button
                                 type="button"
                                 disabled={saving}
@@ -1257,8 +1263,14 @@ export default function VehicleMechanicalWorkDetailForm({
                                 onClick={() => void handleSubmit()}
                                 className={tireBtnPrimary}
                             >
-                                {saving ? 'Submitting…' : 'Submit for Approval'}
+                                {saving ? 'Submitting…' : serviceForwardLabel(remark, 'initiate', 'Submit for Approval')}
                             </button>
+                            <VehicleServiceDeleteButton
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                disabled={saving}
+                            />
+                        </div>
                         </div>
                     ) : null}
 

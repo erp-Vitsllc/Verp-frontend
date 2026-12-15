@@ -6,6 +6,7 @@ import {
     pickFlowchartAccountsRow,
 } from './vehicleHandoverAssignWorkflow';
 import { normalizeMongoId, parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceStepIsAfterResend } from './vehicleServiceResend';
 import {
     isShopWorkServiceLive,
     isShopWorkScheduledWaiting,
@@ -367,6 +368,17 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
             if (!initiated) {
                 return { locked: true, message: 'Complete Initiate Service and click Send first' };
             }
+            if (serviceAwaitingResendStep(remark) === 'complete' || serviceAwaitingResendStep(remark) === 'payment') {
+                return {
+                    locked: false,
+                    readOnly: true,
+                    done: true,
+                    message: 'Schedule saved — sent back to Complete Service',
+                };
+            }
+            if (serviceStepIsAfterResend(remark, 'schedule')) {
+                return { locked: true, message: 'Sent back to an earlier step' };
+            }
             if (workComplete || isBilled) {
                 return {
                     locked: false,
@@ -449,6 +461,9 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
             return { locked: false, message: '', active: true, done: false };
         }
         case OIL_SERVICE_CARD.COMPLETE: {
+            if (serviceStepIsAfterResend(remark, 'complete')) {
+                return { locked: true, message: 'Sent back — the earlier step must be sent again' };
+            }
             if (!scheduleComplete) {
                 return {
                     locked: true,

@@ -7,6 +7,7 @@
  */
 
 import { parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceStepIsAfterResend } from './vehicleServiceResend';
 
 export const SHOP_SERVICE_CARD = {
     SCHEDULE: 'schedule',
@@ -59,6 +60,10 @@ export function isShopScheduleOpenForAdmin(workflowStage = '', service = null) {
         return true;
     }
     const remark = remarkOf(service);
+    const resendStep = serviceAwaitingResendStep(remark);
+    if (remark.awaitingResend && (resendStep === 'complete' || resendStep === 'payment')) {
+        return false;
+    }
     const garageDone = Boolean(
         String(remark.garageSubmittedByName || '').trim() || remark.garageSubmittedAt,
     );
@@ -102,6 +107,7 @@ export function resolveShopServiceCardGate({
         String(remark.garageSubmittedByName || '').trim() || remark.garageSubmittedAt,
     );
     const skipHrAccounts =
+        String(remark.amountMode || '').toLowerCase() === 'warranty' ||
         remark.hrApprovalNotRequired === true ||
         remark.accountsApprovalNotRequired === true ||
         String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty';
@@ -116,7 +122,7 @@ export function resolveShopServiceCardGate({
             return {
                 locked: true,
                 message: skipHrAccounts
-                    ? 'Not required — other party damage'
+                    ? 'Not required for this service'
                     : 'Complete Initiate Service and click Send first',
             };
         }
@@ -142,6 +148,17 @@ export function resolveShopServiceCardGate({
 
     switch (cardKey) {
         case SHOP_SERVICE_CARD.SCHEDULE: {
+            if (serviceAwaitingResendStep(remark) === 'complete' || serviceAwaitingResendStep(remark) === 'payment') {
+                return {
+                    locked: false,
+                    readOnly: true,
+                    done: true,
+                    message: 'Schedule saved — sent back to Complete Service',
+                };
+            }
+            if (serviceStepIsAfterResend(remark, 'schedule')) {
+                return { locked: true, message: 'Sent back to an earlier step' };
+            }
             if (isShopScheduleOpenForAdmin(stage, service)) {
                 return {
                     locked: false,
@@ -194,7 +211,7 @@ export function resolveShopServiceCardGate({
             if (skipHrAccounts) {
                 return {
                     locked: true,
-                    message: 'Not required — other party damage',
+                    message: 'Not required for this service',
                     done: !assignmentPending,
                 };
             }
@@ -210,7 +227,7 @@ export function resolveShopServiceCardGate({
             if (skipHrAccounts) {
                 return {
                     locked: true,
-                    message: 'Not required — other party damage',
+                    message: 'Not required for this service',
                     done: !assignmentPending,
                 };
             }
@@ -245,6 +262,9 @@ export function resolveShopServiceCardGate({
             return { locked: true, message: 'Complete HR Approval first (HR once)' };
         }
         case SHOP_SERVICE_CARD.COMPLETE: {
+            if (serviceStepIsAfterResend(remark, 'complete')) {
+                return { locked: true, message: 'Sent back — the earlier step must be sent again' };
+            }
             const accountsApproved = Boolean(
                 String(remark.accountsQuoteApprovedAt || '').trim() ||
                     String(remark.accountsGarageApprovedAt || '').trim() ||
@@ -273,8 +293,16 @@ export function resolveShopServiceCardGate({
         }
         case SHOP_SERVICE_CARD.PAYMENT: {
             const billingStatus = String(remark.billingStatus || '').toLowerCase();
+            const warranty = String(remark.amountMode || '').toLowerCase() === 'warranty';
             const otherParty =
                 String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty';
+            if (warranty || remark.accountsApprovalNotRequired === true) {
+                return {
+                    locked: true,
+                    message: 'Payment is not required for this service',
+                    done: true,
+                };
+            }
             if (billingStatus === 'not_required' || (otherParty && returnDone)) {
                 return {
                     locked: true,

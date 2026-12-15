@@ -8,6 +8,8 @@ import { fetchFlowchartRows } from '@/utils/flowchartRowsCache';
 import { isCurrentUserFlowchartAdminOfficer } from '../utils/vehicleOilServiceAccess';
 import { nameFromFlowchartRow, pickFlowchartAdminRow } from '../utils/vehicleHandoverAssignWorkflow';
 import { normalizeMongoId, parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 
 function workflowStageFor(asset, service) {
     const remark = parseVehicleServiceRemark(service) || {};
@@ -68,12 +70,7 @@ export default function VehicleServiceAdminOfficerGateCard({
     }, [flowchartRows]);
     const canAct = isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows);
     const stage = workflowStageFor(asset, service);
-    const otherParty =
-        remark.hrApprovalNotRequired === true ||
-        remark.accountsApprovalNotRequired === true ||
-        String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty';
-
-    if (remark.serviceFlow !== 'sequential' || stage !== 'pending_admin_officer' || otherParty) {
+    if (remark.serviceFlow !== 'sequential' || stage !== 'pending_admin_officer') {
         return null;
     }
 
@@ -87,10 +84,9 @@ export default function VehicleServiceAdminOfficerGateCard({
             const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
                 action,
                 serviceRecordId: serviceId,
-                comment: action === 'reject' ? 'Returned to the person who initiated this service' : undefined,
             });
             toast({
-                title: action === 'approve' ? 'Sent on' : 'Returned',
+                title: 'Sent on',
                 description: data?.message || 'Workflow updated.',
             });
             onUpdated?.(data?.asset);
@@ -113,6 +109,7 @@ export default function VehicleServiceAdminOfficerGateCard({
                     ? 'You are the Admin Officer. Approve this request to send it to the next step.'
                     : `Only ${adminOfficerName} can approve this. Another employee started the request.`}
             </p>
+            <VehicleServiceReturnNote remark={remark} />
             {canAct ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -121,16 +118,17 @@ export default function VehicleServiceAdminOfficerGateCard({
                         onClick={() => respond('approve')}
                         className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                     >
-                        {loading === 'approve' ? 'Sending…' : 'Accept and send on'}
+                        {loading === 'approve'
+                            ? 'Sending…'
+                            : serviceForwardLabel(remark, 'admin', 'Accept and send on')}
                     </button>
-                    <button
-                        type="button"
-                        disabled={Boolean(loading)}
-                        onClick={() => respond('reject')}
+                    <VehicleServiceRejectButton
+                        vehicleId={vehicleId}
+                        serviceId={serviceId}
+                        rejectFrom="admin"
+                        onUpdated={onUpdated}
                         className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
-                    >
-                        {loading === 'reject' ? 'Returning…' : 'Reject'}
-                    </button>
+                    />
                 </div>
             ) : (
                 <p className="mt-3 text-xs font-medium text-blue-700">

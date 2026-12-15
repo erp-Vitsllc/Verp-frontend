@@ -27,6 +27,8 @@ import {
 } from '../utils/vehicleOilServiceDetailForm';
 import { oilQuoteKeyToLabel } from '../utils/vehicleOilServiceQuoteDrag';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 
 function money(value) {
     const n = Number(value);
@@ -982,7 +984,20 @@ export default function VehicleOilCashPaymentApprovalCard({
                         </div>
 
                         {canActOnPayment || canActHr || canActAccounts ? (
-                            <div className="mt-4 flex justify-end gap-2">
+                            <div className="mt-4">
+                                {serviceAwaitingResendStep(remark) === 'payment' ? (
+                                    <VehicleServiceReturnNote remark={remark} />
+                                ) : null}
+                            <div className="flex justify-end gap-2">
+                                {canActOnPayment ? (
+                                    <VehicleServiceRejectButton
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        rejectFrom="payment"
+                                        onUpdated={onUpdated}
+                                        disabled={busy}
+                                    />
+                                ) : null}
                                 {canActHr || canActAccounts ? (
                                     <button
                                         type="button"
@@ -1001,9 +1016,10 @@ export default function VehicleOilCashPaymentApprovalCard({
                                     className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                                 >
                                     {busy ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
-                                    {busy ? 'Working…' : 'Submit Make Payment (Zoho)'}
+                                    {busy ? 'Working…' : serviceForwardLabel(remark, 'payment', 'Submit Make Payment (Zoho)')}
                                 </button>
                                 ) : null}
+                            </div>
                             </div>
                         ) : stage === 'pending_accounts' ? (
                             <p className="mt-3 text-xs text-amber-800">
@@ -1196,7 +1212,18 @@ export default function VehicleOilCashPaymentApprovalCard({
                         </div>
 
                         {canActOnHr ? (
-                            <div className="mt-4 flex justify-end">
+                            <div className="mt-4">
+                                {serviceAwaitingResendStep(remark) === 'hr' ? (
+                                    <VehicleServiceReturnNote remark={remark} />
+                                ) : null}
+                                <div className="flex justify-end gap-2">
+                                <VehicleServiceRejectButton
+                                    vehicleId={vehicleId}
+                                    serviceId={serviceId}
+                                    rejectFrom="hr"
+                                    onUpdated={onUpdated}
+                                    disabled={busy}
+                                />
                                 <button
                                     type="button"
                                     onClick={() => void handleApproveHr()}
@@ -1208,8 +1235,9 @@ export default function VehicleOilCashPaymentApprovalCard({
                                     ) : (
                                         <CheckCircle2 size={16} />
                                     )}
-                                    {busy ? 'Working…' : 'Approve schedule'}
+                                    {busy ? 'Working…' : serviceForwardLabel(remark, 'hr', 'Approve schedule')}
                                 </button>
+                                </div>
                             </div>
                         ) : hrActiveStage ? (
                             <p className="mt-3 text-xs text-amber-800">
@@ -1352,7 +1380,18 @@ export default function VehicleOilCashPaymentApprovalCard({
                                     : ''}
                             </p>
                         ) : canActOnAccountsQuote ? (
-                            <div className="mt-4 flex justify-end">
+                            <div className="mt-4">
+                                {serviceAwaitingResendStep(remark) === 'accounts' ? (
+                                    <VehicleServiceReturnNote remark={remark} />
+                                ) : null}
+                                <div className="flex justify-end gap-2">
+                                <VehicleServiceRejectButton
+                                    vehicleId={vehicleId}
+                                    serviceId={serviceId}
+                                    rejectFrom="accounts"
+                                    onUpdated={onUpdated}
+                                    disabled={busy}
+                                />
                                 <button
                                     type="button"
                                     onClick={() => void handleApproveAccountsQuote()}
@@ -1364,8 +1403,9 @@ export default function VehicleOilCashPaymentApprovalCard({
                                     ) : (
                                         <CheckCircle2 size={16} />
                                     )}
-                                    {busy ? 'Working…' : 'Approve quotation'}
+                                    {busy ? 'Working…' : serviceForwardLabel(remark, 'accounts', 'Approve quotation')}
                                 </button>
+                                </div>
                             </div>
                         ) : hrActiveStage ? (
                             <p className="mt-3 text-xs text-amber-800">

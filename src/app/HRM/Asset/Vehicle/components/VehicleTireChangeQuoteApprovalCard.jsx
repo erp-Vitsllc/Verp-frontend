@@ -7,6 +7,8 @@ import { useToast } from '@/hooks/use-toast';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark, normalizeMongoId } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import VehicleTireChangeFormFieldCell from './VehicleTireChangeFormFieldCell';
 import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
 import VehicleServiceLockedSection from './VehicleServiceLockedSection';
@@ -953,15 +955,19 @@ export default function VehicleTireChangeQuoteApprovalCard({
                 </div>
 
                 {canEdit ? (
-                    <div className="mt-4 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
-                        <button
-                            type="button"
+                    <div className="mt-4 border-t border-gray-100 pt-4">
+                        {serviceAwaitingResendStep(remark) === 'hr' ? (
+                            <VehicleServiceReturnNote remark={remark} />
+                        ) : null}
+                    <div className="flex flex-wrap justify-end gap-3">
+                        <VehicleServiceRejectButton
+                            vehicleId={vehicleId}
+                            serviceId={serviceId}
+                            rejectFrom="hr"
+                            onUpdated={onUpdated}
                             disabled={loading}
-                            onClick={() => void handleWorkflow('reject')}
                             className={tireBtnDanger}
-                        >
-                            Reject
-                        </button>
+                        />
                         <button
                             type="button"
                             disabled={loading}
@@ -976,8 +982,9 @@ export default function VehicleTireChangeQuoteApprovalCard({
                             onClick={() => void handleWorkflow('approve')}
                             className={tireBtnPrimary}
                         >
-                            Approve
+                            {serviceForwardLabel(remark, 'hr', 'Approve')}
                         </button>
+                    </div>
                     </div>
                 ) : null}
             </FineFormCard>

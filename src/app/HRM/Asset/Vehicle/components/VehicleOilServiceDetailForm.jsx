@@ -7,6 +7,8 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { isSystemSuperUser } from '@/utils/permissions';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceDeleteButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -911,7 +913,15 @@ export default function VehicleOilServiceDetailForm({
                                 Still required: {missingFields.join(', ')}
                             </p>
                         ) : null}
-                        <div className="flex justify-end">
+                        {serviceAwaitingResendStep(remark) === 'initiate' ? (
+                            <VehicleServiceReturnNote remark={remark} />
+                        ) : null}
+                        <div className="flex justify-end gap-3">
+                            <VehicleServiceDeleteButton
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                disabled={saving}
+                            />
                             <button
                                 type="button"
                                 onClick={() => void handleCreate()}
@@ -923,7 +933,7 @@ export default function VehicleOilServiceDetailForm({
                                         : ''
                                 }
                             >
-                                {saving ? 'Sending...' : 'Send'}
+                                {saving ? 'Sending...' : serviceForwardLabel(remark, 'initiate', 'Send')}
                             </button>
                         </div>
                     </div>

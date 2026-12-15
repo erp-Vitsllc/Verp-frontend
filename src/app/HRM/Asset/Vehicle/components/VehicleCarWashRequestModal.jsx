@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X, Loader2, ChevronDown, Paperclip, Sparkles, History, Calendar, CheckCircle2, Eye } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceDeleteButton, VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import { useToast } from '@/hooks/use-toast';
 import { MonthYearPicker } from '@/components/ui/month-year-picker';
 import DocumentViewerModal from '@/app/emp/[employeeId]/components/modals/DocumentViewerModal';
@@ -1242,6 +1244,17 @@ export default function VehicleCarWashRequestModal({
                 <div className="shrink-0 border-t border-slate-100 bg-white px-6 py-4">
                     <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
                         {accountsReviewMode ? (
+                            <>
+                            {serviceAwaitingResendStep(existingRemark) === 'initiate' ? (
+                                <VehicleServiceReturnNote remark={existingRemark} />
+                            ) : null}
+                            <VehicleServiceRejectButton
+                                vehicleId={assetId}
+                                serviceId={existingService?._id}
+                                rejectFrom="payment"
+                                onUpdated={(nextAsset) => onSuccess?.(nextAsset)}
+                                disabled={loading}
+                            />
                             <button
                                 type="button"
                                 disabled={loading}
@@ -1257,6 +1270,7 @@ export default function VehicleCarWashRequestModal({
                                     </>
                                 )}
                             </button>
+                            </>
                         ) : formReadOnly ? null : alreadySubmitted ? (
                             <button
                                 type="button"
@@ -1272,6 +1286,16 @@ export default function VehicleCarWashRequestModal({
                             </button>
                         ) : (
                             <>
+                                {serviceAwaitingResendStep(existingRemark) === 'initiate' ? (
+                                    <VehicleServiceReturnNote remark={existingRemark} />
+                                ) : null}
+                                {existingService?._id ? (
+                                    <VehicleServiceDeleteButton
+                                        vehicleId={assetId}
+                                        serviceId={existingService._id}
+                                        disabled={loading}
+                                    />
+                                ) : null}
                                 <button
                                     type="button"
                                     disabled={loading}
@@ -1293,7 +1317,7 @@ export default function VehicleCarWashRequestModal({
                                     {loading ? (
                                         <Loader2 size={16} className="animate-spin mx-auto" />
                                     ) : (
-                                        'Submit for Approval'
+                                        serviceForwardLabel(existingRemark, 'initiate', 'Submit for Approval')
                                     )}
                                 </button>
                             </>

@@ -14,6 +14,8 @@ import {
 } from '../utils/vehicleShopServiceCardGates';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import VehicleTireChangeFormFieldCell from './VehicleTireChangeFormFieldCell';
 import {
     isOilServiceAssignmentPending,
@@ -454,18 +456,30 @@ export default function VehicleTireChangeReturnCard({
                     ) : null}
 
                     {canEditReturn ? (
-                        <div className="mt-4 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
+                        <div className="mt-4 border-t border-gray-100 pt-4">
+                            {serviceAwaitingResendStep(remark) === 'complete' ? (
+                                <VehicleServiceReturnNote remark={remark} />
+                            ) : null}
+                        <div className="flex flex-wrap justify-end gap-3">
                             <button type="button" disabled={saving} onClick={handleCancel} className={tireBtnSecondary}>
                                 Cancel
                             </button>
+                            <VehicleServiceRejectButton
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                rejectFrom="complete"
+                                onUpdated={onUpdated}
+                                disabled={saving}
+                            />
                             <button
                                 type="button"
                                 disabled={saving || fieldsDisabled}
                                 onClick={() => void handleSubmit()}
                                 className={tireBtnPrimary}
                             >
-                                {saving ? 'Completing…' : 'Complete'}
+                                {saving ? 'Completing…' : serviceForwardLabel(remark, 'complete', 'Complete')}
                             </button>
+                        </div>
                         </div>
                     ) : null}
 

@@ -7,6 +7,8 @@ import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import { isOilServiceAssignmentPending } from '../utils/vehicleOilServiceAccess';
 import {
     canEditTireChangeGarage,
@@ -245,6 +247,16 @@ export default function VehicleTireChangeGarageCard({
                             {scheduleStatusLabel}
                         </span>
                     ) : null}
+                    {serviceAwaitingResendStep(remark) === 'schedule' ? (
+                        <VehicleServiceReturnNote remark={remark} />
+                    ) : null}
+                    <VehicleServiceRejectButton
+                        vehicleId={vehicleId}
+                        serviceId={serviceId}
+                        rejectFrom="schedule"
+                        onUpdated={onUpdated}
+                        disabled={saving}
+                    />
                     <button
                         type="button"
                         disabled={saving}
@@ -257,10 +269,14 @@ export default function VehicleTireChangeGarageCard({
                                 {getScheduleSubmitButtonLabel({
                                     status: scheduleSubmitStatus,
                                     saving: true,
+                                    resend: serviceAwaitingResendStep(remark) === 'schedule',
                                 })}
                             </span>
                         ) : (
-                            getScheduleSubmitButtonLabel({ status: scheduleSubmitStatus })
+                            getScheduleSubmitButtonLabel({
+                                status: scheduleSubmitStatus,
+                                resend: serviceAwaitingResendStep(remark) === 'schedule',
+                            })
                         )}
                     </button>
                 </div>

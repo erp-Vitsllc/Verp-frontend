@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { completionApprovalStatus, listStatus, pendingHold, taskStatusPresentation, taskWaitingText } from './pendingHoldLine.js';
+import { completionApprovalStatus, listStatus, matchesStatusFilter, pendingHold, taskStatusPresentation, taskWaitingText } from './pendingHoldLine.js';
 
 describe('pending hold line', () => {
     it('names the approval and the employee the task is waiting on', () => {
@@ -187,5 +187,20 @@ describe('pending hold line', () => {
         assert.equal(listStatus({ displayStatus: 'Pending Due' }), 'Overdue');
         assert.equal(listStatus({ displayStatus: 'In Progress' }), 'Pending');
         assert.equal(taskStatusPresentation({ displayStatus: 'Pending Due', assigneeName: 'Raseel Muhammad', holdSteps: [] }, false).text, 'Pending with Raseel M');
+    });
+
+    it('keeps a cancelled task off the pending filter', () => {
+        const cancelled = { displayStatus: 'Cancelled', status: 'Cancelled', taskName: 'Excess fuel limit check' };
+        assert.equal(listStatus(cancelled), 'Cancelled');
+        assert.equal(matchesStatusFilter(cancelled, 'Pending'), false);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Pending', status: 'Cancelled' }, 'Pending'), false);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Dismissed' }, 'Pending'), false);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Rejected', status: 'Rejected' }, 'Pending'), false);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Completed', status: 'Completed' }, 'Pending'), false);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Pending', status: 'Pending' }, 'Pending'), true);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Pending Due', status: 'Pending' }, 'Pending'), true);
+        assert.equal(matchesStatusFilter(cancelled, 'All Status'), true);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Rejected' }, 'Rejected'), true);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Completed' }, 'Completed'), true);
     });
 });

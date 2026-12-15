@@ -10,6 +10,8 @@ import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import VehicleOilServiceLockedSection from './VehicleOilServiceLockedSection';
 import { buildGarageHistoryOptions } from '../utils/buildGarageHistoryOptions';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import {
     OIL_SERVICE_DETAIL_GRID_ACCENTS,
     OIL_SERVICE_DETAIL_GRID_LAYOUT,
@@ -274,7 +276,17 @@ export default function VehicleOilServiceScheduleCard({
                     {missingFields.length > 0 ? (
                         <p className="mb-3 text-xs text-amber-700">Still required: {missingFields.join(', ')}</p>
                     ) : null}
+                    {serviceAwaitingResendStep(remark) === 'schedule' ? (
+                        <VehicleServiceReturnNote remark={remark} />
+                    ) : null}
                     <div className="flex items-center justify-end gap-3">
+                        <VehicleServiceRejectButton
+                            vehicleId={vehicleId}
+                            serviceId={serviceId}
+                            rejectFrom="schedule"
+                            onUpdated={onUpdated}
+                            disabled={saving}
+                        />
                         <button
                             type="button"
                             onClick={() => void handleSubmitSchedule()}
@@ -282,7 +294,11 @@ export default function VehicleOilServiceScheduleCard({
                             className="min-w-[140px] rounded-lg bg-violet-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
                             title={missingFields.length ? `Missing: ${missingFields.join(', ')}` : ''}
                         >
-                            {getScheduleSubmitButtonLabel({ status: '', saving })}
+                            {getScheduleSubmitButtonLabel({
+                                status: '',
+                                saving,
+                                resend: serviceAwaitingResendStep(remark) === 'schedule',
+                            })}
                         </button>
                     </div>
                 </div>
@@ -293,13 +309,24 @@ export default function VehicleOilServiceScheduleCard({
                             {scheduleStatusLabel}
                         </span>
                     ) : null}
+                    <VehicleServiceRejectButton
+                        vehicleId={vehicleId}
+                        serviceId={serviceId}
+                        rejectFrom="schedule"
+                        onUpdated={onUpdated}
+                        disabled={saving}
+                    />
                     <button
                         type="button"
                         onClick={() => void handleUpdateSchedule()}
                         disabled={!canUpdateSchedule}
                         className="min-w-[140px] rounded-lg bg-violet-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {getScheduleSubmitButtonLabel({ status: scheduleSubmitStatus || 'submitted', saving })}
+                        {getScheduleSubmitButtonLabel({
+                            status: scheduleSubmitStatus || 'submitted',
+                            saving,
+                            resend: serviceAwaitingResendStep(remark) === 'schedule',
+                        })}
                     </button>
                 </div>
             ) : null}

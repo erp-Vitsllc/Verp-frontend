@@ -161,6 +161,9 @@ export default function VehicleOilServiceDetailsPanel({
                 canAct={canAct}
                 onSave={handleSave}
                 onSubmit={handleSubmit}
+                vehicleId={vehicleId}
+                serviceId={serviceId}
+                onUpdated={onUpdated}
             />
         </FineFormCard>
     );

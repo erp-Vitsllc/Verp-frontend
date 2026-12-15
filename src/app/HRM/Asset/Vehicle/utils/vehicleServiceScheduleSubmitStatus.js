@@ -40,7 +40,8 @@ export function getScheduleSubmitStatusLabel(status) {
 }
 
 /** Primary action button on Schedule cards. */
-export function getScheduleSubmitButtonLabel({ status, saving = false } = {}) {
+export function getScheduleSubmitButtonLabel({ status, saving = false, resend = false } = {}) {
+    if (resend) return saving ? 'Resending...' : 'Resend';
     const hasSubmitted = Boolean(status);
     if (saving) {
         return hasSubmitted ? 'Resubmitting...' : 'Submitting...';

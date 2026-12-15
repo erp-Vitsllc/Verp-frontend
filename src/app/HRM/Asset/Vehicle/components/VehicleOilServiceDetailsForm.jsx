@@ -7,6 +7,8 @@ import { useToast } from '@/hooks/use-toast';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
+import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import { isOilPayablePaymentMode } from '../utils/vehicleOilServiceDetailForm';
 import {
     OIL_SERVICE_DETAIL_GRID_ACCENTS,
@@ -245,6 +247,9 @@ export default function VehicleOilServiceDetailsForm({
     canAct = false,
     onSave,
     onSubmit,
+    vehicleId = '',
+    serviceId = '',
+    onUpdated,
 }) {
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
     const currentKm = useMemo(() => resolveCurrentServiceKm(service), [service]);
@@ -487,7 +492,17 @@ export default function VehicleOilServiceDetailsForm({
                             Total service charge missing — set the amount in Schedule and Reschedule Service
                         </p>
                     ) : null}
+                    {serviceAwaitingResendStep(remark) === 'complete' ? (
+                        <VehicleServiceReturnNote remark={remark} />
+                    ) : null}
                     <div className="flex flex-wrap justify-center gap-3">
+                    <VehicleServiceRejectButton
+                        vehicleId={vehicleId}
+                        serviceId={serviceId}
+                        rejectFrom="complete"
+                        onUpdated={onUpdated}
+                        disabled={saving || submitting}
+                    />
                     <button
                         type="button"
                         className="min-w-[140px] px-6 py-2.5 rounded-lg border border-gray-200 bg-white text-sm font-bold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -507,7 +522,7 @@ export default function VehicleOilServiceDetailsForm({
                                 : ''
                         }
                     >
-                        {submitting ? 'Sending...' : 'Send'}
+                        {submitting ? 'Sending...' : serviceForwardLabel(remark, 'complete', 'Send')}
                     </button>
                     </div>
                 </div>
