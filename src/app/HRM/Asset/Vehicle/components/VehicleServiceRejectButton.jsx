@@ -4,23 +4,22 @@ import { useState } from 'react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
+import { serviceRejectionSummary } from '../utils/vehicleServiceResend';
 
 const dangerClass =
     'inline-flex min-w-[120px] items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100 disabled:opacity-50';
 
 export function VehicleServiceReturnNote({ remark }) {
-    const note = serviceNote(remark);
-    if (!note) return null;
+    const rejected = serviceRejectionSummary(remark);
+    if (!rejected) return null;
     return (
-        <p className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
-            Sent back: {note}
-        </p>
+        <div className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+            <p>Status: {rejected.status}</p>
+            {rejected.by ? <p>Rejected by: {rejected.by}</p> : null}
+            {rejected.at ? <p>Rejection date: {rejected.at}</p> : null}
+            {rejected.reason ? <p>Reason: {rejected.reason}</p> : null}
+        </div>
     );
-}
-
-function serviceNote(remark) {
-    if (!remark?.awaitingResend) return '';
-    return String(remark.workflowReturnNote || '').trim();
 }
 
 export function VehicleServiceRejectButton({

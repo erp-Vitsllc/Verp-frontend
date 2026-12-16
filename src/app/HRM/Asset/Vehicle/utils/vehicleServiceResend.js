@@ -14,6 +14,23 @@ export function serviceReturnNote(remark) {
     return String(remark?.workflowReturnNote || '').trim();
 }
 
+export function serviceRejectionSummary(remark) {
+    const reason = String(remark?.workflowReturnNote || '').trim();
+    if (!remark?.awaitingResend && !reason) return null;
+    const at = String(remark?.workflowRejectedAt || '').trim();
+    let when = at;
+    if (at) {
+        const date = new Date(at);
+        if (!Number.isNaN(date.getTime())) when = date.toLocaleString();
+    }
+    return {
+        status: String(remark?.workflowRejectedStatus || 'Rejected').trim() || 'Rejected',
+        by: String(remark?.workflowRejectedBy || '').trim(),
+        at: when,
+        reason,
+    };
+}
+
 export function serviceStepIsAfterResend(remark, step) {
     const current = serviceAwaitingResendStep(remark);
     if (!current) return false;
