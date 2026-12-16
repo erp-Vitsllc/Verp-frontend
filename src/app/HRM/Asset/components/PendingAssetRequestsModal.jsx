@@ -202,7 +202,7 @@ export default function PendingAssetRequestsModal({
                 }
             }
         }
-        load();
+        load({ force: true });
         setBulkRow(null);
         setBulkAssignmentGroupId(null);
     }, [isOpen, load, inboxScope, onPendingInboxCount]);

@@ -216,15 +216,20 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     const hrOfficer = cleanName(actors.hr) || 'HR';
     const accountsOfficer = cleanName(actors.accounts) || 'Accounts';
 
-    const initiator =
-        cleanName(remark.requestedByName) ||
+    const createdBy =
         cleanName(remark.createdByName) ||
+        cleanName(remark.requestedByName) ||
         cleanName(formatEmployeeName(service?.requestedBy)) ||
         '';
-
-    const initiatorIsAdmin =
-        remark.initiatedByAdminOfficer === true ||
-        (remark.initiatedByAdminOfficer !== false && samePerson(initiator, adminOfficer));
+    const submittedBy = cleanName(remark.submittedByName);
+    const sameActor = !submittedBy || samePerson(createdBy, submittedBy);
+    const creatorIsAdmin =
+        samePerson(createdBy, adminOfficer) ||
+        (sameActor && remark.initiatedByAdminOfficer === true);
+    const submitterIsAdmin =
+        remark.submittedByIsAdminOfficer === true ||
+        samePerson(submittedBy, adminOfficer) ||
+        (sameActor && creatorIsAdmin);
 
     const paying = !skipsHrAndAccounts(remark);
     const showPayment = !skipsZoho(remark);
@@ -274,7 +279,11 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     const lastReject = lastHistory(history, (row) => String(row?.action || '').toLowerCase() === 'reject');
     const returnNote = String(remark.workflowReturnNote || lastReject?.note || '').trim();
 
-    const initiateName = initiator || (initiatorIsAdmin ? adminOfficer : 'Employee');
+    const initiateName = createdBy || (creatorIsAdmin ? adminOfficer : 'Employee');
+    const submitName = submittedBy || initiateName;
+    const employeeStartedAdminSubmitted =
+        initiateDone && !creatorIsAdmin && !sameActor && submitterIsAdmin;
+    const adminStartedAndSubmitted = initiateDone && creatorIsAdmin && (sameActor || submitterIsAdmin);
     const adminActor = cleanName(remark.adminOfficerAcceptedByName) || adminOfficer;
     const hrActor = cleanName(remark.hrReviewApprovedByName || remark.hrApprovedByName || remark.hrScheduleApprovedByName || remark.hrOnServiceApprovedByName || hrHist?.byName) || hrOfficer;
     const accountsActor = cleanName(remark.accountsQuoteApprovedByName || remark.accountsGarageApprovedByName || accountsHist?.byName) || accountsOfficer;
@@ -297,22 +306,58 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
 
     const startLabel = String(remark.serviceStartDate || remark.scheduledServiceDate || '').trim();
 
-    const rows = [
-        {
+    const rows = [];
+    if (!initiateDone) {
+        rows.push({
             key: 'initiate',
-            label: initiatorIsAdmin ? `Created by ${initiateName}` : `Initiated by ${initiateName}`,
-            done: initiateDone,
+            label: `Initiated by ${initiateName}`,
+            done: false,
+            date: null,
+            doneDetail: 'Service request created',
+            activeDetail: 'Add the service details, then send',
+        });
+    } else if (employeeStartedAdminSubmitted) {
+        rows.push({
+            key: 'initiate',
+            label: `Initiated by ${initiateName}`,
+            done: true,
+            date: timestampOrNull(service?.createdAt) || initiateDate,
+            doneDetail: 'Service request created',
+            activeDetail: 'Add the service details, then send',
+        });
+        rows.push({
+            key: 'create',
+            label: `Created by ${submitName}`,
+            done: true,
+            date: initiateDate,
+            doneDetail: 'Admin submitted the request',
+            activeDetail: 'Admin submits the request',
+        });
+    } else if (adminStartedAndSubmitted) {
+        rows.push({
+            key: 'initiate',
+            label: `Initiated and created by ${initiateName}`,
+            done: true,
             date: initiateDate,
             doneDetail: 'Service request sent',
             activeDetail: 'Add the service details, then send',
-        },
-    ];
+        });
+    } else {
+        rows.push({
+            key: 'initiate',
+            label: `Initiated and created by ${initiateName}`,
+            done: true,
+            date: initiateDate,
+            doneDetail: 'Service request sent',
+            activeDetail: 'Add the service details, then send',
+        });
+    }
 
     const returnedToAdmin = stage === 'pending_admin_officer' && remark.serviceFlow === 'sequential';
-    if (!initiatorIsAdmin || returnedToAdmin) {
+    if (initiateDone && ((!adminStartedAndSubmitted && !employeeStartedAdminSubmitted) || returnedToAdmin)) {
         rows.push({
             key: 'admin',
-            label: `Admin Officer Approval by ${adminActor}`,
+            label: `Approved by ${adminActor}`,
             done: adminDone,
             date: adminDate,
             doneDetail: 'Admin Officer approved and sent this on',
