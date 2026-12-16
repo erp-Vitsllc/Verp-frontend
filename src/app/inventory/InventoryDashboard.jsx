@@ -495,6 +495,24 @@ function undeliveredBought(movements, today, days) {
     return { days: count, start, end, rows };
 }
 
+function vendorsBilled(movements, today, days) {
+    const count = Number(days);
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(String(today || '')) ? today : '';
+    const start = end && Number.isInteger(count) && count >= 0 ? shiftDate(end, -count) : '';
+    const rows = [];
+    if (!start) return { days: count, start, end, rows };
+    const totals = new Map();
+    (movements?.bills || []).forEach((bill) => {
+        if (!bill.id || bill.date < start || bill.date > end) return;
+        const current = totals.get(bill.id) || { id: bill.id, name: bill.name || 'Vendor', value: 0 };
+        current.value = roundMoney(current.value + (Number(bill.amount) || 0));
+        totals.set(bill.id, current);
+    });
+    totals.forEach((row) => rows.push(row));
+    rows.sort((left, right) => right.value - left.value || left.name.localeCompare(right.name) || String(left.id).localeCompare(String(right.id)));
+    return { days: count, start, end, rows };
+}
+
 function sumOf(rows, key) {
     return rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
 }
@@ -721,17 +739,30 @@ function ListingModal({ listing, data, onClose }) {
     const [agingInput, setAgingInput] = useState('');
     const [agingDays, setAgingDays] = useState(null);
     const today = data?.today || dubaiToday();
-    const aging = listing?.kind === 'deadStock' && agingDays != null
-        ? undeliveredBought(data?.movements, today, agingDays)
+    const agingKind = listing?.kind === 'deadStock' || listing?.kind === 'vendors';
+    const aging = agingKind && agingDays != null
+        ? (listing.kind === 'vendors'
+            ? vendorsBilled(data?.movements, today, agingDays)
+            : undeliveredBought(data?.movements, today, agingDays))
         : null;
-    const view = aging
-        ? {
-            columns: AGING_COLUMNS,
-            rows: aging.rows,
-            empty: 'No stock was bought and left undelivered in these days.',
-            summary: `${formatCount(aging.days)} days back from today · ${formatDate(aging.start)} – ${formatDate(aging.end)} · ${formatCount(aging.rows.length)} items · ${formatCount(sumOf(aging.rows, 'quantity'))} remaining`,
-        }
-        : baseView;
+    const view = !aging
+        ? baseView
+        : listing.kind === 'vendors'
+            ? {
+                columns: [
+                    { key: 'name', label: 'Vendor', type: 'vendor', linkId: 'id' },
+                    { key: 'value', label: 'Purchased Value', type: 'money', align: 'right' },
+                ],
+                rows: aging.rows,
+                empty: 'No vendor was billed in these days.',
+                summary: `${formatCount(aging.days)} days back from today · ${formatDate(aging.start)} – ${formatDate(aging.end)} · ${formatCount(aging.rows.length)} vendors · ${formatMoney(sumOf(aging.rows, 'value'))}`,
+            }
+            : {
+                columns: AGING_COLUMNS,
+                rows: aging.rows,
+                empty: 'No stock was bought and left undelivered in these days.',
+                summary: `${formatCount(aging.days)} days back from today · ${formatDate(aging.start)} – ${formatDate(aging.end)} · ${formatCount(aging.rows.length)} items · ${formatCount(sumOf(aging.rows, 'quantity'))} remaining`,
+            };
     const sortColumn = view.columns.find((column) => column.key === sort.key);
     const rows = sortListingRows(view.rows, sortColumn, sort.direction);
     function applyAging() {
@@ -763,7 +794,9 @@ function ListingModal({ listing, data, onClose }) {
                         {aging || listing.subtitle ? (
                             <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-slate-400">
                                 {aging
-                                    ? `Bought from ${formatDate(aging.start)} to today and not delivered.`
+                                    ? (listing.kind === 'vendors'
+                                        ? `Billed from ${formatDate(aging.start)} to today.`
+                                        : `Bought from ${formatDate(aging.start)} to today and not delivered.`)
                                     : listing.subtitle}
                             </p>
                         ) : null}
@@ -772,7 +805,7 @@ function ListingModal({ listing, data, onClose }) {
                         <X size={16} />
                     </button>
                 </div>
-                {listing?.kind === 'deadStock' ? (
+                {agingKind ? (
                     <form
                         className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"
                         onSubmit={(event) => {
