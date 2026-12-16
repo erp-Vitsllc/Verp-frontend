@@ -6,6 +6,10 @@ import {
     ArrowDown,
     ArrowUp,
     Ban,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
     Box,
     Calendar,
     Clock,
@@ -24,8 +28,9 @@ import { apiMessage, getInventoryDashboard } from './item-master/itemMasterApi';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MODES = [
+    { id: 'all', label: 'All' },
     { id: 'year', label: 'Year' },
-    { id: 'months', label: 'Months' },
+    { id: 'month', label: 'Month' },
     { id: 'custom', label: 'Custom' },
 ];
 const STOCK_COLORS = {
@@ -63,6 +68,16 @@ const ITEM_COLUMNS = [
     { key: 'item', label: 'Item', type: 'item', linkId: 'id' },
     { key: 'category', label: 'Category' },
     { key: 'quantity', label: 'Qty', type: 'count' },
+    { key: 'uom', label: 'UOM' },
+    { key: 'value', label: 'Value', type: 'money', align: 'right' },
+];
+const AGING_COLUMNS = [
+    { key: 'model', label: 'Model No.' },
+    { key: 'item', label: 'Item', type: 'item', linkId: 'id' },
+    { key: 'category', label: 'Category' },
+    { key: 'billed', label: 'Billed', type: 'count' },
+    { key: 'delivered', label: 'Delivered', type: 'count' },
+    { key: 'quantity', label: 'Remaining', type: 'count' },
     { key: 'uom', label: 'UOM' },
     { key: 'value', label: 'Value', type: 'money', align: 'right' },
 ];
@@ -419,6 +434,67 @@ function NonMovingPanel({ report, onOpen, onOpenAll }) {
     );
 }
 
+function shiftDate(value, days) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    if (!match) return '';
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+}
+
+function roundMoney(value) {
+    return Math.round((Number(value) || 0) * 100) / 100;
+}
+
+function undeliveredBought(movements, today, days) {
+    const count = Number(days);
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(String(today || '')) ? today : '';
+    const start = end && Number.isInteger(count) && count >= 0 ? shiftDate(end, -count) : '';
+    const rows = [];
+    if (!start) return { days: count, start, end, rows };
+    const inWindow = (day) => day >= start && day <= end;
+    const totals = new Map();
+    (movements?.bought || []).forEach((line) => {
+        if (!inWindow(line.date)) return;
+        const current = totals.get(line.itemId) || {
+            id: line.itemId,
+            model: line.model || '',
+            item: line.item || 'Item',
+            category: line.category || 'Uncategorized',
+            uom: line.uom || '',
+            billed: 0,
+            delivered: 0,
+            billedValue: 0,
+        };
+        current.billed += Number(line.quantity) || 0;
+        current.billedValue = roundMoney(current.billedValue + (Number(line.amount) || 0));
+        totals.set(line.itemId, current);
+    });
+    (movements?.delivered || []).forEach((line) => {
+        if (!inWindow(line.date)) return;
+        const current = totals.get(line.itemId);
+        if (!current) return;
+        current.delivered += Number(line.quantity) || 0;
+    });
+    totals.forEach((row) => {
+        const quantity = row.billed - row.delivered;
+        if (quantity <= 0) return;
+        rows.push({
+            id: row.id,
+            model: row.model,
+            item: row.item,
+            category: row.category,
+            uom: row.uom,
+            billed: row.billed,
+            delivered: row.delivered,
+            quantity,
+            value: row.billed > 0 ? roundMoney(row.billedValue * quantity / row.billed) : 0,
+        });
+    });
+    rows.sort((left, right) => right.quantity - left.quantity || left.item.localeCompare(right.item) || String(left.id).localeCompare(String(right.id)));
+    return { days: count, start, end, rows };
+}
+
 function sumOf(rows, key) {
     return rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
 }
@@ -435,6 +511,9 @@ function buildListing(listing, data) {
     if (listing?.kind === 'items' || listing?.kind === 'deadStock' || listing?.kind === 'added') {
         const source = listing.kind === 'deadStock' ? lists.deadStock : (listing.kind === 'added' ? lists.added : lists.items);
         let rows = inCategory(source, category);
+        if (listing.kind === 'items') {
+            rows = rows.filter((row) => (Number(row.value) || 0) > 0);
+        }
         if (listing.sort === 'name') {
             rows = [...rows].sort((left, right) => left.item.localeCompare(right.item) || left.model.localeCompare(right.model));
         }
@@ -492,6 +571,7 @@ function buildListing(listing, data) {
         return {
             columns: [
                 { key: 'deliveryNo', label: 'Delivery No' },
+                { key: 'customer', label: 'Customer Name', type: 'customer', linkId: 'customerId' },
                 { key: 'date', label: 'Date', type: 'date' },
                 { key: 'quantity', label: 'Qty', type: 'count' },
                 { key: 'value', label: 'Value', type: 'money', align: 'right' },
@@ -523,7 +603,6 @@ function buildListing(listing, data) {
             columns: [
                 { key: 'item', label: 'Item', type: 'item', linkId: 'id' },
                 { key: 'available', label: 'Available', type: 'count' },
-                { key: 'reorder', label: 'Reorder', type: 'reorder' },
                 { key: 'uom', label: 'UOM' },
                 { key: 'status', label: 'Status', type: 'status' },
             ],
@@ -560,12 +639,57 @@ function buildListing(listing, data) {
     };
 }
 
+function listingSortValue(row, column) {
+    const raw = row[column.key];
+    if (column.type === 'money' || column.type === 'count' || column.type === 'idle') {
+        const number = Number(raw);
+        return Number.isFinite(number) ? number : null;
+    }
+    const text = String(raw ?? '').trim();
+    return text || null;
+}
+
+function compareListingValues(left, right) {
+    if (typeof left === 'number' && typeof right === 'number') return left - right;
+    return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function sortListingRows(rows, column, direction) {
+    if (!column || (direction !== 'asc' && direction !== 'desc')) return rows;
+    const sign = direction === 'asc' ? 1 : -1;
+    return [...rows].sort((left, right) => {
+        const leftValue = listingSortValue(left, column);
+        const rightValue = listingSortValue(right, column);
+        if (leftValue == null && rightValue == null) return String(left.id || '').localeCompare(String(right.id || ''));
+        if (leftValue == null) return 1;
+        if (rightValue == null) return -1;
+        const gap = compareListingValues(leftValue, rightValue);
+        if (gap) return gap * sign;
+        return String(left.id || '').localeCompare(String(right.id || ''));
+    });
+}
+
+function ListingSortArrows({ label, columnKey, sortKey, sortDirection, onSort }) {
+    const upOn = sortKey === columnKey && sortDirection === 'asc';
+    const downOn = sortKey === columnKey && sortDirection === 'desc';
+    const buttonClass = (on) => `flex h-3.5 w-3.5 items-center justify-center rounded-sm leading-none ${on ? 'text-blue-600' : 'text-slate-300 hover:text-slate-500'}`;
+    return (
+        <span className="inline-flex shrink-0 flex-col">
+            <button type="button" className={buttonClass(upOn)} aria-label={`Sort ${label} ascending`} aria-pressed={upOn} title={`Sort ${label} ascending`} onClick={() => onSort(columnKey, 'asc')}>
+                <ChevronUp size={12} strokeWidth={2.75} />
+            </button>
+            <button type="button" className={buttonClass(downOn)} aria-label={`Sort ${label} descending`} aria-pressed={downOn} title={`Sort ${label} descending`} onClick={() => onSort(columnKey, 'desc')}>
+                <ChevronDown size={12} strokeWidth={2.75} />
+            </button>
+        </span>
+    );
+}
+
 function ListingCell({ column, row }) {
     const value = row[column.key];
     if (column.type === 'money') return formatMoney(value);
     if (column.type === 'count') return formatCount(value);
     if (column.type === 'date') return formatDate(value);
-    if (column.type === 'reorder') return value == null || value === '' ? '—' : formatCount(value);
     if (column.type === 'status') return <StatusPill status={value || '—'} />;
     if (column.type === 'idle') {
         return <span className={`font-semibold ${IDLE_CLASS[row.band] || 'text-slate-700'}`}>{formatCount(value)}</span>;
@@ -582,11 +706,41 @@ function ListingCell({ column, row }) {
         if (!id) return text;
         return <Link href={`/inventory/vendor-management/${id}`} className="hover:text-blue-600 hover:underline">{text}</Link>;
     }
+    if (column.type === 'customer') {
+        const id = row[column.linkId || 'customerId'];
+        const text = value || '—';
+        if (!id) return text;
+        return <Link href={`/CRM/Customer/${id}`} className="hover:text-blue-600 hover:underline">{text}</Link>;
+    }
     return value || '—';
 }
 
 function ListingModal({ listing, data, onClose }) {
-    const view = buildListing(listing, data);
+    const baseView = buildListing(listing, data);
+    const [sort, setSort] = useState({ key: '', direction: 'asc' });
+    const [agingInput, setAgingInput] = useState('');
+    const [agingDays, setAgingDays] = useState(null);
+    const today = data?.today || dubaiToday();
+    const aging = listing?.kind === 'deadStock' && agingDays != null
+        ? undeliveredBought(data?.movements, today, agingDays)
+        : null;
+    const view = aging
+        ? {
+            columns: AGING_COLUMNS,
+            rows: aging.rows,
+            empty: 'No stock was bought and left undelivered in these days.',
+            summary: `${formatCount(aging.days)} days back from today · ${formatDate(aging.start)} – ${formatDate(aging.end)} · ${formatCount(aging.rows.length)} items · ${formatCount(sumOf(aging.rows, 'quantity'))} remaining`,
+        }
+        : baseView;
+    const sortColumn = view.columns.find((column) => column.key === sort.key);
+    const rows = sortListingRows(view.rows, sortColumn, sort.direction);
+    function applyAging() {
+        if (String(agingInput).trim() === '') return;
+        const days = Number(agingInput);
+        if (!Number.isInteger(days) || days < 0 || days > 3650) return;
+        setAgingDays(days);
+        setSort({ key: '', direction: 'asc' });
+    }
     useEffect(() => {
         const onKey = (event) => {
             if (event.key === 'Escape') onClose();
@@ -606,23 +760,88 @@ function ListingModal({ listing, data, onClose }) {
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div className="min-w-0">
                         <h3 id="listing-title" className="text-[calc(16px*var(--erp-ui))] font-semibold text-slate-900">{listing.title}</h3>
-                        {listing.subtitle ? <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-slate-400">{listing.subtitle}</p> : null}
+                        {aging || listing.subtitle ? (
+                            <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-slate-400">
+                                {aging
+                                    ? `Bought from ${formatDate(aging.start)} to today and not delivered.`
+                                    : listing.subtitle}
+                            </p>
+                        ) : null}
                     </div>
                     <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
                         <X size={16} />
                     </button>
                 </div>
+                {listing?.kind === 'deadStock' ? (
+                    <form
+                        className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            applyAging();
+                        }}
+                    >
+                        <label htmlFor="dead-stock-aging" className="text-[calc(12px*var(--erp-ui))] font-medium text-slate-600">Aging</label>
+                        <input
+                            id="dead-stock-aging"
+                            type="number"
+                            min="0"
+                            max="3650"
+                            step="1"
+                            inputMode="numeric"
+                            value={agingInput}
+                            onChange={(event) => setAgingInput(event.target.value)}
+                            placeholder="Days"
+                            aria-label="Days back from today"
+                            className="h-8 w-20 rounded-md border border-[#E6EDF5] px-2 text-[calc(12px*var(--erp-ui))] text-slate-700"
+                        />
+                        <span className="text-[calc(12px*var(--erp-ui))] text-slate-400">days back from today</span>
+                        <button type="submit" className="h-8 rounded-md bg-blue-600 px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-white hover:bg-blue-700">
+                            Aging
+                        </button>
+                        {agingDays != null ? (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setAgingDays(null);
+                                    setAgingInput('');
+                                    setSort({ key: '', direction: 'asc' });
+                                }}
+                                className="h-8 rounded-md border border-slate-200 bg-white px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-slate-600 hover:bg-slate-50"
+                            >
+                                Clear
+                            </button>
+                        ) : null}
+                    </form>
+                ) : null}
                 <div className="overflow-auto px-5 py-2">
                     <table className="w-full text-left">
                         <thead className="sticky top-0 bg-white">
                             <tr className="text-[calc(12px*var(--erp-ui))] text-slate-400">
-                                {view.columns.map((column) => (
-                                    <th key={column.key} className={`py-2 pr-3 font-medium ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
-                                ))}
+                                {view.columns.map((column) => {
+                                    const active = sort.key === column.key;
+                                    return (
+                                        <th
+                                            key={column.key}
+                                            aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
+                                            className={`py-2 pr-3 font-medium whitespace-nowrap ${column.align === 'right' ? 'text-right' : ''}`}
+                                        >
+                                            <span className={`inline-flex items-center gap-0.5 ${column.align === 'right' ? 'justify-end' : ''}`}>
+                                                <span>{column.label}</span>
+                                                <ListingSortArrows
+                                                    label={column.label}
+                                                    columnKey={column.key}
+                                                    sortKey={sort.key}
+                                                    sortDirection={sort.direction}
+                                                    onSort={(key, direction) => setSort({ key, direction })}
+                                                />
+                                            </span>
+                                        </th>
+                                    );
+                                })}
                             </tr>
                         </thead>
                         <tbody>
-                            {view.rows.map((row) => (
+                            {rows.map((row) => (
                                 <tr key={row.id} className="border-t border-slate-100 text-[calc(13px*var(--erp-ui))] text-slate-700">
                                     {view.columns.map((column) => (
                                         <td key={column.key} className={`py-3 pr-3 ${column.align === 'right' ? 'text-right' : ''} ${column.type === 'count' || column.type === 'money' || column.type === 'idle' ? 'tabular-nums' : ''}`}>
@@ -631,7 +850,7 @@ function ListingModal({ listing, data, onClose }) {
                                     ))}
                                 </tr>
                             ))}
-                            {!view.rows.length ? (
+                            {!rows.length ? (
                                 <tr>
                                     <td colSpan={view.columns.length} className="py-8 text-center text-[calc(12px*var(--erp-ui))] text-slate-400">{view.empty}</td>
                                 </tr>
@@ -713,33 +932,79 @@ function useDubaiClock() {
     };
 }
 
+function MonthCalendar({ year, years, month, onYear, onMonth }) {
+    const first = years[0];
+    const last = years[years.length - 1];
+    return (
+        <div className="w-[220px] rounded-lg border border-[#E6EDF5] bg-white p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="mb-2 flex items-center justify-between">
+                <button
+                    type="button"
+                    aria-label="Previous year"
+                    disabled={year <= first}
+                    onClick={() => onYear(year - 1)}
+                    className="rounded-md p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-transparent"
+                >
+                    <ChevronLeft size={14} />
+                </button>
+                <span className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">{year}</span>
+                <button
+                    type="button"
+                    aria-label="Next year"
+                    disabled={year >= last}
+                    onClick={() => onYear(year + 1)}
+                    className="rounded-md p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-transparent"
+                >
+                    <ChevronRight size={14} />
+                </button>
+            </div>
+            <div className="grid grid-cols-4 gap-1">
+                {MONTHS.map((label, index) => {
+                    const value = index + 1;
+                    const selected = month === value;
+                    return (
+                        <button
+                            key={label}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => onMonth(value)}
+                            className={`rounded-md px-1 py-1.5 text-[calc(11px*var(--erp-ui))] font-semibold ${selected ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                        >
+                            {label}
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 export default function InventoryDashboard() {
     const today = dubaiToday();
     const name = useViewerName();
     const clock = useDubaiClock();
-    const [mode, setMode] = useState('year');
+    const [mode, setMode] = useState('all');
     const [year, setYear] = useState(Number(today.slice(0, 4)));
-    const [months, setMonths] = useState([Number(today.slice(5, 7))]);
+    const [month, setMonth] = useState(Number(today.slice(5, 7)));
     const [start, setStart] = useState(`${today.slice(0, 4)}-01-01`);
     const [end, setEnd] = useState(today);
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [listing, setListing] = useState(null);
-    const monthsKey = months.join(',');
     const rangeIncomplete = mode === 'custom' && (!start || !end);
     const rangeError = mode === 'custom' && start && end && start > end ? 'The start date must be on or before the end date.' : '';
 
     useEffect(() => {
         if (rangeError || rangeIncomplete) return undefined;
         let active = true;
-        const params = { mode };
+        const params = { mode: mode === 'month' ? 'months' : mode };
         if (mode === 'custom') {
             params.start = start;
             params.end = end;
-        } else {
+        } else if (mode === 'year' || mode === 'month') {
             params.year = year;
-            if (mode === 'months') params.months = monthsKey;
+            if (mode === 'month') params.months = String(month);
         }
         setLoading(true);
         getInventoryDashboard(params)
@@ -758,23 +1023,22 @@ export default function InventoryDashboard() {
         return () => {
             active = false;
         };
-    }, [mode, year, monthsKey, start, end, rangeError, rangeIncomplete]);
+    }, [mode, year, month, start, end, rangeError, rangeIncomplete]);
+
+    function resetFilter() {
+        const current = dubaiToday();
+        setMode('all');
+        setYear(Number(current.slice(0, 4)));
+        setMonth(Number(current.slice(5, 7)));
+        setStart(`${current.slice(0, 4)}-01-01`);
+        setEnd(current);
+    }
 
     const yearOptions = useMemo(() => {
         const years = new Set(data?.years || []);
         years.add(year);
         return [...years].sort((left, right) => left - right);
     }, [data, year]);
-
-    function toggleMonth(month) {
-        setMonths((current) => {
-            if (current.includes(month)) {
-                if (current.length === 1) return current;
-                return current.filter((value) => value !== month);
-            }
-            return [...current, month].sort((left, right) => left - right);
-        });
-    }
 
     const stats = data?.stats || {};
     const previous = data?.previous || {};
@@ -817,39 +1081,38 @@ export default function InventoryDashboard() {
                                     </button>
                                 ))}
                             </div>
+                            <button
+                                type="button"
+                                onClick={resetFilter}
+                                disabled={mode === 'all'}
+                                className="h-8 rounded-md border border-[#E6EDF5] bg-white px-3 text-[calc(12px*var(--erp-ui))] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-default disabled:text-slate-300 disabled:hover:bg-white"
+                            >
+                                Reset
+                            </button>
+                            {mode === 'year' ? (
+                                <select aria-label="Year" value={year} onChange={(event) => setYear(Number(event.target.value))} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700">
+                                    {yearOptions.map((option) => (
+                                        <option key={option} value={option}>{option}</option>
+                                    ))}
+                                </select>
+                            ) : null}
                             {mode === 'custom' ? (
                                 <div className="flex flex-wrap items-center gap-2">
                                     <input aria-label="Start date" type="date" value={start} onChange={(event) => setStart(event.target.value)} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700" />
                                     <span className="text-[calc(12px*var(--erp-ui))] text-slate-400">to</span>
                                     <input aria-label="End date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700" />
                                 </div>
-                            ) : (
-                                <select aria-label="Year" value={year} onChange={(event) => setYear(Number(event.target.value))} className="h-8 rounded-md border border-[#E6EDF5] bg-white px-2 text-[calc(12px*var(--erp-ui))] text-slate-700">
-                                    {yearOptions.map((option) => (
-                                        <option key={option} value={option}>{option}</option>
-                                    ))}
-                                </select>
-                            )}
+                            ) : null}
                             {loading && data ? <span className="text-[calc(11px*var(--erp-ui))] text-slate-400">Updating…</span> : null}
                         </div>
-                        {mode === 'months' ? (
-                            <div className="flex max-w-full flex-wrap justify-end gap-1">
-                                {MONTHS.map((label, index) => {
-                                    const month = index + 1;
-                                    const selected = months.includes(month);
-                                    return (
-                                        <button
-                                            key={label}
-                                            type="button"
-                                            aria-pressed={selected}
-                                            onClick={() => toggleMonth(month)}
-                                            className={`rounded-md px-2 py-1 text-[calc(11px*var(--erp-ui))] font-semibold ${selected ? 'bg-blue-600 text-white' : 'border border-[#E6EDF5] bg-white text-slate-500'}`}
-                                        >
-                                            {label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                        {mode === 'month' ? (
+                            <MonthCalendar
+                                year={year}
+                                years={yearOptions}
+                                month={month}
+                                onYear={setYear}
+                                onMonth={setMonth}
+                            />
                         ) : null}
                     </div>
                 </div>
@@ -1089,6 +1352,7 @@ export default function InventoryDashboard() {
                 </div>
                 {listing ? (
                     <ListingModal
+                        key={`${listing.kind}-${listing.category || ''}-${listing.title || ''}`}
                         listing={listing}
                         data={data}
                         onClose={() => setListing(null)}
