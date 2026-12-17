@@ -102,21 +102,40 @@ function historyKind(row) {
     return '';
 }
 
+function sameActor(left, right) {
+    const a = String(left || '').trim().toLowerCase();
+    const b = String(right || '').trim().toLowerCase();
+    if (!a || !b) return true;
+    return a === b;
+}
+
+function collapseRepeatedActions(rows) {
+    const kept = [];
+    rows.forEach((row) => {
+        let priorIndex = -1;
+        for (let index = kept.length - 1; index >= 0; index -= 1) {
+            if (kept[index].kind === row.kind && sameActor(kept[index].byName, row.byName)) {
+                priorIndex = index;
+                break;
+            }
+        }
+        if (priorIndex >= 0) {
+            const prior = kept[priorIndex];
+            const gap = Math.abs(new Date(row.at).getTime() - new Date(prior.at).getTime());
+            const somethingBetween = kept.slice(priorIndex + 1).some((item) => item.kind !== row.kind);
+            if (gap < 2 * 60 * 1000 && !somethingBetween) return;
+        }
+        kept.push(row);
+    });
+    return kept;
+}
+
 function storedHistoryRows(history, activityLogs) {
     const rows = [];
     const push = (item) => {
         const kind = historyKind(item);
         const at = timestampOrNull(item?.at);
         if (!kind || !at) return;
-        const atMs = new Date(at).getTime();
-        const note = String(item?.note || '').trim();
-        const duplicate = rows.some(
-            (row) =>
-                row.kind === kind &&
-                row.note === note &&
-                Math.abs(new Date(row.at).getTime() - atMs) < 5000,
-        );
-        if (duplicate) return;
         rows.push({
             kind,
             at,
@@ -128,7 +147,7 @@ function storedHistoryRows(history, activityLogs) {
     (history || []).forEach(push);
     (activityLogs || []).forEach(push);
     rows.sort((left, right) => new Date(left.at).getTime() - new Date(right.at).getTime());
-    return rows;
+    return collapseRepeatedActions(rows);
 }
 
 function stampRow(kind, at, byName, note) {

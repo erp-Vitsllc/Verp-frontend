@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Eye, Loader2, Lock } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
+import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
 import { resolveVehicleServiceFlowStep, serviceRemarkObject, vehicleServiceFlowStatusLabel, serviceInitiatorName, serviceStartLines } from '../utils/vehicleServiceFlowStep';
+import GarageLocationField, { googleMapsHref } from './GarageLocationField';
 
 const STEPS = [
     { n: 1, title: 'Initiate Service' },
@@ -89,6 +91,19 @@ function formatWhen(value) {
         hour: '2-digit',
         minute: '2-digit',
     });
+}
+
+function dayLabel(value) {
+    if (!value) return '';
+    const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return String(value).slice(0, 10);
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function placeLabel(location) {
+    const text = String(location || '').trim();
+    if (!text || /^https?:\/\//i.test(text)) return 'View on map';
+    return text;
 }
 
 function calendarParts(value) {
@@ -239,7 +254,8 @@ export default function VehicleServiceFlowBoard({
             garageName: remark.garageName || remark.vendorName || '',
             contactPerson: remark.garageContactPerson || '',
             contactNumber: remark.garageContact || '',
-            location: remark.garageLocation || remark.garageMapLink || '',
+            location: remark.garageLocation || '',
+            mapLink: remark.garageMapLink && remark.garageMapLink !== remark.garageLocation ? remark.garageMapLink : '',
             startDate: String(remark.serviceStartDate || remark.scheduledServiceDate || '').slice(0, 10),
             startTime: remark.serviceStartTime || '',
             endDate: String(remark.serviceEndDate || '').slice(0, 10),
@@ -513,7 +529,7 @@ export default function VehicleServiceFlowBoard({
             garageContactPerson: form.contactPerson,
             garageContact: form.contactNumber,
             garageLocation: form.location,
-            garageMapLink: form.location,
+            garageMapLink: form.mapLink || googleMapsHref('', form.location),
             serviceStartDate: form.startDate,
             serviceStartTime: form.startTime,
             serviceEndDate: form.endDate,
@@ -887,7 +903,15 @@ export default function VehicleServiceFlowBoard({
 
     const startLines = serviceStartLines({ ...remark, initiatedByName: requester, requestedByName: requester || remark.requestedByName }, service);
     const calendar = calendarParts(form.startDate);
-    const showScheduleForm = editable(5, canAdmin) && (!vehicleServiceScheduleSaved(remark) || scheduleEditing);
+    const scheduleSaved = vehicleServiceScheduleSaved(remark);
+    const canEditSchedule = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step <= 6;
+    const showScheduleForm = canEditSchedule && (!scheduleSaved || scheduleEditing);
+    const scheduleDocumentUrl = remark.garageAttachmentUrl || remark.garageBillAttachmentUrl || '';
+    const scheduleDocumentName = remark.garageAttachmentName || 'Service document';
+    const invoiceUrl = service?.shopInvoice || remark.garageInvoiceUrl || remark.shopInvoiceUrl || '';
+    const invoiceName = remark.garageInvoiceName || remark.shopInvoiceName || 'Garage invoice';
+    const reportUrl = service?.serviceCompletionReport || remark.garageReportUrl || '';
+    const reportName = remark.garageReportName || 'Garage report';
 
     return (
         <div className="flex w-full flex-col gap-3">
@@ -1095,16 +1119,30 @@ export default function VehicleServiceFlowBoard({
             </CardShell>
 
             <CardShell step={5} title={STEPS[4].title} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
-                <div className="mb-3 flex gap-3 text-sm text-emerald-700">
-                    <span>✓ HR Approved</span>
-                    <span>✓ Accounts Approved</span>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex gap-3 text-sm text-emerald-700">
+                        <span>✓ HR Approved</span>
+                        <span>✓ Accounts Approved</span>
+                    </div>
+                    {canEditSchedule && scheduleSaved && !showScheduleForm ? (
+                        <button type="button" className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-800" onClick={() => setScheduleEditing(true)}>
+                            Edit
+                        </button>
+                    ) : null}
                 </div>
                 {showScheduleForm ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Field label="Garage name *"><TextInput value={form.garageName || ''} onChange={(event) => set('garageName', event.target.value)} /></Field>
                         <Field label="Garage contact person *"><TextInput value={form.contactPerson || ''} onChange={(event) => set('contactPerson', event.target.value)} /></Field>
                         <Field label="Garage contact number *"><TextInput value={form.contactNumber || ''} onChange={(event) => set('contactNumber', event.target.value)} /></Field>
-                        <Field label="Garage location / map link *"><TextInput value={form.location || ''} onChange={(event) => set('location', event.target.value)} /></Field>
+                        <div className="text-sm">
+                            <span className="mb-1 block font-medium text-slate-700">Garage location / map link *</span>
+                            <GarageLocationField
+                                location={form.location || ''}
+                                mapLink={form.mapLink || ''}
+                                onChange={({ location, mapLink }) => setForm((prev) => ({ ...prev, location, mapLink }))}
+                            />
+                        </div>
                         <Field label="Service start date *"><TextInput type="date" value={form.startDate || ''} onChange={(event) => set('startDate', event.target.value)} /></Field>
                         <Field label="Service start time *"><TextInput type="time" value={form.startTime || ''} onChange={(event) => set('startTime', event.target.value)} /></Field>
                         <Field label="Expected end date *"><TextInput type="date" value={form.endDate || ''} onChange={(event) => set('endDate', event.target.value)} /></Field>
@@ -1114,15 +1152,21 @@ export default function VehicleServiceFlowBoard({
                                 <textarea className={`${inputClass} min-h-20`} value={form.instructions || ''} onChange={(event) => set('instructions', event.target.value)} />
                             </Field>
                             <Field label="Service documents">
-                                <input className="mt-1" type="file" accept="application/pdf,image/*" onChange={async (event) => {
+                                <input className="mt-1 block text-sm" type="file" accept="application/pdf,image/*" onChange={async (event) => {
                                     const file = event.target.files?.[0];
                                     if (file) setScheduleFile(await readFile(file));
                                 }} />
+                                {scheduleFile ? <FileView name={scheduleFile.name} url={scheduleFile.data} /> : null}
+                                {scheduleDocumentUrl ? <FileView name={scheduleDocumentName} url={scheduleDocumentUrl} /> : null}
                             </Field>
                         </div>
                         <div className="sm:col-span-2 flex justify-end gap-2">
-                            <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => saveSchedule(false)}>Save Draft</button>
-                            <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => saveSchedule(true)}>Create Service Schedule</button>
+                            {scheduleSaved ? (
+                                <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => { setScheduleEditing(false); setScheduleFile(null); }}>Cancel</button>
+                            ) : (
+                                <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => saveSchedule(false)}>Save Draft</button>
+                            )}
+                            <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => saveSchedule(true)}>{scheduleSaved ? 'Update schedule' : 'Create Service Schedule'}</button>
                         </div>
                     </div>
                 ) : (
@@ -1134,17 +1178,33 @@ export default function VehicleServiceFlowBoard({
                                 <span className="text-[10px]">{calendar.year}</span>
                             </div>
                         ) : null}
-                        <div className="min-w-0 text-sm">
-                            <p className="font-semibold text-slate-900">{serviceType} – {vehicleName}</p>
-                            <p className="text-slate-600">{form.startTime || ''} – {form.endTime || ''}</p>
-                            <p>{form.garageName}</p>
-                            <p className="text-slate-500">{form.location}</p>
-                            <p className="mt-2">Assigned employee: {asset?.assignedTo ? personName(asset.assignedTo) : 'Vehicle assignee'}</p>
-                            <p>Garage contact: {form.contactPerson} {form.contactNumber}</p>
-                            <p className="text-emerald-700">WhatsApp</p>
-                            {editable(5, canAdmin) ? (
-                                <button type="button" className="mt-2 text-sm font-semibold text-blue-700" onClick={() => setScheduleEditing(true)}>Change Schedule</button>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-slate-900">{serviceType} – {vehicleName}</p>
+                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                <Info label="Start" value={[dayLabel(form.startDate), form.startTime].filter(Boolean).join(' · ')} />
+                                <Info label="Expected end" value={[dayLabel(form.endDate), form.endTime].filter(Boolean).join(' · ')} />
+                                <Info label="Garage" value={form.garageName} />
+                                <Info label="Contact" value={[form.contactPerson, form.contactNumber].filter(Boolean).join(' · ')} />
+                                <Info label="Assigned employee" value={asset?.assignedTo ? personName(asset.assignedTo) : 'Vehicle assignee'} />
+                                <div>
+                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Location</p>
+                                    {form.location ? (
+                                        <a className="text-sm font-semibold text-teal-700 underline" href={googleMapsHref(form.mapLink, form.location)} target="_blank" rel="noreferrer">
+                                            {placeLabel(form.location)}
+                                        </a>
+                                    ) : (
+                                        <p className="text-sm font-semibold text-slate-800">—</p>
+                                    )}
+                                </div>
+                                {form.instructions ? <div className="sm:col-span-2"><Info label="Instructions" value={form.instructions} /></div> : null}
+                            </div>
+                            {scheduleDocumentUrl ? (
+                                <div className="mt-3">
+                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Service document</p>
+                                    <FileView name={scheduleDocumentName} url={scheduleDocumentUrl} />
+                                </div>
                             ) : null}
+                            {remark.whatsAppScheduleNotifiedAt ? <p className="mt-3 text-sm text-emerald-700">WhatsApp sent to the assigned employee</p> : null}
                         </div>
                     </div>
                 )}
@@ -1171,17 +1231,26 @@ export default function VehicleServiceFlowBoard({
                         </>
                     ) : null}
                 </div>
-                {editable(6, canAdmin) ? (
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <Field label="Garage invoice *"><input type="file" accept="application/pdf,image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }} /></Field>
-                        <Field label="Garage report"><input type="file" accept="application/pdf,image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }} /></Field>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                        {editable(6, canAdmin) ? (
+                            <Field label="Garage invoice *">
+                                <input className="block text-sm" type="file" accept="application/pdf,image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }} />
+                            </Field>
+                        ) : null}
+                        {invoiceFile ? <FileView name={invoiceFile.name} url={invoiceFile.data} /> : null}
+                        {invoiceUrl ? <FileView name={invoiceName} url={invoiceUrl} /> : null}
                     </div>
-                ) : (
-                    <QuoteList rows={[
-                        { label: 'Garage invoice', url: service?.shopInvoice, name: remark.garageInvoiceName },
-                        { label: 'Garage report', url: service?.serviceCompletionReport, name: remark.garageReportName },
-                    ].filter((row) => row.url || row.name)} />
-                )}
+                    <div>
+                        {editable(6, canAdmin) ? (
+                            <Field label="Garage report">
+                                <input className="block text-sm" type="file" accept="application/pdf,image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }} />
+                            </Field>
+                        ) : null}
+                        {reportFile ? <FileView name={reportFile.name} url={reportFile.data} /> : null}
+                        {reportUrl ? <FileView name={reportName} url={reportUrl} /> : null}
+                    </div>
+                </div>
                 <Field label="Service completion remarks">
                     <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(6, canAdmin)} value={form.completionRemarks || ''} onChange={(event) => set('completionRemarks', event.target.value)} />
                 </Field>
@@ -1336,20 +1405,48 @@ function Info({ label, value }) {
     );
 }
 
-function QuoteList({ rows = [] }) {
-    if (!rows.length) return null;
+function FileView({ name, url }) {
+    const { toast } = useToast();
+    const [viewing, setViewing] = useState(false);
+    if (!url && !name) return null;
+
+    async function view() {
+        if (!url || viewing) return;
+        setViewing(true);
+        try {
+            const result = await openAttachmentInNewTab(url, { name: name || 'Document' });
+            if (result && result.ok === false) {
+                toast({ variant: 'destructive', title: 'Cannot open file', description: result.error || 'The file is unavailable.' });
+            }
+        } catch {
+            toast({ variant: 'destructive', title: 'Cannot open file', description: 'The file is unavailable.' });
+        } finally {
+            setViewing(false);
+        }
+    }
+
     return (
-        <ul className="mt-3 space-y-1 text-sm">
-            {rows.map((row) => (
-                <li key={row.label}>
-                    {row.url ? (
-                        <a className="font-medium text-blue-700" href={row.url} target="_blank" rel="noreferrer">{row.name || row.label}</a>
-                    ) : (
-                        <span>{row.name || row.label}</span>
-                    )}
-                </li>
+        <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            <span className="min-w-0 truncate text-slate-800">{name || 'Document'}</span>
+            {url ? (
+                <button type="button" className="inline-flex shrink-0 items-center gap-1 font-semibold text-teal-700" onClick={view}>
+                    <Eye size={15} />
+                    {viewing ? 'Opening…' : 'View'}
+                </button>
+            ) : null}
+        </div>
+    );
+}
+
+function QuoteList({ rows = [] }) {
+    const visible = rows.filter((row) => row.url || row.name);
+    if (!visible.length) return null;
+    return (
+        <div className="sm:col-span-2">
+            {visible.map((row) => (
+                <FileView key={row.label || row.name} name={row.name || row.label} url={row.url} />
             ))}
-        </ul>
+        </div>
     );
 }
 

@@ -2,13 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import axiosInstance from '@/utils/axios';
-import WorkflowHistoryTimeline from '@/app/HRM/shared/workflowHistory/WorkflowHistoryTimeline';
+import VehicleServiceHistoryList from './VehicleServiceHistoryList';
 import { buildMechanicalWorkDetailWorkflowEvents } from '../utils/vehicleMechanicalWorkDetailWorkflow';
-import { vehicleServiceHistorySubtitle } from '../utils/vehicleServiceHistoryTrack';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '../utils/vehicleHandoverAssignWorkflowTrackerConfig';
 
-const { card, timeline, steps, header, list, text, connector, spread } =
-    VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
+const { card } = VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
 
 export default function VehicleMechanicalWorkWorkflowPanel({ asset, service, className = '' }) {
     const [flowchartRows, setFlowchartRows] = useState([]);
@@ -43,22 +41,8 @@ export default function VehicleMechanicalWorkWorkflowPanel({ asset, service, cla
         <div
             className={`flex w-full flex-col ${cardHeightClass} ${card.roundedClass} ${card.borderClass} ${card.backgroundClass} ${card.paddingClass} ${className}`}
         >
-            <WorkflowHistoryTimeline
-                title="Service Workflow History"
-                subtitle={vehicleServiceHistorySubtitle(service)}
-                emptyMessage="No workflow activity recorded yet."
-                size={timeline.size}
-                verticalSpread={timeline.verticalSpread}
-                className={timeline.verticalSpread ? 'min-h-0 flex-1' : ''}
-                layoutConfig={{
-                    verticalSpread: timeline.verticalSpread,
-                    steps,
-                    header,
-                    list,
-                    text,
-                    connector,
-                    spread,
-                }}
+            <VehicleServiceHistoryList
+                serviceNo={service?.serviceReqNo || service?.serviceNumber || ''}
                 events={events}
             />
         </div>
