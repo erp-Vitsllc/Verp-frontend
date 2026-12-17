@@ -915,7 +915,8 @@ export default function VehicleServiceFlowBoard({
                                         <input type="file" accept="application/pdf,image/*" onChange={async (event) => {
                                             const file = event.target.files?.[0];
                                             if (!file) return;
-                                            setQuotes((prev) => ({ ...prev, [key]: await readFile(file) }));
+                                            const uploaded = await readFile(file);
+                                            setQuotes((prev) => ({ ...prev, [key]: uploaded }));
                                         }} />
                                     </Field>
                                 ))}
