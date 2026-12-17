@@ -117,7 +117,7 @@ export default function VehicleOilServiceDetailHeaderCards({
     const assignedEmployee = personLabel(vehicle?.assignedTo) || '—';
     const requestedBy = serviceInitiatorName(remark, service) || assignedEmployee;
     const requestedDate = formatRequestedDate(
-        remark.oilServiceInitiatedAt || service?.createdAt || service?.date,
+        remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || remark.initiatedAt || service?.createdAt || service?.date,
     );
     const flow = resolveVehicleServiceFlowStep(vehicle, service);
     const currentStep = flow.closed ? 8 : flow.step;

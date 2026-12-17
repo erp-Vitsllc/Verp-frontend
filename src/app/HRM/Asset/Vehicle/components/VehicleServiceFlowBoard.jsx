@@ -54,6 +54,26 @@ function apiMessage(error, fallback) {
     return error?.response?.data?.message || error?.message || fallback;
 }
 
+function SupportingFileLinks({ files }) {
+    const list = Array.isArray(files) ? files.filter((file) => file?.url) : [];
+    if (!list.length) return null;
+    return (
+        <div className="mt-2 flex flex-wrap gap-2">
+            {list.map((file, index) => (
+                <a
+                    key={`${file.url}-${index}`}
+                    href={file.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-semibold text-blue-600 underline"
+                >
+                    {file.name || `File ${index + 1}`}
+                </a>
+            ))}
+        </div>
+    );
+}
+
 function readFile(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -135,14 +155,13 @@ function TextInput(props) {
 function CardShell({ step, title, open, onToggle, state, children, subtitle }) {
     const locked = state === 'future';
     const done = state === 'done';
-    const expanded = open && !locked;
+    const expanded = open;
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <button
                 type="button"
-                aria-disabled={locked}
-                className={`flex w-full items-center gap-3 px-4 py-4 text-left ${locked ? 'cursor-default' : ''}`}
-                onClick={locked ? undefined : onToggle}
+                className="flex w-full items-center gap-3 px-4 py-4 text-left"
+                onClick={onToggle}
             >
                 <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
@@ -155,13 +174,23 @@ function CardShell({ step, title, open, onToggle, state, children, subtitle }) {
                     <span className="block text-sm font-semibold text-slate-900">{title}</span>
                     {subtitle ? <span className="block text-xs text-slate-500">{subtitle}</span> : null}
                 </span>
-                {locked ? (
-                    <Lock size={16} className="shrink-0 text-slate-300" />
-                ) : (
-                    <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${expanded ? 'rotate-180' : ''}`} />
-                )}
+                {locked ? <Lock size={16} className="shrink-0 text-slate-300" /> : null}
+                <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${expanded ? 'rotate-180' : ''}`} />
             </button>
-            {expanded ? <div className="border-t border-slate-100 px-4 py-4">{children}</div> : null}
+            {expanded ? (
+                <div className="border-t border-slate-100 px-4 py-4">
+                    {locked ? (
+                        <fieldset
+                            disabled
+                            className="min-w-0 [&_a]:pointer-events-none [&_button]:cursor-not-allowed [&_button]:opacity-60 [&_input]:bg-slate-50 [&_select]:bg-slate-50 [&_textarea]:bg-slate-50"
+                        >
+                            {children}
+                        </fieldset>
+                    ) : (
+                        children
+                    )}
+                </div>
+            ) : null}
         </section>
     );
 }
@@ -905,7 +934,8 @@ export default function VehicleServiceFlowBoard({
     const calendar = calendarParts(form.startDate);
     const scheduleSaved = vehicleServiceScheduleSaved(remark);
     const canEditSchedule = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step <= 6;
-    const showScheduleForm = canEditSchedule && (!scheduleSaved || scheduleEditing);
+    const schedulePreview = cardState(5) === 'future';
+    const showScheduleForm = schedulePreview || (canEditSchedule && (!scheduleSaved || scheduleEditing));
     const scheduleDocumentUrl = remark.garageAttachmentUrl || remark.garageBillAttachmentUrl || '';
     const scheduleDocumentName = remark.garageAttachmentName || 'Service document';
     const invoiceUrl = service?.shopInvoice || remark.garageInvoiceUrl || remark.shopInvoiceUrl || '';
@@ -979,6 +1009,7 @@ export default function VehicleServiceFlowBoard({
                                 </div>
                                 <Field label="Problem description *">
                                     <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.problem || ''} onChange={(event) => set('problem', event.target.value)} />
+                                    <SupportingFileLinks files={remark.supportingFiles} />
                                 </Field>
                                 <Field label="Admin review remarks">
                                     <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.adminRemarks || ''} onChange={(event) => set('adminRemarks', event.target.value)} />
@@ -1029,6 +1060,7 @@ export default function VehicleServiceFlowBoard({
                                 <Info label="Payment method" value={remark.paymentMethod} />
                                 <Info label="Amount" value={service?.value != null && service.value !== '' ? `AED ${moneyText(service.value)}` : ''} />
                                 <Info label="Problem" value={remark.problemDescription || remark.serviceIssue || service?.description} />
+                                <SupportingFileLinks files={remark.supportingFiles} />
                                 <Info label="Vehicle driven by" value={remark.vehicleDrivenByName} />
                                 <Info label="Estimated cost" value={remark.estimatedServiceCost || remark.estimatedCost ? `AED ${moneyText(remark.estimatedServiceCost || remark.estimatedCost)}` : ''} />
                                 <Info label="Cost responsibility" value={remark.costResponsibility} />
@@ -1121,8 +1153,8 @@ export default function VehicleServiceFlowBoard({
             <CardShell step={5} title={STEPS[4].title} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex gap-3 text-sm text-emerald-700">
-                        <span>✓ HR Approved</span>
-                        <span>✓ Accounts Approved</span>
+                        {resolved.step > 3 ? <span>✓ HR Approved</span> : null}
+                        {resolved.step > 4 ? <span>✓ Accounts Approved</span> : null}
                     </div>
                     {canEditSchedule && scheduleSaved && !showScheduleForm ? (
                         <button type="button" className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-800" onClick={() => setScheduleEditing(true)}>
@@ -1233,18 +1265,18 @@ export default function VehicleServiceFlowBoard({
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
-                        {editable(6, canAdmin) ? (
+                        {editable(6, canAdmin) || cardState(6) === 'future' ? (
                             <Field label="Garage invoice *">
-                                <input className="block text-sm" type="file" accept="application/pdf,image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }} />
+                                <input className="block text-sm" type="file" accept="application/pdf,image/*" disabled={!editable(6, canAdmin)} onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }} />
                             </Field>
                         ) : null}
                         {invoiceFile ? <FileView name={invoiceFile.name} url={invoiceFile.data} /> : null}
                         {invoiceUrl ? <FileView name={invoiceName} url={invoiceUrl} /> : null}
                     </div>
                     <div>
-                        {editable(6, canAdmin) ? (
+                        {editable(6, canAdmin) || cardState(6) === 'future' ? (
                             <Field label="Garage report">
-                                <input className="block text-sm" type="file" accept="application/pdf,image/*" onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }} />
+                                <input className="block text-sm" type="file" accept="application/pdf,image/*" disabled={!editable(6, canAdmin)} onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }} />
                             </Field>
                         ) : null}
                         {reportFile ? <FileView name={reportFile.name} url={reportFile.data} /> : null}

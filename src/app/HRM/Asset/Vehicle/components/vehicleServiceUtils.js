@@ -634,6 +634,20 @@ function isOilServiceRequestTableRow(service, asset) {
     return false;
 }
 
+function vehicleServiceWorkflowStage(service, asset) {
+    if (!service) return '';
+    const remark = parseVehicleServiceRemark(service) || {};
+    const serviceId = normalizeMongoId(service._id);
+    const active = asset?.activeServiceWorkflow;
+    const activeStage =
+        active && serviceId && normalizeMongoId(active.serviceRecordId) === serviceId
+            ? active.stage
+            : '';
+    return String(service?.workflowSnapshot?.stage || activeStage || remark.workflowStage || '')
+        .toLowerCase()
+        .trim();
+}
+
 /** `nextChangeMonth` from `<input type="month" />` e.g. "2026-04" */
 /** Build an oil-service request row for the Service tab table. */
 export function buildOilServiceScheduleRowFromAsset(asset, { id, service } = {}) {
@@ -703,6 +717,7 @@ export function buildOilServiceScheduleRowFromAsset(asset, { id, service } = {})
         billStatusTone: billInfo.billStatusTone,
         serviceStatus: statusInfo.label,
         serviceStatusTone: statusInfo.tone,
+        workflowStage: vehicleServiceWorkflowStage(service, asset),
         status: listStatus.label,
         statusTone: listStatus.tone,
         sortEndDate: service ? resolveVehicleServiceListEndDate(service, asset) : nextOilServiceDate || null,
@@ -917,6 +932,7 @@ export function buildVehicleServiceTabRequestRowFromAsset(asset, serviceType, { 
         billStatusTone: billInfo.billStatusTone,
         serviceStatus: statusInfo.label,
         serviceStatusTone: statusInfo.tone,
+        workflowStage: vehicleServiceWorkflowStage(service, asset),
         status: listStatus.label,
         statusTone: listStatus.tone,
         sortEndDate: service ? resolveVehicleServiceListEndDate(service, asset) : null,

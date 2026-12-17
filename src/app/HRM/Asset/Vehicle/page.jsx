@@ -41,6 +41,8 @@ import {
 import VehicleListAssignmentStatusCell from '@/app/HRM/Asset/Vehicle/components/VehicleListAssignmentStatusCell';
 import VehicleListServiceStatusCell from '@/app/HRM/Asset/Vehicle/components/VehicleListServiceStatusCell';
 import VehicleAccessServicePanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessServicePanel';
+import VehicleServiceAccessSummary from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccessSummary';
+import VehicleInitiateServiceModal from '@/app/HRM/Asset/Vehicle/components/VehicleInitiateServiceModal';
 import VehicleAccessHandoverPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessHandoverPanel';
 import VehicleAccessFinePanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessFinePanel';
 import VehicleAccessFuelPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccessFuelPanel';
@@ -409,6 +411,9 @@ function VehicleAssetPageContent() {
     const [vehicleInboxOpen, setVehicleInboxOpen] = useState(false);
     const [vehicleInboxCount, setVehicleInboxCount] = useState(0);
     const [accessServiceOpen, setAccessServiceOpen] = useState(false);
+    const [serviceAccessRows, setServiceAccessRows] = useState([]);
+    const [serviceListReload, setServiceListReload] = useState(0);
+    const [initiateServiceOpen, setInitiateServiceOpen] = useState(false);
     const [selectedAccessServiceType, setSelectedAccessServiceType] = useState('All');
     const [accessHandoverOpen, setAccessHandoverOpen] = useState(false);
     const [selectedHandoverCategory, setSelectedHandoverCategory] = useState('all-handover');
@@ -1165,13 +1170,20 @@ function VehicleAssetPageContent() {
                     <Navbar />
                     <div className="p-3 sm:p-5 lg:p-8 w-full max-w-full overflow-x-hidden">
 
-                        <AssetListSummaryPanels
-                            leftCards={vehicleSummaryLeftCards}
-                            rightCards={vehicleSummaryRightCards}
-                            onCardClick={handleSummaryCardClick}
-                            isCardActive={isSummaryCardActive}
-                            compact
-                        />
+                        {accessServiceOpen ? (
+                            <VehicleServiceAccessSummary
+                                rows={serviceAccessRows}
+                                onInitiate={() => setInitiateServiceOpen(true)}
+                            />
+                        ) : (
+                            <AssetListSummaryPanels
+                                leftCards={vehicleSummaryLeftCards}
+                                rightCards={vehicleSummaryRightCards}
+                                onCardClick={handleSummaryCardClick}
+                                isCardActive={isSummaryCardActive}
+                                compact
+                            />
+                        )}
 
                         {/* Header */}
                         <div className="@container mb-3 sm:mb-4">
@@ -1289,11 +1301,23 @@ function VehicleAssetPageContent() {
                         </div>
 
                         {accessServiceOpen ? (
+                            <VehicleInitiateServiceModal
+                                isOpen={initiateServiceOpen}
+                                vehicles={vehicles}
+                                rows={serviceAccessRows}
+                                onClose={() => setInitiateServiceOpen(false)}
+                                onSuccess={() => setServiceListReload((value) => value + 1)}
+                            />
+                        ) : null}
+
+                        {accessServiceOpen ? (
                             <VehicleAccessServicePanel
                                 selectedType={selectedAccessServiceType}
                                 onSelectType={setSelectedAccessServiceType}
                                 onClose={handleAccessOverlayBack}
                                 listReturnHref={vehicleListHref}
+                                reloadToken={serviceListReload}
+                                onRowsChange={setServiceAccessRows}
                             />
                         ) : null}
 

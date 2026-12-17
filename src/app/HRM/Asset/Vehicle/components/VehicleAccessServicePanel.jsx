@@ -203,6 +203,8 @@ export default function VehicleAccessServicePanel({
     onSelectType,
     onClose,
     listReturnHref = VEHICLE_LIST_RETURN,
+    reloadToken = 0,
+    onRowsChange,
 }) {
     const router = useRouter();
     const { toast } = useToast();
@@ -243,24 +245,23 @@ export default function VehicleAccessServicePanel({
     const loadServiceList = useCallback(async () => {
         setListLoading(true);
         try {
+            const results = await Promise.all(
+                VEHICLE_ACCESS_SERVICE_TYPES.map(async (type) => {
+                    const res = await axiosInstance.get('/AssetItem/vehicle-access-services', {
+                        params: { type },
+                        skipToast: true,
+                    });
+                    return [type, Array.isArray(res.data?.items) ? res.data.items : []];
+                }),
+            );
+            setVehiclesByType(Object.fromEntries(results));
             if (statusFilter === VEHICLE_ACCESS_SERVICE_NOT_YET) {
                 const res = await axiosInstance.get('/AssetItem/vehicle-access-services', {
                     params: { status: 'not-yet' },
                     skipToast: true,
                 });
                 setNotYetAssets(Array.isArray(res.data?.items) ? res.data.items : []);
-                setVehiclesByType(emptyVehiclesByType());
             } else {
-                const results = await Promise.all(
-                    VEHICLE_ACCESS_SERVICE_TYPES.map(async (type) => {
-                        const res = await axiosInstance.get('/AssetItem/vehicle-access-services', {
-                            params: { type },
-                            skipToast: true,
-                        });
-                        return [type, Array.isArray(res.data?.items) ? res.data.items : []];
-                    }),
-                );
-                setVehiclesByType(Object.fromEntries(results));
                 setNotYetAssets([]);
             }
         } catch (error) {
@@ -278,11 +279,11 @@ export default function VehicleAccessServicePanel({
 
     useEffect(() => {
         loadCounts();
-    }, [loadCounts]);
+    }, [loadCounts, reloadToken]);
 
     useEffect(() => {
         loadServiceList();
-    }, [loadServiceList]);
+    }, [loadServiceList, reloadToken]);
 
     const allRows = useMemo(() => {
         if (statusFilter === VEHICLE_ACCESS_SERVICE_NOT_YET) {
@@ -359,6 +360,18 @@ export default function VehicleAccessServicePanel({
     const filteredTotalAmount = useMemo(() => sumAccessAmounts(displayedRows), [displayedRows]);
 
     const serviceRecordRows = useMemo(() => allRows.filter((row) => !row?.isNotYet), [allRows]);
+
+    const dashboardRows = useMemo(
+        () =>
+            VEHICLE_ACCESS_SERVICE_TYPES.flatMap((type) =>
+                (vehiclesByType[type] || []).flatMap((asset) => buildVehicleAccessServiceRowsFromAsset(asset, type)),
+            ),
+        [vehiclesByType],
+    );
+
+    useEffect(() => {
+        if (typeof onRowsChange === 'function') onRowsChange(dashboardRows);
+    }, [dashboardRows, onRowsChange]);
 
     const pendingCount = useMemo(
         () => serviceRecordRows.filter((row) => isAccessServiceRowPending(row)).length,
