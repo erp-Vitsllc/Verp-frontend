@@ -1,84 +1,101 @@
 'use client';
 
 import Link from 'next/link';
-import { Car, Settings } from 'lucide-react';
-import { HEADER_PAIR_CARD_FIXED } from '@/utils/headerPairLayout';
+import { Car, Check } from 'lucide-react';
+import StorageImage from '@/components/StorageImage';
+import { resolveAssetPrimaryPhoto } from '@/app/HRM/Asset/utils/resolveAssetPrimaryPhoto';
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
-import { buildVehicleServiceTypeSummaryField, parseVehicleServiceRemark } from './vehicleServiceUtils';
+import { parseVehicleServiceRemark, vehicleServiceTypeKey } from './vehicleServiceUtils';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
-import {
-    resolveOilServiceApprovalStageLabel,
-    resolveOilServiceHeaderStatus,
-    resolveOilServiceWorkflowStage,
-} from '../utils/vehicleOilServiceAccess';
+import { formatEmployeeName } from '../utils/vehicleHandoverAssignWorkflow';
+import { resolveVehicleServiceFlowStep } from '../utils/vehicleServiceFlowStep';
 
-const COMPACT_BOX =
-    'p-2 rounded-lg border flex items-center justify-between px-4 min-h-[44px] transition-all break-words gap-2';
+const STEPS = [
+    { n: 1, label: 'Initiate' },
+    { n: 2, label: 'Admin' },
+    { n: 3, label: 'HR' },
+    { n: 4, label: 'Accounts' },
+    { n: 5, label: 'Schedule' },
+    { n: 6, label: 'Complete' },
+    { n: 7, label: 'Payment' },
+];
 
-function formatDate(value) {
-    if (!value) return '—';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '—';
-    return date.toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    });
+function titleWord(value) {
+    const text = String(value || '').trim();
+    if (!text) return '';
+    if (text !== text.toUpperCase()) return text;
+    return text.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function vehicleTitle(vehicle) {
+    const brand = titleWord(getVehicleBrandLabel(vehicle));
+    const name = String(vehicle?.name || '').trim();
+    if (brand && name && !name.toLowerCase().includes(brand.toLowerCase())) return `${brand} ${name}`;
+    return name || brand || '—';
 }
 
 function formatPlate(vehicle) {
-    const plate = `${vehicle?.plateEmirate || ''} ${vehicle?.plateNumber || ''}`.trim();
-    return plate || '—';
+    const emirate = String(vehicle?.plateEmirate || '').trim();
+    const number = String(vehicle?.plateNumber || '').trim();
+    if (emirate && number) return `${emirate} – ${number}`;
+    return emirate || number || '—';
 }
 
-function buildVehicleSummaryFields(vehicle, service) {
-    const remark = parseVehicleServiceRemark(service) || {};
-    const stage = resolveOilServiceWorkflowStage(service, vehicle);
-    const wf = vehicle?.activeServiceWorkflow || {};
+function formatRequestedDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
-    const fields = [
-        {
-            label: 'Vehicle',
-            value: vehicle?.name || '—',
-            tone: 'bg-blue-50 border-blue-100 text-blue-800',
-        },
-        {
-            label: 'Plate',
-            value: formatPlate(vehicle),
-            tone: 'bg-slate-50 border-slate-100 text-slate-800',
-        },
-        {
-            label: 'Asset No',
-            value: vehicle?.assetId || '—',
-            tone: 'bg-slate-50 border-slate-100 text-slate-800',
-        },
-        {
-            label: 'Brand',
-            value: getVehicleBrandLabel(vehicle) || '—',
-            tone: 'bg-slate-50 border-slate-100 text-slate-800',
-        },
-    ];
+function personLabel(value) {
+    const name = formatEmployeeName(value);
+    return name || '';
+}
 
-    if (stage === 'complete' && (service?.serviceDuration || wf.serviceDurationDays)) {
-        fields.push({
-            label: 'Service Duration',
-            value:
-                service?.serviceDuration ||
-                `${wf.serviceDurationDays} day${wf.serviceDurationDays === 1 ? '' : 's'}`,
-            tone: 'bg-teal-50 border-teal-100 text-teal-800',
-        });
-    } else if (remark.nextChangeKm) {
-        fields.push({
-            label: 'Next Service KM',
-            value: String(remark.nextChangeKm),
-            tone: 'bg-slate-50 border-slate-100 text-slate-800',
-        });
-    }
+function gpsReading(asset) {
+    const status = String(asset?.locatorGpsStatus || '').toLowerCase();
+    const updated = asset?.locatorLastUpdate || asset?.locatorSyncedAt;
+    const km = asset?.currentKilometer;
+    const offline = !status || ['offline', 'inactive', 'unknown', 'error', 'disconnected'].includes(status);
+    if (offline && !updated) return 'GPS reading unavailable';
+    if (km == null || String(km).trim() === '') return 'GPS reading unavailable';
+    const number = Number(km);
+    if (!Number.isFinite(number)) return 'GPS reading unavailable';
+    return `${number.toLocaleString('en-US')} km`;
+}
 
-    fields.push(buildVehicleServiceTypeSummaryField(service, 'Oil Service'));
-
-    return fields;
+function StepTrack({ current, closed }) {
+    return (
+        <div className="mt-5 flex items-start">
+            {STEPS.map((step, index) => {
+                const done = closed || current > step.n;
+                const active = !closed && current === step.n;
+                return (
+                    <div key={step.n} className={`flex min-w-0 items-center ${index < STEPS.length - 1 ? 'flex-1' : ''}`}>
+                        <div className="flex w-12 shrink-0 flex-col items-center">
+                            <span
+                                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
+                                    done
+                                        ? 'bg-emerald-500 text-white'
+                                        : active
+                                          ? 'bg-blue-600 text-white'
+                                          : 'bg-slate-200 text-slate-500'
+                                }`}
+                            >
+                                {done ? <Check size={14} strokeWidth={3} /> : step.n}
+                            </span>
+                            <span className={`mt-1 text-center text-[11px] font-medium ${active ? 'text-blue-600' : 'text-slate-500'}`}>
+                                {step.label}
+                            </span>
+                        </div>
+                        {index < STEPS.length - 1 ? <span className="mb-5 h-px min-w-2 flex-1 bg-slate-200" /> : null}
+                    </div>
+                );
+            })}
+        </div>
+    );
 }
 
 export default function VehicleOilServiceDetailHeaderCards({
@@ -92,104 +109,100 @@ export default function VehicleOilServiceDetailHeaderCards({
 }) {
     if (!vehicle || !service) return null;
 
-    const status = resolveOilServiceHeaderStatus(service, vehicle);
-    const stageLabel = resolveOilServiceApprovalStageLabel(service, vehicle);
-    const vehicleSummaryFields = buildVehicleSummaryFields(vehicle, service);
+    const remark = parseVehicleServiceRemark(service) || {};
+    const serviceNo = formatVehicleServiceReqNo(service, vehicle);
+    const photo = resolveAssetPrimaryPhoto(vehicle);
     const vehicleId = vehicle?._id || vehicle?.id || '';
     const vehicleDetailHref = vehicleId ? buildVehicleDetailPath(vehicleId) : '';
+    const assignedEmployee = personLabel(vehicle?.assignedTo) || '—';
+    const requestedBy =
+        personLabel(remark.requestedByName) ||
+        personLabel(remark.createdByName) ||
+        personLabel(service?.requestedBy) ||
+        assignedEmployee;
+    const requestedDate = formatRequestedDate(
+        remark.oilServiceInitiatedAt || service?.createdAt || service?.date,
+    );
+    const flow = resolveVehicleServiceFlowStep(vehicle, service);
+    const currentStep = flow.closed ? 8 : flow.step;
 
     return (
-        <div className="flex flex-row gap-6 w-full mb-8 print:hidden items-stretch">
-            <div className={`flex-1 min-w-0 ${HEADER_PAIR_CARD_FIXED}`}>
-                <div className="bg-white rounded-lg shadow-sm p-4 w-full h-full flex flex-col overflow-hidden">
-                    <div className="flex items-center gap-2 mb-3 shrink-0 min-h-[26px]">
-                        <Car size={18} className="text-slate-500 shrink-0" />
-                        <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
-                            Vehicle Summary
-                        </p>
+        <div className="mb-8 grid w-full grid-cols-1 items-stretch gap-6 print:hidden lg:grid-cols-2">
+            <div className="min-w-0 rounded-lg bg-white p-5 shadow-sm">
+                <p className="mb-4 text-xs text-slate-400">
+                    Vehicle Management / Service / <span className="text-slate-500">{serviceNo}</span>
+                </p>
+                <div className="flex gap-4">
+                    <div className="flex h-[88px] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                        {photo ? (
+                            <StorageImage
+                                src={photo}
+                                alt={vehicleTitle(vehicle)}
+                                className="h-full w-full object-cover"
+                                placeholderClassName="flex h-full w-full items-center justify-center text-slate-300"
+                            />
+                        ) : (
+                            <Car size={28} className="text-slate-300" />
+                        )}
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full min-w-0 flex-1 content-start">
-                        {vehicleSummaryFields.map((field) => (
-                            <div
-                                key={field.label}
-                                className={`${COMPACT_BOX} ${field.tone} !items-start !justify-start flex-col gap-1`}
-                            >
-                                <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide opacity-80">
-                                    {field.label}
-                                </span>
-                                {field.label === 'Asset No' && vehicleDetailHref && field.value !== '—' ? (
-                                    <Link
-                                        href={vehicleDetailHref}
-                                        className="text-sm font-bold leading-snug text-teal-700 hover:underline"
-                                    >
-                                        {field.value}
-                                    </Link>
-                                ) : (
-                                    <span className="text-sm font-bold leading-snug">{field.value}</span>
-                                )}
-                            </div>
-                        ))}
+                    <div className="min-w-0">
+                        <h2 className="text-xl font-bold leading-tight text-slate-900">{vehicleTitle(vehicle)}</h2>
+                        <p className="mt-0.5 text-sm text-slate-600">{formatPlate(vehicle)}</p>
+                        <p className="mt-3 text-sm text-slate-500">
+                            Asset No:{' '}
+                            {vehicleDetailHref && vehicle?.assetId ? (
+                                <Link href={vehicleDetailHref} className="font-medium text-slate-700 hover:underline">
+                                    {vehicle.assetId}
+                                </Link>
+                            ) : (
+                                <span className="font-medium text-slate-700">{vehicle?.assetId || '—'}</span>
+                            )}
+                        </p>
+                        <p className="text-sm text-slate-500">
+                            Assigned Employee: <span className="font-medium text-slate-700">{assignedEmployee}</span>
+                        </p>
+                        <p className="text-sm text-slate-500">
+                            Service Type:{' '}
+                            <span className="font-medium text-slate-700">
+                                {vehicleServiceTypeKey(service) || 'Oil Service'}
+                            </span>
+                        </p>
                     </div>
                 </div>
             </div>
 
-            <div id="service-focus-record" className={`flex-1 min-w-0 ${HEADER_PAIR_CARD_FIXED}`}>
-                <div className="bg-white rounded-lg shadow-sm p-4 w-full h-full flex flex-col overflow-hidden">
-                    <div className="flex items-center justify-between gap-2 mb-3 shrink-0 min-h-[26px]">
-                        <div className="flex items-center gap-2 min-w-0">
-                            <Settings size={18} className="text-slate-500 shrink-0" />
-                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
-                                Service Summary
-                            </p>
-                        </div>
-                        {isDraft && canEditAssignment ? (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (typeof onRequested === 'function') onRequested();
-                                }}
-                                disabled={!canRequest || requesting}
-                                className="shrink-0 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                {requesting ? 'Sending...' : 'Send'}
-                            </button>
-                        ) : null}
+            <div id="service-focus-record" className="relative min-w-0 rounded-lg bg-white p-5 shadow-sm">
+                {isDraft && canEditAssignment ? (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (typeof onRequested === 'function') onRequested();
+                        }}
+                        disabled={!canRequest || requesting}
+                        className="absolute right-4 top-4 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        {requesting ? 'Sending...' : 'Send'}
+                    </button>
+                ) : null}
+                <div className="grid grid-cols-2 gap-x-6 gap-y-5 pr-16">
+                    <div>
+                        <p className="text-xs text-slate-500">Current Odometer – GPS</p>
+                        <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{gpsReading(vehicle)}</p>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full min-w-0 flex-1 content-start">
-                        <div className={`${COMPACT_BOX} ${status.boxClass} !items-start !justify-start gap-1`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide opacity-80">
-                                Current Status
-                            </span>
-                            <span className="text-sm font-bold">{status.label}</span>
-                        </div>
-                        <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide truncate">
-                                Service Date
-                            </span>
-                            <span className="text-sm font-bold text-slate-800 tabular-nums ml-2">
-                                {formatDate(service?.date || service?.createdAt)}
-                            </span>
-                        </div>
-                        <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide truncate">
-                                Approval Stage
-                            </span>
-                            <span className="text-sm font-bold text-slate-800 ml-2 truncate">
-                                {stageLabel}
-                            </span>
-                        </div>
-                        <div className={`${COMPACT_BOX} bg-gray-50 border-gray-100 text-gray-500`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">
-                                VSR-No
-                            </span>
-                            <span className="text-xs font-bold ml-2 truncate font-mono">
-                                {formatVehicleServiceReqNo(service, vehicle)}
-                            </span>
-                        </div>
+                    <div>
+                        <p className="text-xs text-slate-500">Service Number</p>
+                        <p className="mt-1 text-lg font-bold text-slate-900">{serviceNo}</p>
+                    </div>
+                    <div>
+                        <p className="text-xs text-slate-500">Requested By</p>
+                        <p className="mt-1 text-base font-semibold text-slate-900">{requestedBy}</p>
+                    </div>
+                    <div>
+                        <p className="text-xs text-slate-500">Requested Date</p>
+                        <p className="mt-1 text-base font-semibold text-slate-900">{requestedDate}</p>
                     </div>
                 </div>
+                <StepTrack current={currentStep} closed={Boolean(flow.closed)} />
             </div>
         </div>
     );

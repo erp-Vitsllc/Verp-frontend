@@ -361,7 +361,9 @@ export function buildOilServiceDetailSubmitBody(formData, { initiated = false } 
     }
     if (initiated) {
         remark.requestStatus = 'pending';
-        remark.oilServiceInitiatedAt = new Date().toISOString();
+        if (!String(remark.oilServiceInitiatedAt || '').trim()) {
+            remark.oilServiceInitiatedAt = new Date().toISOString();
+        }
     } else {
         remark.requestStatus = 'pending';
     }
