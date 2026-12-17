@@ -595,8 +595,7 @@ export default function VehicleOilServiceDetailForm({
             const { data } = await axiosInstance.put(`/AssetItem/${vehicleId}/service/${serviceId}`, body);
             toast({
                 title: 'Service initiated',
-                description:
-                    'Admin was emailed. Schedule/Reschedule and HR Approval are open together — Admin can change dates anytime; HR approves once.',
+                description: 'The Vehicle Admin Officer now has this task.',
             });
             if (typeof onSaved === 'function') {
                 onSaved(data?.asset || data || null);

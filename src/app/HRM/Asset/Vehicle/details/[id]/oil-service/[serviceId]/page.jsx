@@ -363,25 +363,6 @@ function VehicleOilServiceDetailPageContent() {
                         className={`${oilServicePageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}
                     >
                         <div className={oilServicePageLayout.mainColumnClassName}>
-                            {assignmentPending ? (
-                                <VehicleOilServiceDetailForm
-                                    asset={asset}
-                                    service={service}
-                                    scheduleRow={scheduleRow}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canEditAssignment={canEditAssignment}
-                                    isFlowchartHr={canActAsHr}
-                                    isFlowchartAccounts={canActAsAccounts}
-                                    workflowStage={oilWorkflowStage}
-                                    canEditServiceDates={canEditServiceDates}
-                                    onSaved={refreshAfterMutation}
-                                    draftSubmitRef={draftSubmitRef}
-                                    onDraftStateChange={handleDraftStateChange}
-                                    flowchartRows={flowchartRows}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
@@ -392,6 +373,25 @@ function VehicleOilServiceDetailPageContent() {
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
+                                initiation={assignmentPending ? (
+                                    <VehicleOilServiceDetailForm
+                                        asset={asset}
+                                        service={service}
+                                        scheduleRow={scheduleRow}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canEditAssignment={canEditAssignment}
+                                        isFlowchartHr={canActAsHr}
+                                        isFlowchartAccounts={canActAsAccounts}
+                                        workflowStage={oilWorkflowStage}
+                                        canEditServiceDates={canEditServiceDates}
+                                        onSaved={refreshAfterMutation}
+                                        draftSubmitRef={draftSubmitRef}
+                                        onDraftStateChange={handleDraftStateChange}
+                                        flowchartRows={flowchartRows}
+                                        className="w-full shrink-0"
+                                    />
+                                ) : null}
                             />
                         </div>
 

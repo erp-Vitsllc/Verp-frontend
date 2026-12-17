@@ -344,26 +344,6 @@ function VehicleTireChangeDetailPageContent() {
 
                     <div className={`${tireChangePageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={tireChangePageLayout.mainColumnClassName}>
-                            {assignmentPending ? (
-                            <VehicleTireChangeDetailForm
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canEditAssignment={canEditAssignment}
-                                isFlowchartHr={canActAsHr}
-                                isFlowchartAccounts={canActAsAccounts}
-                                workflowStage={tireWorkflowStage}
-                                liveHrReview={liveHrReview}
-                                onSaved={() => {
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                draftSubmitRef={draftSubmitRef}
-                                onDraftStateChange={handleDraftStateChange}
-                                flowchartRows={flowchartRows}
-                                className="w-full shrink-0"
-                            />
-                            ) : null}
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
@@ -377,6 +357,26 @@ function VehicleTireChangeDetailPageContent() {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
+                                initiation={assignmentPending ? (
+                                    <VehicleTireChangeDetailForm
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canEditAssignment={canEditAssignment}
+                                        isFlowchartHr={canActAsHr}
+                                        isFlowchartAccounts={canActAsAccounts}
+                                        workflowStage={tireWorkflowStage}
+                                        liveHrReview={liveHrReview}
+                                        onSaved={() => {
+                                            void load({ silent: true, deferServiceSigning: true });
+                                        }}
+                                        draftSubmitRef={draftSubmitRef}
+                                        onDraftStateChange={handleDraftStateChange}
+                                        flowchartRows={flowchartRows}
+                                        className="w-full shrink-0"
+                                    />
+                                ) : null}
                             />
                         </div>
 

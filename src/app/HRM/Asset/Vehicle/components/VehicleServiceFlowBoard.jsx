@@ -13,7 +13,7 @@ import {
 } from '../utils/vehicleServiceFlowStep';
 
 const STEPS = [
-    { n: 1, title: 'Service Initiation' },
+    { n: 1, title: 'Initiate Service' },
     { n: 2, title: 'Vehicle Admin Review' },
     { n: 3, title: 'HR Service Approval' },
     { n: 4, title: 'Accounts Approval' },
@@ -201,11 +201,15 @@ export default function VehicleServiceFlowBoard({
     canHr = false,
     canAccounts = false,
     onUpdated,
+    initiation = null,
 }) {
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
     const remark = resolved.remark || serviceRemarkObject(service);
     const [openStep, setOpenStep] = useState(resolved.step);
+    useEffect(() => {
+        setOpenStep(resolved.closed ? 8 : resolved.step);
+    }, [resolved.closed, resolved.step]);
     const [busy, setBusy] = useState(false);
     const [employees, setEmployees] = useState([]);
     const [companies, setCompanies] = useState([]);
@@ -849,17 +853,18 @@ export default function VehicleServiceFlowBoard({
                 {requester ? <span> · Requested by {requester}</span> : null}
             </div>
 
-            <CardShell step={1} title={STEPS[0].title} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={requester ? `Requested by ${requester}` : ''}>
-                <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                    <Info label="Service number" value={serviceNo || 'Assigned when the request is submitted'} />
-                    <Info label="Vehicle" value={vehicleName} />
-                    <Info label="Vehicle number" value={plate} />
-                    <Info label="Asset number" value={asset?.assetId} />
-                    <Info label="Service type" value={serviceType} />
-                    <Info label="Requested" value={formatWhen(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.date)} />
-                    <Info label="Problem" value={remark.problemDescription || remark.serviceIssue || service?.description} />
-                </dl>
-                {resolved.step === 1 ? <p className="mt-3 text-sm text-slate-500">Submit the request form above. That creates the single task for the Vehicle Admin Officer.</p> : null}
+            <CardShell step={1} title={STEPS[0].title} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : requester ? `Requested by ${requester}` : ''}>
+                {initiation && resolved.step === 1 ? initiation : (
+                    <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                        <Info label="Service number" value={serviceNo || 'Assigned when the request is submitted'} />
+                        <Info label="Vehicle" value={vehicleName} />
+                        <Info label="Vehicle number" value={plate} />
+                        <Info label="Asset number" value={asset?.assetId} />
+                        <Info label="Service type" value={serviceType} />
+                        <Info label="Requested" value={formatWhen(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.date)} />
+                        <Info label="Problem" value={remark.problemDescription || remark.serviceIssue || service?.description} />
+                    </dl>
+                )}
             </CardShell>
 
             <CardShell step={2} title={STEPS[1].title} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)} subtitle={remark.adminOfficerAcceptedByName ? `Submitted by ${remark.adminOfficerAcceptedByName}` : ''}>
@@ -1065,7 +1070,7 @@ export default function VehicleServiceFlowBoard({
                 ) : null}
             </CardShell>
 
-            <CardShell step={7} title={STEPS[6].title} state={cardState(7)} open={openStep === 7} onToggle={() => setOpenStep(openStep === 7 ? 0 : 7)} subtitle={statusLabel}>
+            <CardShell step={7} title={STEPS[6].title} state={cardState(7)} open={openStep === 7} onToggle={() => setOpenStep(openStep === 7 ? 0 : 7)} subtitle={resolved.step === 7 ? 'Payment pending with Accounts' : ''}>
                 <div className="mb-4 grid gap-3 text-sm sm:grid-cols-2">
                     <Info label="Approved estimated cost" value={`AED ${moneyText(estimate || remark.estimatedServiceCost)}`} />
                     <Info label="Actual invoice amount" value={`AED ${moneyText(actualInvoice)}`} />
@@ -1144,11 +1149,13 @@ export default function VehicleServiceFlowBoard({
                 ) : null}
             </CardShell>
 
-            <CardShell step={8} title={STEPS[7].title} state={cardState(8)} open={openStep === 8 || resolved.closed} onToggle={() => setOpenStep(openStep === 8 ? 0 : 8)} subtitle={resolved.closed ? 'Closed after Accounts finalization' : ''}>
-                <p className="text-sm text-emerald-700">This service is closed. The task stays closed and the original requester is unchanged.</p>
-                <Info label="Closed by" value={remark.accountsBillingApprovedByName || ''} />
-                <Info label="Closed on" value={formatWhen(remark.accountsBillingApprovedAt)} />
-            </CardShell>
+            {resolved.closed ? (
+                <CardShell step={8} title={STEPS[7].title} state="done" open={openStep === 8} onToggle={() => setOpenStep(openStep === 8 ? 0 : 8)} subtitle="Closed after Accounts finalization">
+                    <p className="text-sm text-emerald-700">This service is closed. The task stays closed and the original requester is unchanged.</p>
+                    <Info label="Closed by" value={remark.accountsBillingApprovedByName || ''} />
+                    <Info label="Closed on" value={formatWhen(remark.accountsBillingApprovedAt)} />
+                </CardShell>
+            ) : null}
 
             {cancelOpen ? (
                 <Modal
