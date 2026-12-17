@@ -62,7 +62,7 @@ const SUMMARY_TYPES = CATEGORIES.map((item) => item.type);
 
 function StatCard({ label, value, hint, color, className = '' }) {
     return (
-        <div className={`rounded-xl border border-slate-200 bg-white px-5 py-4 ${className}`}>
+        <div className={`flex h-full flex-col rounded-xl border border-slate-200 bg-white px-5 py-4 ${className}`}>
             <p className="text-sm text-slate-500">{label}</p>
             <p className={`mt-1 text-3xl font-semibold tabular-nums ${color}`}>{padCount(value)}</p>
             <p className="mt-1 text-sm text-slate-400">{hint}</p>
@@ -109,17 +109,13 @@ export default function VehicleServiceAccessSummary({ rows = [], reloadToken = 0
 
     return (
         <div className="mb-4 space-y-4">
-            <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
-                <div className="grid grid-cols-2 gap-3">
-                    <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
-                    <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
-                    <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
-                    <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
-                </div>
-                <div className="grid h-full grid-cols-2 gap-3">
-                    <StatCard className="h-full" label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
-                    <StatCard className="h-full" label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
-                </div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
+                <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
+                <StatCard className="lg:row-span-2" label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
+                <StatCard className="lg:row-span-2" label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
+                <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
+                <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
             </div>
             <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
                 <h2 className="text-base font-semibold text-slate-900">Service categories</h2>
