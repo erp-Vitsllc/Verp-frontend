@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Loader2, Lock } from 'lucide-react';
+import { ChevronDown, Eye, Loader2, Lock } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
@@ -234,6 +234,7 @@ export default function VehicleServiceFlowBoard({
             companyShare: remark.companyShare ?? remark.hrReviewCompanyPay ?? '',
             employeeShare: remark.employeeShare ?? remark.hrReviewEmployeePay ?? '',
             hrRemarks: remark.hrRemarks || '',
+            approvedQuotationChoice: remark.approvedQuotationChoice || '',
             accountsRemarks: remark.accountsRemarks || '',
             garageName: remark.garageName || remark.vendorName || '',
             contactPerson: remark.garageContactPerson || '',
@@ -304,10 +305,29 @@ export default function VehicleServiceFlowBoard({
     const variance = estimate - actualInvoice;
     const approvedEmployee = money(remark.employeeShare ?? remark.hrReviewEmployeePay);
     const quotesView = [
-        { label: 'Quotation 1', url: service?.attachment, name: remark.attachmentName || remark.quotation1Name },
-        { label: 'Quotation 2', url: service?.quotation2, name: remark.quotation2Name },
-        { label: 'Quotation 3', url: service?.quotation3, name: remark.quotation3Name },
+        { key: 'q1', label: 'Quotation 1', url: service?.attachment, name: remark.attachmentName || remark.quotation1Name },
+        { key: 'q2', label: 'Quotation 2', url: service?.quotation2, name: remark.quotation2Name },
+        { key: 'q3', label: 'Quotation 3', url: service?.quotation3, name: remark.quotation3Name },
     ].filter((row) => row.url || row.name);
+    const initiateAmount = [
+        remark.estimatedServiceCost,
+        remark.estimatedCost,
+        remark.garageBillAmount,
+        remark.quotationAmounts?.q1,
+        service?.value,
+    ].map(money).find((value) => value > 0) || 0;
+    const drivenByName = personName(
+        employees.find((row) => String(row._id || row.id) === String(remark.carDrivenByEmployeeId || '')),
+    ) || remark.vehicleDrivenByName || personName(asset?.assignedTo);
+    const responsibilityLabel = remark.costResponsibility === 'shared'
+        ? 'Company + Employee'
+        : remark.costResponsibility === 'employee'
+            ? 'Employee Only'
+            : remark.costResponsibility === 'company'
+                ? 'Company Only'
+                : remark.amountMode
+                    ? String(remark.amountMode).replace(/^./, (letter) => letter.toUpperCase())
+                    : '';
 
     function set(key, value) {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -440,7 +460,18 @@ export default function VehicleServiceFlowBoard({
         setBusy(true);
         try {
             if (kind === 'hr') {
-                await saveWorkflow({ hrRemarks: form.hrRemarks });
+                if (quotesView.length > 1 && !form.approvedQuotationChoice) {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Select a quotation',
+                        description: 'Choose one quotation before approving.',
+                    });
+                    return;
+                }
+                await saveWorkflow({
+                    hrRemarks: form.hrRemarks,
+                    approvedQuotationChoice: form.approvedQuotationChoice || quotesView[0]?.key || '',
+                });
                 const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
                     action: 'approve',
                     serviceRecordId: serviceId,
@@ -986,10 +1017,60 @@ export default function VehicleServiceFlowBoard({
                 ) : null}
             </CardShell>
 
-            <CardShell step={3} title={STEPS[2].title} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)} subtitle={remark.hrApprovedByName ? `Approved by ${remark.hrApprovedByName}` : ''}>
-                <ApprovalSummary remark={remark} requester={requester} vehicleName={vehicleName} plate={plate} serviceNo={serviceNo} serviceType={serviceType} quotes={quotesView} />
+            <CardShell step={3} title={STEPS[2].title} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)} subtitle={resolved.step === 3 ? 'Pending Approval' : remark.hrApprovedByName ? `Approved by ${remark.hrApprovedByName}` : ''}>
+                <p className="mb-4 text-sm text-slate-500">{[serviceNo, vehicleName, serviceType].filter(Boolean).join(' · ')}</p>
+                <div className="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+                    <Info label="Original Requester" value={requester} />
+                    <Info label="Reviewed By" value={remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName} />
+                    <div>
+                        <p className="text-xs text-slate-500">Estimated Cost</p>
+                        <p className="text-base font-bold text-slate-900">AED {moneyText(initiateAmount)}</p>
+                    </div>
+                    <Info label="Cost Responsibility" value={responsibilityLabel} />
+                    {money(remark.companyShare) > 0 || money(remark.employeeShare) > 0 ? (
+                        <>
+                            <p className="text-sm font-bold text-blue-700">Company Share<br />AED {moneyText(remark.companyShare)}</p>
+                            <p className="text-sm font-bold text-orange-600">Employee Share<br />AED {moneyText(remark.employeeShare)}</p>
+                        </>
+                    ) : (
+                        <>
+                            <Info label="Payment method" value={remark.paymentMethod} />
+                            <Info label="Amount" value={`AED ${moneyText(initiateAmount)}`} />
+                        </>
+                    )}
+                    <Info label="Oil type" value={remark.oilServiceTypeText} />
+                    <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
+                    <Info label="Driven by" value={drivenByName} />
+                    <Info label="Description" value={remark.scheduleDescription || remark.serviceIssue || service?.description} />
+                </div>
+                {quotesView.length > 1 ? (
+                    <div className="mt-4 space-y-2">
+                        <p className="text-sm font-medium text-slate-700">Select one quotation</p>
+                        {quotesView.map((quote) => (
+                            <label key={quote.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                <span className="flex min-w-0 items-center gap-2">
+                                    <input
+                                        type="radio"
+                                        name="hr-quotation"
+                                        disabled={!editable(3, canHr)}
+                                        checked={form.approvedQuotationChoice === quote.key}
+                                        onChange={() => set('approvedQuotationChoice', quote.key)}
+                                    />
+                                    <span className="truncate">{quote.name || quote.label}</span>
+                                </span>
+                                {quote.url ? (
+                                    <a href={quote.url} target="_blank" rel="noreferrer" className="text-slate-400" aria-label={`Open ${quote.label}`}>
+                                        <Eye size={16} />
+                                    </a>
+                                ) : null}
+                            </label>
+                        ))}
+                    </div>
+                ) : (
+                    <QuoteList rows={quotesView} />
+                )}
                 <Field label="HR remarks / rejection reason">
-                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(3, canHr)} value={form.hrRemarks || ''} onChange={(event) => set('hrRemarks', event.target.value)} />
+                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(3, canHr)} placeholder="Enter remarks..." value={form.hrRemarks || ''} onChange={(event) => set('hrRemarks', event.target.value)} />
                 </Field>
                 {editable(3, canHr) ? (
                     <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -1000,7 +1081,7 @@ export default function VehicleServiceFlowBoard({
             </CardShell>
 
             <CardShell step={4} title={STEPS[3].title} state={cardState(4)} open={openStep === 4} onToggle={() => setOpenStep(openStep === 4 ? 0 : 4)} subtitle={remark.accountsQuoteApprovedByName || remark.accountsApprovedByName || ''}>
-                <ApprovalSummary remark={remark} requester={requester} vehicleName={vehicleName} plate={plate} serviceNo={serviceNo} serviceType={serviceType} quotes={quotesView} />
+                <ApprovalSummary remark={remark} requester={requester} vehicleName={vehicleName} plate={plate} serviceNo={serviceNo} serviceType={serviceType} quotes={quotesView} amount={initiateAmount} />
                 {remark.hrRemarks ? <Info label="HR remarks" value={remark.hrRemarks} /> : null}
                 <Field label="Accounts remarks / rejection reason">
                     <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(4, canAccounts)} value={form.accountsRemarks || ''} onChange={(event) => set('accountsRemarks', event.target.value)} />
@@ -1272,15 +1353,18 @@ function QuoteList({ rows = [] }) {
     );
 }
 
-function ApprovalSummary({ remark, requester, vehicleName, plate, serviceNo, serviceType, quotes }) {
+function ApprovalSummary({ remark, requester, vehicleName, plate, serviceNo, serviceType, quotes, amount }) {
+    const cost = amount > 0 ? amount : money(remark.estimatedServiceCost || remark.estimatedCost);
     return (
         <div className="mb-3 grid gap-3 text-sm sm:grid-cols-2">
             <Info label="Service" value={`${serviceNo} · ${vehicleName} · ${serviceType}`} />
             <Info label="Vehicle number" value={plate} />
             <Info label="Original requester" value={requester} />
-            <Info label="Reviewed by" value={remark.adminOfficerAcceptedByName} />
+            <Info label="Reviewed by" value={remark.adminOfficerAcceptedByName || remark.detailsEnteredByName} />
             <Info label="Vehicle driven by" value={remark.vehicleDrivenByName} />
-            <Info label="Estimated cost" value={`AED ${moneyText(remark.estimatedServiceCost || remark.estimatedCost)}`} />
+            <Info label="Estimated cost" value={`AED ${moneyText(cost)}`} />
+            <Info label="Payment" value={[remark.amountMode, remark.paymentMethod].filter(Boolean).join(' · ')} />
+            <Info label="Description" value={remark.scheduleDescription || remark.serviceIssue} />
             <Info label="Cost responsibility" value={remark.costResponsibility} />
             <p className="text-blue-700">Company share: AED {moneyText(remark.companyShare)}</p>
             <p className="text-orange-600">Employee share: AED {moneyText(remark.employeeShare)}</p>
