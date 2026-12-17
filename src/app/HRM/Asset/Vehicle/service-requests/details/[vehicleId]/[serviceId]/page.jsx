@@ -76,7 +76,7 @@ export default function VehicleServiceRequestDetailsPage() {
         const serviceType = String(matchedRow.serviceType || '').trim();
         if (serviceType === 'Car Wash') {
             router.replace(
-                `/HRM/Asset/Vehicle/details/${vehicleIdParam}?tab=service&carWashServiceId=${serviceIdParam}`,
+                `/HRM/Asset/Vehicle/details/${vehicleIdParam}/car-wash/${serviceIdParam}`,
             );
             return;
         }

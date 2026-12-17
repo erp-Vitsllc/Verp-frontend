@@ -2,8 +2,8 @@
  * Sequential lock messages for shop services (Tire / Mechanical / Body / Accident),
  * matching Oil Service always-visible locked card shells.
  *
- * Page order: Initiate → Admin Officer (when someone else started it) → HR → Accounts → Schedule → Complete → Make Payment.
- * Warranty and other-party damage skip HR, Accounts, and payment.
+ * Page order: Initiate → Vehicle Admin Review → HR → Accounts → Schedule → Complete → Payment and bill.
+ * Every service type except Car Wash uses this order.
  */
 
 import { parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
@@ -30,11 +30,7 @@ function remarkOf(service) {
     return parseVehicleServiceRemark(service) || {};
 }
 
-function payingShopService(service) {
-    const remark = remarkOf(service);
-    if (String(remark.amountMode || '').toLowerCase() === 'warranty') return false;
-    if (remark.hrApprovalNotRequired === true || remark.accountsApprovalNotRequired === true) return false;
-    if (String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty') return false;
+function payingShopService() {
     return true;
 }
 
@@ -106,11 +102,7 @@ export function resolveShopServiceCardGate({
     const garageDone = Boolean(
         String(remark.garageSubmittedByName || '').trim() || remark.garageSubmittedAt,
     );
-    const skipHrAccounts =
-        String(remark.amountMode || '').toLowerCase() === 'warranty' ||
-        remark.hrApprovalNotRequired === true ||
-        remark.accountsApprovalNotRequired === true ||
-        String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty';
+    const skipHrAccounts = false;
     const returnDone =
         stage === 'pending_billing' ||
         stage === 'billed' ||
@@ -292,30 +284,6 @@ export function resolveShopServiceCardGate({
             };
         }
         case SHOP_SERVICE_CARD.PAYMENT: {
-            const billingStatus = String(remark.billingStatus || '').toLowerCase();
-            const warranty = String(remark.amountMode || '').toLowerCase() === 'warranty';
-            const otherParty =
-                String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty';
-            if (warranty || remark.accountsApprovalNotRequired === true) {
-                return {
-                    locked: true,
-                    message: 'Payment is not required for this service',
-                    done: true,
-                };
-            }
-            if (billingStatus === 'not_required' || (otherParty && returnDone)) {
-                return {
-                    locked: true,
-                    message: 'Zoho bill not required — other party damage',
-                    done: true,
-                };
-            }
-            if (otherParty) {
-                return {
-                    locked: true,
-                    message: 'Zoho bill not required — other party damage',
-                };
-            }
             if (stage === 'billed') {
                 return {
                     locked: false,

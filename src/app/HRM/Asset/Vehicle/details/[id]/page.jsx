@@ -1781,14 +1781,7 @@ function VehicleDetailsPageContent() {
         if (!asset) return;
         const serviceId = searchParams.get('carWashServiceId');
         if (!serviceId) return;
-        if (!openCarWashReviewFromUrl(serviceId)) return;
-        runNotificationFocusScroll('car-wash-form-title', { attempts: 20, intervalMs: 150 });
-        const params = new URLSearchParams(searchParams.toString());
-        params.delete('carWashServiceId');
-        const qs = params.toString();
-        router.replace(qs ? `/HRM/Asset/Vehicle/details/${assetId}?${qs}` : `/HRM/Asset/Vehicle/details/${assetId}`, {
-            scroll: false,
-        });
+        router.replace(`/HRM/Asset/Vehicle/details/${assetId}/car-wash/${serviceId}`);
     }, [asset, assetId, openCarWashReviewFromUrl, router, searchParams]);
 
     const openOilServiceDetail = useCallback(

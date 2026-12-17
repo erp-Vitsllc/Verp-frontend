@@ -772,21 +772,13 @@ function ListingModal({ listing, data, onClose }) {
         setAgingDays(days);
         setSort({ key: '', direction: 'asc' });
     }
-    useEffect(() => {
-        const onKey = (event) => {
-            if (event.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [onClose]);
     return (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="listing-title"
                 className="flex max-h-[80dvh] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
-                onClick={(event) => event.stopPropagation()}
             >
                 <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div className="min-w-0">

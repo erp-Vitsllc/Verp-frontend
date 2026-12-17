@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { X, Loader2, ChevronDown, Paperclip, Sparkles, History, Calendar, CheckCircle2, Eye } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
@@ -322,6 +323,7 @@ export default function VehicleCarWashRequestModal({
     approvalLoading = false,
 }) {
     const { toast } = useToast();
+    const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [employees, setEmployees] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
@@ -840,6 +842,7 @@ export default function VehicleCarWashRequestModal({
         try {
             const serviceId = existingService?._id;
             const payload = buildPayload(forDraft);
+            let nextId = serviceId;
             if (serviceId) {
                 await axiosInstance.put(`/AssetItem/${assetId}/service/${serviceId}`, payload);
                 if (!forDraft && !alreadySubmitted) {
@@ -848,7 +851,10 @@ export default function VehicleCarWashRequestModal({
                     );
                 }
             } else {
-                await axiosInstance.post(`/AssetItem/${assetId}/service`, payload);
+                const { data } = await axiosInstance.post(`/AssetItem/${assetId}/service`, payload);
+                const services = data?.services || data?.asset?.services || [];
+                const created = [...services].reverse().find((row) => String(row?.serviceType || '') === 'Car Wash');
+                nextId = created?._id || created?.id || nextId;
             }
             const updatedOpenRequest = Boolean(serviceId) && alreadySubmitted && !forDraft;
             toast({
@@ -861,6 +867,9 @@ export default function VehicleCarWashRequestModal({
             });
             if (onSuccess) onSuccess();
             onClose();
+            if (!forDraft && nextId) {
+                router.push(`/HRM/Asset/Vehicle/details/${assetId}/car-wash/${nextId}`);
+            }
         } catch (error) {
             toast({
                 variant: 'destructive',

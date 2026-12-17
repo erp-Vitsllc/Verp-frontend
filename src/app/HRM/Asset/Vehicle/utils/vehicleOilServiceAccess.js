@@ -347,17 +347,19 @@ const CASH_ONLY_MESSAGE =
 export function resolveOilServiceCardGate(service, asset, cardKey) {
     const remark = parseVehicleServiceRemark(service) || {};
     const stage = resolveOilServiceWorkflowStage(service, asset);
-    const isCash = String(remark.amountMode || '').toLowerCase() !== 'warranty';
     const initiated = isOilServiceInitiated(remark);
     const scheduleComplete = isOilServiceScheduleStepComplete(remark);
     const hrDone = Boolean(String(remark.hrScheduleApprovedAt || remark.hrPaymentApprovedAt || '').trim());
-    const accountsDone =
-        !isCash || Boolean(String(remark.accountsQuoteApprovedAt || '').trim());
-    const workComplete =
-        stage === 'pending_accounts' ||
+    const accountsDone = Boolean(
+        String(remark.accountsQuoteApprovedAt || remark.accountsApprovedAt || '').trim(),
+    );
+    const serviceWorkDone =
+        String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live' ||
+        Boolean(String(remark.oilServiceEndedAt || '').trim()) ||
         stage === 'billed' ||
         stage === 'complete' ||
-        String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live';
+        stage === 'pending_billing';
+    const workComplete = serviceWorkDone;
     const isBilled =
         stage === 'billed' ||
         String(remark.billingStatus || '').toLowerCase() === 'billed' ||
@@ -393,13 +395,12 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
             if (stage === 'pending_admin_officer') {
                 return { locked: true, message: 'Admin Officer must review this request first' };
             }
-            if (isCash && !accountsDone) {
+            if (!accountsDone) {
                 return { locked: true, message: 'Complete HR Approval and Accounts Approve first' };
             }
             return { locked: false, message: '', active: true, done: scheduleComplete };
         }
         case OIL_SERVICE_CARD.HR: {
-            if (!isCash) return { locked: true, message: CASH_ONLY_MESSAGE };
             if (!initiated) {
                 return {
                     locked: true,
@@ -429,7 +430,6 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
             };
         }
         case OIL_SERVICE_CARD.ACCOUNTS: {
-            if (!isCash) return { locked: true, message: CASH_ONLY_MESSAGE };
             if (!initiated) {
                 return {
                     locked: true,
@@ -470,7 +470,7 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
                     message: 'Admin must complete Schedule and Reschedule at least once',
                 };
             }
-            if (isCash && !accountsDone) {
+            if (!accountsDone) {
                 return { locked: true, message: 'Complete Accounts Approve first' };
             }
             if (workComplete && (stage === 'pending_accounts' || stage === 'billed' || stage === 'complete')) {
@@ -482,7 +482,12 @@ export function resolveOilServiceCardGate(service, asset, cardKey) {
             return { locked: false, message: '', active: true, done: false };
         }
         case OIL_SERVICE_CARD.PAYMENT: {
-            if (!isCash) return { locked: true, message: CASH_ONLY_MESSAGE };
+            if (!serviceWorkDone) {
+                return {
+                    locked: true,
+                    message: 'Complete Service first — then payment unlocks',
+                };
+            }
             if (isBilled) {
                 return {
                     locked: false,

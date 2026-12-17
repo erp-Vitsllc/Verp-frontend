@@ -14,15 +14,10 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleMechanicalWorkDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDetailHeaderCards';
 import VehicleMechanicalWorkDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDetailForm';
-import VehicleMechanicalWorkQuoteApprovalCard from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkQuoteApprovalCard';
-import VehicleMechanicalWorkGarageCard from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkGarageCard';
-import VehicleMechanicalWorkReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkReturnCard';
-import VehicleShopServiceAccountsApproveCard from '@/app/HRM/Asset/Vehicle/components/VehicleShopServiceAccountsApproveCard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleMechanicalWorkPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkPreviousHistoryPanel';
 import VehicleMechanicalWorkDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDriverHistoryPanel';
 import VehicleMechanicalWorkWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkWorkflowPanel';
-import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
+import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import {
     canUserManageOilService,
@@ -35,9 +30,6 @@ import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/veh
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
 import {
     resolveMechanicalWorkWorkflowStage,
-    showMechanicalWorkGarageCard,
-    showMechanicalWorkQuoteCard,
-    showMechanicalWorkReturnCard,
     MECHANICAL_WORK_WORKFLOW_STAGES,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleMechanicalWorkWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
@@ -352,7 +344,8 @@ function VehicleMechanicalWorkDetailPageContent() {
 
                     <div className={`${mechanicalWorkPageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={mechanicalWorkPageLayout.mainColumnClassName}>
-                            <VehicleMechanicalWorkDetailForm
+                            {assignmentPending ? (
+<VehicleMechanicalWorkDetailForm
                                 asset={asset}
                                 service={service}
                                 vehicleId={vehicleId}
@@ -370,97 +363,21 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 flowchartRows={flowchartRows}
                                 className="w-full shrink-0"
                             />
-                            <VehicleServiceAdminOfficerGateCard
-                                asset={asset}
-                                service={service}
-                                flowchartRows={flowchartRows}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                            />
-                            {showMechanicalWorkGarageCard(assignmentPending, mechanicalWorkflowStage) ? (
-                                <VehicleMechanicalWorkGarageCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canAdminScheduleSteps}
-                                    workflowStage={mechanicalWorkflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            <div className="grid w-full shrink-0 grid-cols-1 gap-4 lg:grid-cols-2">
-                                {showMechanicalWorkQuoteCard(assignmentPending) ? (
-                                    <VehicleMechanicalWorkQuoteApprovalCard
-                                        asset={asset}
-                                        service={service}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canActHr={canActAsHr}
-                                        canRespondToWorkflow={canRespondToMechanicalWorkflow}
-                                        canManageMechanicalWork={canManageMechanicalWork}
-                                        workflowStage={mechanicalWorkflowStage}
-                                        onReviewSummaryChange={handleHrReviewSummaryChange}
-                                        onUpdated={(updatedAsset) => {
-                                            if (updatedAsset) {
-                                                setAsset(updatedAsset);
-                                            }
-                                            void load({ silent: true, deferServiceSigning: true });
-                                        }}
-                                        className="w-full min-w-0"
-                                    />
-                                ) : null}
-                                <VehicleShopServiceAccountsApproveCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canActAccounts={canActAsAccounts}
-                                    assignmentPending={assignmentPending}
-                                    workflowStage={mechanicalWorkflowStage}
-                                    serviceTypeLabel="Mechanical Work"
-                                    liveHrReview={liveHrReview}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full min-w-0"
-                                />
-                            </div>
-                            {showMechanicalWorkReturnCard(assignmentPending, mechanicalWorkflowStage) ? (
-                                <VehicleMechanicalWorkReturnCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canManageMechanicalWork}
-                                    workflowStage={mechanicalWorkflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            <VehicleServiceAccountsZohoBillingCard
+) : null}
+                            
+                            <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
                                 vehicleId={vehicleId}
                                 serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={mechanicalWorkflowStage}
-                                serviceTypeLabel="Mechanical Work"
+                                serviceType="Mechanical Work"
+                                canAdmin={canManageMechanicalWork || canAdminScheduleSteps}
+                                canHr={canActAsHr}
+                                canAccounts={canActAsAccounts}
                                 onUpdated={(updatedAsset) => {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
-                                className="w-full shrink-0"
                             />
                         </div>
 

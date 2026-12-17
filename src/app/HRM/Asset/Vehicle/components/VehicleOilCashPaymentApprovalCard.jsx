@@ -719,7 +719,7 @@ export default function VehicleOilCashPaymentApprovalCard({
     };
 
     if (mode === 'payment') {
-        const isWarrantyPayment = !isOilPayablePaymentMode(remark.amountMode);
+        const isWarrantyPayment = false;
         return (
             <div className={`w-full ${className}`.trim()}>
                 <VehicleOilServiceLockedSection locked={paymentLocked} message={paymentLockMessage}>

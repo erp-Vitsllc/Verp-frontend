@@ -103,7 +103,7 @@ function VehicleServiceRequestsPageContent() {
             if (serviceType === 'Car Wash') {
                 navigateFromList(
                     router,
-                    `/HRM/Asset/Vehicle/details/${vehicleId}?tab=service&carWashServiceId=${serviceId}`,
+                    `/HRM/Asset/Vehicle/details/${vehicleId}/car-wash/${serviceId}`,
                 );
                 return;
             }

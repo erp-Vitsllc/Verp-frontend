@@ -62,7 +62,7 @@ export function VehicleServiceRejectButton({
                 rejectFrom,
             });
             toast({
-                title: 'Sent back',
+                title: label === 'Cancel' ? 'Cancelled' : 'Sent back',
                 description: data?.message || 'Returned to the previous step.',
             });
             setOpen(false);
@@ -92,9 +92,13 @@ export function VehicleServiceRejectButton({
             {open ? (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
                     <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
-                        <p className="text-sm font-semibold text-slate-900">Rejection reason</p>
+                        <p className="text-sm font-semibold text-slate-900">
+                            {label === 'Cancel' ? 'Cancel this service' : 'Rejection reason'}
+                        </p>
                         <p className="mt-1 text-xs text-slate-500">
-                            This reason is saved on the service and on the Task Manager work update.
+                            {label === 'Cancel'
+                                ? 'Write why this service is cancelled. The task is closed.'
+                                : 'This reason is saved on the service and on the Task Manager work update.'}
                         </p>
                         <textarea
                             className="mt-3 min-h-[120px] w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-100"
@@ -118,7 +122,7 @@ export function VehicleServiceRejectButton({
                                 onClick={() => void submit()}
                                 className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                             >
-                                {busy ? 'Sending…' : 'Send back'}
+                                {busy ? 'Sending…' : label === 'Cancel' ? 'Close task' : 'Send back'}
                             </button>
                         </div>
                     </div>

@@ -14,15 +14,10 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleAccidentRepairDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDetailHeaderCards';
 import VehicleAccidentRepairDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDetailForm';
-import VehicleAccidentRepairGarageCard from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairGarageCard';
-import VehicleAccidentRepairQuoteApprovalCard from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairQuoteApprovalCard';
-import VehicleAccidentRepairReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairReturnCard';
-import VehicleShopServiceAccountsApproveCard from '@/app/HRM/Asset/Vehicle/components/VehicleShopServiceAccountsApproveCard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleAccidentRepairPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairPreviousHistoryPanel';
 import VehicleAccidentRepairDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDriverHistoryPanel';
 import VehicleAccidentRepairWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairWorkflowPanel';
-import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
+import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import {
     canUserManageOilService,
@@ -38,10 +33,6 @@ import {
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
 import {
     resolveAccidentRepairWorkflowStage,
-    showAccidentRepairGarageCard,
-    showAccidentRepairQuoteCard,
-    showAccidentRepairReturnCard,
-    isAccidentOtherPartyService,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleAccidentRepairWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { parseStoredSessionUser } from '@/utils/permissions';
@@ -245,19 +236,6 @@ function VehicleAccidentRepairDetailPageContent() {
         [asset, serviceId, service],
     );
 
-    const hideAccidentZohoBill = useMemo(() => {
-        const remark = parseVehicleServiceRemark(service) || {};
-        return (
-            String(remark.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty' ||
-            String(remark.billingStatus || '').trim().toLowerCase() === 'not_required'
-        );
-    }, [service]);
-
-    const skipAccidentHrAccounts = useMemo(
-        () => isAccidentOtherPartyService(service),
-        [service],
-    );
-
     const canRespondToAccidentWorkflow = useMemo(() => {
         if (!asset || accidentRepairflowStage !== 'pending_hr') return false;
         return asset.canRespondToServiceWorkflow === true || inheritedService.canAct;
@@ -372,7 +350,8 @@ function VehicleAccidentRepairDetailPageContent() {
 
                     <div className={`${accidentRepairPageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={accidentRepairPageLayout.mainColumnClassName}>
-                            <VehicleAccidentRepairDetailForm
+                            {assignmentPending ? (
+<VehicleAccidentRepairDetailForm
                                 asset={asset}
                                 service={service}
                                 vehicleId={vehicleId}
@@ -390,99 +369,22 @@ function VehicleAccidentRepairDetailPageContent() {
                                 flowchartRows={flowchartRows}
                                 className="w-full shrink-0"
                             />
-                            <VehicleServiceAdminOfficerGateCard
-                                asset={asset}
-                                service={service}
-                                flowchartRows={flowchartRows}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                            />
-                            {showAccidentRepairGarageCard(assignmentPending, accidentRepairflowStage) ? (
-                                <VehicleAccidentRepairGarageCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canAdminScheduleSteps}
-                                    workflowStage={accidentRepairflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            {skipAccidentHrAccounts ? null : (
-                            <div className="grid w-full shrink-0 grid-cols-1 gap-4 lg:grid-cols-2">
-                                {showAccidentRepairQuoteCard(assignmentPending) ? (
-                                    <VehicleAccidentRepairQuoteApprovalCard
-                                        asset={asset}
-                                        service={service}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canActHr={canActAsHr}
-                                        canRespondToWorkflow={canRespondToAccidentWorkflow}
-                                        canManageAccidentRepair={canManageAccidentRepair}
-                                        workflowStage={accidentRepairflowStage}
-                                        onReviewSummaryChange={handleHrReviewSummaryChange}
-                                        onUpdated={(updatedAsset) => {
-                                            if (updatedAsset) setAsset(updatedAsset);
-                                            void load({ silent: true, deferServiceSigning: true });
-                                        }}
-                                        className="w-full min-w-0"
-                                    />
-                                ) : null}
-                                <VehicleShopServiceAccountsApproveCard
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canActAccounts={canActAsAccounts}
-                                    assignmentPending={assignmentPending}
-                                    workflowStage={accidentRepairflowStage}
-                                    serviceTypeLabel="Accident Repair"
-                                    liveHrReview={liveHrReview}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full min-w-0"
-                                />
-                            </div>
-                            )}
-                            {showAccidentRepairReturnCard(assignmentPending, accidentRepairflowStage) ? (
-                                <VehicleAccidentRepairReturnCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canManageAccidentRepair}
-                                    workflowStage={accidentRepairflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            {hideAccidentZohoBill ? null : (
-                            <VehicleServiceAccountsZohoBillingCard
+) : null}
+                            
+                            <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
                                 vehicleId={vehicleId}
                                 serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={accidentRepairflowStage}
-                                serviceTypeLabel="Accident Repair"
+                                serviceType="Accident Repair"
+                                canAdmin={canManageAccidentRepair || canAdminScheduleSteps}
+                                canHr={canActAsHr}
+                                canAccounts={canActAsAccounts}
                                 onUpdated={(updatedAsset) => {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
-                                className="w-full shrink-0"
                             />
-                            )}
                         </div>
 
                         <div className={accidentRepairPageLayout.sideColumnClassName}>

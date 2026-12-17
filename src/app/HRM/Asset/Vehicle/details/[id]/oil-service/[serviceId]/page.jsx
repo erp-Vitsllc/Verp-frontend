@@ -14,13 +14,10 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleOilServiceDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailHeaderCards';
 import VehicleOilServiceDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailForm';
-import VehicleOilServiceScheduleCard from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceScheduleCard';
+import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import VehicleOilServicePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServicePreviousHistoryPanel';
-import VehicleOilServiceDetailsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailsPanel';
-import VehicleOilCashPaymentApprovalCard from '@/app/HRM/Asset/Vehicle/components/VehicleOilCashPaymentApprovalCard';
-import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
 import { isPortalSuperUser, parseStoredSessionUser } from '@/utils/permissions';
 import {
     canUserManageOilService,
@@ -366,79 +363,36 @@ function VehicleOilServiceDetailPageContent() {
                         className={`${oilServicePageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}
                     >
                         <div className={oilServicePageLayout.mainColumnClassName}>
-                            <VehicleOilServiceDetailForm
-                                asset={asset}
-                                service={service}
-                                scheduleRow={scheduleRow}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canEditAssignment={canEditAssignment}
-                                isFlowchartHr={canActAsHr}
-                                isFlowchartAccounts={canActAsAccounts}
-                                workflowStage={oilWorkflowStage}
-                                canEditServiceDates={canEditServiceDates}
-                                onSaved={refreshAfterMutation}
-                                draftSubmitRef={draftSubmitRef}
-                                onDraftStateChange={handleDraftStateChange}
-                                flowchartRows={flowchartRows}
-                                className="w-full shrink-0"
-                            />
-
-                            <VehicleServiceAdminOfficerGateCard
-                                asset={asset}
-                                service={service}
-                                flowchartRows={flowchartRows}
-                                onUpdated={refreshAfterMutation}
-                            />
-
-                            {/* Cash: HR Approval, then Accounts Approve, then Schedule. */}
-                            <VehicleOilCashPaymentApprovalCard
-                                mode="approvals"
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canActHr={canActAsHr}
-                                canActAccounts={canActAsAccounts}
-                                workflowStage={oilWorkflowStage}
-                                onUpdated={refreshAfterMutation}
-                                className="w-full shrink-0"
-                            />
-
-                            <VehicleOilServiceScheduleCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canManage={canAdminOilSteps}
-                                onUpdated={refreshAfterMutation}
-                                className="w-full shrink-0"
-                            />
-
-                            <VehicleOilServiceDetailsPanel
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canManage={canAdminOilSteps}
-                                onUpdated={refreshAfterMutation}
-                            />
-
-                            {/* Make Payment: Accounts Zoho bill (unlocks at pending_accounts) */}
-                            <div id="oil-service-make-payment-panel" className="w-full shrink-0 scroll-mt-24">
-                                <VehicleOilCashPaymentApprovalCard
-                                    mode="payment"
+                            {assignmentPending ? (
+                                <VehicleOilServiceDetailForm
                                     asset={asset}
                                     service={service}
+                                    scheduleRow={scheduleRow}
                                     vehicleId={vehicleId}
                                     serviceId={serviceId}
-                                    canActHr={canActAsHr}
-                                    canActAccounts={canActAsAccounts}
+                                    canEditAssignment={canEditAssignment}
+                                    isFlowchartHr={canActAsHr}
+                                    isFlowchartAccounts={canActAsAccounts}
                                     workflowStage={oilWorkflowStage}
-                                    onUpdated={refreshAfterMutation}
+                                    canEditServiceDates={canEditServiceDates}
+                                    onSaved={refreshAfterMutation}
+                                    draftSubmitRef={draftSubmitRef}
+                                    onDraftStateChange={handleDraftStateChange}
+                                    flowchartRows={flowchartRows}
                                     className="w-full shrink-0"
                                 />
-                            </div>
+                            ) : null}
+                            <VehicleServiceFlowBoard
+                                asset={asset}
+                                service={service}
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                serviceType="Oil Service"
+                                canAdmin={canAdminOilSteps}
+                                canHr={canActAsHr}
+                                canAccounts={canActAsAccounts}
+                                onUpdated={refreshAfterMutation}
+                            />
                         </div>
 
                         <div className={oilServicePageLayout.sideColumnClassName}>

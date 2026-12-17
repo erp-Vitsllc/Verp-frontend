@@ -639,10 +639,7 @@ export function buildAssetNotificationPath(rawItem) {
 
         if (vehicleId && serviceRecordId) {
             if (serviceType === 'Car Wash') {
-                return buildVehicleDetailPath(vehicleId, {
-                    tab: 'service',
-                    carWashServiceId: String(serviceRecordId),
-                });
+                return `/HRM/Asset/Vehicle/details/${vehicleId}/car-wash/${serviceRecordId}`;
             }
             if (serviceType === 'Oil Service') {
                 return buildOilServiceNotificationPath(vehicleId, serviceRecordId, {

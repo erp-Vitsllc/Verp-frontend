@@ -103,11 +103,11 @@ export default function VehicleServiceAdminOfficerGateCard({
 
     return (
         <div className={`w-full shrink-0 rounded-xl border border-blue-200 bg-white p-4 shadow-sm ${className}`}>
-            <p className="text-sm font-semibold text-slate-800">Admin Officer Approval</p>
+            <p className="text-sm font-semibold text-slate-800">Vehicle Admin Review</p>
             <p className="mt-1 text-xs text-slate-500">
                 {canAct
-                    ? 'You are the Admin Officer. Approve this request to send it to the next step.'
-                    : `Only ${adminOfficerName} can approve this. Another employee started the request.`}
+                    ? 'Check the quotation, cost, and liability. Submit sends this to HR. Cancel closes the task.'
+                    : `Waiting for ${adminOfficerName} to review the quotation, cost, and liability.`}
             </p>
             <VehicleServiceReturnNote remark={remark} />
             {canAct ? (
@@ -120,19 +120,20 @@ export default function VehicleServiceAdminOfficerGateCard({
                     >
                         {loading === 'approve'
                             ? 'Sending…'
-                            : serviceForwardLabel(remark, 'admin', 'Accept and send on')}
+                            : serviceForwardLabel(remark, 'admin', 'Submit')}
                     </button>
                     <VehicleServiceRejectButton
                         vehicleId={vehicleId}
                         serviceId={serviceId}
                         rejectFrom="admin"
+                        label="Cancel"
                         onUpdated={onUpdated}
                         className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
                     />
                 </div>
             ) : (
                 <p className="mt-3 text-xs font-medium text-blue-700">
-                    Waiting for Admin Officer Approval by {adminOfficerName}.
+                    Waiting for Vehicle Admin Review by {adminOfficerName}.
                 </p>
             )}
         </div>

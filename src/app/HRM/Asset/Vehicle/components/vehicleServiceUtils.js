@@ -356,6 +356,7 @@ export function vehicleServiceDetailPath(assetId, serviceId, serviceType) {
     if (type === 'Mechanical Work') return `${base}/mechanical-work/${service}`;
     if (type === 'Body Work') return `${base}/body-work/${service}`;
     if (type === 'Accident Repair') return `${base}/accident-repair/${service}`;
+    if (type === 'Car Wash') return `${base}/car-wash/${service}`;
     return null;
 }
 
@@ -372,7 +373,7 @@ export function buildVehicleServiceListRowHref(row) {
         return `/HRM/Asset/Vehicle/details/${vehicleId}/oil-service/${serviceId}`;
     }
     if (serviceType === 'Car Wash') {
-        return `/HRM/Asset/Vehicle/details/${vehicleId}?tab=service&carWashServiceId=${serviceId}`;
+        return `/HRM/Asset/Vehicle/details/${vehicleId}/car-wash/${serviceId}`;
     }
     const typed = vehicleServiceDetailPath(vehicleId, serviceId, serviceType);
     if (typed) return typed;

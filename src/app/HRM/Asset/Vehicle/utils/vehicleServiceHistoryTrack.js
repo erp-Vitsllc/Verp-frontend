@@ -3,9 +3,9 @@
  * Shows the path that actually applies, in order. A step turns green only after it has happened.
  * Waiting steps stay neutral and do not use completed wording.
  *
- * Paying services: Initiate → Admin Officer (only if someone else started it) → HR → Accounts
- * → Schedule → On Service → Complete → Zoho payment.
- * Warranty and other-party damage skip HR, Accounts, and Zoho payment.
+ * Every service except Car Wash:
+ * Initiate → Vehicle Admin Review → HR → Accounts → Schedule → Complete
+ * → Accounts payment and bill → Vehicle Damage fine when an employee is liable → closed.
  */
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
@@ -15,13 +15,11 @@ import {
     pickFlowchartAdminRow,
 } from './vehicleHandoverAssignWorkflow';
 import { resolveShopServiceFlowchartActors } from './vehicleShopServiceWorkflowActors';
-import { isOilServiceLive, isOilServiceScheduledWaiting } from './vehicleOilServiceAccess';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
-    'Initiate, HR, Accounts, Schedule, On Service, Complete Service, and Make Payment';
+    'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
 
-export const SERVICE_HISTORY_WARRANTY_SUBTITLE =
-    'Initiate, Schedule, On Service, and Complete Service';
+export const SERVICE_HISTORY_WARRANTY_SUBTITLE = SERVICE_HISTORY_PAYING_SUBTITLE;
 
 function cleanName(value) {
     let cleaned = String(value || '')
@@ -46,24 +44,6 @@ function samePerson(a, b) {
     const leftFirst = left.split(' ')[0];
     const rightFirst = right.split(' ')[0];
     return leftFirst.length >= 3 && leftFirst === rightFirst && (left === leftFirst || right === rightFirst);
-}
-
-function isWarranty(remark) {
-    return String(remark?.amountMode || '').toLowerCase() === 'warranty';
-}
-
-function skipsHrAndAccounts(remark) {
-    return (
-        isWarranty(remark) ||
-        remark?.hrApprovalNotRequired === true ||
-        remark?.accountsApprovalNotRequired === true ||
-        String(remark?.accidentOwnerType || '').trim().toLowerCase() === 'thirdparty'
-    );
-}
-
-function skipsZoho(remark) {
-    if (skipsHrAndAccounts(remark)) return true;
-    return String(remark?.billingStatus || '').toLowerCase() === 'not_required';
 }
 
 function hasText(value) {
@@ -165,18 +145,19 @@ function timestampOrNull(value) {
 }
 
 export function vehicleServiceHistorySubtitle(service) {
-    const remark = parseVehicleServiceRemark(service) || {};
     if (String(service?.serviceType || vehicleServiceTypeKey(service) || '').trim() === 'Car Wash') {
-        return 'Initiate, Complete Service, and Zoho Expense';
+        return 'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
     }
-    return skipsHrAndAccounts(remark) ? SERVICE_HISTORY_WARRANTY_SUBTITLE : SERVICE_HISTORY_PAYING_SUBTITLE;
+    return SERVICE_HISTORY_PAYING_SUBTITLE;
 }
 
 function rejectTargetKey(rejectStage, rows) {
     const stageName = String(rejectStage || '').toLowerCase();
     const has = (key) => rows.some((row) => row.key === key);
-    if (stageName === 'pending_hr' && has('hr')) return 'hr';
-    if ((stageName === 'pending_accounts' || stageName === 'pending_billing') && has('accounts')) return 'accounts';
+    if ((stageName === 'pending_hr' || stageName === 'hr' || stageName === 'pending_accounts' || stageName === 'accounts') && has('admin')) {
+        return 'admin';
+    }
+    if (stageName === 'pending_billing' && has('complete')) return 'complete';
     if (
         (stageName === 'scheduled' || stageName === 'scheduled_service' || stageName === 'pending_admin_return') &&
         has('schedule')
@@ -231,10 +212,8 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
         samePerson(submittedBy, adminOfficer) ||
         (sameActor && creatorIsAdmin);
 
-    const paying = !skipsHrAndAccounts(remark);
-    const showPayment = !skipsZoho(remark);
-    const onServiceLive = isOilServiceLive(service, asset);
-    const ready = isOilServiceScheduledWaiting(service, asset);
+    const paying = true;
+    const showPayment = true;
 
     const initiateDone = isInitiateDone(remark);
     const scheduleDone = isScheduleDone(remark, wf, serviceType);
@@ -247,7 +226,6 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
         stage === 'pending_billing' ||
         stage === 'billed' ||
         stage === 'complete';
-    const onServiceDone = completeDone || onServiceLive || ready;
     const paymentDone =
         showPayment &&
         (stage === 'billed' ||
@@ -300,7 +278,6 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     const hrDate = timestampOrNull(remark.hrReviewApprovedAt || remark.hrApprovedAt || remark.hrScheduleApprovedAt || remark.hrOnServiceApprovedAt || hrHist?.at);
     const accountsDate = timestampOrNull(remark.accountsQuoteApprovedAt || remark.accountsGarageApprovedAt || remark.accountsApprovedAt || accountsHist?.at);
     const scheduleDate = timestampOrNull(remark.garageSubmittedAt || wf?.garageSubmittedAt || remark.oilServiceScheduledAt);
-    const onServiceDate = timestampOrNull(remark.shopServiceLiveAt || remark.oilServiceLiveAt || wf?.shopServiceLiveAt || wf?.oilServiceLiveAt);
     const completeDate = timestampOrNull(remark.vehicleServiceCompletedAt || remark.oilServiceEndedAt);
     const paymentDate = timestampOrNull(remark.accountsPaymentApprovedAt || remark.zohoBillCreatedAt);
 
@@ -353,22 +330,21 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
         });
     }
 
-    const returnedToAdmin = stage === 'pending_admin_officer' && remark.serviceFlow === 'sequential';
-    if (initiateDone && ((!adminStartedAndSubmitted && !employeeStartedAdminSubmitted) || returnedToAdmin)) {
+    if (initiateDone) {
         rows.push({
             key: 'admin',
-            label: `Approved by ${adminActor}`,
-            done: adminDone,
+            label: 'Vehicle Admin Review',
+            done: adminDone && String(remark.requestStatus || '').toLowerCase() !== 'cancelled',
             date: adminDate,
-            doneDetail: 'Admin Officer approved and sent this on',
-            activeDetail: 'Waiting for Admin Officer approval',
+            doneDetail: `Submitted by ${adminActor}`,
+            activeDetail: 'Enter quotation, cost, and liability, then submit',
         });
     }
 
     if (paying) {
         rows.push({
             key: 'hr',
-            label: `HR Approval by ${hrActor}`,
+            label: 'HR Approval',
             done: hrDone,
             date: hrDate,
             doneDetail: 'HR approved',
@@ -376,7 +352,7 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
         });
         rows.push({
             key: 'accounts',
-            label: `Accounts Approve by ${accountsActor}`,
+            label: 'Accounts Approval',
             done: accountsDone,
             date: accountsDate,
             doneDetail: 'Accounts approved the quotation',
@@ -386,7 +362,7 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
 
     rows.push({
         key: 'schedule',
-        label: `Schedule and Reschedule by ${scheduleActor}`,
+        label: 'Vehicle Service Schedule',
         done: scheduleDone,
         date: scheduleDate,
         doneDetail: startLabel ? `Scheduled · start ${startLabel}` : 'Garage and dates saved',
@@ -394,21 +370,8 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     });
 
     rows.push({
-        key: 'onservice',
-        label: onServiceLive ? 'On Service' : ready ? 'Ready to Service' : 'On Service',
-        done: onServiceDone && (scheduleDone || completeDone),
-        date: onServiceDate || (onServiceDone ? scheduleDate : null),
-        doneDetail: onServiceLive
-            ? 'Service is in progress'
-            : completeDone
-              ? 'Service finished'
-              : 'Ready for the service date',
-        activeDetail: ready ? 'Ready — waiting for the start date' : 'Opens when the service start date is reached',
-    });
-
-    rows.push({
         key: 'complete',
-        label: `Complete Service by ${completeDone ? completeActor : adminOfficer}`,
+        label: 'Complete Vehicle Service',
         done: completeDone,
         date: completeDate,
         doneDetail: `Completed by ${completeActor}`,
@@ -418,13 +381,37 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     if (showPayment) {
         rows.push({
             key: 'payment',
-            label: `Zoho Payment by ${paymentActor}`,
+            label: 'Accounts – Payment & Bill',
             done: paymentDone,
             date: paymentDate,
-            doneDetail: 'Zoho payment submitted',
-            activeDetail: 'Accounts submits the Zoho payment',
+            doneDetail: 'Invoice and cost allocation submitted',
+            activeDetail: 'Accounts submits the invoice and cost allocation',
         });
     }
+
+    const liabilityRows = Array.isArray(remark.employeeLiabilityRows) ? remark.employeeLiabilityRows : [];
+    const hasEmployeeLiability = liabilityRows.some((row) => Number(row?.paidAmount) > 0);
+    if (hasEmployeeLiability) {
+        rows.push({
+            key: 'fine',
+            label: 'Vehicle Damage Fine',
+            done: hasText(remark.vehicleDamageFinesCreatedAt),
+            date: timestampOrNull(remark.vehicleDamageFinesCreatedAt),
+            doneDetail: 'Vehicle Damage fine created',
+            activeDetail: 'Created when an employee is liable',
+        });
+    }
+
+    rows.push({
+        key: 'closed',
+        label: 'Service & Task Closed',
+        done:
+            (paymentDone || (!showPayment && completeDone)) &&
+            (!hasEmployeeLiability || hasText(remark.vehicleDamageFinesCreatedAt)),
+        date: paymentDate || completeDate,
+        doneDetail: 'All required actions completed',
+        activeDetail: 'Closes after payment, and after a fine when an employee is liable',
+    });
 
     const sentBack = stage === 'rejected' || hasText(remark.workflowReturnNote);
     const rejectKey = sentBack ? rejectTargetKey(lastReject?.stage, rows) : '';
