@@ -1,6 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Car, CircleDot, Droplets, ShieldAlert, Wrench } from 'lucide-react';
+import axiosInstance from '@/utils/axios';
+import { buildVehicleAccessServiceRowsFromAsset } from './vehicleServiceUtils';
 
 const CATEGORIES = [
     { type: 'Oil Service', label: 'Oil Service', icon: Droplets, bar: 'bg-blue-600', iconClass: 'text-blue-600' },
@@ -55,9 +58,11 @@ function accessBucket(row) {
     return 'other';
 }
 
-function StatCard({ label, value, hint, color }) {
+const SUMMARY_TYPES = CATEGORIES.map((item) => item.type);
+
+function StatCard({ label, value, hint, color, className = '' }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <div className={`rounded-xl border border-slate-200 bg-white px-5 py-4 ${className}`}>
             <p className="text-sm text-slate-500">{label}</p>
             <p className={`mt-1 text-3xl font-semibold tabular-nums ${color}`}>{padCount(value)}</p>
             <p className="mt-1 text-sm text-slate-400">{hint}</p>
@@ -65,8 +70,34 @@ function StatCard({ label, value, hint, color }) {
     );
 }
 
-export default function VehicleServiceAccessSummary({ rows = [], onInitiate }) {
-    const list = serviceRows(rows);
+export default function VehicleServiceAccessSummary({ rows = [], reloadToken = 0 }) {
+    const [loadedRows, setLoadedRows] = useState([]);
+
+    useEffect(() => {
+        let cancel = false;
+        (async () => {
+            try {
+                const results = await Promise.all(
+                    SUMMARY_TYPES.map(async (type) => {
+                        const res = await axiosInstance.get('/AssetItem/vehicle-access-services', {
+                            params: { type },
+                            skipToast: true,
+                        });
+                        const items = Array.isArray(res.data?.items) ? res.data.items : [];
+                        return items.flatMap((asset) => buildVehicleAccessServiceRowsFromAsset(asset, type));
+                    }),
+                );
+                if (!cancel) setLoadedRows(results.flat());
+            } catch {
+                if (!cancel) setLoadedRows([]);
+            }
+        })();
+        return () => {
+            cancel = true;
+        };
+    }, [reloadToken]);
+
+    const list = serviceRows(loadedRows.length ? loadedRows : rows);
     const buckets = { approval: 0, scheduled: 0, under: 0, completed: 0, payment: 0 };
     const byType = Object.fromEntries(CATEGORIES.map((item) => [item.type, 0]));
     list.forEach((row) => {
@@ -78,22 +109,17 @@ export default function VehicleServiceAccessSummary({ rows = [], onInitiate }) {
 
     return (
         <div className="mb-4 space-y-4">
-            <div className="flex justify-end">
-                <button
-                    type="button"
-                    onClick={onInitiate}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                    Initiate Service
-                </button>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
-                <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
-                <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
-                <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
-                <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
-                <StatCard label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
+            <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3">
+                    <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
+                    <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
+                    <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
+                    <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
+                </div>
+                <div className="grid h-full grid-cols-2 gap-3">
+                    <StatCard className="h-full" label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
+                    <StatCard className="h-full" label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
+                </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
                 <h2 className="text-base font-semibold text-slate-900">Service categories</h2>

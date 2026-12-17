@@ -357,7 +357,7 @@ function VehicleBodyWorkDetailPageContent() {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
-                                initiation={assignmentPending ? (
+                                initiation={(
                                     <VehicleBodyWorkDetailForm
                                         asset={asset}
                                         service={service}
@@ -376,7 +376,7 @@ function VehicleBodyWorkDetailPageContent() {
                                         flowchartRows={flowchartRows}
                                         className="w-full shrink-0"
                                     />
-                                ) : null}
+                                )}
                             />
                         </div>
 

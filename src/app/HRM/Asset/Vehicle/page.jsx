@@ -1173,7 +1173,7 @@ function VehicleAssetPageContent() {
                         {accessServiceOpen ? (
                             <VehicleServiceAccessSummary
                                 rows={serviceAccessRows}
-                                onInitiate={() => setInitiateServiceOpen(true)}
+                                reloadToken={serviceListReload}
                             />
                         ) : (
                             <AssetListSummaryPanels
@@ -1196,6 +1196,15 @@ function VehicleAssetPageContent() {
                             </div>
 
                             <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-[clamp(0.25rem,0.65cqw,0.75rem)]">
+                                {accessServiceOpen ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setInitiateServiceOpen(true)}
+                                        className="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg bg-blue-600 px-[clamp(0.4rem,0.85cqw,1rem)] py-[clamp(0.28rem,0.4cqw,0.5rem)] text-[clamp(10px,1.2cqw,14px)] font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+                                    >
+                                        Initiate Service
+                                    </button>
+                                ) : null}
                                 <button
                                     type="button"
                                     onClick={refreshGps}
