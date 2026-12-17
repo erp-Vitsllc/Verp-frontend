@@ -6,11 +6,7 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
-import {
-    resolveVehicleServiceFlowStep,
-    serviceRemarkObject,
-    vehicleServiceFlowStatusLabel,
-} from '../utils/vehicleServiceFlowStep';
+import { resolveVehicleServiceFlowStep, serviceRemarkObject, vehicleServiceFlowStatusLabel, serviceStartLines } from '../utils/vehicleServiceFlowStep';
 
 const STEPS = [
     { n: 1, title: 'Initiate Service' },
@@ -206,10 +202,11 @@ export default function VehicleServiceFlowBoard({
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
     const remark = resolved.remark || serviceRemarkObject(service);
-    const [openStep, setOpenStep] = useState(resolved.step);
+    const focusStep = resolved.closed ? 8 : resolved.step === 2 ? 1 : resolved.step;
+    const [openStep, setOpenStep] = useState(focusStep);
     useEffect(() => {
-        setOpenStep(resolved.closed ? 8 : resolved.step);
-    }, [resolved.closed, resolved.step]);
+        setOpenStep(focusStep);
+    }, [focusStep]);
     const [busy, setBusy] = useState(false);
     const [employees, setEmployees] = useState([]);
     const [companies, setCompanies] = useState([]);
@@ -224,9 +221,9 @@ export default function VehicleServiceFlowBoard({
     const [form, setForm] = useState({});
 
     useEffect(() => {
-        setOpenStep(resolved.step);
+        setOpenStep(resolved.closed ? 8 : resolved.step === 2 ? 1 : resolved.step);
         setScheduleEditing(false);
-    }, [resolved.step, serviceId]);
+    }, [resolved.closed, resolved.step, serviceId]);
 
     useEffect(() => {
         setForm({
@@ -825,9 +822,26 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
+    async function approveFromInitiate() {
+        setBusy(true);
+        try {
+            const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
+                action: 'approve',
+                serviceRecordId: serviceId,
+                comment: 'Approved from the initiate page',
+            });
+            finish(data, 'Sent to HR');
+        } catch (error) {
+            fail(error, 'Could not approve');
+        } finally {
+            setBusy(false);
+        }
+    }
+
     const editable = (step, permission) => !resolved.cancelled && !resolved.closed && resolved.step === step && permission;
     const cardState = (step) => {
         if (resolved.closed) return 'done';
+        if (resolved.step === 2 && step === 1) return 'current';
         if (step < resolved.step) return 'done';
         if (step === resolved.step) return 'current';
         return 'future';
@@ -842,6 +856,7 @@ export default function VehicleServiceFlowBoard({
         7: 'Accounts Officer',
     }[resolved.step];
 
+    const startLines = serviceStartLines(remark);
     const calendar = calendarParts(form.startDate);
     const showScheduleForm = editable(5, canAdmin) && (!vehicleServiceScheduleSaved(remark) || scheduleEditing);
 
@@ -853,93 +868,32 @@ export default function VehicleServiceFlowBoard({
                 {requester ? <span> · Requested by {requester}</span> : null}
             </div>
 
-            <CardShell step={1} title={STEPS[0].title} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : requester ? `Requested by ${requester}` : ''}>
-                {initiation && resolved.step === 1 ? initiation : (
-                    <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                        <Info label="Service number" value={serviceNo || 'Assigned when the request is submitted'} />
-                        <Info label="Vehicle" value={vehicleName} />
-                        <Info label="Vehicle number" value={plate} />
-                        <Info label="Asset number" value={asset?.assetId} />
-                        <Info label="Service type" value={serviceType} />
-                        <Info label="Requested" value={formatWhen(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.date)} />
-                        <Info label="Problem" value={remark.problemDescription || remark.serviceIssue || service?.description} />
-                    </dl>
-                )}
-            </CardShell>
-
-            <CardShell step={2} title={STEPS[1].title} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)} subtitle={remark.adminOfficerAcceptedByName ? `Submitted by ${remark.adminOfficerAcceptedByName}` : ''}>
-                {remark.awaitingResend && remark.workflowReturnNote ? (
-                    <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                        Rejected by {remark.workflowRejectedBy || 'the previous officer'} on {formatWhen(remark.workflowRejectedAt)}. {remark.workflowReturnNote}
-                    </p>
-                ) : null}
-                <div className="grid gap-3 sm:grid-cols-2">
-                    <Info label="Original requester" value={requester} />
-                    <Field label="Vehicle driven by *">
-                        <select className={inputClass} disabled={!editable(2, canAdmin)} value={form.drivenById || ''} onChange={(event) => set('drivenById', event.target.value)}>
-                            <option value="">Select employee</option>
-                            {employeeOptions().map((row) => (
-                                <option key={row.id} value={row.id}>{row.name}</option>
-                            ))}
-                        </select>
-                    </Field>
-                    <Field label="Estimated service cost (AED) *">
-                        <TextInput disabled={!editable(2, canAdmin)} type="number" min="0" step="0.01" value={form.estimatedCost} onChange={(event) => set('estimatedCost', event.target.value)} />
-                    </Field>
-                    <Field label="Cost responsibility *">
-                        <select className={inputClass} disabled={!editable(2, canAdmin)} value={form.responsibility || 'company'} onChange={(event) => set('responsibility', event.target.value)}>
-                            <option value="company">Company Only</option>
-                            <option value="shared">Company + Employee</option>
-                            <option value="employee">Employee Only</option>
-                        </select>
-                    </Field>
-                    {form.responsibility !== 'employee' ? (
-                        <Field label="Company *">
-                            <select className={inputClass} disabled={!editable(2, canAdmin)} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
-                                <option value="">Select company</option>
-                                {companies.map((row) => (
-                                    <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>
-                                ))}
-                            </select>
-                        </Field>
-                    ) : null}
-                    {form.responsibility !== 'employee' ? (
-                        <Field label="Company share (AED)">
-                            <TextInput disabled={!editable(2, canAdmin)} type="number" min="0" step="0.01" value={form.companyShare} onChange={(event) => set('companyShare', event.target.value)} />
-                        </Field>
-                    ) : null}
-                    {form.responsibility !== 'company' ? (
-                        <Field label="Employee share (AED)">
-                            <TextInput disabled={!editable(2, canAdmin)} type="number" min="0" step="0.01" value={form.employeeShare} onChange={(event) => set('employeeShare', event.target.value)} />
-                        </Field>
-                    ) : null}
-                </div>
-                <Field label="Problem description">
-                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(2, canAdmin)} value={form.problem || ''} onChange={(event) => set('problem', event.target.value)} />
-                </Field>
-                <Field label="Admin review remarks">
-                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(2, canAdmin)} value={form.adminRemarks || ''} onChange={(event) => set('adminRemarks', event.target.value)} />
-                </Field>
-                {editable(2, canAdmin) ? (
-                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                        {['q1', 'q2', 'q3'].map((key, index) => (
-                            <Field key={key} label={`Quotation ${index + 1}`}>
-                                <input type="file" accept="application/pdf,image/*" onChange={async (event) => {
-                                    const file = event.target.files?.[0];
-                                    if (!file) return;
-                                    const uploaded = await readFile(file);
-                                    setQuotes((prev) => ({ ...prev, [key]: uploaded }));
-                                }} />
-                            </Field>
+            <CardShell step={1} title={STEPS[0].title} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : startLines.join(' · ')}>
+                {initiation && resolved.step === 1 ? initiation : null}
+                {resolved.step === 2 ? (
+                    <div>
+                        {remark.awaitingResend && remark.workflowReturnNote ? (
+                            <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+                                Rejected by {remark.workflowRejectedBy || 'the previous officer'} on {formatWhen(remark.workflowRejectedAt)}. {remark.workflowReturnNote}
+                            </p>
+                        ) : null}
+                        {startLines.map((line) => (
+                            <p key={line} className="text-sm text-slate-700">{line}</p>
                         ))}
+                        {canAdmin ? (
+                            <div className="mt-4 flex flex-wrap justify-end gap-2">
+                                <button type="button" className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setRejectOpen('cancel'); setCancelOpen(true); }}>Cancel</button>
+                                <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={approveFromInitiate}>Approve</button>
+                            </div>
+                        ) : (
+                            <p className="mt-2 text-sm text-slate-500">Waiting for the Vehicle Admin Officer to approve or cancel.</p>
+                        )}
                     </div>
-                ) : null}
-                <QuoteList rows={quotesView} />
-                {editable(2, canAdmin) ? (
-                    <div className="mt-4 flex flex-wrap justify-end gap-2">
-                        <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => saveAdmin(false)}>Save Draft</button>
-                        <button type="button" className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setRejectOpen('cancel'); setCancelOpen(true); }}>Cancel Service</button>
-                        <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => saveAdmin(true)}>Approve & Forward to HR</button>
+                ) : resolved.step > 2 ? (
+                    <div>
+                        {startLines.map((line) => (
+                            <p key={line} className="text-sm text-slate-700">{line}</p>
+                        ))}
                     </div>
                 ) : null}
             </CardShell>

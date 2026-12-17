@@ -48,6 +48,31 @@ export function vehicleServiceScheduleDone(remark = {}) {
     );
 }
 
+export function adminEnteredTheServiceDetails(remark = {}) {
+    if (remark.awaitingResend) return false;
+    if (remark.detailsEnteredByIsAdminOfficer === true || remark.submittedByIsAdminOfficer === true) return true;
+    const initiator = text(remark.initiatedByName || remark.requestedByName).toLowerCase();
+    const sender = text(remark.detailsEnteredByName || remark.submittedByName).toLowerCase();
+    if (remark.initiatedByAdminOfficer === true && (!sender || sender === initiator)) return true;
+    return false;
+}
+
+export function serviceStartLines(remark = {}) {
+    const initiator = text(remark.initiatedByName || remark.requestedByName || remark.createdByName) || 'Employee';
+    const creator = text(remark.detailsEnteredByName || remark.submittedByName || remark.createdByName) || initiator;
+    const same = initiator.toLowerCase() === creator.toLowerCase();
+    const adminCreated = adminEnteredTheServiceDetails({ ...remark, awaitingResend: false });
+    if (adminCreated && !same) {
+        return [`Initiated by ${initiator}`, `Created and approved by ${creator}`];
+    }
+    if (adminCreated) {
+        return [`Initiated and created by ${creator}`];
+    }
+    const lines = [`Initiated and created by ${initiator}`];
+    const approver = text(remark.adminOfficerAcceptedByName);
+    if (approver) lines.push(`Approval by ${approver}`);
+    return lines;
+}
 export function vehicleServiceInitiated(remark = {}) {
     const status = text(remark.requestStatus).toLowerCase();
     return status === 'submitted' || has(remark.oilServiceInitiatedAt) || has(remark.assignmentSubmittedAt);
@@ -88,7 +113,10 @@ export function resolveVehicleServiceFlowStep(asset, service) {
     if (stage === 'pending_billing' || (workDone && stage === 'pending_accounts')) return pack(7);
     if (stage === 'pending_hr') return pack(3);
     if (stage === 'pending_accounts') return pack(4);
-    if (stage === 'pending_admin_officer') return pack(2);
+    if (stage === 'pending_admin_officer' || stage === 'admin') {
+        if (adminEnteredTheServiceDetails(remark)) return pack(3);
+        return pack(2);
+    }
     if (scheduleDone && !workDone) return pack(6);
     if (stage === 'scheduled_service' || stage === 'pending_admin' || stage === 'pending_admin_return') {
         return pack(scheduleDone ? 6 : 5);

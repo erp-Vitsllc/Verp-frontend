@@ -116,6 +116,7 @@ export default function VehicleOilServiceDetailHeaderCards({
     const vehicleDetailHref = vehicleId ? buildVehicleDetailPath(vehicleId) : '';
     const assignedEmployee = personLabel(vehicle?.assignedTo) || '—';
     const requestedBy =
+        personLabel(remark.initiatedByName) ||
         personLabel(remark.requestedByName) ||
         personLabel(remark.createdByName) ||
         personLabel(service?.requestedBy) ||

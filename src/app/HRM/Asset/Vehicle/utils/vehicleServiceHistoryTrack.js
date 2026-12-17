@@ -6,6 +6,7 @@
  */
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
+import { adminEnteredTheServiceDetails, serviceStartLines } from './vehicleServiceFlowStep';
 import { formatEmployeeName } from './vehicleHandoverAssignWorkflow';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
@@ -191,6 +192,9 @@ function pendingLine(stage, remark, scheduleDone, workFinished) {
     if (!isInitiateDone(remark) || step === 'initiate' || step === 'pending' || step === 'draft') {
         return { label: 'Pending on service initiation', detail: 'Add the service details, then send' };
     }
+    if (adminEnteredTheServiceDetails(remark) && (step === 'admin' || step === 'pending_admin_officer')) {
+        return { label: 'Pending on HR approval', detail: 'HR must approve' };
+    }
     if (step === 'hr' || step === 'pending_hr') {
         return { label: 'Pending on HR approval', detail: 'HR must approve' };
     }
@@ -241,6 +245,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
     rows.sort((left, right) => new Date(left.at).getTime() - new Date(right.at).getTime());
 
     const requester =
+        cleanName(remark.initiatedByName) ||
         cleanName(remark.requestedByName) ||
         cleanName(remark.createdByName) ||
         cleanName(formatEmployeeName(service?.requestedBy)) ||
@@ -262,10 +267,44 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
             hasText(remark.zohoBillId) ||
             hasText(remark.zohoExpenseId));
 
-    const events = rows.map((row) => ({
+    const started = isInitiateDone(remark);
+    const adminCreated = adminEnteredTheServiceDetails({ ...remark, awaitingResend: false });
+    const opening = started
+        ? serviceStartLines(remark).filter((line) => !String(line).startsWith('Approval by'))
+        : [];
+    const captionAt = timestampOrNull(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.createdAt);
+    const captionRows = opening.map((label) => ({
+        kind: 'initiate',
+        at: captionAt,
+        byName: '',
+        note: '',
+        stage: '',
+        label,
+        detail: '',
+        fixedLabel: true,
+    }));
+    let seenAdmin = false;
+    const kept = [];
+    rows.forEach((row) => {
+        if (opening.length && row.kind === 'initiate') return;
+        if (row.kind === 'admin' && !seenAdmin) {
+            seenAdmin = true;
+            if (adminCreated) return;
+            kept.push({
+                ...row,
+                fixedLabel: true,
+                label: `Approval by ${row.byName || 'Admin'}`,
+                detail: '',
+            });
+            return;
+        }
+        kept.push(row);
+    });
+
+    const events = [...captionRows, ...kept].map((row) => ({
         ...row,
-        label: historyLabel(row),
-        detail: historyDetail(row),
+        label: row.fixedLabel ? row.label : historyLabel(row),
+        detail: row.fixedLabel ? row.detail || '' : historyDetail(row),
     }));
 
     if (!rows.some((row) => row.kind === 'initiate') && !isInitiateDone(remark)) {
