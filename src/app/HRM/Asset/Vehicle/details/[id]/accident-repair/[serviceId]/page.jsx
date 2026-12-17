@@ -363,7 +363,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
-                                initiation={(
+                                initiation={assignmentPending ? (
                                     <VehicleAccidentRepairDetailForm
                                         asset={asset}
                                         service={service}
@@ -382,7 +382,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                         flowchartRows={flowchartRows}
                                         className="w-full shrink-0"
                                     />
-                                )}
+                                ) : null}
                             />
                         </div>
 

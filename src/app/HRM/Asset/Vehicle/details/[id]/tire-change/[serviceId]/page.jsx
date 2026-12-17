@@ -357,7 +357,7 @@ function VehicleTireChangeDetailPageContent() {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
-                                initiation={(
+                                initiation={assignmentPending ? (
                                     <VehicleTireChangeDetailForm
                                         asset={asset}
                                         service={service}
@@ -376,7 +376,7 @@ function VehicleTireChangeDetailPageContent() {
                                         flowchartRows={flowchartRows}
                                         className="w-full shrink-0"
                                     />
-                                )}
+                                ) : null}
                             />
                         </div>
 
