@@ -373,7 +373,7 @@ function VehicleOilServiceDetailPageContent() {
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
-                                initiation={assignmentPending ? (
+                                initiation={(
                                     <VehicleOilServiceDetailForm
                                         asset={asset}
                                         service={service}
@@ -391,7 +391,7 @@ function VehicleOilServiceDetailPageContent() {
                                         flowchartRows={flowchartRows}
                                         className="w-full shrink-0"
                                     />
-                                ) : null}
+                                )}
                             />
                         </div>
 

@@ -820,6 +820,22 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
+    async function approveFromInitiate() {
+        setBusy(true);
+        try {
+            const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
+                action: 'approve',
+                serviceRecordId: serviceId,
+                comment: form.adminRemarks || 'Approved',
+            });
+            finish(data, 'Sent to HR');
+        } catch (error) {
+            fail(error, 'Could not approve');
+        } finally {
+            setBusy(false);
+        }
+    }
+
     const editable = (step, permission) => !resolved.cancelled && !resolved.closed && resolved.step === step && permission;
     const cardState = (step) => {
         if (resolved.closed) return 'done';
@@ -859,75 +875,83 @@ export default function VehicleServiceFlowBoard({
                                 Rejected by {remark.workflowRejectedBy || 'the previous officer'} on {formatWhen(remark.workflowRejectedAt)}. {remark.workflowReturnNote}
                             </p>
                         ) : null}
-                        {startLines.map((line) => (
-                            <p key={line} className="text-sm text-slate-700">{line}</p>
-                        ))}
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                            <Field label="Vehicle driven by *">
-                                <select className={inputClass} disabled={!canAdmin} value={form.drivenById || ''} onChange={(event) => set('drivenById', event.target.value)}>
-                                    <option value="">Select employee</option>
-                                    {employeeOptions().map((row) => (
-                                        <option key={row.id} value={row.id}>{row.name}</option>
-                                    ))}
-                                </select>
-                            </Field>
-                            <Field label="Estimated service cost (AED) *">
-                                <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.estimatedCost} onChange={(event) => set('estimatedCost', event.target.value)} />
-                            </Field>
-                            <Field label="Cost responsibility *">
-                                <select className={inputClass} disabled={!canAdmin} value={form.responsibility || 'company'} onChange={(event) => set('responsibility', event.target.value)}>
-                                    <option value="company">Company Only</option>
-                                    <option value="shared">Company + Employee</option>
-                                    <option value="employee">Employee Only</option>
-                                </select>
-                            </Field>
-                            {form.responsibility !== 'employee' ? (
-                                <Field label="Company *">
-                                    <select className={inputClass} disabled={!canAdmin} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
-                                        <option value="">Select company</option>
-                                        {companies.map((row) => (
-                                            <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>
-                                        ))}
-                                    </select>
-                                </Field>
-                            ) : null}
-                            {form.responsibility !== 'employee' ? (
-                                <Field label="Company share (AED)">
-                                    <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.companyShare} onChange={(event) => set('companyShare', event.target.value)} />
-                                </Field>
-                            ) : null}
-                            {form.responsibility !== 'company' ? (
-                                <Field label="Employee share (AED)">
-                                    <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.employeeShare} onChange={(event) => set('employeeShare', event.target.value)} />
-                                </Field>
-                            ) : null}
-                        </div>
-                        <Field label="Problem description *">
-                            <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.problem || ''} onChange={(event) => set('problem', event.target.value)} />
-                        </Field>
-                        <Field label="Admin review remarks">
-                            <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.adminRemarks || ''} onChange={(event) => set('adminRemarks', event.target.value)} />
-                        </Field>
-                        {canAdmin ? (
-                            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                                {['q1', 'q2', 'q3'].map((key, index) => (
-                                    <Field key={key} label={`Quotation ${index + 1}`}>
-                                        <input type="file" accept="application/pdf,image/*" onChange={async (event) => {
-                                            const file = event.target.files?.[0];
-                                            if (!file) return;
-                                            const uploaded = await readFile(file);
-                                            setQuotes((prev) => ({ ...prev, [key]: uploaded }));
-                                        }} />
-                                    </Field>
+                        {initiation ? (
+                            initiation
+                        ) : (
+                            <>
+                                {startLines.map((line) => (
+                                    <p key={line} className="text-sm text-slate-700">{line}</p>
                                 ))}
-                            </div>
-                        ) : null}
-                        <QuoteList rows={quotesView} />
+                                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                    <Field label="Vehicle driven by *">
+                                        <select className={inputClass} disabled={!canAdmin} value={form.drivenById || ''} onChange={(event) => set('drivenById', event.target.value)}>
+                                            <option value="">Select employee</option>
+                                            {employeeOptions().map((row) => (
+                                                <option key={row.id} value={row.id}>{row.name}</option>
+                                            ))}
+                                        </select>
+                                    </Field>
+                                    <Field label="Estimated service cost (AED) *">
+                                        <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.estimatedCost} onChange={(event) => set('estimatedCost', event.target.value)} />
+                                    </Field>
+                                    <Field label="Cost responsibility *">
+                                        <select className={inputClass} disabled={!canAdmin} value={form.responsibility || 'company'} onChange={(event) => set('responsibility', event.target.value)}>
+                                            <option value="company">Company Only</option>
+                                            <option value="shared">Company + Employee</option>
+                                            <option value="employee">Employee Only</option>
+                                        </select>
+                                    </Field>
+                                    {form.responsibility !== 'employee' ? (
+                                        <Field label="Company *">
+                                            <select className={inputClass} disabled={!canAdmin} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
+                                                <option value="">Select company</option>
+                                                {companies.map((row) => (
+                                                    <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>
+                                                ))}
+                                            </select>
+                                        </Field>
+                                    ) : null}
+                                    {form.responsibility !== 'employee' ? (
+                                        <Field label="Company share (AED)">
+                                            <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.companyShare} onChange={(event) => set('companyShare', event.target.value)} />
+                                        </Field>
+                                    ) : null}
+                                    {form.responsibility !== 'company' ? (
+                                        <Field label="Employee share (AED)">
+                                            <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.employeeShare} onChange={(event) => set('employeeShare', event.target.value)} />
+                                        </Field>
+                                    ) : null}
+                                </div>
+                                <Field label="Problem description *">
+                                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.problem || ''} onChange={(event) => set('problem', event.target.value)} />
+                                </Field>
+                                <Field label="Admin review remarks">
+                                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.adminRemarks || ''} onChange={(event) => set('adminRemarks', event.target.value)} />
+                                </Field>
+                                {canAdmin ? (
+                                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                                        {['q1', 'q2', 'q3'].map((key, index) => (
+                                            <Field key={key} label={`Quotation ${index + 1}`}>
+                                                <input type="file" accept="application/pdf,image/*" onChange={async (event) => {
+                                                    const file = event.target.files?.[0];
+                                                    if (!file) return;
+                                                    const uploaded = await readFile(file);
+                                                    setQuotes((prev) => ({ ...prev, [key]: uploaded }));
+                                                }} />
+                                            </Field>
+                                        ))}
+                                    </div>
+                                ) : null}
+                                <QuoteList rows={quotesView} />
+                            </>
+                        )}
                         {canAdmin ? (
                             <div className="mt-4 flex flex-wrap justify-end gap-2">
-                                <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => saveAdmin(false)}>Save Draft</button>
+                                {initiation ? null : (
+                                    <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => saveAdmin(false)}>Save Draft</button>
+                                )}
                                 <button type="button" className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setRejectOpen('cancel'); setCancelOpen(true); }}>Cancel</button>
-                                <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => saveAdmin(true)}>Approve</button>
+                                <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={initiation ? approveFromInitiate : () => saveAdmin(true)}>Approve</button>
                             </div>
                         ) : (
                             <p className="mt-2 text-sm text-slate-500">Waiting for the Vehicle Admin Officer to approve or cancel.</p>
@@ -938,6 +962,26 @@ export default function VehicleServiceFlowBoard({
                         {startLines.map((line) => (
                             <p key={line} className="text-sm text-slate-700">{line}</p>
                         ))}
+                        {initiation || (
+                            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                <Info label="Service number" value={serviceNo} />
+                                <Info label="Vehicle" value={vehicleName} />
+                                <Info label="Vehicle number" value={plate} />
+                                <Info label="Service type" value={serviceType} />
+                                <Info label="Oil type" value={remark.oilServiceTypeText} />
+                                <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
+                                <Info label="Payment type" value={remark.amountMode} />
+                                <Info label="Payment method" value={remark.paymentMethod} />
+                                <Info label="Amount" value={service?.value != null && service.value !== '' ? `AED ${moneyText(service.value)}` : ''} />
+                                <Info label="Problem" value={remark.problemDescription || remark.serviceIssue || service?.description} />
+                                <Info label="Vehicle driven by" value={remark.vehicleDrivenByName} />
+                                <Info label="Estimated cost" value={remark.estimatedServiceCost || remark.estimatedCost ? `AED ${moneyText(remark.estimatedServiceCost || remark.estimatedCost)}` : ''} />
+                                <Info label="Cost responsibility" value={remark.costResponsibility} />
+                                <Info label="Company share" value={remark.companyShare != null && remark.companyShare !== '' ? `AED ${moneyText(remark.companyShare)}` : ''} />
+                                <Info label="Employee share" value={remark.employeeShare != null && remark.employeeShare !== '' ? `AED ${moneyText(remark.employeeShare)}` : ''} />
+                                <Info label="Admin remarks" value={remark.adminReviewRemarks} />
+                            </div>
+                        )}
                     </div>
                 ) : null}
             </CardShell>
