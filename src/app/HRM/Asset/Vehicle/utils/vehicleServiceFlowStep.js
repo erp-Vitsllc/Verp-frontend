@@ -4,6 +4,39 @@ function text(value) {
     return String(value || '').trim();
 }
 
+function personName(value) {
+    if (!value || typeof value === 'string') {
+        const name = text(value);
+        if (/^[a-f0-9]{24}$/i.test(name)) return '';
+        return name;
+    }
+    return text([value.firstName, value.lastName].filter(Boolean).join(' ')) || text(value.name) || text(value.employeeName);
+}
+
+function clickerFromActivity(remark = {}) {
+    const logs = [
+        ...(Array.isArray(remark.oilActivityLog) ? remark.oilActivityLog : []),
+        ...(Array.isArray(remark.tireActivityLog) ? remark.tireActivityLog : []),
+    ];
+    const created = logs.find((row) => String(row?.type || row?.action || '').toLowerCase() === 'service_created');
+    return text(created?.byName);
+}
+
+/** The person who clicked Initiate. A later admin send must not replace this name. */
+export function serviceInitiatorName(remark = {}, service) {
+    const clicker = clickerFromActivity(remark);
+    const stored = text(remark.initiatedByName);
+    const requested = text(remark.requestedByName);
+    const fromService = personName(service?.requestedBy);
+    const sender = text(remark.detailsEnteredByName || remark.submittedByName);
+    const ordered = [stored, clicker, requested, fromService].filter(Boolean);
+    if (sender) {
+        const other = ordered.find((name) => name.toLowerCase() !== sender.toLowerCase());
+        if (other) return other;
+    }
+    return ordered[0] || text(remark.createdByName) || 'Employee';
+}
+
 function has(value) {
     return Boolean(text(value));
 }
@@ -57,8 +90,8 @@ export function adminEnteredTheServiceDetails(remark = {}) {
     return false;
 }
 
-export function serviceStartLines(remark = {}) {
-    const initiator = text(remark.initiatedByName || remark.requestedByName || remark.createdByName) || 'Employee';
+export function serviceStartLines(remark = {}, service) {
+    const initiator = serviceInitiatorName(remark, service);
     const creator = text(remark.detailsEnteredByName || remark.submittedByName || remark.createdByName) || initiator;
     const same = initiator.toLowerCase() === creator.toLowerCase();
     const adminCreated = adminEnteredTheServiceDetails({ ...remark, awaitingResend: false });

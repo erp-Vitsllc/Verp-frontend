@@ -6,8 +6,7 @@
  */
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
-import { adminEnteredTheServiceDetails, serviceStartLines } from './vehicleServiceFlowStep';
-import { formatEmployeeName } from './vehicleHandoverAssignWorkflow';
+import { adminEnteredTheServiceDetails, serviceInitiatorName, serviceStartLines } from './vehicleServiceFlowStep';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
     'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
@@ -88,7 +87,6 @@ function historyKind(row) {
     const stage = String(row?.stage || '').toLowerCase();
     const note = String(row?.note || '');
     if (action === 'reject' || action === 'rejected') return 'reject';
-    if (/initiated|service logged/i.test(note)) return 'initiate';
     if (action === 'approve' || action.endsWith('_approved')) {
         if (stage.includes('hr') || action === 'hr_approved' || /hr approved/i.test(note)) return 'hr';
         if (stage.includes('account') || action.includes('accounts') || /accounts approved/i.test(note)) return 'accounts';
@@ -97,6 +95,7 @@ function historyKind(row) {
         if (/complet/i.test(note)) return 'complete';
         return 'approve';
     }
+    if (/initiated|service logged/i.test(note)) return 'initiate';
     if (['scheduled', 'schedule_submitted', 'schedule_resubmitted', 'service_scheduled'].includes(action)) return 'schedule';
     if (action === 'completed' || action === 'service_completed') return 'complete';
     if (action === 'zoho_bill_created') return 'payment';
@@ -244,12 +243,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
     const rows = stored.concat(legacyStampRows(remark).filter((row) => !seen.has(row.kind)));
     rows.sort((left, right) => new Date(left.at).getTime() - new Date(right.at).getTime());
 
-    const requester =
-        cleanName(remark.initiatedByName) ||
-        cleanName(remark.requestedByName) ||
-        cleanName(remark.createdByName) ||
-        cleanName(formatEmployeeName(service?.requestedBy)) ||
-        'Employee';
+    const requester = serviceInitiatorName(remark, service);
     const scheduleDone = isScheduleDone(remark, wf, serviceType);
     const workFinished =
         String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live' ||
@@ -268,14 +262,20 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
             hasText(remark.zohoExpenseId));
 
     const started = isInitiateDone(remark);
-    const adminCreated = adminEnteredTheServiceDetails({ ...remark, awaitingResend: false });
+    const namedRemark = {
+        ...remark,
+        initiatedByName: requester,
+        requestedByName: requester || remark.requestedByName,
+    };
+    const adminCreated = adminEnteredTheServiceDetails({ ...namedRemark, awaitingResend: false });
     const opening = started
-        ? serviceStartLines(remark).filter((line) => !String(line).startsWith('Approval by'))
+        ? serviceStartLines(namedRemark, service).filter((line) => !String(line).startsWith('Approval by'))
         : [];
-    const captionAt = timestampOrNull(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.createdAt);
-    const captionRows = opening.map((label) => ({
+    const initiateAt = timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
+    const createdAt = timestampOrNull(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.date);
+    const captionRows = opening.map((label, index) => ({
         kind: 'initiate',
-        at: captionAt,
+        at: index === 0 ? initiateAt || createdAt : createdAt || initiateAt,
         byName: '',
         note: '',
         stage: '',
@@ -283,13 +283,17 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         detail: '',
         fixedLabel: true,
     }));
-    let seenAdmin = false;
+    let skippedOpeningAdmin = false;
     const kept = [];
     rows.forEach((row) => {
         if (opening.length && row.kind === 'initiate') return;
-        if (row.kind === 'admin' && !seenAdmin) {
-            seenAdmin = true;
-            if (adminCreated) return;
+        if (row.kind === 'admin' || row.kind === 'approve') {
+            const at = new Date(row.at).getTime();
+            const afterReject = rows.some((other) => other.kind === 'reject' && new Date(other.at).getTime() < at);
+            if (adminCreated && !afterReject && !skippedOpeningAdmin) {
+                skippedOpeningAdmin = true;
+                return;
+            }
             kept.push({
                 ...row,
                 fixedLabel: true,
@@ -307,13 +311,22 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         detail: row.fixedLabel ? row.detail || '' : historyDetail(row),
     }));
 
-    if (!rows.some((row) => row.kind === 'initiate') && !isInitiateDone(remark)) {
-        events.push({
-            kind: 'pending',
+    if (!started) {
+        events.unshift({
+            kind: 'initiate',
             label: `Initiated by ${requester}`,
-            detail: 'Add the service details, then send',
-            at: null,
+            detail: '',
+            at: timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date),
+            fixedLabel: true,
         });
+        if (!cancelled) {
+            events.push({
+                kind: 'pending',
+                label: 'Create by admin',
+                detail: 'Enter the service details, then send',
+                at: null,
+            });
+        }
     } else if (!cancelled && !closed) {
         const pending = pendingLine(stage, remark, scheduleDone, workFinished);
         events.push({ kind: 'pending', label: pending.label, detail: pending.detail, at: null });

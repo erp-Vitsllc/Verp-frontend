@@ -9,7 +9,7 @@ import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
 import { parseVehicleServiceRemark, vehicleServiceTypeKey } from './vehicleServiceUtils';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import { formatEmployeeName } from '../utils/vehicleHandoverAssignWorkflow';
-import { resolveVehicleServiceFlowStep } from '../utils/vehicleServiceFlowStep';
+import { resolveVehicleServiceFlowStep, serviceInitiatorName } from '../utils/vehicleServiceFlowStep';
 
 const STEPS = [
     { n: 1, label: 'Initiate' },
@@ -115,12 +115,7 @@ export default function VehicleOilServiceDetailHeaderCards({
     const vehicleId = vehicle?._id || vehicle?.id || '';
     const vehicleDetailHref = vehicleId ? buildVehicleDetailPath(vehicleId) : '';
     const assignedEmployee = personLabel(vehicle?.assignedTo) || '—';
-    const requestedBy =
-        personLabel(remark.initiatedByName) ||
-        personLabel(remark.requestedByName) ||
-        personLabel(remark.createdByName) ||
-        personLabel(service?.requestedBy) ||
-        assignedEmployee;
+    const requestedBy = serviceInitiatorName(remark, service) || assignedEmployee;
     const requestedDate = formatRequestedDate(
         remark.oilServiceInitiatedAt || service?.createdAt || service?.date,
     );

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2, Lock } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
-import { resolveVehicleServiceFlowStep, serviceRemarkObject, vehicleServiceFlowStatusLabel, serviceStartLines } from '../utils/vehicleServiceFlowStep';
+import { resolveVehicleServiceFlowStep, serviceRemarkObject, vehicleServiceFlowStatusLabel, serviceInitiatorName, serviceStartLines } from '../utils/vehicleServiceFlowStep';
 
 const STEPS = [
     { n: 1, title: 'Initiate Service' },
@@ -120,12 +120,14 @@ function TextInput(props) {
 function CardShell({ step, title, open, onToggle, state, children, subtitle }) {
     const locked = state === 'future';
     const done = state === 'done';
+    const expanded = open && !locked;
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <button
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-4 text-left"
-                onClick={onToggle}
+                aria-disabled={locked}
+                className={`flex w-full items-center gap-3 px-4 py-4 text-left ${locked ? 'cursor-default' : ''}`}
+                onClick={locked ? undefined : onToggle}
             >
                 <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
@@ -138,17 +140,13 @@ function CardShell({ step, title, open, onToggle, state, children, subtitle }) {
                     <span className="block text-sm font-semibold text-slate-900">{title}</span>
                     {subtitle ? <span className="block text-xs text-slate-500">{subtitle}</span> : null}
                 </span>
-                <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+                {locked ? (
+                    <Lock size={16} className="shrink-0 text-slate-300" />
+                ) : (
+                    <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${expanded ? 'rotate-180' : ''}`} />
+                )}
             </button>
-            {open ? (
-                <div className="border-t border-slate-100 px-4 py-4">
-                    {locked ? (
-                        <p className="text-sm text-slate-500">This step opens after the previous step is completed.</p>
-                    ) : (
-                        children
-                    )}
-                </div>
-            ) : null}
+            {expanded ? <div className="border-t border-slate-100 px-4 py-4">{children}</div> : null}
         </section>
     );
 }
@@ -298,7 +296,7 @@ export default function VehicleServiceFlowBoard({
     const vehicleName = asset?.name || asset?.assetId || 'Vehicle';
     const plate = [asset?.plateEmirate, asset?.plateNumber].filter(Boolean).join(' ').trim();
     const serviceNo = service?.serviceReqNo || service?.serviceNumber || '';
-    const requester = remark.requestedByName || remark.createdByName || personName(service?.requestedBy) || '';
+    const requester = serviceInitiatorName(remark, service);
     const statusLabel = vehicleServiceFlowStatusLabel(resolved);
     const gps = gpsReading(asset);
     const estimate = money(form.estimatedCost);
@@ -822,22 +820,6 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
-    async function approveFromInitiate() {
-        setBusy(true);
-        try {
-            const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
-                action: 'approve',
-                serviceRecordId: serviceId,
-                comment: 'Approved from the initiate page',
-            });
-            finish(data, 'Sent to HR');
-        } catch (error) {
-            fail(error, 'Could not approve');
-        } finally {
-            setBusy(false);
-        }
-    }
-
     const editable = (step, permission) => !resolved.cancelled && !resolved.closed && resolved.step === step && permission;
     const cardState = (step) => {
         if (resolved.closed) return 'done';
@@ -856,7 +838,7 @@ export default function VehicleServiceFlowBoard({
         7: 'Accounts Officer',
     }[resolved.step];
 
-    const startLines = serviceStartLines(remark);
+    const startLines = serviceStartLines({ ...remark, initiatedByName: requester, requestedByName: requester || remark.requestedByName }, service);
     const calendar = calendarParts(form.startDate);
     const showScheduleForm = editable(5, canAdmin) && (!vehicleServiceScheduleSaved(remark) || scheduleEditing);
 
@@ -880,10 +862,71 @@ export default function VehicleServiceFlowBoard({
                         {startLines.map((line) => (
                             <p key={line} className="text-sm text-slate-700">{line}</p>
                         ))}
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                            <Field label="Vehicle driven by *">
+                                <select className={inputClass} disabled={!canAdmin} value={form.drivenById || ''} onChange={(event) => set('drivenById', event.target.value)}>
+                                    <option value="">Select employee</option>
+                                    {employeeOptions().map((row) => (
+                                        <option key={row.id} value={row.id}>{row.name}</option>
+                                    ))}
+                                </select>
+                            </Field>
+                            <Field label="Estimated service cost (AED) *">
+                                <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.estimatedCost} onChange={(event) => set('estimatedCost', event.target.value)} />
+                            </Field>
+                            <Field label="Cost responsibility *">
+                                <select className={inputClass} disabled={!canAdmin} value={form.responsibility || 'company'} onChange={(event) => set('responsibility', event.target.value)}>
+                                    <option value="company">Company Only</option>
+                                    <option value="shared">Company + Employee</option>
+                                    <option value="employee">Employee Only</option>
+                                </select>
+                            </Field>
+                            {form.responsibility !== 'employee' ? (
+                                <Field label="Company *">
+                                    <select className={inputClass} disabled={!canAdmin} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
+                                        <option value="">Select company</option>
+                                        {companies.map((row) => (
+                                            <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>
+                                        ))}
+                                    </select>
+                                </Field>
+                            ) : null}
+                            {form.responsibility !== 'employee' ? (
+                                <Field label="Company share (AED)">
+                                    <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.companyShare} onChange={(event) => set('companyShare', event.target.value)} />
+                                </Field>
+                            ) : null}
+                            {form.responsibility !== 'company' ? (
+                                <Field label="Employee share (AED)">
+                                    <TextInput disabled={!canAdmin} type="number" min="0" step="0.01" value={form.employeeShare} onChange={(event) => set('employeeShare', event.target.value)} />
+                                </Field>
+                            ) : null}
+                        </div>
+                        <Field label="Problem description *">
+                            <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.problem || ''} onChange={(event) => set('problem', event.target.value)} />
+                        </Field>
+                        <Field label="Admin review remarks">
+                            <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!canAdmin} value={form.adminRemarks || ''} onChange={(event) => set('adminRemarks', event.target.value)} />
+                        </Field>
+                        {canAdmin ? (
+                            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                                {['q1', 'q2', 'q3'].map((key, index) => (
+                                    <Field key={key} label={`Quotation ${index + 1}`}>
+                                        <input type="file" accept="application/pdf,image/*" onChange={async (event) => {
+                                            const file = event.target.files?.[0];
+                                            if (!file) return;
+                                            setQuotes((prev) => ({ ...prev, [key]: await readFile(file) }));
+                                        }} />
+                                    </Field>
+                                ))}
+                            </div>
+                        ) : null}
+                        <QuoteList rows={quotesView} />
                         {canAdmin ? (
                             <div className="mt-4 flex flex-wrap justify-end gap-2">
+                                <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={() => saveAdmin(false)}>Save Draft</button>
                                 <button type="button" className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setRejectOpen('cancel'); setCancelOpen(true); }}>Cancel</button>
-                                <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={approveFromInitiate}>Approve</button>
+                                <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => saveAdmin(true)}>Approve</button>
                             </div>
                         ) : (
                             <p className="mt-2 text-sm text-slate-500">Waiting for the Vehicle Admin Officer to approve or cancel.</p>
