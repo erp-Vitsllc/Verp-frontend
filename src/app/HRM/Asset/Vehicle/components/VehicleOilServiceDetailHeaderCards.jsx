@@ -6,10 +6,13 @@ import StorageImage from '@/components/StorageImage';
 import { resolveAssetPrimaryPhoto } from '@/app/HRM/Asset/utils/resolveAssetPrimaryPhoto';
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
-import { parseVehicleServiceRemark, vehicleServiceTypeKey } from './vehicleServiceUtils';
+import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from './vehicleServiceUtils';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import { formatEmployeeName } from '../utils/vehicleHandoverAssignWorkflow';
 import { resolveVehicleServiceFlowStep, serviceInitiatorName } from '../utils/vehicleServiceFlowStep';
+import { isVehicleDocumentOld } from '../utils/vehicleDocumentLifecycle';
+import { resolveOilServiceWorkflowStage } from '../utils/vehicleOilServiceAccess';
+import { isCompletedShopServiceHistoryRecord } from '../utils/vehicleShopWorkStatus';
 
 const STEPS = [
     { n: 1, label: 'Initiate' },
@@ -52,6 +55,69 @@ function formatRequestedDate(value) {
 function personLabel(value) {
     const name = formatEmployeeName(value);
     return name || '';
+}
+
+function warrantyStatus(vehicle) {
+    const docs = Array.isArray(vehicle?.documents) ? vehicle.documents : [];
+    const live = docs.filter((doc) => {
+        const type = String(doc?.type || doc?.documentType || '').toLowerCase();
+        return type === 'warranty' && !isVehicleDocumentOld(doc);
+    });
+    const warrantyDoc = live.sort((a, b) => {
+        const ta = new Date(a.issueDate || a.expiryDate || a.createdAt || 0).getTime();
+        const tb = new Date(b.issueDate || b.expiryDate || b.createdAt || 0).getTime();
+        return tb - ta;
+    })[0];
+    const expiry = warrantyDoc?.expiryDate || vehicle?.warrantyExpiryDate || vehicle?.warrantyEndDate || null;
+    const added = Boolean(warrantyDoc) || Boolean(expiry);
+    if (!added) return { label: 'Not added', tone: 'text-slate-400' };
+    if (!expiry) return { label: 'Not added', tone: 'text-slate-400' };
+    const end = new Date(expiry);
+    if (Number.isNaN(end.getTime())) return { label: 'Not added', tone: 'text-slate-400' };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+    if (end < today) return { label: 'Expired', tone: 'text-rose-600' };
+    return { label: formatRequestedDate(expiry), tone: 'text-slate-900' };
+}
+
+function serviceChangeKm(service) {
+    const remark = parseVehicleServiceRemark(service) || {};
+    const raw = remark.currentKm ?? service?.currentKm ?? remark.previousChangeKm ?? remark.lastChangeKm;
+    if (raw == null || String(raw).trim() === '') return '';
+    const number = Number(raw);
+    if (!Number.isFinite(number)) return String(raw);
+    return `${number.toLocaleString('en-US')} km`;
+}
+
+function isPastServiceChange(service, vehicle) {
+    const remark = parseVehicleServiceRemark(service) || {};
+    const requestStatus = String(remark.requestStatus || '').toLowerCase();
+    if (requestStatus === 'draft' || requestStatus === 'pending') return false;
+    if (String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live') return true;
+    if (vehicleServiceTypeKey(service) === 'Oil Service') {
+        const stage = resolveOilServiceWorkflowStage(service, vehicle);
+        return stage === 'complete' || stage === 'billed';
+    }
+    return isCompletedShopServiceHistoryRecord(service, vehicle);
+}
+
+function lastServiceChangeKm(vehicle, service) {
+    const type = vehicleServiceTypeKey(service);
+    const currentId = normalizeMongoId(service?._id);
+    const services = Array.isArray(vehicle?.services) ? vehicle.services : [];
+    const previous = services
+        .filter((row) => vehicleServiceTypeKey(row) === type)
+        .filter((row) => normalizeMongoId(row?._id) !== currentId)
+        .filter((row) => isPastServiceChange(row, vehicle))
+        .sort((a, b) => {
+            const remarkA = parseVehicleServiceRemark(a) || {};
+            const remarkB = parseVehicleServiceRemark(b) || {};
+            const dateA = new Date(a.date || remarkA.serviceEndDate || remarkA.actualCompletionDate || a.createdAt || 0).getTime();
+            const dateB = new Date(b.date || remarkB.serviceEndDate || remarkB.actualCompletionDate || b.createdAt || 0).getTime();
+            return dateB - dateA;
+        })[0];
+    return serviceChangeKm(previous) || '—';
 }
 
 function gpsReading(asset) {
@@ -121,6 +187,9 @@ export default function VehicleOilServiceDetailHeaderCards({
     );
     const flow = resolveVehicleServiceFlowStep(vehicle, service);
     const currentStep = flow.closed ? 8 : flow.step;
+    const warranty = warrantyStatus(vehicle);
+    const serviceType = vehicleServiceTypeKey(service) || 'Service';
+    const previousChangeKm = lastServiceChangeKm(vehicle, service);
 
     return (
         <div className="mb-8 grid w-full grid-cols-1 items-stretch gap-6 print:hidden lg:grid-cols-2">
@@ -180,7 +249,7 @@ export default function VehicleOilServiceDetailHeaderCards({
                         {requesting ? 'Sending...' : 'Send'}
                     </button>
                 ) : null}
-                <div className="grid grid-cols-2 gap-x-6 gap-y-5 pr-16">
+                <div className={`grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 ${isDraft && canEditAssignment ? 'pr-16' : ''}`}>
                     <div>
                         <p className="text-xs text-slate-500">Current Odometer – GPS</p>
                         <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{gpsReading(vehicle)}</p>
@@ -190,12 +259,20 @@ export default function VehicleOilServiceDetailHeaderCards({
                         <p className="mt-1 text-lg font-bold text-slate-900">{serviceNo}</p>
                     </div>
                     <div>
+                        <p className="text-xs text-slate-500">Warranty</p>
+                        <p className={`mt-1 text-lg font-bold ${warranty.tone}`}>{warranty.label}</p>
+                    </div>
+                    <div>
                         <p className="text-xs text-slate-500">Requested By</p>
                         <p className="mt-1 text-base font-semibold text-slate-900">{requestedBy}</p>
                     </div>
                     <div>
                         <p className="text-xs text-slate-500">Requested Date</p>
                         <p className="mt-1 text-base font-semibold text-slate-900">{requestedDate}</p>
+                    </div>
+                    <div>
+                        <p className="text-xs text-slate-500">Last {serviceType} Change KM</p>
+                        <p className="mt-1 text-base font-semibold text-slate-900">{previousChangeKm}</p>
                     </div>
                 </div>
                 <StepTrack current={currentStep} closed={Boolean(flow.closed)} />

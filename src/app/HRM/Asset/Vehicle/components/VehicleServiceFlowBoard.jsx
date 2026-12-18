@@ -5,6 +5,7 @@ import { AlertTriangle, Building2, Calendar, Check, CheckCircle2, ChevronDown, C
 import axiosInstance from '@/utils/axios';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
+import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
@@ -45,13 +46,52 @@ function money(value) {
 }
 
 function moneyText(value) {
-    return money(value).toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return money(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function firstFilled(...values) {
+    for (const value of values) {
+        if (value == null || String(value).trim() === '') continue;
+        return value;
+    }
+    return '';
+}
+
+/** No employee/company split means the whole cost is the company's. */
+function resolveCostShares(amount, companyShare, employeeShare, warranty) {
+    const company = money(companyShare);
+    const employee = money(employeeShare);
+    if (warranty || company > 0 || employee > 0) {
+        return { company, employee };
+    }
+    return { company: money(amount), employee: 0 };
 }
 
 function personName(emp) {
     if (!emp) return '';
     if (typeof emp === 'string') return emp;
     return [emp.firstName, emp.lastName].filter(Boolean).join(' ').trim() || emp.employeeId || emp.name || '';
+}
+
+function vendorPersonName(person) {
+    if (!person || typeof person !== 'object') return '';
+    return [person.first_name, person.last_name].filter(Boolean).join(' ').trim()
+        || String(person.contact_person_name || '').trim();
+}
+
+/** Contact person and phone on a Zoho vendor, when the vendor has one. */
+function vendorContactDetails(source) {
+    const raw = source?.raw && typeof source.raw === 'object' ? source.raw : (source || {});
+    const people = Array.isArray(raw.contact_persons) ? raw.contact_persons : [];
+    const primary = people.find((person) => person?.is_primary_contact) || people[0] || null;
+    const person = vendorPersonName(primary)
+        || [raw.first_name, raw.last_name].filter(Boolean).join(' ').trim();
+    const phone = String(
+        primary?.mobile || primary?.phone || raw.mobile || raw.phone || source?.phone || '',
+    ).trim();
+    const vendorLabel = String(source?.label || raw.contact_name || raw.company_name || '').trim().toLowerCase();
+    const personIsVendor = person && vendorLabel && person.toLowerCase() === vendorLabel;
+    return { person: personIsVendor ? '' : person, phone };
 }
 
 function apiMessage(error, fallback) {
@@ -273,6 +313,10 @@ export default function VehicleServiceFlowBoard({
     const [busy, setBusy] = useState(false);
     const [oilTypes, setOilTypes] = useState(['Engine Oil']);
     const [employees, setEmployees] = useState([]);
+    const licensedDrivers = useDrivingLicenseHolders({
+        preserveEmployeeId: remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '',
+        sourceEmployees: employees,
+    });
     const [companies, setCompanies] = useState([]);
     const [cancelOpen, setCancelOpen] = useState(false);
     const [rejectOpen, setRejectOpen] = useState(null);
@@ -283,6 +327,7 @@ export default function VehicleServiceFlowBoard({
     const [reportFile, setReportFile] = useState(null);
     const [scheduleFile, setScheduleFile] = useState(null);
     const [form, setForm] = useState({});
+    const garageVendorRequest = useRef(0);
 
     useEffect(() => {
         setOpenStep(resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step);
@@ -290,6 +335,19 @@ export default function VehicleServiceFlowBoard({
     }, [resolved.closed, resolved.step, serviceId]);
 
     useEffect(() => {
+        const payableAmount =
+            remark.invoiceAmount ??
+            remark.actualServiceCost ??
+            remark.garageBillAmount ??
+            remark.estimatedServiceCost ??
+            remark.estimatedCost ??
+            service?.value;
+        const defaultShares = resolveCostShares(
+            payableAmount,
+            remark.companyShare,
+            remark.employeeShare,
+            String(remark.amountMode || '').toLowerCase() === 'warranty',
+        );
         setForm({
             problem: remark.problemDescription || remark.serviceIssue || service?.description || '',
             drivenById: remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '',
@@ -306,6 +364,7 @@ export default function VehicleServiceFlowBoard({
             approvedQuotationChoice: remark.approvedQuotationChoice || '',
             accountsRemarks: remark.accountsRemarks || '',
             garageName: remark.garageName || remark.vendorName || '',
+            zohoVendorId: remark.zohoVendorId || '',
             contactPerson: remark.garageContactPerson || '',
             contactNumber: remark.garageContact || '',
             location: remark.garageLocation || '',
@@ -328,12 +387,25 @@ export default function VehicleServiceFlowBoard({
             billDate: String(remark.billDate || '').slice(0, 10),
             payAccountId: remark.payAccountId || remark.garagePayAccountId || '',
             payAccountName: remark.payAccountName || '',
-            invoiceAmount: remark.invoiceAmount ?? remark.garageBillAmount ?? remark.actualServiceCost ?? '',
+            invoiceAmount: firstFilled(
+                remark.invoiceAmount,
+                remark.garageBillAmount,
+                remark.actualServiceCost,
+                remark.estimatedServiceCost,
+                remark.estimatedCost,
+                service?.value,
+            ),
             paymentStatus: remark.paymentStatus || '',
             paymentReference: remark.paymentReference || '',
-            companyLiability: remark.finalCompanyLiability ?? remark.companyShare ?? '',
-            employeeLiability: remark.finalEmployeeLiability ?? remark.employeeShare ?? '',
-            thirdParty: remark.finalThirdParty ?? '',
+            companyLiability: remark.finalCompanyLiability != null && remark.finalCompanyLiability !== ''
+                ? remark.finalCompanyLiability
+                : defaultShares.company,
+            employeeLiability: remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
+                ? remark.finalEmployeeLiability
+                : defaultShares.employee,
+            thirdParty: remark.finalThirdParty != null && remark.finalThirdParty !== ''
+                ? remark.finalThirdParty
+                : 0,
             paymentRemarks: remark.accountsPaymentRemarks || '',
             expenseAccountId: remark.expenseAccountId || '',
             expenseAccountName: remark.expenseAccountName || '',
@@ -342,6 +414,43 @@ export default function VehicleServiceFlowBoard({
             drivenByName: remark.vehicleDrivenByName || '',
         });
     }, [service?.remark, service?.updatedAt, serviceId]);
+
+    useEffect(() => {
+        setForm((prev) => {
+            if (!Object.prototype.hasOwnProperty.call(prev, 'invoiceAmount')) return prev;
+            const blank = (value) => value == null || String(value).trim() === '';
+            if (!blank(prev.companyLiability) && !blank(prev.employeeLiability) && !blank(prev.thirdParty)) return prev;
+            const warranty = String(prev.amountMode || remark.amountMode || '').toLowerCase() === 'warranty';
+            const invoice = money(prev.invoiceAmount || prev.estimatedCost);
+            const shares = warranty
+                ? { company: 0, employee: 0 }
+                : resolveCostShares(
+                    invoice,
+                    blank(prev.companyLiability) ? '' : prev.companyLiability,
+                    blank(prev.employeeLiability) ? '' : prev.employeeLiability,
+                    false,
+                );
+            const companyLiability = blank(prev.companyLiability) ? shares.company : prev.companyLiability;
+            const employeeLiability = blank(prev.employeeLiability) ? shares.employee : prev.employeeLiability;
+            const thirdParty = blank(prev.thirdParty) ? 0 : prev.thirdParty;
+            if (
+                companyLiability === prev.companyLiability &&
+                employeeLiability === prev.employeeLiability &&
+                thirdParty === prev.thirdParty
+            ) {
+                return prev;
+            }
+            return { ...prev, companyLiability, employeeLiability, thirdParty };
+        });
+    }, [
+        form.amountMode,
+        form.companyLiability,
+        form.employeeLiability,
+        form.estimatedCost,
+        form.invoiceAmount,
+        form.thirdParty,
+        remark.amountMode,
+    ]);
 
     useEffect(() => {
         let active = true;
@@ -413,11 +522,54 @@ export default function VehicleServiceFlowBoard({
         setForm((prev) => ({ ...prev, [key]: value }));
     }
 
-    function employeeOptions() {
-        return employees.map((row) => ({
-            id: String(row._id || row.id || ''),
-            name: personName(row) || row.employeeId || 'Employee',
+    function applyGarageVendor(name, vendor) {
+        const requestId = garageVendorRequest.current + 1;
+        garageVendorRequest.current = requestId;
+        const listed = vendorContactDetails(vendor);
+        const vendorId = String(vendor?.id || '').trim();
+        const nextName = String(name || '').trim();
+        setForm((prev) => ({
+            ...prev,
+            garageName: nextName,
+            vendorName: nextName,
+            zohoVendorId: vendorId,
+            contactPerson: nextName ? listed.person : '',
+            contactNumber: nextName ? listed.phone : '',
         }));
+        if (!nextName || !vendorId) return;
+        axiosInstance
+            .get(`/zoho/vendors/${encodeURIComponent(vendorId)}`, { skipToast: true })
+            .then((response) => {
+                if (garageVendorRequest.current !== requestId) return;
+                const detail = vendorContactDetails({
+                    label: nextName,
+                    phone: listed.phone,
+                    raw: response?.data?.data?.raw || response?.data?.data,
+                });
+                if (!detail.person && !detail.phone) return;
+                setForm((prev) => {
+                    if (String(prev.garageName || '') !== nextName) return prev;
+                    if (String(prev.zohoVendorId || '') !== vendorId) return prev;
+                    const personUntouched = String(prev.contactPerson || '') === listed.person;
+                    const phoneUntouched = String(prev.contactNumber || '') === listed.phone;
+                    if (!personUntouched && !phoneUntouched) return prev;
+                    return {
+                        ...prev,
+                        contactPerson: personUntouched ? (detail.person || prev.contactPerson) : prev.contactPerson,
+                        contactNumber: phoneUntouched ? (detail.phone || prev.contactNumber) : prev.contactNumber,
+                    };
+                });
+            })
+            .catch(() => {});
+    }
+
+    function driverOptions() {
+        return licensedDrivers
+            .map((row) => ({
+                id: String(row._id || row.id || ''),
+                name: personName(row) || row.employeeId || 'Employee',
+            }))
+            .filter((row) => row.id);
     }
 
     function companyName(id) {
@@ -462,7 +614,7 @@ export default function VehicleServiceFlowBoard({
     }
 
     function adminPatch() {
-        const driven = employeeOptions().find((row) => row.id === String(form.drivenById));
+        const driven = driverOptions().find((row) => row.id === String(form.drivenById));
         const company = companyName(form.companyId);
         const warranty = serviceType === 'Oil Service' && form.amountMode === 'warranty' && vehicleHasActiveWarranty(asset);
         const cost = money(form.estimatedCost);
@@ -481,6 +633,9 @@ export default function VehicleServiceFlowBoard({
             companyId: form.companyId,
             companyName: company,
             companyPayPartyName: company,
+            costResponsibility: 'company',
+            companyShare: cost,
+            employeeShare: 0,
             attachmentName: quotes.q1?.name || remark.attachmentName,
             quotation1Name: quotes.q1?.name || remark.quotation1Name,
             quotation2Name: quotes.q2?.name || remark.quotation2Name,
@@ -573,8 +728,19 @@ export default function VehicleServiceFlowBoard({
             }
             const warrantyPay = String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty';
             const chosenMethod = warrantyPay ? '' : (form.paymentMethod || remark.paymentMethod || 'cash');
+            const approvedTotal = money(form.estimatedCost);
+            const approvedShares = resolveCostShares(
+                approvedTotal,
+                form.companyShare,
+                form.employeeShare,
+                warrantyPay,
+            );
             await saveWorkflow({
                 accountsRemarks: form.accountsRemarks,
+                estimatedServiceCost: approvedTotal,
+                estimatedCost: approvedTotal,
+                companyShare: approvedShares.company,
+                employeeShare: approvedShares.employee,
                 ...(warrantyPay ? { amountMode: 'warranty' } : { amountMode: 'amount', paymentMethod: chosenMethod }),
             });
             if (serviceType === 'Oil Service') {
@@ -606,6 +772,7 @@ export default function VehicleServiceFlowBoard({
         return {
             garageName: form.garageName,
             vendorName: form.garageName,
+            zohoVendorId: form.zohoVendorId || '',
             garageContactPerson: form.contactPerson,
             garageContact: form.contactNumber,
             garageLocation: form.location,
@@ -623,6 +790,10 @@ export default function VehicleServiceFlowBoard({
     function scheduleTimesOk() {
         if (!form.garageName || !form.contactPerson || !form.contactNumber || !form.location || !form.startDate || !form.startTime || !form.endDate || !form.endTime) {
             return 'Fill every required schedule field.';
+        }
+        const today = todayInputValue();
+        if (form.startDate < today || form.endDate < today) {
+            return 'Choose today or a future date.';
         }
         const start = new Date(`${form.startDate}T${form.startTime}`);
         const end = new Date(`${form.endDate}T${form.endTime}`);
@@ -671,8 +842,9 @@ export default function VehicleServiceFlowBoard({
                 });
                 data = response.data;
             }
+            const wasReschedule = scheduleSaved;
             setScheduleEditing(false);
-            finish(data, 'Service scheduled');
+            finish(data, wasReschedule ? 'Service rescheduled' : 'Service scheduled');
         } catch (error) {
             fail(error, 'Could not save the schedule');
         } finally {
@@ -681,7 +853,7 @@ export default function VehicleServiceFlowBoard({
     }
 
     function completionPatch() {
-        const handed = employeeOptions().find((row) => row.id === String(form.handedToId));
+        const handed = driverOptions().find((row) => row.id === String(form.handedToId));
         return {
             actualCompletionDate: form.completionDate,
             returnDate: form.returnDate,
@@ -777,7 +949,7 @@ export default function VehicleServiceFlowBoard({
         const company = money(form.companyLiability);
         const employee = money(form.employeeLiability);
         const third = money(form.thirdParty);
-        const driven = employeeOptions().find((row) => row.id === String(remark.vehicleDrivenById || form.drivenById));
+        const driven = driverOptions().find((row) => row.id === String(remark.vehicleDrivenById || form.drivenById));
         const lines = [];
         if (company > 0) {
             lines.push({
@@ -995,10 +1167,12 @@ export default function VehicleServiceFlowBoard({
 
     const startLines = serviceStartLines({ ...remark, initiatedByName: requester, requestedByName: requester || remark.requestedByName }, service);
     const calendar = calendarParts(form.startDate);
+    const today = todayInputValue();
+    const endDateMin = form.startDate && form.startDate > today ? form.startDate : today;
     const scheduleSaved = vehicleServiceScheduleSaved(remark);
     const canEditSchedule = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step <= 6;
     const schedulePreview = cardState(5) === 'future';
-    const showScheduleForm = schedulePreview || (canEditSchedule && (!scheduleSaved || scheduleEditing));
+    const showScheduleForm = schedulePreview || (canEditSchedule && !scheduleSaved);
     const scheduleDocumentUrl = remark.garageAttachmentUrl || remark.garageBillAttachmentUrl || '';
     const scheduleDocumentName = remark.garageAttachmentName || 'Service document';
     const invoiceUrl = service?.shopInvoice || remark.garageInvoiceUrl || remark.shopInvoiceUrl || '';
@@ -1056,8 +1230,8 @@ export default function VehicleServiceFlowBoard({
                     <label className="block">
                         <QuietLabel required>Vehicle Driven By</QuietLabel>
                         <select className={fieldClass} disabled={!adminEditable} value={form.drivenById || ''} onChange={(event) => set('drivenById', event.target.value)}>
-                            <option value="">Select employee</option>
-                            {employeeOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+                            <option value="">Select employee with driving license</option>
+                            {driverOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
                         </select>
                     </label>
                     {serviceType === 'Oil Service' ? (
@@ -1250,9 +1424,13 @@ export default function VehicleServiceFlowBoard({
                 badge={cardState(4) === 'current' ? 'Pending Approval' : ''}
             >
                 <AccountsApprovalPanel
-                    amount={initiateAmount || money(remark.estimatedServiceCost || remark.estimatedCost)}
-                    companyShare={money(remark.companyShare)}
-                    employeeShare={money(remark.employeeShare)}
+                    amount={firstFilled(form.estimatedCost, initiateAmount, remark.estimatedServiceCost, remark.estimatedCost)}
+                    companyShare={form.companyShare}
+                    employeeShare={form.employeeShare}
+                    onAmount={(value) => set('estimatedCost', value)}
+                    onCompanyShare={(value) => set('companyShare', value)}
+                    onEmployeeShare={(value) => set('employeeShare', value)}
+                    companyName={remark.companyPayPartyName || remark.companyName || companyName(form.companyId)}
                     paymentMethod={form.paymentMethod || ''}
                     warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
                     editable={editable(4, canAccounts)}
@@ -1274,15 +1452,23 @@ export default function VehicleServiceFlowBoard({
                         {resolved.step > 3 ? <span>✓ HR Approved</span> : null}
                         {resolved.step > 4 ? <span>✓ Accounts Approved</span> : null}
                     </div>
-                    {canEditSchedule && scheduleSaved && !showScheduleForm ? (
+                    {canEditSchedule && scheduleSaved && !scheduleEditing ? (
                         <button type="button" className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-800" onClick={() => setScheduleEditing(true)}>
-                            Edit
+                            Reschedule
                         </button>
                     ) : null}
                 </div>
                 {showScheduleForm ? (
                     <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label="Garage name *"><TextInput value={form.garageName || ''} onChange={(event) => set('garageName', event.target.value)} /></Field>
+                        <div className="block text-sm">
+                            <span className="mb-1 block font-medium text-slate-700">Garage name *</span>
+                            <ZohoVendorSelect
+                                value={form.garageName || ''}
+                                onChange={applyGarageVendor}
+                                disabled={schedulePreview || !canEditSchedule}
+                                placeholder="Select vendor"
+                            />
+                        </div>
                         <Field label="Garage contact person *"><TextInput value={form.contactPerson || ''} onChange={(event) => set('contactPerson', event.target.value)} /></Field>
                         <Field label="Garage contact number *"><TextInput value={form.contactNumber || ''} onChange={(event) => set('contactNumber', event.target.value)} /></Field>
                         <div className="text-sm">
@@ -1293,9 +1479,9 @@ export default function VehicleServiceFlowBoard({
                                 onChange={({ location, mapLink }) => setForm((prev) => ({ ...prev, location, mapLink }))}
                             />
                         </div>
-                        <Field label="Service start date *"><TextInput type="date" value={form.startDate || ''} onChange={(event) => set('startDate', event.target.value)} /></Field>
+                        <Field label="Service start date *"><CompleteDateInput min={today} disabled={schedulePreview || !canEditSchedule} value={form.startDate || ''} onChange={(event) => set('startDate', event.target.value)} /></Field>
                         <Field label="Service start time *"><TextInput type="time" value={form.startTime || ''} onChange={(event) => set('startTime', event.target.value)} /></Field>
-                        <Field label="Expected end date *"><TextInput type="date" value={form.endDate || ''} onChange={(event) => set('endDate', event.target.value)} /></Field>
+                        <Field label="Expected end date *"><CompleteDateInput min={endDateMin} disabled={schedulePreview || !canEditSchedule} value={form.endDate || ''} onChange={(event) => set('endDate', event.target.value)} /></Field>
                         <Field label="Expected end time *"><TextInput type="time" value={form.endTime || ''} onChange={(event) => set('endTime', event.target.value)} /></Field>
                         <div className="sm:col-span-2">
                             <Field label="Service instructions">
@@ -1339,8 +1525,19 @@ export default function VehicleServiceFlowBoard({
                         <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold text-slate-900">{serviceType} – {vehicleName}</p>
                             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                <Info label="Start" value={[dayLabel(form.startDate), form.startTime].filter(Boolean).join(' · ')} />
-                                <Info label="Expected end" value={[dayLabel(form.endDate), form.endTime].filter(Boolean).join(' · ')} />
+                                {scheduleEditing ? (
+                                    <>
+                                        <Field label="Service date *"><CompleteDateInput min={today} value={form.startDate || ''} onChange={(event) => set('startDate', event.target.value)} /></Field>
+                                        <Field label="Service time *"><TextInput type="time" value={form.startTime || ''} onChange={(event) => set('startTime', event.target.value)} /></Field>
+                                        <Field label="Complete service date *"><CompleteDateInput min={endDateMin} value={form.endDate || ''} onChange={(event) => set('endDate', event.target.value)} /></Field>
+                                        <Field label="Complete service time *"><TextInput type="time" value={form.endTime || ''} onChange={(event) => set('endTime', event.target.value)} /></Field>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Info label="Start" value={[dayLabel(form.startDate), form.startTime].filter(Boolean).join(' · ')} />
+                                        <Info label="Expected end" value={[dayLabel(form.endDate), form.endTime].filter(Boolean).join(' · ')} />
+                                    </>
+                                )}
                                 <Info label="Garage" value={form.garageName} />
                                 <Info label="Contact" value={[form.contactPerson, form.contactNumber].filter(Boolean).join(' · ')} />
                                 <Info label="Assigned employee" value={asset?.assignedTo ? personName(asset.assignedTo) : 'Vehicle assignee'} />
@@ -1363,6 +1560,28 @@ export default function VehicleServiceFlowBoard({
                                 </div>
                             ) : null}
                             {remark.whatsAppScheduleNotifiedAt ? <p className="mt-3 text-sm text-emerald-700">WhatsApp sent to the assigned employee</p> : null}
+                            {scheduleEditing ? (
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            setForm((prev) => ({
+                                                ...prev,
+                                                startDate: String(remark.serviceStartDate || remark.scheduledServiceDate || '').slice(0, 10),
+                                                startTime: remark.serviceStartTime || '',
+                                                endDate: String(remark.serviceEndDate || '').slice(0, 10),
+                                                endTime: remark.serviceEndTime || '',
+                                            }));
+                                            setScheduleEditing(false);
+                                        }}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} onClick={() => saveSchedule(true)}>Save</button>
+                                </div>
+                            ) : null}
                         </div>
                     </div>
                 )}
@@ -1382,21 +1601,21 @@ export default function VehicleServiceFlowBoard({
                 <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-800">Actual Service Completion Date *</span>
-                        <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.completionDate || ''} onChange={(event) => set('completionDate', event.target.value)} />
+                        <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.completionDate || ''} onChange={(event) => set('completionDate', event.target.value)} />
                     </label>
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-800">Vehicle Return Date *</span>
-                        <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.returnDate || ''} onChange={(event) => set('returnDate', event.target.value)} />
+                        <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.returnDate || ''} onChange={(event) => set('returnDate', event.target.value)} />
                     </label>
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-800">Vehicle Handover Date *</span>
-                        <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.handoverDate || ''} onChange={(event) => set('handoverDate', event.target.value)} />
+                        <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.handoverDate || ''} onChange={(event) => set('handoverDate', event.target.value)} />
                     </label>
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-800">Handed Over To *</span>
                         <select className={inputClass} disabled={!editable(6, canAdmin)} value={form.handedToId || ''} onChange={(event) => set('handedToId', event.target.value)}>
-                            <option value="">Select employee</option>
-                            {employeeOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+                            <option value="">Select employee with driving license</option>
+                            {driverOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
                         </select>
                     </label>
                     <label className="block text-sm">
@@ -1439,7 +1658,7 @@ export default function VehicleServiceFlowBoard({
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block text-sm">
                                 <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change Date *</span>
-                                <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.nextOilDate || ''} onChange={(event) => set('nextOilDate', event.target.value)} />
+                                <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.nextOilDate || ''} onChange={(event) => set('nextOilDate', event.target.value)} />
                             </label>
                             <label className="block text-sm">
                                 <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change KM *</span>
@@ -1681,20 +1900,51 @@ function Info({ label, value }) {
     );
 }
 
-function CompleteDateInput({ value, disabled, onChange }) {
+function todayInputValue() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function CompleteDateInput({ value, disabled, onChange, min }) {
+    const ref = useRef(null);
+    function openCalendar() {
+        const input = ref.current;
+        if (!input || disabled || typeof input.showPicker !== 'function') return;
+        try {
+            input.showPicker();
+        } catch {
+            input.focus();
+        }
+    }
+    function changeDate(event) {
+        const next = event.target.value;
+        if (min && next && next < min) return;
+        onChange(event);
+    }
     return (
         <div className="relative">
             <input
+                ref={ref}
                 type="date"
                 disabled={disabled}
+                min={min || undefined}
                 value={value || ''}
-                onChange={onChange}
-                className={`${inputClass} pr-10 [&::-webkit-calendar-picker-indicator]:opacity-0 ${value ? 'text-slate-800' : 'text-transparent'}`}
+                onChange={changeDate}
+                onClick={openCalendar}
+                className={`${inputClass} pr-10 [&::-webkit-calendar-picker-indicator]:pointer-events-none [&::-webkit-calendar-picker-indicator]:opacity-0`}
             />
-            {value ? null : (
-                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-normal text-slate-400">Select date</span>
-            )}
-            <Calendar size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <button
+                type="button"
+                tabIndex={-1}
+                disabled={disabled}
+                onClick={openCalendar}
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-slate-400 disabled:cursor-default"
+                aria-label="Open calendar"
+            >
+                <Calendar size={16} />
+            </button>
         </div>
     );
 }
@@ -1794,23 +2044,33 @@ function PayLabel({ children }) {
     return <span className="mb-1.5 block text-sm font-medium text-slate-800">{children}</span>;
 }
 
-function AllocationAmount({ label, value, onChange, disabled, tone }) {
-    const color = tone === 'blue' ? 'text-blue-600' : tone === 'orange' ? 'text-orange-500' : 'text-slate-900';
+function AedAmountInput({ value, onChange, disabled, large = false }) {
+    const shown = value == null || String(value).trim() === '' ? '' : value;
+    const width = Math.min(12, Math.max(String(shown === '' ? '0' : shown).length, 1));
+    const size = large ? 'text-[32px]' : 'text-2xl';
+    return (
+        <label className={`inline-flex items-baseline font-semibold leading-none text-slate-900 ${size}`}>
+            <input
+                type="number"
+                min="0"
+                step="0.01"
+                disabled={disabled}
+                value={shown}
+                onChange={onChange}
+                style={{ width: `${width + 1}ch` }}
+                className={`bg-transparent p-0 text-right font-semibold leading-none text-slate-900 outline-none [appearance:textfield] disabled:cursor-default [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${size}`}
+            />
+            <span className={`ml-1 font-semibold leading-none text-slate-900 ${large ? 'text-lg' : 'text-sm'}`}>AED</span>
+        </label>
+    );
+}
+
+function AllocationAmount({ label, value, onChange, disabled }) {
+    const shown = value == null || String(value).trim() === '' ? 0 : value;
     return (
         <div className="flex items-center justify-between gap-4 py-2.5">
             <span className="text-sm font-normal text-slate-700">{label}</span>
-            <label className={`flex items-center gap-1.5 text-sm font-semibold ${color}`}>
-                <span>AED</span>
-                <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    disabled={disabled}
-                    value={value}
-                    onChange={onChange}
-                    className={`w-24 bg-transparent text-right text-sm font-semibold outline-none ${color} disabled:cursor-default`}
-                />
-            </label>
+            <AedAmountInput disabled={disabled} value={shown} onChange={onChange} />
         </div>
     );
 }
@@ -1846,16 +2106,16 @@ function AccountsPaymentPanel({
             <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
                     <p className="text-sm font-normal text-slate-500">Approved Estimated Cost</p>
-                    <p className="mt-1 text-base font-semibold text-slate-900">AED {moneyText(estimate)}</p>
+                    <p className="mt-1 text-2xl font-semibold leading-none text-slate-900">{moneyText(estimate)} AED</p>
                 </div>
                 <div>
                     <p className="text-sm font-normal text-slate-500">Actual Invoice Amount</p>
-                    <p className="mt-1 text-base font-semibold text-slate-900">AED {moneyText(actualInvoice)}</p>
+                    <p className="mt-1 text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</p>
                 </div>
                 <div>
                     <p className="text-sm font-normal text-slate-500">Cost Variance</p>
                     <p className={`mt-1 text-sm font-medium ${below ? 'text-emerald-600' : 'text-red-600'}`}>
-                        AED {moneyText(Math.abs(variance))} {below ? 'below estimate' : 'above estimate'}
+                        {moneyText(Math.abs(variance))} AED {below ? 'below estimate' : 'above estimate'}
                     </p>
                 </div>
                 <div>
@@ -1897,7 +2157,7 @@ function AccountsPaymentPanel({
                     </label>
                     <label className="block">
                         <PayLabel>Bill Date *</PayLabel>
-                        <CompleteDateInput disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
+                        <CompleteDateInput min={todayInputValue()} disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
                     </label>
                     <label className="block">
                         <PayLabel>Chart of Accounts *</PayLabel>
@@ -1909,8 +2169,8 @@ function AccountsPaymentPanel({
                         />
                     </label>
                     <label className="block">
-                        <PayLabel>Invoice Amount (AED) *</PayLabel>
-                        <TextInput type="number" min="0" step="0.01" placeholder="0.00" disabled={!editable} value={form.invoiceAmount} onChange={(event) => set('invoiceAmount', event.target.value)} />
+                        <PayLabel>Invoice Amount *</PayLabel>
+                        <AedAmountInput large disabled={!editable} value={form.invoiceAmount} onChange={(event) => set('invoiceAmount', event.target.value)} />
                     </label>
                     <label className="block">
                         <PayLabel>Payment Status *</PayLabel>
@@ -1943,12 +2203,12 @@ function AccountsPaymentPanel({
 
             <div className="border-t border-slate-200 pt-4">
                 <p className="text-sm font-semibold text-slate-900">Final Cost Allocation</p>
-                <AllocationAmount label="Company Liability" tone="blue" disabled={!editable} value={form.companyLiability} onChange={(event) => set('companyLiability', event.target.value)} />
-                <AllocationAmount label="Employee Liability" tone="orange" disabled={!editable} value={form.employeeLiability} onChange={(event) => set('employeeLiability', event.target.value)} />
+                <AllocationAmount label="Company Liability" disabled={!editable} value={form.companyLiability} onChange={(event) => set('companyLiability', event.target.value)} />
+                <AllocationAmount label="Employee Liability" disabled={!editable} value={form.employeeLiability} onChange={(event) => set('employeeLiability', event.target.value)} />
                 <AllocationAmount label="Third-party contribution" disabled={!editable} value={form.thirdParty} onChange={(event) => set('thirdParty', event.target.value)} />
                 <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3">
                     <span className="text-sm font-semibold text-slate-900">Total Invoice Value</span>
-                    <span className="text-sm font-semibold text-slate-900">AED {moneyText(actualInvoice)}</span>
+                    <span className="text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</span>
                 </div>
             </div>
 
@@ -1959,7 +2219,7 @@ function AccountsPaymentPanel({
                 </p>
                 <div className="mt-3 space-y-2 text-sm">
                     <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Employee Name</span><span className="font-medium text-slate-900">{employeeName}</span></div>
-                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Amount</span><span className="font-medium text-slate-900">AED {moneyText(form.employeeLiability || approvedEmployee)}</span></div>
+                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Amount</span><span className="font-medium text-slate-900">{moneyText(form.employeeLiability || approvedEmployee)} AED</span></div>
                     <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Type</span><span className="font-medium text-slate-900">Vehicle Damage</span></div>
                     <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Reference</span><span className="font-medium text-slate-900">{serviceNo || '—'}</span></div>
                     {fineIds.length ? (
@@ -1999,6 +2259,7 @@ function AccountsApprovalPanel({
     amount,
     companyShare,
     employeeShare,
+    companyName = '',
     paymentMethod,
     warranty,
     editable,
@@ -2011,16 +2272,22 @@ function AccountsApprovalPanel({
     onRemarks,
     onReject,
     onApprove,
+    onAmount,
+    onCompanyShare,
+    onEmployeeShare,
 }) {
-    const base = companyShare + employeeShare;
-    const companyPct = base > 0 ? (companyShare / base) * 100 : 0;
-    const employeePct = base > 0 ? (employeeShare / base) * 100 : 0;
+    const shares = resolveCostShares(amount, companyShare, employeeShare, warranty);
+    const base = money(shares.company) + money(shares.employee);
+    const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
+    const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
     const approved = quotes.find((row) => row.key && row.key === chosenKey) || quotes.find((row) => row.url || row.name);
     return (
         <div className="space-y-4 text-sm text-slate-800">
             <div className="rounded-xl bg-[#f8fafc] px-4 py-6 text-center">
                 <p className="text-sm font-normal text-slate-500">Total Estimated Cost</p>
-                <p className="mt-1 text-[32px] font-semibold leading-none tracking-tight text-blue-600">AED {moneyText(amount)}</p>
+                <div className="mt-1 flex justify-center">
+                    <AedAmountInput large disabled={!editable} value={amount} onChange={(event) => onAmount?.(event.target.value)} />
+                </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
@@ -2028,14 +2295,19 @@ function AccountsApprovalPanel({
                         <Building2 size={16} className="text-slate-500" />
                         Company Share
                     </p>
-                    <p className="mt-2 text-[22px] font-semibold leading-none text-slate-900">AED {moneyText(companyShare)}</p>
+                    <div className="mt-2">
+                        <AedAmountInput disabled={!editable} value={shares.company} onChange={(event) => onCompanyShare?.(event.target.value)} />
+                    </div>
+                    {companyName ? <p className="mt-1 truncate text-xs font-normal text-slate-500">{companyName}</p> : null}
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
                     <p className="flex items-center gap-2 text-sm font-normal text-slate-600">
                         <UserRound size={16} className="text-slate-500" />
                         Employee Share
                     </p>
-                    <p className="mt-2 text-[22px] font-semibold leading-none text-slate-900">AED {moneyText(employeeShare)}</p>
+                    <div className="mt-2">
+                        <AedAmountInput disabled={!editable} value={shares.employee} onChange={(event) => onEmployeeShare?.(event.target.value)} />
+                    </div>
                 </div>
             </div>
             <div>

@@ -1,4 +1,5 @@
 import { formatWarrantyExpiryFromAsset } from './vehicleOilServiceDetailGrid';
+import { isVehicleDocumentOld } from './vehicleDocumentLifecycle';
 
 function parseWarrantyEnabled(value) {
     if (typeof value === 'boolean') return value;
@@ -8,15 +9,24 @@ function parseWarrantyEnabled(value) {
     return null;
 }
 
-function warrantyExpiryDate(asset) {
+function liveWarrantyDoc(asset) {
     const docs = Array.isArray(asset?.documents) ? asset.documents : [];
-    const warrantyDoc = docs.find((d) => String(d?.type || d?.documentType || '').toLowerCase() === 'warranty');
-    return (
-        warrantyDoc?.expiryDate ||
-        asset?.warrantyExpiryDate ||
-        asset?.warrantyEndDate ||
-        null
-    );
+    const live = docs.filter((d) => {
+        const type = String(d?.type || d?.documentType || '').toLowerCase();
+        return type === 'warranty' && !isVehicleDocumentOld(d);
+    });
+    if (!live.length) return null;
+    return [...live].sort((a, b) => {
+        const ta = new Date(a.issueDate || a.expiryDate || a.createdAt || 0).getTime();
+        const tb = new Date(b.issueDate || b.expiryDate || b.createdAt || 0).getTime();
+        return tb - ta;
+    })[0];
+}
+
+function expiryStillCoversToday(expiry) {
+    if (!expiry) return false;
+    const end = new Date(expiry);
+    return !Number.isNaN(end.getTime()) && end >= new Date(new Date().toDateString());
 }
 
 /** True when the vehicle has an active warranty (shows warranty payment fields). */
@@ -26,17 +36,20 @@ export function vehicleHasActiveWarranty(asset) {
         parseWarrantyEnabled(asset.warrantyEnabled) ??
         parseWarrantyEnabled(asset.warranty) ??
         parseWarrantyEnabled(asset.hasWarranty);
-    const expiry = warrantyExpiryDate(asset);
+    const liveDoc = liveWarrantyDoc(asset);
+    // Warranty Details is the record. The Add Vehicle toggle defaults to off
+    // and must not hide a card that was saved later.
+    if (liveDoc) {
+        if (!liveDoc.expiryDate) return true;
+        return expiryStillCoversToday(liveDoc.expiryDate);
+    }
+    const expiry = asset?.warrantyExpiryDate || asset?.warrantyEndDate || null;
     if (flag === false) return false;
     if (flag === true) {
         if (!expiry) return true;
-        const end = new Date(expiry);
-        return !Number.isNaN(end.getTime()) && end >= new Date(new Date().toDateString());
+        return expiryStillCoversToday(expiry);
     }
-    if (expiry) {
-        const end = new Date(expiry);
-        return !Number.isNaN(end.getTime()) && end >= new Date(new Date().toDateString());
-    }
+    if (expiry) return expiryStillCoversToday(expiry);
     return false;
 }
 

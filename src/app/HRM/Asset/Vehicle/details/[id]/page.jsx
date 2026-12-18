@@ -2497,10 +2497,10 @@ function VehicleDetailsPageContent() {
         (warrantyByEffective && String(warrantyByEffective).trim()) ||
         (warrantyAttachments && warrantyAttachments.length > 0)
     );
-    const warrantyRequiredForCompletion = (() => {
-        if (typeof warrantyEnabledFromAsset === 'boolean') return warrantyEnabledFromAsset;
-        return hasWarrantyDocumentData;
-    })();
+    // Live Warranty Details is the profile record. warrantyEnabled is only the
+    // Add Vehicle toggle (default false) and must not hide a card saved later.
+    const warrantyRequiredForCompletion =
+        hasWarrantyDocumentData || warrantyEnabledFromAsset === true;
 
     const vehicleExpirySources = resolveVehicleExpirySources(asset, vehicleDocumentLifecycleBuckets?.live);
 

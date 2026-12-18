@@ -6,7 +6,7 @@
  */
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
-import { adminEnteredTheServiceDetails, serviceInitiatorName, serviceStartLines } from './vehicleServiceFlowStep';
+import { adminEnteredTheServiceDetails, serviceInitiatorName } from './vehicleServiceFlowStep';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
     'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
@@ -200,16 +200,16 @@ function rejectLabel(stage) {
 function historyLabel(row) {
     const who = row.byName || '';
     if (row.kind === 'recall') return 'Recalled to Admin';
-    if (row.kind === 'initiate') return `Initiated by ${who || 'Employee'}`;
-    if (row.kind === 'admin') return `Approved by ${who || 'Admin'}`;
-    if (row.kind === 'hr') return 'HR approval';
-    if (row.kind === 'accounts') return 'Accounts approval';
-    if (row.kind === 'schedule') return 'Service scheduled';
-    if (row.kind === 'complete') return 'Service completed';
-    if (row.kind === 'payment') return 'Payment and bill';
+    if (row.kind === 'initiate') return 'Initiate Service';
+    if (row.kind === 'admin') return 'Vehicle Admin Review';
+    if (row.kind === 'hr') return 'HR Service Approval';
+    if (row.kind === 'accounts') return 'Accounts Approval';
+    if (row.kind === 'schedule') return 'Vehicle Service Schedule';
+    if (row.kind === 'complete') return 'Complete Vehicle Service';
+    if (row.kind === 'payment') return 'Accounts & Payment';
     if (row.kind === 'fine') return 'Vehicle Damage Fine';
     if (row.kind === 'reject') return rejectLabel(row.stage);
-    return `Approved by ${who || 'the assignee'}`;
+    return who ? 'Vehicle Admin Review' : 'Update';
 }
 
 function historyDetail(row) {
@@ -229,27 +229,27 @@ function pendingLine(stage, remark, scheduleDone, workFinished) {
     const resend = String(remark.awaitingResendStep || '').toLowerCase();
     const step = resend || String(stage || '').toLowerCase();
     if (!isInitiateDone(remark) || step === 'initiate' || step === 'pending' || step === 'draft') {
-        return { label: 'Pending on service initiation', detail: 'Add the service details, then send' };
+        return { label: 'Initiate Service', detail: 'Add the service details, then send' };
     }
     if (adminEnteredTheServiceDetails(remark) && (step === 'admin' || step === 'pending_admin_officer')) {
-        return { label: 'Pending on HR approval', detail: 'HR must approve' };
+        return { label: 'HR Service Approval', detail: 'HR must approve' };
     }
     if (step === 'hr' || step === 'pending_hr') {
-        return { label: 'Pending on HR approval', detail: 'HR must approve' };
+        return { label: 'HR Service Approval', detail: 'HR must approve' };
     }
     if (step === 'payment' || step === 'pending_billing' || ((step === 'accounts' || step === 'pending_accounts') && workFinished)) {
-        return { label: 'Pending on Accounts payment', detail: 'Accounts submits the invoice and cost allocation' };
+        return { label: 'Accounts & Payment', detail: 'Accounts submits the invoice and cost allocation' };
     }
     if (step === 'accounts' || step === 'pending_accounts') {
-        return { label: 'Pending on Accounts approval', detail: 'Accounts must approve' };
+        return { label: 'Accounts Approval', detail: 'Accounts must approve' };
     }
     if (step === 'schedule' || (step === 'scheduled_service' && !scheduleDone && resend !== 'complete')) {
-        return { label: 'Pending on service schedule', detail: 'Admin Officer sets the garage and the service dates' };
+        return { label: 'Vehicle Service Schedule', detail: 'Admin Officer sets the garage and the service dates' };
     }
     if (step === 'complete' || step === 'pending_admin_return' || (step === 'scheduled_service' && scheduleDone)) {
-        return { label: 'Pending on service completion', detail: 'Admin Officer completes the service' };
+        return { label: 'Complete Vehicle Service', detail: 'Admin Officer completes the service' };
     }
-    return { label: 'Pending on Admin approval', detail: 'Enter quotation, cost, and liability, then submit' };
+    return { label: 'Vehicle Admin Review', detail: 'Enter quotation, cost, and liability, then submit' };
 }
 
 function toEvent(row, index) {
@@ -309,9 +309,6 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         requestedByName: requester || remark.requestedByName,
     };
     const adminCreated = adminEnteredTheServiceDetails({ ...namedRemark, awaitingResend: false });
-    const opening = started
-        ? serviceStartLines(namedRemark, service).filter((line) => !String(line).startsWith('Approval by'))
-        : [];
     const createdLog = [...activityLogs].reverse().find((row) => (
         /created|initiated/i.test(String(row?.type || '')) || /created|initiated/i.test(String(row?.note || ''))
     ));
@@ -321,27 +318,32 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         || timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
     const createdAt = clockInstant(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt)
         || initiateAt;
-    const followLines = opening.filter(
-        (line) => !/^Initiated by\b/i.test(line) && !/^Initiated and created by\b/i.test(line),
+    const reviewer = cleanName(
+        remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName,
     );
-    const captionRows = [
-        {
-            kind: 'initiate',
-            at: initiateAt || createdAt,
-            actor: requester,
-            label: `Initiated by ${requester || 'Employee'}`,
-            detail: '',
-            titleEmphasis: true,
-            fixedLabel: true,
-        },
-        ...followLines.map((label) => ({
-            kind: 'initiate',
-            at: createdAt || initiateAt,
-            label,
-            detail: '',
-            fixedLabel: true,
-        })),
-    ];
+    const captionRows = started
+        ? [
+            {
+                kind: 'initiate',
+                at: initiateAt || createdAt,
+                actor: requester,
+                label: 'Initiate Service',
+                detail: '',
+                titleEmphasis: true,
+                fixedLabel: true,
+            },
+            ...(adminCreated
+                ? [{
+                    kind: 'admin',
+                    at: createdAt || initiateAt,
+                    actor: reviewer || requester,
+                    label: 'Vehicle Admin Review',
+                    detail: '',
+                    fixedLabel: true,
+                }]
+                : []),
+        ]
+        : [];
     let skippedOpeningAdmin = false;
     const kept = [];
     rows.forEach((row) => {
@@ -356,7 +358,8 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
             kept.push({
                 ...row,
                 fixedLabel: true,
-                label: `Approval by ${row.byName || 'Admin'}`,
+                actor: row.byName || '',
+                label: 'Vehicle Admin Review',
                 detail: '',
             });
             return;
@@ -370,11 +373,32 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         detail: row.fixedLabel ? row.detail || '' : historyDetail(row),
     }));
 
+    if (scheduleDone && !events.some((row) => row.kind === 'schedule')) {
+        const scheduler = cleanName(remark.garageSubmittedByName);
+        const scheduleRow = {
+            kind: 'schedule',
+            at: timestampOrNull(
+                remark.garageSubmittedAt
+                || remark.oilServiceScheduledAt
+                || remark.serviceScheduleCompletedAt
+                || wf?.garageSubmittedAt
+                || remark.serviceStartDate,
+            ),
+            actor: scheduler,
+            label: 'Vehicle Service Schedule',
+            detail: scheduler ? `By ${scheduler}` : '',
+            fixedLabel: true,
+        };
+        const later = events.findIndex((row) => row.kind === 'complete' || row.kind === 'payment' || row.kind === 'fine');
+        if (later >= 0) events.splice(later, 0, scheduleRow);
+        else events.push(scheduleRow);
+    }
+
     if (!started) {
         if (!cancelled) {
             events.push({
                 kind: 'pending',
-                label: 'Create by admin',
+                label: 'Initiate Service',
                 detail: 'Enter the service details, then send',
                 at: null,
             });
