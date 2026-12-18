@@ -6,7 +6,7 @@
  */
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
-import { adminEnteredTheServiceDetails, serviceInitiatorName } from './vehicleServiceFlowStep';
+import { adminEnteredTheServiceDetails, serviceInitiatorName, serviceStartLines } from './vehicleServiceFlowStep';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
     'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
@@ -197,9 +197,21 @@ function rejectLabel(stage) {
     return 'Rejected';
 }
 
-function historyLabel(row) {
+function historyLabel(row, oil) {
     const who = row.byName || '';
     if (row.kind === 'recall') return 'Recalled to Admin';
+    if (row.kind === 'fine') return 'Vehicle Damage Fine';
+    if (row.kind === 'reject') return rejectLabel(row.stage);
+    if (!oil) {
+        if (row.kind === 'initiate') return 'Initiate';
+        if (row.kind === 'admin') return `Approved by ${who || 'Admin'}`;
+        if (row.kind === 'hr') return 'HR approval';
+        if (row.kind === 'accounts') return 'Accounts approval';
+        if (row.kind === 'schedule') return 'Schedule service';
+        if (row.kind === 'complete') return 'Complete service';
+        if (row.kind === 'payment') return 'Zoho payment update';
+        return `Approved by ${who || 'the assignee'}`;
+    }
     if (row.kind === 'initiate') return 'Initiate Service';
     if (row.kind === 'admin') return 'Vehicle Admin Review';
     if (row.kind === 'hr') return 'HR Service Approval';
@@ -207,8 +219,6 @@ function historyLabel(row) {
     if (row.kind === 'schedule') return 'Vehicle Service Schedule';
     if (row.kind === 'complete') return 'Complete Vehicle Service';
     if (row.kind === 'payment') return 'Accounts & Payment';
-    if (row.kind === 'fine') return 'Vehicle Damage Fine';
-    if (row.kind === 'reject') return rejectLabel(row.stage);
     return who ? 'Vehicle Admin Review' : 'Update';
 }
 
@@ -225,31 +235,50 @@ function historyDetail(row) {
     return row.note || '';
 }
 
-function pendingLine(stage, remark, scheduleDone, workFinished) {
+function pendingLine(stage, remark, scheduleDone, workFinished, oil) {
     const resend = String(remark.awaitingResendStep || '').toLowerCase();
     const step = resend || String(stage || '').toLowerCase();
+    const names = oil
+        ? {
+            initiate: 'Initiate Service',
+            hr: 'HR Service Approval',
+            accounts: 'Accounts Approval',
+            payment: 'Accounts & Payment',
+            schedule: 'Vehicle Service Schedule',
+            complete: 'Complete Vehicle Service',
+            admin: 'Vehicle Admin Review',
+        }
+        : {
+            initiate: 'Initiate',
+            hr: 'HR approval',
+            accounts: 'Accounts approval',
+            payment: 'Zoho payment update',
+            schedule: 'Schedule service',
+            complete: 'Complete service',
+            admin: 'Vehicle Admin Review',
+        };
     if (!isInitiateDone(remark) || step === 'initiate' || step === 'pending' || step === 'draft') {
-        return { label: 'Initiate Service', detail: 'Add the service details, then send' };
+        return { label: names.initiate, detail: oil ? 'Add the service details, then send' : 'Add the service details, then send' };
     }
     if (adminEnteredTheServiceDetails(remark) && (step === 'admin' || step === 'pending_admin_officer')) {
-        return { label: 'HR Service Approval', detail: 'HR must approve' };
+        return { label: names.hr, detail: 'HR must approve' };
     }
     if (step === 'hr' || step === 'pending_hr') {
-        return { label: 'HR Service Approval', detail: 'HR must approve' };
+        return { label: names.hr, detail: 'HR must approve' };
     }
     if (step === 'payment' || step === 'pending_billing' || ((step === 'accounts' || step === 'pending_accounts') && workFinished)) {
-        return { label: 'Accounts & Payment', detail: 'Accounts submits the invoice and cost allocation' };
+        return { label: names.payment, detail: 'Accounts submits the invoice and cost allocation' };
     }
     if (step === 'accounts' || step === 'pending_accounts') {
-        return { label: 'Accounts Approval', detail: 'Accounts must approve' };
+        return { label: names.accounts, detail: 'Accounts must approve' };
     }
     if (step === 'schedule' || (step === 'scheduled_service' && !scheduleDone && resend !== 'complete')) {
-        return { label: 'Vehicle Service Schedule', detail: 'Admin Officer sets the garage and the service dates' };
+        return { label: names.schedule, detail: 'Admin Officer sets the garage and the service dates' };
     }
     if (step === 'complete' || step === 'pending_admin_return' || (step === 'scheduled_service' && scheduleDone)) {
-        return { label: 'Complete Vehicle Service', detail: 'Admin Officer completes the service' };
+        return { label: names.complete, detail: 'Admin Officer completes the service' };
     }
-    return { label: 'Vehicle Admin Review', detail: 'Enter quotation, cost, and liability, then submit' };
+    return { label: names.admin, detail: 'Enter quotation, cost, and liability, then submit' };
 }
 
 function toEvent(row, index) {
@@ -318,8 +347,15 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         || timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
     const createdAt = clockInstant(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt)
         || initiateAt;
+    const oil = serviceType === 'Oil Service';
     const reviewer = cleanName(
         remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName,
+    );
+    const opening = !oil && started
+        ? serviceStartLines(namedRemark, service).filter((line) => !String(line).startsWith('Approval by'))
+        : [];
+    const followLines = opening.filter(
+        (line) => !/^Initiated by\b/i.test(line) && !/^Initiated and created by\b/i.test(line),
     );
     const captionRows = started
         ? [
@@ -327,12 +363,12 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
                 kind: 'initiate',
                 at: initiateAt || createdAt,
                 actor: requester,
-                label: 'Initiate Service',
+                label: oil ? 'Initiate Service' : 'Initiate',
                 detail: '',
                 titleEmphasis: true,
                 fixedLabel: true,
             },
-            ...(adminCreated
+            ...(oil && adminCreated
                 ? [{
                     kind: 'admin',
                     at: createdAt || initiateAt,
@@ -341,7 +377,13 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
                     detail: '',
                     fixedLabel: true,
                 }]
-                : []),
+                : followLines.map((label) => ({
+                    kind: 'initiate',
+                    at: createdAt || initiateAt,
+                    label,
+                    detail: '',
+                    fixedLabel: true,
+                }))),
         ]
         : [];
     let skippedOpeningAdmin = false;
@@ -358,8 +400,8 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
             kept.push({
                 ...row,
                 fixedLabel: true,
-                actor: row.byName || '',
-                label: 'Vehicle Admin Review',
+                actor: oil ? (row.byName || '') : '',
+                label: oil ? 'Vehicle Admin Review' : `Approval by ${row.byName || 'Admin'}`,
                 detail: '',
             });
             return;
@@ -369,7 +411,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
 
     const events = [...captionRows, ...kept].map((row) => ({
         ...row,
-        label: row.fixedLabel ? row.label : historyLabel(row),
+        label: row.fixedLabel ? row.label : historyLabel(row, oil),
         detail: row.fixedLabel ? row.detail || '' : historyDetail(row),
     }));
 
@@ -385,7 +427,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
                 || remark.serviceStartDate,
             ),
             actor: scheduler,
-            label: 'Vehicle Service Schedule',
+            label: oil ? 'Vehicle Service Schedule' : 'Schedule service',
             detail: scheduler ? `By ${scheduler}` : '',
             fixedLabel: true,
         };
@@ -398,13 +440,13 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         if (!cancelled) {
             events.push({
                 kind: 'pending',
-                label: 'Initiate Service',
+                label: oil ? 'Initiate Service' : 'Initiate',
                 detail: 'Enter the service details, then send',
                 at: null,
             });
         }
     } else if (!cancelled && !closed) {
-        const pending = pendingLine(stage, remark, scheduleDone, workFinished);
+        const pending = pendingLine(stage, remark, scheduleDone, workFinished, oil);
         events.push({ kind: 'pending', label: pending.label, detail: pending.detail, at: null });
     }
 

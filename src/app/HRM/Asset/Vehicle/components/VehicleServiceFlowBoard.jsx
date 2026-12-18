@@ -1135,6 +1135,20 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
+    const oilFlow = serviceType === 'Oil Service';
+    const stepTitle = (index) => {
+        if (oilFlow) return STEPS[index].title;
+        return [
+            'Initiate',
+            'Vehicle Admin Review',
+            'HR approval',
+            'Accounts approval',
+            'Schedule service',
+            'Complete service',
+            'Zoho payment update',
+            'Service Completed',
+        ][index] || STEPS[index].title;
+    };
     const warrantyEnabled = serviceType === 'Oil Service' && vehicleHasActiveWarranty(asset);
     const adminEditable = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step <= 2;
     const withHr = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step === 3;
@@ -1209,7 +1223,7 @@ export default function VehicleServiceFlowBoard({
                 {requester ? <span> · Requested by {requester}</span> : null}
             </div>
 
-            <CardShell step={1} title={STEPS[0].title} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : startLines.join(' · ')}>
+            <CardShell step={1} title={stepTitle(0)} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : startLines.join(' · ')}>
                 <InitiatedRequestView
                     asset={asset}
                     service={service}
@@ -1220,7 +1234,7 @@ export default function VehicleServiceFlowBoard({
                 />
             </CardShell>
 
-            <CardShell step={2} title="Vehicle Admin Review" state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>
+            <CardShell step={2} title={stepTitle(1)} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>
                 {remark.awaitingResend && remark.workflowReturnNote ? (
                     <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-normal text-red-800">
                         Rejected by {remark.workflowRejectedBy || 'the previous officer'} on {formatWhen(remark.workflowRejectedAt)}. {remark.workflowReturnNote}
@@ -1343,7 +1357,7 @@ export default function VehicleServiceFlowBoard({
                 </div>
             </CardShell>
 
-            <CardShell step={3} title={STEPS[2].title} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)}>
+            <CardShell step={3} title={stepTitle(2)} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)}>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Info label="Original Requester" value={requester} />
                     <Info label="Reviewed By" value={remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName} />
@@ -1415,7 +1429,7 @@ export default function VehicleServiceFlowBoard({
 
             <CardShell
                 step={4}
-                title={STEPS[3].title}
+                title={stepTitle(3)}
                 state={cardState(4)}
                 open={openStep === 4}
                 onToggle={() => setOpenStep(openStep === 4 ? 0 : 4)}
@@ -1446,7 +1460,7 @@ export default function VehicleServiceFlowBoard({
                 />
             </CardShell>
 
-            <CardShell step={5} title={STEPS[4].title} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
+            <CardShell step={5} title={stepTitle(4)} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex gap-3 text-sm text-emerald-700">
                         {resolved.step > 3 ? <span>✓ HR Approved</span> : null}
@@ -1589,7 +1603,7 @@ export default function VehicleServiceFlowBoard({
 
             <CardShell
                 step={6}
-                title={STEPS[5].title}
+                title={stepTitle(5)}
                 state={cardState(6)}
                 open={openStep === 6}
                 onToggle={() => setOpenStep(openStep === 6 ? 0 : 6)}
@@ -1687,7 +1701,7 @@ export default function VehicleServiceFlowBoard({
 
             <CardShell
                 step={7}
-                title={STEPS[6].title}
+                title={stepTitle(6)}
                 state={cardState(7)}
                 open={openStep === 7}
                 onToggle={() => setOpenStep(openStep === 7 ? 0 : 7)}
@@ -1722,7 +1736,7 @@ export default function VehicleServiceFlowBoard({
             </CardShell>
 
             {resolved.closed ? (
-                <CardShell step={8} title={STEPS[7].title} state="done" open={openStep === 8} onToggle={() => setOpenStep(openStep === 8 ? 0 : 8)} subtitle="Closed after Accounts finalization">
+                <CardShell step={8} title={stepTitle(7)} state="done" open={openStep === 8} onToggle={() => setOpenStep(openStep === 8 ? 0 : 8)} subtitle="Closed after Accounts finalization">
                     <p className="text-sm text-emerald-700">This service is closed. The task stays closed and the original requester is unchanged.</p>
                     <Info label="Closed by" value={remark.accountsBillingApprovedByName || ''} />
                     <Info label="Closed on" value={formatWhen(remark.accountsBillingApprovedAt)} />
