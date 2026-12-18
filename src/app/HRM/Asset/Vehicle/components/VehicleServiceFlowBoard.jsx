@@ -272,6 +272,7 @@ export default function VehicleServiceFlowBoard({
     }, [focusStep]);
     const [busy, setBusy] = useState(false);
     const [oilTypes, setOilTypes] = useState(['Engine Oil']);
+    const [employees, setEmployees] = useState([]);
     const [companies, setCompanies] = useState([]);
     const [cancelOpen, setCancelOpen] = useState(false);
     const [rejectOpen, setRejectOpen] = useState(null);
