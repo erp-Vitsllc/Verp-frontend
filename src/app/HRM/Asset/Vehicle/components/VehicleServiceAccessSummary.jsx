@@ -108,22 +108,18 @@ export default function VehicleServiceAccessSummary({ rows = [], reloadToken = 0
     const maxCategory = Math.max(1, ...Object.values(byType));
 
     return (
-        <div className="mb-4 space-y-4">
-            <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-                <div className="grid grid-cols-2 gap-3">
-                    <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
-                    <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
-                    <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
-                    <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                    <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
-                    <StatCard label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
-                </div>
+        <div className="mb-4 grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,1fr)]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
+                <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
+                <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
+                <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
+                <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
+                <StatCard label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+            <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white px-5 py-4">
                 <h2 className="text-base font-semibold text-slate-900">Service categories</h2>
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 flex flex-1 flex-col justify-between gap-3">
                     {CATEGORIES.map((item) => {
                         const count = byType[item.type] || 0;
                         const width = `${Math.round((count / maxCategory) * 100)}%`;

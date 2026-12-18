@@ -1240,6 +1240,7 @@ function leaveChargeDays(records, key) {
 }
 
 function deductionKind(row) {
+    if (isNextDayCompOffRow(row)) return 'compoff_leave';
     const status = String(row?.statusKey || '');
     if (
         status === 'authorized_leave'
@@ -1504,6 +1505,7 @@ const ATTENDANCE_TYPE_RANK = {
 /** Deduction list only. An approved annual leave request is not authorized or unauthorized leave. */
 function shownDeductionKind(row) {
     if (isSuspendedAttendance(row)) return 'suspended';
+    if (isNextDayCompOffRow(row)) return 'compoff_leave';
     const status = String(row?.statusKey || '');
     if (status === 'sandwich') return 'sandwich';
     const approved = String(row?.leaveRequestStatus || '').toLowerCase() === 'approved';

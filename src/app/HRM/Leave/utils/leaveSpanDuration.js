@@ -88,6 +88,8 @@ export function tallyLeaveDays(records, key, window = {}) {
         const requestedKey = String(row?.requestedStatusKey || '');
         const previous = String(row?.previousStatusKey || '');
         const decision = String(row?.leaveRequestStatus || '').toLowerCase();
+        const compOffDay = isCompOffPlacement(row);
+        if (compOffDay && key !== 'compoff_leave') continue;
         const countsAsUsed =
             decision !== 'rejected' &&
             (status === key || requestedKey === key || previous === key);
@@ -152,6 +154,15 @@ const EMPLOYEE_LEAVE_LABELS = {
     compoff_leave: 'Comp Off Leave',
 };
 
+/** Overtime placed on this day. It is comp off, not a second leave on top of authorized leave. */
+function isCompOffPlacement(row) {
+    if (String(row?.statusKey || '') === 'compoff_leave') return true;
+    if (String(row?.flexibleFromOtDate || '').trim()) return true;
+    const timeIn = String(row?.timeIn || '').trim();
+    const timeOut = String(row?.timeOut || '').trim();
+    return timeIn === 'OT' && timeOut === 'OT';
+}
+
 function dateKeyOnly(value) {
     const raw = String(value || '').trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
@@ -195,18 +206,24 @@ export function buildEmployeeLeaveRows(records, { todayKey = '' } = {}) {
         if (decision === 'rejected') continue;
         const status = String(row?.statusKey || '');
         const requested = String(row?.requestedStatusKey || '');
-        const key = EMPLOYEE_LEAVE_KEYS.has(status)
-            ? status
-            : decision && EMPLOYEE_LEAVE_KEYS.has(requested)
-              ? requested
-              : '';
+        const compOffDay = isCompOffPlacement(row);
+        const key = compOffDay
+            ? 'compoff_leave'
+            : EMPLOYEE_LEAVE_KEYS.has(status)
+              ? status
+              : decision && EMPLOYEE_LEAVE_KEYS.has(requested)
+                ? requested
+                : '';
         if (!key) continue;
         const date = dateKeyOnly(row?.date);
         const from = dateKeyOnly(row?.leaveRequestFromDate || date);
         const to = dateKeyOnly(row?.leaveRequestToDate || date || from);
         if (!from || !to) continue;
         const groupId = String(row?.leaveRequestGroupId || '').trim();
-        const id = groupId || (from !== to ? `${from}|${to}|${key}` : `${date || from}|${key}`);
+        const singleDay = from === to;
+        const id = compOffDay && singleDay
+            ? `${from}|compoff_leave`
+            : groupId || (from !== to ? `${from}|${to}|${key}` : `${date || from}|${key}`);
         const appliedAt = row?.leaveRequestedAt || row?.createdAt || '';
         const prev = groups.get(id) || {
             id,

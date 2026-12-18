@@ -115,6 +115,52 @@ test('a leave row splits days taken into used and unused', () => {
     assert.equal(row.unused, 8);
 });
 
+test('a comp off day is not also an authorized leave day', () => {
+    const records = [
+        {
+            date: '2026-11-04',
+            statusKey: 'authorized_leave',
+            requestedStatusKey: 'authorized_leave',
+            leaveRequestStatus: 'approved',
+            leaveRequestFromDate: '2026-11-04',
+            leaveRequestToDate: '2026-11-04',
+            leaveRequestedAt: '2026-11-05T08:00:00.000Z',
+            flexibleFromOtDate: '2026-11-03',
+            leaveDeductionTimes: 2,
+        },
+        {
+            date: '2026-11-04',
+            statusKey: 'compoff_leave',
+            leaveRequestFromDate: '2026-11-04',
+            leaveRequestToDate: '2026-11-04',
+        },
+        {
+            date: '2026-11-20',
+            statusKey: 'authorized_leave',
+            requestedStatusKey: 'authorized_leave',
+            leaveRequestStatus: 'approved',
+            leaveRequestFromDate: '2026-11-20',
+            leaveRequestToDate: '2026-11-20',
+            leaveRequestedAt: '2026-11-21T08:00:00.000Z',
+        },
+    ];
+    const rows = buildEmployeeLeaveRows(records, { todayKey: '2026-12-18' });
+    const november4 = rows.filter((row) => row.fromKey === '2026-11-04');
+    assert.equal(november4.length, 1);
+    assert.equal(november4[0].leaveType, 'Comp Off Leave');
+    assert.equal(november4[0].daysTaken, 1);
+    const authorized = tallyLeaveDays(records, 'authorized_leave', {
+        from: '2026-11-01',
+        to: '2026-11-30',
+    });
+    const compOff = tallyLeaveDays(records, 'compoff_leave', {
+        from: '2026-11-01',
+        to: '2026-11-30',
+    });
+    assert.equal(authorized.used, 1);
+    assert.equal(compOff.used, 1);
+});
+
 test('rejected leave is not counted', () => {
     const tally = tallyLeaveDays([
         {
