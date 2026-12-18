@@ -14,32 +14,20 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleMechanicalWorkDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDetailHeaderCards';
 import VehicleMechanicalWorkDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDetailForm';
-import VehicleMechanicalWorkQuoteApprovalCard from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkQuoteApprovalCard';
-import VehicleMechanicalWorkGarageCard from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkGarageCard';
-import VehicleMechanicalWorkReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkReturnCard';
-import VehicleShopServiceAccountsApproveCard from '@/app/HRM/Asset/Vehicle/components/VehicleShopServiceAccountsApproveCard';
+import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleMechanicalWorkPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkPreviousHistoryPanel';
 import VehicleMechanicalWorkDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDriverHistoryPanel';
 import VehicleMechanicalWorkWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkWorkflowPanel';
-import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import {
-    canUserManageOilService,
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
-    isCurrentUserFlowchartAdminOfficer,
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
-import {
-    resolveMechanicalWorkWorkflowStage,
-    showMechanicalWorkGarageCard,
-    showMechanicalWorkQuoteCard,
-    showMechanicalWorkReturnCard,
-    MECHANICAL_WORK_WORKFLOW_STAGES,
-} from '@/app/HRM/Asset/Vehicle/utils/vehicleMechanicalWorkWorkflow';
+import { resolveMechanicalWorkWorkflowStage } from '@/app/HRM/Asset/Vehicle/utils/vehicleMechanicalWorkWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import {
@@ -79,24 +67,15 @@ function VehicleMechanicalWorkDetailPageContent() {
     const draftSubmitRef = useRef(null);
     const [draftUi, setDraftUi] = useState({ canRequest: false, requesting: false });
     const [currentUser, setCurrentUser] = useState(null);
-    const [currentUserEmployeeId, setCurrentUserEmployeeId] = useState(null);
     const [flowchartRows, setFlowchartRows] = useState([]);
-    const [liveHrReview, setLiveHrReview] = useState(null);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
         const parsed = parseStoredSessionUser();
         setCurrentUser(parsed);
-        setCurrentUserEmployeeId(
-            String(parsed?.employeeObjectId || parsed?._id || parsed?.id || '').trim() || null,
-        );
         fetchFlowchartRows()
             .then((rows) => setFlowchartRows(rows))
             .catch(() => setFlowchartRows([]));
-    }, []);
-
-    const handleHrReviewSummaryChange = useCallback((summary) => {
-        setLiveHrReview(summary);
     }, []);
 
     const handleDraftStateChange = useCallback((next) => {
@@ -170,20 +149,7 @@ function VehicleMechanicalWorkDetailPageContent() {
         return isOilServiceAssignmentPending(remark);
     }, [service]);
 
-    const isFlowchartAdminOfficer = useMemo(
-        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
-        [currentUser, flowchartRows],
-    );
-
-    const canManageMechanicalWork = useMemo(
-        () =>
-            canUserManageOilService(asset, currentUserEmployeeId, currentUser, isFlowchartAdminOfficer, {
-                flowchartRows,
-            }),
-        [asset, currentUserEmployeeId, currentUser, isFlowchartAdminOfficer, flowchartRows],
-    );
-
-    /** Schedule/Reschedule — Admin / Admin Officer / Asset Controller / super user. */
+    /** Schedule, complete, and the later workflow steps — Admin / Admin Officer / Asset Controller / super user. */
     const canAdminScheduleSteps = useMemo(
         () => canUserEditShopSchedule(currentUser, flowchartRows),
         [currentUser, flowchartRows],
@@ -239,10 +205,17 @@ function VehicleMechanicalWorkDetailPageContent() {
         [asset, serviceId, service],
     );
 
-    const canRespondToMechanicalWorkflow = useMemo(() => {
-        if (!asset || mechanicalWorkflowStage !== MECHANICAL_WORK_WORKFLOW_STAGES.HR) return false;
-        return asset.canRespondToServiceWorkflow === true || inheritedService.canAct;
-    }, [asset, mechanicalWorkflowStage, inheritedService.canAct]);
+    const refreshAfterMutation = useCallback(
+        (updatedAsset) => {
+            if (updatedAsset?._id) {
+                writeWarmVehicleDetail(vehicleId, updatedAsset);
+                setAsset(updatedAsset);
+                return;
+            }
+            void load({ silent: true, deferServiceSigning: true });
+        },
+        [load, vehicleId],
+    );
 
     /** Until the Zoho bill is accepted, any signed-in user may edit Initiate Service. */
     const canEditAssignment = canEditVehicleServiceInitiate({
@@ -344,9 +317,10 @@ function VehicleMechanicalWorkDetailPageContent() {
                         </div>
                     ) : null}
 
-                    {!assignmentPending && !canManageMechanicalWork && !canActAsHr && !canActAsAccounts ? (
+                    {!assignmentPending && !canAdminScheduleSteps && !canActAsHr && !canActAsAccounts ? (
                         <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                            Only the Super User, Admin Officer, or assigned user can submit service details.
+                            Schedule, Reschedule, and Complete Service are actioned by the flowchart Admin
+                            Officer. HR and Accounts handle their approval and payment steps.
                         </div>
                     ) : null}
 
@@ -361,92 +335,24 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 isFlowchartHr={canActAsHr}
                                 isFlowchartAccounts={canActAsAccounts}
                                 workflowStage={mechanicalWorkflowStage}
-                                liveHrReview={liveHrReview}
-                                onSaved={() => {
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
+                                onSaved={refreshAfterMutation}
                                 draftSubmitRef={draftSubmitRef}
                                 onDraftStateChange={handleDraftStateChange}
                                 flowchartRows={flowchartRows}
                                 className="w-full shrink-0"
                             />
-                            <VehicleServiceAdminOfficerGateCard
+                            <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
-                                flowchartRows={flowchartRows}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                serviceType="Mechanical Work"
+                                canAdmin={canAdminScheduleSteps}
+                                canHr={canActAsHr}
+                                canAccounts={canActAsAccounts}
+                                onUpdated={refreshAfterMutation}
+                                afterInitiate
                             />
-                            {showMechanicalWorkGarageCard(assignmentPending, mechanicalWorkflowStage) ? (
-                                <VehicleMechanicalWorkGarageCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canAdminScheduleSteps}
-                                    workflowStage={mechanicalWorkflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            <div className="grid w-full shrink-0 grid-cols-1 gap-4 lg:grid-cols-2">
-                                {showMechanicalWorkQuoteCard(assignmentPending) ? (
-                                    <VehicleMechanicalWorkQuoteApprovalCard
-                                        asset={asset}
-                                        service={service}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canActHr={canActAsHr}
-                                        canRespondToWorkflow={canRespondToMechanicalWorkflow}
-                                        canManageMechanicalWork={canManageMechanicalWork}
-                                        workflowStage={mechanicalWorkflowStage}
-                                        onReviewSummaryChange={handleHrReviewSummaryChange}
-                                        onUpdated={(updatedAsset) => {
-                                            if (updatedAsset) {
-                                                setAsset(updatedAsset);
-                                            }
-                                            void load({ silent: true, deferServiceSigning: true });
-                                        }}
-                                        className="w-full min-w-0"
-                                    />
-                                ) : null}
-                                <VehicleShopServiceAccountsApproveCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canActAccounts={canActAsAccounts}
-                                    assignmentPending={assignmentPending}
-                                    workflowStage={mechanicalWorkflowStage}
-                                    serviceTypeLabel="Mechanical Work"
-                                    liveHrReview={liveHrReview}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full min-w-0"
-                                />
-                            </div>
-                            {showMechanicalWorkReturnCard(assignmentPending, mechanicalWorkflowStage) ? (
-                                <VehicleMechanicalWorkReturnCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canManageMechanicalWork}
-                                    workflowStage={mechanicalWorkflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
                             <VehicleServiceAccountsZohoBillingCard
                                 asset={asset}
                                 service={service}
@@ -456,10 +362,8 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 canEditInvoiceValue={canActAsHr}
                                 workflowStage={mechanicalWorkflowStage}
                                 serviceTypeLabel="Mechanical Work"
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
+                                appearance="panel"
+                                onUpdated={refreshAfterMutation}
                                 className="w-full shrink-0"
                             />
                         </div>

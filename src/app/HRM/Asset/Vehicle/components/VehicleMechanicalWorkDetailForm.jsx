@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ClipboardList, Loader2, Plus, Upload } from 'lucide-react';
+import { Building2, Camera, ClipboardList, Download, Eye, Loader2, Lock, Plus, Upload, UserRound, Users } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { serviceForwardLabel, serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
 import { VehicleServiceDeleteButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
@@ -17,7 +17,6 @@ import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
-import VehicleMechanicalWorkFormFieldCell from './VehicleMechanicalWorkFormFieldCell';
 import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
@@ -44,19 +43,7 @@ import {
     resolveInitiateAbsolutePayAmounts,
     roundMoney2,
 } from '../utils/vehicleShopHrReviewPay';
-import {
-    MECHANICAL_WORK_DETAIL_GRID_LAYOUT,
-    tireAccent,
-    tireBtnPrimary,
-    tireBtnSecondary,
-    tireFieldInput,
-    tireFieldSelect,
-    tireMoneyInput,
-    tirePhotoAddBtn,
-    tirePhotoThumb,
-    tireUploadBtn,
-    tireViewBtn,
-} from '../utils/vehicleMechanicalWorkDetailUi';
+import { tireBtnPrimary } from '../utils/vehicleMechanicalWorkDetailUi';
 import {
     ERP_JPEG_ACCEPT,
     ERP_PDF_ACCEPT,
@@ -72,27 +59,33 @@ function directBodyWorkImageSrc(img) {
 }
 
 function PaymentByToggle({ value, onChange, disabled }) {
+    const options = [
+        { id: 'person', label: 'Employee', icon: UserRound },
+        { id: 'company', label: 'Company', icon: Building2 },
+        { id: 'split', label: 'Employee & Company', icon: Users },
+    ];
     return (
-        <div className="inline-flex w-full rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-            {[
-                { id: 'person', label: 'EMP' },
-                { id: 'company', label: 'CMPY' },
-                { id: 'split', label: 'EMP & CMPY' },
-            ].map((opt) => (
-                <button
-                    key={opt.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => onChange(opt.id)}
-                    className={`flex-1 rounded-md px-1 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold transition-all ${
-                        value === opt.id
-                            ? 'bg-white text-blue-600 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-700'
-                    } disabled:opacity-60`}
-                >
-                    {opt.label}
-                </button>
-            ))}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {options.map((opt) => {
+                const selected = value === opt.id;
+                const Icon = opt.icon;
+                return (
+                    <button
+                        key={opt.id}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onChange(opt.id)}
+                        className={`flex h-16 items-center justify-center gap-2 rounded-xl border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                            selected
+                                ? 'border-blue-500 bg-blue-50 text-slate-800'
+                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                        }`}
+                    >
+                        <Icon size={16} className={selected ? 'text-blue-600' : 'text-slate-400'} />
+                        {opt.label}
+                    </button>
+                );
+            })}
         </div>
     );
 }
@@ -478,12 +471,13 @@ export default function VehicleMechanicalWorkDetailForm({
             QUOTE_SLOTS.map((slot) => ({
                 ...slot,
                 fileName: formData[slot.nameKey] || '',
-                existingUrl: formData[slot.urlKey] || '',
+                existingUrl: formData[slot.urlKey]
+                    || (formData[slot.base64Key]
+                        ? `data:${formData[slot.mimeKey] || 'application/pdf'};base64,${formData[slot.base64Key]}`
+                        : ''),
             })).filter((slot) => slot.fileName || slot.existingUrl),
         [QUOTE_SLOTS, formData],
     );
-
-    const canAddMoreQuotes = quoteItems.length < QUOTE_SLOTS.length;
 
     const handleQuoteFiles = (fileList) => {
         const files = Array.from(fileList || []);
@@ -521,34 +515,39 @@ export default function VehicleMechanicalWorkDetailForm({
         ).then((loaded) => {
             setFormData((prev) => {
                 let next = { ...prev };
-                let added = 0;
+                const extras = [...(next.extraQuotations || [])];
                 for (const { file, base64 } of loaded) {
                     const slot = QUOTE_SLOTS.find((s) => !isQuoteSlotFilled(next, s));
-                    if (!slot) break;
-                    next = {
-                        ...next,
-                        [slot.nameKey]: file.name,
-                        [slot.base64Key]: base64,
-                        [slot.mimeKey]: file.type || 'application/pdf',
-                        [slot.urlKey]: '',
-                    };
-                    if (slot.kind === 'attachment') {
-                        next.estimatedCost =
-                            next.estimatedCost || String(next.quotation1Amount || '');
+                    if (slot) {
+                        next = {
+                            ...next,
+                            [slot.nameKey]: file.name,
+                            [slot.base64Key]: base64,
+                            [slot.mimeKey]: file.type || 'application/pdf',
+                            [slot.urlKey]: '',
+                        };
+                        if (slot.kind === 'attachment') {
+                            next.estimatedCost =
+                                next.estimatedCost || String(next.quotation1Amount || '');
+                        }
+                    } else {
+                        extras.push({
+                            name: file.name,
+                            data: base64,
+                            mimeType: file.type || 'application/pdf',
+                        });
                     }
-                    added += 1;
                 }
-                if (added < loaded.length) {
-                    queueMicrotask(() =>
-                        toast({
-                            title: 'Quote limit',
-                            description: 'You can add up to 3 quotes.',
-                        }),
-                    );
-                }
-                return next;
+                return { ...next, extraQuotations: extras };
             });
         });
+    };
+
+    const clearExtraQuote = (index) => {
+        setFormData((prev) => ({
+            ...prev,
+            extraQuotations: (prev.extraQuotations || []).filter((_, itemIndex) => itemIndex !== index),
+        }));
     };
 
     const clearQuoteSlot = (kind) => {
@@ -721,106 +720,86 @@ export default function VehicleMechanicalWorkDetailForm({
         onDraftStateChange({ canRequest, requesting: saving });
     }, [canRequest, onDraftStateChange, saving]);
 
-    const QuotesUpload = () => (
-        <div className="space-y-2">
-            {quoteItems.length ? (
-                <ul className="space-y-1.5">
-                    {quoteItems.map((item) => (
-                        <li
-                            key={item.kind}
-                            className="flex flex-wrap items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/40 px-2 py-1.5"
-                        >
-                            <span className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-700">
-                                {item.fileName || 'Quote PDF'}
-                            </span>
-                            {item.existingUrl ? (
-                                <button
-                                    type="button"
-                                    className={tireViewBtn}
-                                    onClick={() =>
-                                        void openAttachmentInNewTab(item.existingUrl, {
-                                            name: item.fileName || 'Quote',
-                                        })
-                                    }
-                                >
-                                    View
-                                </button>
-                            ) : null}
-                            {!attachmentDisabled ? (
-                                <button
-                                    type="button"
-                                    onClick={() => clearQuoteSlot(item.kind)}
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg font-bold text-red-500 hover:bg-red-50"
-                                    title="Remove quote"
-                                >
-                                    ×
-                                </button>
-                            ) : null}
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="text-xs text-gray-400">No quotes added yet</p>
-            )}
-            {!attachmentDisabled && canAddMoreQuotes ? (
-                <label className={tireUploadBtn}>
-                    <Upload size={14} />
-                    Add quote
-                    <input
-                        type="file"
-                        className="sr-only"
-                        accept={ERP_PDF_ACCEPT}
-                        multiple
-                        disabled={attachmentDisabled}
-                        onChange={(e) => {
-                            handleQuoteFiles(e.target.files);
-                            e.target.value = '';
-                        }}
-                    />
-                </label>
-            ) : null}
-        </div>
-    );
+    const filledQuotes = [
+        ...quoteItems.map((item) => ({ ...item, isExtra: false })),
+        ...(formData.extraQuotations || []).map((file, index) => ({
+            kind: `extra-${index}`,
+            extraIndex: index,
+            fileName: file.name || 'Quotation',
+            existingUrl: file.url || (file.data ? `data:${file.mimeType || 'application/pdf'};base64,${file.data}` : ''),
+            isExtra: true,
+        })),
+    ];
+    const quoteCardCount = Math.max(3, filledQuotes.length + (attachmentDisabled ? 0 : 1));
 
-    const { fieldMinHeightPx, gapClass } = MECHANICAL_WORK_DETAIL_GRID_LAYOUT;
-    const accent = tireAccent;
+    async function downloadQuote(url, name) {
+        try {
+            const source = String(url || '');
+            let href = source;
+            if (source && !source.startsWith('data:')) {
+                const blob = await loadStorageFileBlob(source);
+                href = URL.createObjectURL(blob);
+            }
+            const link = document.createElement('a');
+            link.href = href;
+            link.download = name || 'quotation.pdf';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            if (href !== source) URL.revokeObjectURL(href);
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot download file',
+                description: error?.message || 'The file is unavailable.',
+            });
+        }
+    }
+
+    const fieldClass = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+    const photoItems = [
+        ...(formData.existingBodyWorkImages || []).map((img, index) => {
+            const src = resolvedExistingPhotoSrc[`existing-${index}`] || directBodyWorkImageSrc(img);
+            return src ? { key: `existing-${index}`, src } : null;
+        }),
+        ...(formData.bodyWorkImages || []).map((img, index) => {
+            const src = img?.data ? `data:${img.mimeType || 'image/jpeg'};base64,${img.data}` : '';
+            return src ? { key: `new-${index}`, src } : null;
+        }),
+    ].filter(Boolean);
+    const photoSlotCount = Math.max(10, photoItems.length);
 
     return (
         <>
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
                     title="Initiate Service"
-                    subtitle={
-                        assignmentPending
-                            ? 'Complete all fields, then click Send / Submit for Approval'
-                            : canEditInitiateFields
-                              ? 'Payment and initiate details can be edited until the Zoho bill is accepted'
-                              : 'Submitted — view only after Zoho bill is accepted.'
-                    }
+                    subtitle=""
                     icon={ClipboardList}
                     iconBg="bg-blue-50"
                     iconColor="text-blue-600"
                     className={`w-full ${canEditInitiateFields ? '' : 'opacity-[0.97]'}`}
-                    headerAction={
-                        vehicleId ? (
-                            <Link
-                                href={buildVehicleDetailPath(vehicleId, { tab: 'service' })}
-                                className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-colors"
-                            >
-                                Service List
-                            </Link>
-                        ) : null
-                    }
+                    headerAction={(
+                        <div className="flex items-center gap-2">
+                            {assignmentPending ? (
+                                <span className="rounded-md bg-orange-50 px-2 py-1 text-xs font-medium text-orange-600">Draft</span>
+                            ) : null}
+                            {vehicleId ? (
+                                <Link
+                                    href={buildVehicleDetailPath(vehicleId, { tab: 'service' })}
+                                    className="shrink-0 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                                >
+                                    Service List
+                                </Link>
+                            ) : null}
+                        </div>
+                    )}
                 >
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <div className={`sm:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <VehicleMechanicalWorkFormFieldCell
-                            label="Vehicle Assigned"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <label className="block text-sm font-normal text-slate-600">
+                            Vehicle Assigned
                             <select
-                                className={tireFieldSelect}
+                                className={`${fieldClass} mt-1.5`}
                                 value={formData.vehicleOwnerEmployeeId || ''}
                                 onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
                                 disabled={fieldsDisabled}
@@ -831,189 +810,221 @@ export default function VehicleMechanicalWorkDetailForm({
                                 ) : null}
                                 {employeeOptions}
                             </select>
-                        </VehicleMechanicalWorkFormFieldCell>
-                        <VehicleMechanicalWorkFormFieldCell
-                            label="Vehicle Driven By"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </label>
+                        <label className="block text-sm font-normal text-slate-600">
+                            Vehicle Driven By
                             <select
-                                className={tireFieldSelect}
+                                className={`${fieldClass} mt-1.5`}
                                 value={formData.carDrivenByEmployeeId || ''}
                                 onChange={(e) => set('carDrivenByEmployeeId', e.target.value)}
                                 disabled={fieldsDisabled}
                             >
-                                <option value="">Select employee with driving license</option>
+                                <option value="">Select employee</option>
                                 {drivenByEmployeeOptions}
                             </select>
-                        </VehicleMechanicalWorkFormFieldCell>
-                        <VehicleMechanicalWorkFormFieldCell
-                            label="VSR No"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <input
-                                className={tireFieldInput}
-                                type="text"
-                                readOnly
-                                disabled
-                                value={formatVehicleServiceReqNo(service, asset)}
-                            />
-                        </VehicleMechanicalWorkFormFieldCell>
-                        </div>
-
-                        <div className={`sm:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                            <VehicleMechanicalWorkFormFieldCell
-                                label="Quotes (required)"
-                                accentClass={accent(1)}
-                                minHeightPx={fieldMinHeightPx}
-                            >
-                                <QuotesUpload />
-                            </VehicleMechanicalWorkFormFieldCell>
-                            <VehicleMechanicalWorkFormFieldCell
-                                label="Type of service"
-                                accentClass={accent(0)}
-                                minHeightPx={fieldMinHeightPx}
-                            >
+                        </label>
+                        <label className="block text-sm font-normal text-slate-600">
+                            VSR No.
+                            <span className="relative mt-1.5 block">
                                 <input
-                                    className={tireFieldInput}
+                                    className={`${fieldClass} pr-9`}
                                     type="text"
-                                    value={formData.mechanicalServiceKind || ''}
-                                    onChange={(e) => set('mechanicalServiceKind', e.target.value)}
-                                    disabled={fieldsDisabled}
-                                    placeholder="Type of service"
+                                    readOnly
+                                    disabled
+                                    value={formatVehicleServiceReqNo(service, asset)}
                                 />
-                            </VehicleMechanicalWorkFormFieldCell>
-                        </div>
-                    </div>
-
-                    <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
-                            Rectification Area Photos (optional)
-                        </span>
-                        <div className="mt-2 flex flex-wrap gap-2 items-center">
-                            {(formData.existingBodyWorkImages || []).map((img, idx) => {
-                                const src =
-                                    resolvedExistingPhotoSrc[`existing-${idx}`] ||
-                                    directBodyWorkImageSrc(img);
-                                if (!src) return null;
-                                return (
-                                    <button
-                                        key={`existing-photo-${idx}`}
-                                        type="button"
-                                        onClick={() => openPhotoViewer(`existing-${idx}`)}
-                                        className={tirePhotoThumb}
-                                    >
-                                        <img src={src} alt="" className="w-full h-full object-cover" />
-                                    </button>
-                                );
-                            })}
-                            {(formData.bodyWorkImages || []).map((img, idx) => {
-                                const src = img?.data
-                                    ? `data:${img.mimeType || 'image/jpeg'};base64,${img.data}`
-                                    : '';
-                                if (!src) return null;
-                                return (
-                                    <button
-                                        key={`new-photo-${idx}`}
-                                        type="button"
-                                        onClick={() => openPhotoViewer(`new-${idx}`)}
-                                        className={tirePhotoThumb}
-                                    >
-                                        <img src={src} alt="" className="w-full h-full object-cover" />
-                                    </button>
-                                );
-                            })}
-                            {!attachmentDisabled ? (
-                                <>
-                                    <button
-                                        type="button"
-                                        onClick={() => photoInputRef.current?.click()}
-                                        className={tirePhotoAddBtn}
-                                    >
-                                        <Plus size={20} />
-                                    </button>
-                                    <input
-                                        ref={photoInputRef}
-                                        type="file"
-                                        multiple
-                                        accept={ERP_JPEG_ACCEPT}
-                                        className="hidden"
-                                        onChange={(e) => {
-                                            appendPhotos(e.target.files);
-                                            e.target.value = '';
-                                        }}
-                                    />
-                                </>
-                            ) : null}
-                        </div>
-                    </div>
-
-                    <div className="mt-4">
-                        <VehicleMechanicalWorkFormFieldCell
-                            label="Description (optional)"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <textarea
-                                className={`${tireFieldInput} min-h-[88px] w-full resize-y`}
-                                value={formData.serviceIssue || ''}
-                                onChange={(e) => set('serviceIssue', e.target.value)}
+                                <Lock size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            </span>
+                        </label>
+                        <label className="block text-sm font-normal text-slate-600">
+                            Type of Service <span className="text-red-500">*</span>
+                            <input
+                                className={`${fieldClass} mt-1.5`}
+                                type="text"
+                                value={formData.mechanicalServiceKind || ''}
+                                onChange={(e) => set('mechanicalServiceKind', e.target.value)}
                                 disabled={fieldsDisabled}
-                                placeholder="Optional notes"
-                                rows={3}
+                                placeholder="Enter type of service"
                             />
-                        </VehicleMechanicalWorkFormFieldCell>
+                        </label>
                     </div>
 
-                    <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
+                    <div className="mt-6">
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <h5 className="text-sm font-bold text-slate-900">Service Quotations</h5>
+                            <span className="text-xs font-normal text-slate-400">{filledQuotes.length} Added</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            {Array.from({ length: quoteCardCount }, (_, index) => {
+                                const item = filledQuotes[index];
+                                const active = !item && index === filledQuotes.length && !attachmentDisabled;
+                                if (!item) {
+                                    return (
+                                        <label
+                                            key={`quote-empty-${index}`}
+                                            className={`flex min-h-[108px] flex-col items-center justify-center rounded-xl border px-3 py-4 text-center ${
+                                                active
+                                                    ? 'cursor-pointer border-blue-400 bg-blue-50/40 hover:bg-blue-50'
+                                                    : 'cursor-default border-slate-200 bg-slate-50 text-slate-400'
+                                            }`}
+                                        >
+                                            <Upload size={18} className={active ? 'text-blue-500' : 'text-slate-300'} />
+                                            <span className={`mt-2 text-sm font-normal ${active ? 'text-slate-700' : 'text-slate-400'}`}>
+                                                Quotation {index + 1}
+                                            </span>
+                                            <span className="text-xs font-normal text-slate-400">Upload</span>
+                                            {active ? (
+                                                <input
+                                                    type="file"
+                                                    className="sr-only"
+                                                    accept={ERP_PDF_ACCEPT}
+                                                    multiple
+                                                    disabled={attachmentDisabled}
+                                                    onChange={(event) => {
+                                                        handleQuoteFiles(event.target.files);
+                                                        event.target.value = '';
+                                                    }}
+                                                />
+                                            ) : null}
+                                        </label>
+                                    );
+                                }
+                                return (
+                                    <div key={item.kind} className="flex min-h-[108px] flex-col justify-center rounded-xl border border-slate-200 bg-white px-3 py-3">
+                                        <p className="break-words text-sm font-normal text-slate-800">{item.fileName || `Quotation ${index + 1}`}</p>
+                                        <div className="mt-2 flex items-center gap-2">
+                                            {item.existingUrl ? (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                                        aria-label="View quotation"
+                                                        onClick={() => void openAttachmentInNewTab(item.existingUrl, { name: item.fileName || 'Quotation' })}
+                                                    >
+                                                        <Eye size={16} />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                                        aria-label="Download quotation"
+                                                        onClick={() => void downloadQuote(item.existingUrl, item.fileName)}
+                                                    >
+                                                        <Download size={16} />
+                                                    </button>
+                                                </>
+                                            ) : null}
+                                            {!attachmentDisabled ? (
+                                                <button
+                                                    type="button"
+                                                    className="ml-auto text-xs font-normal text-red-500 hover:text-red-600"
+                                                    onClick={() => (item.isExtra ? clearExtraQuote(item.extraIndex) : clearQuoteSlot(item.kind))}
+                                                >
+                                                    Remove
+                                                </button>
+                                            ) : null}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="mt-6">
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <h5 className="text-sm font-bold text-slate-900">Rectification Area Photos <span className="font-normal text-slate-400">(Optional)</span></h5>
+                            <span className="text-xs font-normal text-slate-400">{photoItems.length}/10 Photos</span>
+                        </div>
+                        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+                            {Array.from({ length: photoSlotCount }, (_, index) => {
+                                const photo = photoItems[index];
+                                const camera = !photo && index === photoItems.length && !attachmentDisabled;
+                                if (photo) {
+                                    return (
+                                        <button
+                                            key={photo.key}
+                                            type="button"
+                                            onClick={() => openPhotoViewer(photo.key)}
+                                            className="aspect-square overflow-hidden rounded-lg border border-slate-200 bg-white"
+                                        >
+                                            <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                                        </button>
+                                    );
+                                }
+                                if (camera) {
+                                    return (
+                                        <button
+                                            key="photo-camera"
+                                            type="button"
+                                            onClick={() => photoInputRef.current?.click()}
+                                            className="flex aspect-square items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
+                                            aria-label="Upload rectification photo"
+                                        >
+                                            <Camera size={18} />
+                                        </button>
+                                    );
+                                }
+                                return <span key={`photo-empty-${index}`} className="aspect-square rounded-lg bg-slate-100" />;
+                            })}
+                        </div>
+                        <input
+                            ref={photoInputRef}
+                            type="file"
+                            multiple
+                            accept={ERP_JPEG_ACCEPT}
+                            className="hidden"
+                            onChange={(event) => {
+                                appendPhotos(event.target.files);
+                                event.target.value = '';
+                            }}
+                        />
+                    </div>
+
+                    <label className="mt-6 block text-sm font-normal text-slate-600">
+                        Description (Optional)
+                        <textarea
+                            className={`${fieldClass} mt-1.5 h-auto min-h-[88px] resize-y py-2`}
+                            value={formData.serviceIssue || ''}
+                            onChange={(e) => set('serviceIssue', e.target.value)}
+                            disabled={fieldsDisabled}
+                            placeholder="Optional notes"
+                            rows={3}
+                        />
+                    </label>
+
+                    <div className="mt-6 space-y-4 rounded-xl border border-slate-200 p-4">
+                        <h5 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                            <Building2 size={16} className="text-blue-500" />
                             Payment Details
-                        </span>
-                        <div className={`grid grid-cols-1 sm:grid-cols-2 ${gapClass}`}>
-                            <VehicleMechanicalWorkFormFieldCell
-                                label="Estimated Cost"
-                                accentClass={accent(0)}
-                                minHeightPx={fieldMinHeightPx}
-                            >
-                                <div className="relative">
-                                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
-                                        AED
-                                    </span>
-                                    <input
-                                        className={`${tireMoneyInput} pl-11 text-lg font-bold`}
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        value={formData.estimatedCost || ''}
-                                        onChange={(e) =>
-                                            applyPayAmountChange('estimatedCost', e.target.value)
-                                        }
-                                        disabled={amountDisabled}
-                                        placeholder="0.00"
-                                        {...numberInputNoScrollProps}
-                                    />
-                                </div>
-                            </VehicleMechanicalWorkFormFieldCell>
-                            <VehicleMechanicalWorkFormFieldCell
-                                label="Payment By"
-                                accentClass={accent(2)}
-                                minHeightPx={fieldMinHeightPx}
-                            >
-                                <PaymentByToggle
-                                    value={paymentByMode || 'company'}
-                                    onChange={setPaymentByMode}
-                                    disabled={fieldsDisabled}
-                                />
-                            </VehicleMechanicalWorkFormFieldCell>
+                        </h5>
+                        <label className="block max-w-md text-sm font-normal text-slate-600">
+                            Estimated Cost (AED) <span className="text-red-500">*</span>
+                            <input
+                                className={`${fieldClass} mt-1.5`}
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={formData.estimatedCost || ''}
+                                onChange={(e) => applyPayAmountChange('estimatedCost', e.target.value)}
+                                disabled={amountDisabled}
+                                placeholder="0"
+                                {...numberInputNoScrollProps}
+                            />
+                        </label>
+                        <div>
+                            <p className="mb-2 text-sm font-normal text-slate-600">Payment By</p>
+                            <PaymentByToggle
+                                value={paymentByMode || 'company'}
+                                onChange={setPaymentByMode}
+                                disabled={fieldsDisabled}
+                            />
                         </div>
                         {showCompanyFields || showEmployeeFields ? (
                             <div className="w-full rounded-xl border border-gray-200 bg-white p-4 space-y-4">
                                 {showCompanyFields ? (
                                     <div className="space-y-2.5">
                                         <div className="flex items-center justify-between gap-3">
-                                            <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                                                Company payment
+                                            <span className="text-sm font-normal text-slate-700">
+                                                Company Payment
                                             </span>
                                             <div
                                                 className={`flex w-[160px] shrink-0 items-center justify-end gap-1 ${
@@ -1023,7 +1034,7 @@ export default function VehicleMechanicalWorkDetailForm({
                                                 }`}
                                             >
                                                 <input
-                                                    className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
+                                                    className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-sm font-normal tabular-nums text-slate-800 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-slate-500"
                                                     type="number"
                                                     min="0"
                                                     step="0.01"
@@ -1037,7 +1048,7 @@ export default function VehicleMechanicalWorkDetailForm({
                                                     disabled={amountDisabled}
                                                     {...numberInputNoScrollProps}
                                                 />
-                                                <span className="text-sm font-bold text-gray-500">
+                                                <span className="text-sm font-normal text-slate-500">
                                                     AED
                                                 </span>
                                             </div>
@@ -1067,8 +1078,8 @@ export default function VehicleMechanicalWorkDetailForm({
                                 {showEmployeeFields ? (
                                     <div className="space-y-2.5">
                                         <div className="flex items-center justify-between gap-3">
-                                            <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                                                Employee payment
+                                            <span className="text-sm font-normal text-slate-700">
+                                                Employee Payment
                                             </span>
                                             <div
                                                 className={`flex w-[160px] shrink-0 items-center justify-end gap-1 ${
@@ -1078,7 +1089,7 @@ export default function VehicleMechanicalWorkDetailForm({
                                                 }`}
                                             >
                                                 <input
-                                                    className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
+                                                    className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-sm font-normal tabular-nums text-slate-800 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-slate-500"
                                                     type="number"
                                                     min="0"
                                                     step="0.01"
@@ -1092,7 +1103,7 @@ export default function VehicleMechanicalWorkDetailForm({
                                                     disabled={amountDisabled}
                                                     {...numberInputNoScrollProps}
                                                 />
-                                                <span className="text-sm font-bold text-gray-500">
+                                                <span className="text-sm font-normal text-slate-500">
                                                     AED
                                                 </span>
                                             </div>
@@ -1108,7 +1119,7 @@ export default function VehicleMechanicalWorkDetailForm({
                                                 >
                                                     <div className="flex min-w-0 flex-1 items-center gap-2">
                                                         <select
-                                                            className="min-h-[40px] w-full max-w-[280px] appearance-none border-0 bg-transparent px-0 py-2 text-sm font-semibold text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
+                                                            className="min-h-[40px] w-full appearance-none border-0 bg-transparent px-0 py-2 text-sm font-normal text-slate-800 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-slate-500"
                                                             value={row.employeeId || ''}
                                                             onChange={(e) =>
                                                                 updateEmployeeRow(
@@ -1148,11 +1159,11 @@ export default function VehicleMechanicalWorkDetailForm({
                                                         ) : null}
                                                     </div>
                                                     <div className="flex w-[140px] shrink-0 items-center justify-end gap-1">
-                                                        <span className="text-xs font-semibold text-gray-400">
+                                                        <span className="text-xs font-normal text-slate-400">
                                                             AED
                                                         </span>
                                                         <input
-                                                            className="w-full min-w-0 border-0 bg-transparent py-2 text-right text-xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
+                                                            className="w-full min-w-0 border-0 bg-transparent py-2 text-right text-sm font-normal tabular-nums text-slate-800 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-slate-500"
                                                             type="number"
                                                             min="0"
                                                             step="0.01"
@@ -1176,30 +1187,11 @@ export default function VehicleMechanicalWorkDetailForm({
                                         })}
                                     </div>
                                 ) : null}
-                                <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-                                    <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                                        Total amount
+                                <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                                    <span className="text-sm font-normal text-slate-600">Total Amount</span>
+                                    <span className="text-sm font-normal text-slate-800">
+                                        AED {Number(estimatedCost || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
-                                    <div className="flex w-[160px] shrink-0 items-center justify-end gap-1">
-                                        <input
-                                            className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-2xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
-                                            type="number"
-                                            min="0"
-                                            step="0.01"
-                                            value={formData.estimatedCost ?? ''}
-                                            onChange={(e) =>
-                                                applyPayAmountChange(
-                                                    'totalAmount',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            disabled={amountDisabled}
-                                            {...numberInputNoScrollProps}
-                                        />
-                                        <span className="text-sm font-bold text-gray-500">
-                                            AED
-                                        </span>
-                                    </div>
                                 </div>
                                 {paySplitError || employeeRowsError || companyPartyError ? (
                                     <div className="space-y-1 text-xs font-semibold text-amber-700">
@@ -1230,46 +1222,49 @@ export default function VehicleMechanicalWorkDetailForm({
                     </div>
 
                     {canEditInitiateFields && missingFields.length > 0 ? (
-                        <p className="mt-4 text-xs text-amber-700">
+                        <p className="mt-4 rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs font-normal text-orange-700">
                             Still required: {missingFields.join(', ')}
                         </p>
                     ) : null}
 
                     {assignmentPending && canEditAssignment ? (
-                        <div className="mt-4 border-t border-gray-100 pt-4">
+                        <div className="mt-4 border-t border-slate-100 pt-4">
                             {serviceAwaitingResendStep(remark) === 'initiate' ? (
                                 <VehicleServiceReturnNote remark={remark} />
                             ) : null}
-                        <div className="flex flex-wrap justify-end gap-3">
-                            <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => void handleSaveDraft()}
-                                className={tireBtnSecondary}
-                            >
-                                Save Draft
-                            </button>
-                            <button
-                                type="button"
-                                disabled={saving}
-                                onClick={handleCancel}
-                                className={tireBtnSecondary}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                disabled={saving || !canRequest}
-                                onClick={() => void handleSubmit()}
-                                className={tireBtnPrimary}
-                            >
-                                {saving ? 'Submitting…' : serviceForwardLabel(remark, 'initiate', 'Submit for Approval')}
-                            </button>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <VehicleServiceDeleteButton
                                 vehicleId={vehicleId}
                                 serviceId={serviceId}
                                 disabled={saving}
+                                className="bg-transparent px-0 text-sm font-medium text-red-500 hover:bg-transparent disabled:opacity-50"
                             />
+                            <div className="flex flex-wrap justify-end gap-2">
+                                <button
+                                    type="button"
+                                    disabled={saving}
+                                    onClick={handleCancel}
+                                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-normal text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={saving}
+                                    onClick={() => void handleSaveDraft()}
+                                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-normal text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                                >
+                                    Save Draft
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={saving || !canRequest}
+                                    onClick={() => void handleSubmit()}
+                                    className="rounded-lg border border-emerald-500 bg-white px-4 py-2 text-sm font-medium text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
+                                >
+                                    {saving ? 'Submitting…' : serviceForwardLabel(remark, 'initiate', 'Submit for Approval')}
+                                </button>
+                            </div>
                         </div>
                         </div>
                     ) : null}

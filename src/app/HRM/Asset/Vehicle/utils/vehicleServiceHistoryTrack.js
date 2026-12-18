@@ -307,6 +307,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
     const activityLogs = [
         ...(Array.isArray(remark.oilActivityLog) ? remark.oilActivityLog : []),
         ...(Array.isArray(remark.tireActivityLog) ? remark.tireActivityLog : []),
+        ...(Array.isArray(remark.mechanicalActivityLog) ? remark.mechanicalActivityLog : []),
     ];
     const stored = storedHistoryRows(history, activityLogs);
     const seen = new Set(stored.map((row) => row.kind));
@@ -347,7 +348,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         || timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
     const createdAt = clockInstant(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt)
         || initiateAt;
-    const oil = serviceType === 'Oil Service' || serviceType === 'Tire Change';
+    const oil = serviceType === 'Oil Service' || serviceType === 'Tire Change' || serviceType === 'Mechanical Work';
     const reviewer = cleanName(
         remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName,
     );

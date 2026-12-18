@@ -1,12 +1,9 @@
 ﻿'use client';
 
-export default function VehicleBodyWorkFormFieldCell({ label, children, accentClass, minHeightPx, className = '' }) {
+export default function VehicleBodyWorkFormFieldCell({ label, children, className = '' }) {
     return (
-        <div
-            className={`flex flex-col justify-center rounded-lg border px-3 py-2.5 ${accentClass} ${className}`.trim()}
-            style={{ minHeight: `${minHeightPx}px` }}
-        >
-            <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">{label}</span>
+        <div className={`block min-w-0 text-sm font-normal text-slate-600 ${className}`.trim()}>
+            {label ? <span className="block">{label}</span> : null}
             <div className="mt-1.5 min-w-0">{children}</div>
         </div>
     );

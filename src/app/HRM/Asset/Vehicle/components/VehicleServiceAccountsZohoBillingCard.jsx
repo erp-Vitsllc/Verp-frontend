@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Loader2, Plus, Trash2, Wallet } from 'lucide-react';
+import { Building2, CheckCircle2, FileText, Loader2, Plus, Trash2, Wallet } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
@@ -280,6 +280,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
     serviceTypeLabel = 'Vehicle Service',
     onUpdated,
     className = '',
+    appearance = 'default',
 }) {
     const { toast } = useToast();
     const [busy, setBusy] = useState(false);
@@ -287,6 +288,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
     const [companies, setCompanies] = useState([]);
     const remark = parseVehicleServiceRemark(service) || {};
     const isAccidentMultiBill = String(serviceTypeLabel || '').trim() === 'Accident Repair';
+    const panel = appearance === 'panel' && !isAccidentMultiBill;
 
     const [billing, setBilling] = useState(() =>
         buildInitialBillingState(service, { asset, employees: [], companies: [] }),
@@ -855,6 +857,21 @@ export default function VehicleServiceAccountsZohoBillingCard({
         }
     };
 
+    const partyChoices = [
+        ...(companies || []).map((row) => {
+            const id = String(row?._id || row?.id || '').trim();
+            const partyName = String(row?.nickName || row?.companyName || row?.name || '').trim();
+            if (!id || !partyName) return null;
+            return { value: `company:${id}`, partyType: 'company', partyName, employeeId: '' };
+        }),
+        ...(employees || []).map((emp) => {
+            const id = String(emp?._id || emp?.id || '').trim();
+            const partyName = `${emp?.firstName || ''} ${emp?.lastName || ''}`.trim() || String(emp?.employeeId || '').trim();
+            if (!id || !partyName) return null;
+            return { value: `employee:${id}`, partyType: 'employee', partyName, employeeId: id };
+        }),
+    ].filter(Boolean);
+
     const renderPayableTable = ({
         lines,
         onAdd,
@@ -863,7 +880,115 @@ export default function VehicleServiceAccountsZohoBillingCard({
         subtotal,
         canEdit,
         canSelectAccount = canEdit,
-    }) => (
+        layout = 'default',
+    }) => layout === 'panel' ? (
+        <div>
+            <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold text-slate-900">Payable From</span>
+                {canEdit ? (
+                    <button
+                        type="button"
+                        onClick={onAdd}
+                        disabled={busy}
+                        className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 disabled:opacity-50"
+                    >
+                        <Plus size={14} /> Add Line
+                    </button>
+                ) : null}
+            </div>
+            <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+                {(lines || []).map((row, index) => {
+                    const savedName = String(row.partyName || row.description || '').trim();
+                    const matched = partyChoices.find((item) => (
+                        (row.employeeId && item.partyType === 'employee' && item.employeeId === String(row.employeeId))
+                        || item.partyName.toLowerCase() === savedName.toLowerCase()
+                    ));
+                    const choices = matched || !savedName
+                        ? partyChoices
+                        : [{ value: `saved:${savedName}`, partyType: row.partyType || 'company', partyName: savedName, employeeId: row.employeeId || '' }, ...partyChoices];
+                    const selected = matched?.value || (savedName ? `saved:${savedName}` : '');
+                    return (
+                        <div key={`payable-${index}`} className="space-y-3">
+                            <label className="block text-sm font-medium text-slate-700">
+                                Company / Employee
+                                <span className="relative mt-1.5 block">
+                                    <Building2 size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-blue-500" />
+                                    <select
+                                        className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm font-medium text-slate-900 disabled:bg-slate-50"
+                                        disabled={!canEdit || busy}
+                                        value={selected}
+                                        onChange={(event) => {
+                                            const next = choices.find((item) => item.value === event.target.value);
+                                            if (!next) return;
+                                            onChangeLine(index, {
+                                                partyType: next.partyType,
+                                                partyName: next.partyName,
+                                                description: next.partyName,
+                                                employeeId: next.employeeId || undefined,
+                                            });
+                                        }}
+                                    >
+                                        <option value="">Select company or employee</option>
+                                        {choices.map((item) => (
+                                            <option key={item.value} value={item.value}>{item.partyName}</option>
+                                        ))}
+                                    </select>
+                                </span>
+                            </label>
+                            <label className="block text-sm font-medium text-slate-700">
+                                Chart of Accounts
+                                <div className="mt-1.5">
+                                    <ZohoPayAccountSelect
+                                        value={row.payAccountId || ''}
+                                        name={row.payableTo || ''}
+                                        disabled={!canSelectAccount || busy}
+                                        placeholder="Select chart of accounts"
+                                        onChange={({ id, name }) => {
+                                            onChangeLine(index, { payAccountId: id, payableTo: name });
+                                        }}
+                                    />
+                                </div>
+                            </label>
+                            <div className="flex items-end gap-2">
+                                <label className="block min-w-0 flex-1 text-sm font-medium text-slate-700">
+                                    Amount
+                                    <span className="relative mt-1.5 block">
+                                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">AED</span>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            className="min-h-[44px] w-full rounded-lg border border-slate-200 py-2 pl-12 pr-3 text-sm font-medium text-slate-900 disabled:bg-slate-50"
+                                            value={row.amount || ''}
+                                            disabled={!canEdit || busy}
+                                            onChange={(event) => onChangeLine(index, { amount: event.target.value })}
+                                        />
+                                    </span>
+                                </label>
+                                {canEdit ? (
+                                    <button
+                                        type="button"
+                                        className="mb-0.5 inline-flex h-11 w-11 items-center justify-center rounded-lg text-red-500 disabled:opacity-40"
+                                        disabled={busy || (lines || []).length <= 1}
+                                        onClick={() => onRemove(index)}
+                                        aria-label="Remove line"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                ) : null}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="mt-4 flex items-center justify-end gap-3">
+                <span className="text-sm font-medium text-slate-600">Total Amount</span>
+                <span className="text-lg font-semibold text-blue-600">
+                    AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </span>
+            </div>
+        </div>
+    ) : (
         <div className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wide text-gray-500">
@@ -968,7 +1093,60 @@ export default function VehicleServiceAccountsZohoBillingCard({
         fileLabel,
         canEdit,
         zohoBillNumber = '',
-    }) => (
+        linked = false,
+        layout = 'default',
+    }) => layout === 'panel' ? (
+        <div className="space-y-4">
+            <label className="block text-sm font-medium text-slate-800">
+                Garage Vendor
+                <div className="mt-1.5">
+                    <ZohoVendorSelect
+                        className="w-full"
+                        value={garageName || ''}
+                        onChange={onVendorChange}
+                        disabled={!canEdit || busy}
+                        placeholder="Select vendor"
+                    />
+                </div>
+            </label>
+            <div>
+                <span className="mb-1.5 block text-sm font-medium text-slate-800">Garage Invoice (PDF)</span>
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 px-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500">
+                        <FileText size={18} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block break-words text-sm font-semibold text-slate-900">{fileLabel || 'Garage invoice'}</span>
+                        {linked ? <span className="block text-xs font-medium text-emerald-600">Linked to Zoho Bill</span> : null}
+                    </span>
+                    {canEdit ? (
+                        <label className="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
+                            Choose File
+                            <input
+                                type="file"
+                                accept={ERP_PDF_ACCEPT}
+                                className="sr-only"
+                                disabled={busy}
+                                onChange={(event) => {
+                                    void onPickFile(event.target.files?.[0]);
+                                    event.target.value = '';
+                                }}
+                            />
+                        </label>
+                    ) : null}
+                    {preview ? (
+                        <button
+                            type="button"
+                            onClick={() => void onView()}
+                            className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700"
+                        >
+                            View
+                        </button>
+                    ) : null}
+                </div>
+            </div>
+        </div>
+    ) : (
         <div className={`grid grid-cols-1 gap-3 ${zohoBillNumber ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
             <label className="block text-xs font-semibold text-gray-500">
                 Garage vendor
@@ -1029,10 +1207,10 @@ export default function VehicleServiceAccountsZohoBillingCard({
         </div>
     );
 
-    const renderBillNoAndDate = ({ billNumber, billDate, onChange, canEdit }) => (
+    const renderBillNoAndDate = ({ billNumber, billDate, onChange, canEdit, layout = 'default' }) => (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-gray-500">
-                Bill No <span className="text-red-500">*</span>
+            <label className={`block ${layout === 'panel' ? 'text-sm font-medium text-slate-800' : 'text-xs font-semibold text-gray-500'}`}>
+                {layout === 'panel' ? 'Bill No.' : 'Bill No'} <span className="text-red-500">*</span>
                 <input
                     type="text"
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-200 px-2.5 text-sm font-semibold text-gray-900 placeholder:text-gray-400 disabled:bg-gray-50"
@@ -1042,8 +1220,8 @@ export default function VehicleServiceAccountsZohoBillingCard({
                     onChange={(e) => onChange({ billNumber: e.target.value })}
                 />
             </label>
-            <label className="block text-xs font-semibold text-gray-500">
-                Date <span className="text-red-500">*</span>
+            <label className={`block ${layout === 'panel' ? 'text-sm font-medium text-slate-800' : 'text-xs font-semibold text-gray-500'}`}>
+                {layout === 'panel' ? 'Bill Date' : 'Date'} <span className="text-red-500">*</span>
                 <input
                     type="date"
                     className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-200 px-2.5 text-sm font-semibold text-gray-900 disabled:bg-gray-50"
@@ -1067,8 +1245,13 @@ export default function VehicleServiceAccountsZohoBillingCard({
                     iconBg="bg-emerald-50"
                     iconColor="text-emerald-700"
                     className="w-full"
+                    headerAction={panel && isBilled ? (
+                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">Payment Done</span>
+                    ) : null}
                     subtitle={
-                        isBilled
+                        panel
+                            ? ''
+                            : isBilled
                             ? 'Zoho bill already created — payment done'
                             : awaitingBilling
                               ? 'Accounts can edit amounts. HR can edit amounts and the invoice file, including after the bill is complete.'
@@ -1084,7 +1267,24 @@ export default function VehicleServiceAccountsZohoBillingCard({
                     />
 
                     <div className="space-y-4">
-                        {isBilled ? (
+                        {panel && isBilled ? (
+                            <div className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                                <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                                    <CheckCircle2 size={16} />
+                                    Zoho Bill Created Successfully
+                                </p>
+                                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <p className="text-xs text-slate-500">Zoho Bill</p>
+                                        <p className="text-sm font-semibold text-slate-900">{String(remark.zohoBillNumber || '').trim() || '—'}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-slate-500">Bill ID</p>
+                                        <p className="text-sm font-semibold text-slate-900">{String(remark.zohoBillId || '').trim() || '—'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : isBilled ? (
                             <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
                                 Zoho billing is complete for this {serviceTypeLabel.toLowerCase()}.
                                 {multiBillIds.length ? (
@@ -1108,7 +1308,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                 Accounts billing unlocks after garage / return steps reach the Accounts
                                 billing stage.
                             </p>
-                        ) : (
+                        ) : panel ? null : (
                             <p className="text-sm text-gray-600">
                                 {serviceTypeLabel} work is{' '}
                                 <span className="font-semibold text-gray-800">complete</span>. Edit
@@ -1328,7 +1528,9 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                 billing.garageAttachment?.name ||
                                                 billing.existingGarageAttachmentUrl,
                                         ),
-                                        fileLabel: `${
+                                        fileLabel: panel
+                                            ? (billing.garageAttachment?.name || billing.existingGarageAttachmentName || 'Garage invoice')
+                                            : `${
                                             billing.garageAttachment?.name ||
                                             billing.existingGarageAttachmentName ||
                                             'Garage invoice from service details'
@@ -1338,10 +1540,12 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                 ? ' — will attach to Zoho bill'
                                                 : ''
                                         }`,
+                                        linked: Boolean(String(remark.zohoBillId || remark.zohoBillNumber || '').trim()),
                                         canEdit: canEditFiles,
                                         zohoBillNumber: String(
                                             remark.zohoBillNumber || remark.zohoBillId || '',
                                         ).trim(),
+                                        layout: panel ? 'panel' : 'default',
                                     })}
 
                                     {renderBillNoAndDate({
@@ -1350,6 +1554,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                         onChange: (patch) =>
                                             setBilling((prev) => ({ ...prev, ...patch })),
                                         canEdit: canEditBillMeta,
+                                        layout: panel ? 'panel' : 'default',
                                     })}
 
                                     {renderPayableTable({
@@ -1360,6 +1565,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                         subtotal: totalFromLines,
                                         canEdit: canEditAmounts,
                                         canSelectAccount: canAct || canEditAmounts,
+                                        layout: panel ? 'panel' : 'default',
                                     })}
                                 </>
                             )
@@ -1386,9 +1592,11 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                     type="button"
                                     onClick={() => void handleSaveInvoice()}
                                     disabled={busy}
-                                    className="inline-flex min-w-[140px] items-center justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50"
+                                    className={panel
+                                        ? 'inline-flex min-w-[180px] items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50'
+                                        : 'inline-flex min-w-[140px] items-center justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50'}
                                 >
-                                    Save invoice changes
+                                    {panel ? 'Save Invoice Changes' : 'Save invoice changes'}
                                 </button>
                             ) : null}
                             {canAct ? (

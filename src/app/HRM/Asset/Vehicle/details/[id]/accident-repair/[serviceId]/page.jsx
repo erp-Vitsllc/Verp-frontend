@@ -476,6 +476,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                 canEditInvoiceValue={canActAsHr}
                                 workflowStage={accidentRepairflowStage}
                                 serviceTypeLabel="Accident Repair"
+                                appearance="panel"
                                 onUpdated={(updatedAsset) => {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });

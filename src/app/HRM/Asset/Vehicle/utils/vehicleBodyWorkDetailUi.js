@@ -7,7 +7,7 @@ export const BODY_WORK_DETAIL_GRID_LAYOUT = OIL_SERVICE_DETAIL_GRID_LAYOUT;
 export const BODY_WORK_DETAIL_GRID_ACCENTS = OIL_SERVICE_DETAIL_GRID_ACCENTS;
 
 export const tireFieldInput =
-    'w-full min-h-[40px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:text-gray-600 disabled:cursor-not-allowed';
+    'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
 
 export const tireFieldSelect = `${tireFieldInput} appearance-none`;
 export const tireDatePickerClass = `${tireFieldInput} h-auto justify-start font-normal`;
@@ -21,10 +21,10 @@ export const tireViewBtn =
     'inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-100';
 
 export const tireBtnSecondary =
-    'min-w-[120px] rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-gray-700 shadow-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40';
+    'min-w-[120px] rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-normal text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40';
 
 export const tireBtnPrimary =
-    'min-w-[140px] rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40';
+    'min-w-[140px] rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40';
 
 export const tireBtnBlue =
     'min-w-[140px] rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40';

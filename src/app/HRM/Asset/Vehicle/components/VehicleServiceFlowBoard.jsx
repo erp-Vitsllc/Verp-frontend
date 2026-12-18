@@ -301,6 +301,7 @@ export default function VehicleServiceFlowBoard({
     canAccounts = false,
     onUpdated,
     initiation = null,
+    afterInitiate = false,
 }) {
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
@@ -1135,7 +1136,8 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
-    const oilFlow = serviceType === 'Oil Service' || serviceType === 'Tire Change';
+    const tireSections = serviceType === 'Tire Change' || Boolean(afterInitiate);
+    const oilFlow = serviceType === 'Oil Service' || tireSections;
     const stepTitle = (index) => {
         if (oilFlow) return STEPS[index].title;
         return [
@@ -1199,8 +1201,8 @@ export default function VehicleServiceFlowBoard({
             <Info label="Vehicle" value={vehicleName} />
             <Info label="Vehicle number" value={plate} />
             <Info label="Service type" value={serviceType} />
-            {serviceType === 'Tire Change' ? null : <Info label="Oil type" value={remark.oilServiceTypeText} />}
-            {serviceType === 'Tire Change' ? null : (
+            {tireSections ? null : <Info label="Oil type" value={remark.oilServiceTypeText} />}
+            {tireSections ? null : (
                 <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
             )}
             <Info label="Payment type" value={remark.amountMode} />
@@ -1225,6 +1227,7 @@ export default function VehicleServiceFlowBoard({
                 {requester ? <span> · Requested by {requester}</span> : null}
             </div>
 
+            {afterInitiate ? null : <>
             <CardShell step={1} title={stepTitle(0)} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : startLines.join(' · ')}>
                 <InitiatedRequestView
                     asset={asset}
@@ -1358,6 +1361,7 @@ export default function VehicleServiceFlowBoard({
                     )}
                 </div>
             </CardShell>
+            </>}
 
             <CardShell step={3} title={stepTitle(2)} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)}>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1376,8 +1380,8 @@ export default function VehicleServiceFlowBoard({
                             <Info label="Amount" value={initiateAmount ? `AED ${moneyText(initiateAmount)}` : ''} />
                         </>
                     )}
-                    {serviceType === 'Tire Change' ? null : <Info label="Oil type" value={remark.oilServiceTypeText} />}
-                    {serviceType === 'Tire Change' ? null : (
+                    {tireSections ? null : <Info label="Oil type" value={remark.oilServiceTypeText} />}
+                    {tireSections ? null : (
                         <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
                     )}
                     <Info label="Driven by" value={drivenByName} />
@@ -1640,7 +1644,7 @@ export default function VehicleServiceFlowBoard({
                         <span className="mb-1.5 block font-medium text-slate-800">Actual Service Cost (AED) *</span>
                         <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
                     </label>
-                    {serviceType === 'Tire Change' ? null : (
+                    {tireSections ? null : (
                         <div className="text-sm">
                             <span className="mb-1.5 block font-medium text-slate-800">Current KM – GPS</span>
                             <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800">
@@ -1705,7 +1709,7 @@ export default function VehicleServiceFlowBoard({
                 ) : null}
             </CardShell>
 
-            <CardShell
+            {tireSections ? null : <CardShell
                 step={7}
                 title={stepTitle(6)}
                 state={cardState(7)}
@@ -1739,7 +1743,7 @@ export default function VehicleServiceFlowBoard({
                     onPaidThroughChange={(row) => { set('paidThroughAccountId', row?.id || ''); set('paidThroughAccountName', row?.name || ''); }}
                     onPayAccountChange={(row) => { set('payAccountId', row?.id || ''); set('payAccountName', row?.name || ''); }}
                 />
-            </CardShell>
+            </CardShell>}
 
             {resolved.closed ? (
                 <CardShell step={8} title={stepTitle(7)} state="done" open={openStep === 8} onToggle={() => setOpenStep(openStep === 8 ? 0 : 8)} subtitle="Closed after Accounts finalization">

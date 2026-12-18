@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ClipboardCheck, Loader2, Plus, Upload } from 'lucide-react';
+import { ClipboardCheck, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -43,8 +43,6 @@ import {
     tireBtnSecondary,
     tireDatePickerClass,
     tireFieldSelect,
-    tireUploadBtn,
-    tireViewBtn,
 } from '../utils/vehicleBodyWorkDetailUi';
 import {
     ERP_PDF_ACCEPT,
@@ -100,35 +98,70 @@ function UploadField({ label, fileName, existingUrl, disabled, onFile }) {
         }
     };
 
+    const downloadFile = async () => {
+        if (!existingUrl) return;
+        try {
+            const blob = await loadStorageFileBlob(existingUrl);
+            const href = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = href;
+            link.download = fileName || label || 'document.pdf';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(href);
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot download document',
+                description: error?.message || 'Attachment is unavailable.',
+            });
+        }
+    };
+
+    const filled = !!(fileName || existingUrl);
     return (
-        <div className="flex flex-wrap items-center gap-2 min-h-[40px]">
-            {existingUrl ? (
-                <button
-                    type="button"
-                    className={tireViewBtn}
-                    disabled={viewing}
-                    onClick={() => void handleView()}
-                >
-                    {viewing ? 'Opening...' : 'View'}
-                </button>
-            ) : null}
-            {!disabled ? (
-                <label className={tireUploadBtn}>
-                    <Upload size={14} />
-                    {fileName || existingUrl ? 'Change' : 'Add'}
-                    <input
-                        type="file"
-                        className="sr-only"
-                        accept={ERP_PDF_ACCEPT}
-                        disabled={disabled}
-                        onChange={(e) => {
-                            onFile(e.target.files?.[0]);
-                            e.target.value = '';
-                        }}
-                    />
-                </label>
-            ) : null}
-            {fileName ? <span className="text-[calc(10px*var(--erp-ui))] text-gray-500 truncate max-w-full">{fileName}</span> : null}
+        <div className={`flex min-h-[108px] flex-col justify-center rounded-xl border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-blue-400 bg-blue-50/40'}`}>
+            <p className="break-words text-sm font-normal text-slate-800">{fileName || label}</p>
+            <div className="mt-2 flex items-center gap-2">
+                {existingUrl ? (
+                    <>
+                        <button
+                            type="button"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800 disabled:opacity-50"
+                            aria-label={`View ${label}`}
+                            disabled={viewing}
+                            onClick={() => void handleView()}
+                        >
+                            <Eye size={16} />
+                        </button>
+                        <button
+                            type="button"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                            aria-label={`Download ${label}`}
+                            onClick={() => void downloadFile()}
+                        >
+                            <Download size={16} />
+                        </button>
+                    </>
+                ) : null}
+                {!disabled ? (
+                    <label className="ml-auto inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
+                        <Upload size={14} />
+                        {filled ? 'Change' : 'Upload'}
+                        <input
+                            type="file"
+                            className="sr-only"
+                            accept={ERP_PDF_ACCEPT}
+                            disabled={disabled}
+                            onChange={(e) => {
+                                onFile(e.target.files?.[0]);
+                                e.target.value = '';
+                            }}
+                        />
+                    </label>
+                ) : null}
+            </div>
         </div>
     );
 }
@@ -474,8 +507,7 @@ export default function VehicleBodyWorkReturnCard({
                         {(formData.returnOtherDocs || []).map((row, index) => (
                             <div
                                 key={row.id}
-                                className={`relative flex flex-col justify-center rounded-lg border px-3 py-2.5 ${accent((index + 2) % 3)}`}
-                                style={{ minHeight: `${fieldMinHeightPx}px` }}
+                                className="relative flex min-h-[108px] flex-col justify-center rounded-xl border border-slate-200 bg-white px-3 py-3"
                             >
                                 {!fieldsDisabled ? (
                                     <button
@@ -488,7 +520,7 @@ export default function VehicleBodyWorkReturnCard({
                                     </button>
                                 ) : null}
                                 {fieldsDisabled ? (
-                                    <span className="pr-4 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
+                                    <span className="pr-4 text-sm font-normal text-slate-600">
                                         {row.docType || `Other Document ${index + 1}`}
                                     </span>
                                 ) : (

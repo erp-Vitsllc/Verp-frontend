@@ -279,7 +279,7 @@ export default function VehicleShopServiceAccountsApproveCard({
                                     />
                                 </div>
                             ) : (
-                                <p className="mt-1 text-sm font-bold text-gray-900">
+                                <p className="mt-1 text-sm font-normal text-slate-800">
                                     {paymentTypeLabel}
                                 </p>
                             )}
@@ -299,11 +299,11 @@ export default function VehicleShopServiceAccountsApproveCard({
                                             disabled={busy}
                                         />
                                     ) : (
-                                        <p className="mt-1 text-sm font-bold text-gray-500">—</p>
+                                        <p className="mt-1 text-sm font-normal text-slate-500">—</p>
                                     )}
                                 </div>
                             ) : (
-                                <p className="mt-1 text-sm font-bold text-gray-900">
+                                <p className="mt-1 text-sm font-normal text-slate-800">
                                     {paymentMethodLabel}
                                 </p>
                             )}
@@ -314,24 +314,24 @@ export default function VehicleShopServiceAccountsApproveCard({
                         <div className="mt-3 w-full rounded-xl border border-gray-200 bg-white p-4 space-y-4">
                             {showCompanyPay ? (
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
+                                    <span className="text-sm font-normal text-slate-600">
                                         Company payment
                                     </span>
-                                    <span className="text-xl font-bold tabular-nums text-gray-900">
+                                    <span className="text-sm font-normal tabular-nums text-slate-800">
                                         {companyPay.toLocaleString()}{' '}
-                                        <span className="text-sm font-bold text-gray-500">AED</span>
+                                        <span className="text-sm font-normal text-slate-500">AED</span>
                                     </span>
                                 </div>
                             ) : null}
                             {showEmployeePay ? (
                                 <div className="space-y-2.5">
                                     <div className="flex items-center justify-between gap-3">
-                                        <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
+                                        <span className="text-sm font-normal text-slate-600">
                                             Employee payment
                                         </span>
-                                        <span className="text-xl font-bold tabular-nums text-gray-900">
+                                        <span className="text-sm font-normal tabular-nums text-slate-800">
                                             {employeePay.toLocaleString()}{' '}
-                                            <span className="text-sm font-bold text-gray-500">AED</span>
+                                            <span className="text-sm font-normal text-slate-500">AED</span>
                                         </span>
                                     </div>
                                     {(employeeRows || []).map((row, index) => {
@@ -356,12 +356,12 @@ export default function VehicleShopServiceAccountsApproveCard({
                                 </div>
                             ) : null}
                             <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-                                <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
+                                <span className="text-sm font-normal text-slate-600">
                                     Total amount
                                 </span>
-                                <span className="text-2xl font-bold tabular-nums text-gray-900">
+                                <span className="text-sm font-normal tabular-nums text-slate-800">
                                     {totalPay.toLocaleString()}{' '}
-                                    <span className="text-sm font-bold text-gray-500">AED</span>
+                                    <span className="text-sm font-normal text-slate-500">AED</span>
                                 </span>
                             </div>
                         </div>
@@ -414,7 +414,7 @@ export default function VehicleShopServiceAccountsApproveCard({
                                 type="button"
                                 onClick={() => void handleApprove()}
                                 disabled={busy}
-                                className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
                             >
                                 {busy ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
                                 {busy ? 'Working…' : serviceForwardLabel(remark, 'accounts', 'Approve')}

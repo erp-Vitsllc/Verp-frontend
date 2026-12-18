@@ -456,6 +456,7 @@ function VehicleBodyWorkDetailPageContent() {
                                 canEditInvoiceValue={canActAsHr}
                                 workflowStage={bodyWorkflowStage}
                                 serviceTypeLabel="Body Work"
+                                appearance="panel"
                                 onUpdated={(updatedAsset) => {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });
