@@ -1,13 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Eye, Loader2, Lock } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Building2, Calendar, Check, CheckCircle2, ChevronDown, CloudUpload, Download, Droplet, Eye, FileText, Gauge, Loader2, Lock, Upload, UserRound, XCircle } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
+import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
 import { resolveVehicleServiceFlowStep, serviceRemarkObject, vehicleServiceFlowStatusLabel, serviceInitiatorName, serviceStartLines } from '../utils/vehicleServiceFlowStep';
+import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
+import { vehicleHasActiveWarranty } from '../utils/vehicleOilServiceWarranty';
+import { normalizeOilPaymentMethod, normalizeOilPaymentType, OIL_PAYMENT_METHOD_OPTIONS } from '../utils/vehicleOilServiceDetailForm';
 import GarageLocationField, { googleMapsHref } from './GarageLocationField';
 
 const STEPS = [
@@ -102,14 +106,19 @@ function gpsReading(asset) {
 
 function formatWhen(value) {
     if (!value) return '';
-    const date = new Date(value);
+    const raw = value instanceof Date ? value.toISOString() : String(value).trim();
+    const date = new Date(raw);
     if (Number.isNaN(date.getTime())) return String(value);
+    const midnightUtc = date.getUTCHours() === 0
+        && date.getUTCMinutes() === 0
+        && date.getUTCSeconds() === 0
+        && date.getUTCMilliseconds() === 0;
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw) || midnightUtc;
     return date.toLocaleString('en-GB', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+        ...(dateOnly ? {} : { hour: '2-digit', minute: '2-digit' }),
     });
 }
 
@@ -152,33 +161,41 @@ function TextInput(props) {
     return <input {...props} className={inputClass} />;
 }
 
-function CardShell({ step, title, open, onToggle, state, children, subtitle }) {
+function CardShell({ step, title, open, onToggle, state, children, subtitle, badge, icon, iconClass, hideNumber }) {
     const locked = state === 'future';
     const done = state === 'done';
     const expanded = open;
     return (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <button
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-4 text-left"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
                 onClick={onToggle}
             >
-                <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        done ? 'bg-emerald-100 text-emerald-700' : state === 'current' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500'
-                    }`}
-                >
-                    {String(step).padStart(2, '0')}
-                </span>
+                {icon ? (
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconClass || 'bg-blue-50 text-blue-600'}`}>{icon}</span>
+                ) : done ? (
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                        <Check size={12} strokeWidth={3} />
+                    </span>
+                ) : locked ? (
+                    <Lock size={16} className="shrink-0 text-slate-400" />
+                ) : (
+                    <span className="h-5 w-5 shrink-0" />
+                )}
                 <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-900">{title}</span>
-                    {subtitle ? <span className="block text-xs text-slate-500">{subtitle}</span> : null}
+                    <span className={`block font-semibold leading-5 text-slate-900 ${icon ? 'text-[15px]' : 'text-sm'}`}>
+                        {icon && hideNumber ? title : icon ? `${step}. ${title}` : `${String(step).padStart(2, '0')}. ${title}`}
+                    </span>
+                    {subtitle ? <span className="mt-0.5 block text-xs font-normal text-slate-500">{subtitle}</span> : null}
                 </span>
-                {locked ? <Lock size={16} className="shrink-0 text-slate-300" /> : null}
-                <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${expanded ? 'rotate-180' : ''}`} />
+                {badge ? <span className="shrink-0 text-sm font-medium text-orange-500">{badge}</span> : null}
+                {done && !badge ? <span className="shrink-0 text-sm font-normal text-slate-400">Completed</span> : null}
+                {locked && !badge ? <span className="shrink-0 text-sm font-normal text-slate-400">Locked</span> : null}
+                <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${expanded ? 'rotate-180' : ''}`} />
             </button>
             {expanded ? (
-                <div className="border-t border-slate-100 px-4 py-4">
+                <div className="border-t border-slate-100 px-5 py-5">
                     {locked ? (
                         <fieldset
                             disabled
@@ -195,30 +212,34 @@ function CardShell({ step, title, open, onToggle, state, children, subtitle }) {
     );
 }
 
-function Modal({ title, subtitle, warning, reason, setReason, busy, onClose, onConfirm, confirmLabel, confirmClass }) {
+function Modal({ title, subtitle, warning, reason, setReason, busy, onClose, onConfirm, confirmLabel, confirmClass, reasonLabel, reasonPlaceholder, alert = false }) {
+    const showAlert = alert || String(title || '').startsWith('Cancel') || String(title || '').startsWith('Reject');
     return (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
-            <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl">
-                <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-                {subtitle ? <p className="mt-1 text-sm text-slate-500">{subtitle}</p> : null}
-                {warning ? <p className="mt-3 text-sm text-slate-600">{warning}</p> : null}
-                <label className="mt-4 block text-sm font-medium text-slate-700">
-                    {title.startsWith('Cancel') ? 'Cancellation Reason *' : 'Reason *'}
+            <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+                <div className="flex items-center gap-2">
+                    {showAlert ? <AlertTriangle size={18} className="shrink-0 text-amber-500" /> : null}
+                    <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+                </div>
+                {subtitle ? <p className="mt-2 text-sm font-normal text-slate-500">{subtitle}</p> : null}
+                {warning ? <p className="mt-4 text-sm font-normal leading-6 text-slate-700">{warning}</p> : null}
+                <label className="mt-4 block text-sm font-normal text-slate-800">
+                    {reasonLabel || (String(title || '').startsWith('Cancel') ? 'Cancellation Reason' : 'Reason')} <span className="text-red-500">*</span>
                     <textarea
-                        className={`${inputClass} mt-1 min-h-24`}
+                        className="mt-2 min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400"
                         value={reason}
                         onChange={(event) => setReason(event.target.value)}
-                        placeholder={title.startsWith('Cancel') ? 'Enter the reason for cancellation...' : 'Enter the reason...'}
+                        placeholder={reasonPlaceholder || (String(title || '').startsWith('Cancel') ? 'Enter the reason for cancellation...' : 'Enter the reason...')}
                     />
                 </label>
                 <div className="mt-4 flex justify-end gap-2">
-                    <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700" onClick={onClose}>
+                    <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-normal text-slate-700" onClick={onClose} disabled={busy}>
                         Go Back
                     </button>
                     <button
                         type="button"
                         disabled={busy}
-                        className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${confirmClass}`}
+                        className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${confirmClass}`}
                         onClick={onConfirm}
                     >
                         {busy ? 'Saving...' : confirmLabel}
@@ -244,13 +265,13 @@ export default function VehicleServiceFlowBoard({
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
     const remark = resolved.remark || serviceRemarkObject(service);
-    const focusStep = resolved.closed ? 8 : resolved.step === 2 ? 1 : resolved.step;
+    const focusStep = resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step;
     const [openStep, setOpenStep] = useState(focusStep);
     useEffect(() => {
         setOpenStep(focusStep);
     }, [focusStep]);
     const [busy, setBusy] = useState(false);
-    const [employees, setEmployees] = useState([]);
+    const [oilTypes, setOilTypes] = useState(['Engine Oil']);
     const [companies, setCompanies] = useState([]);
     const [cancelOpen, setCancelOpen] = useState(false);
     const [rejectOpen, setRejectOpen] = useState(null);
@@ -263,14 +284,17 @@ export default function VehicleServiceFlowBoard({
     const [form, setForm] = useState({});
 
     useEffect(() => {
-        setOpenStep(resolved.closed ? 8 : resolved.step === 2 ? 1 : resolved.step);
+        setOpenStep(resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step);
         setScheduleEditing(false);
     }, [resolved.closed, resolved.step, serviceId]);
 
     useEffect(() => {
         setForm({
             problem: remark.problemDescription || remark.serviceIssue || service?.description || '',
-            drivenById: remark.vehicleDrivenById || '',
+            drivenById: remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '',
+            oilType: remark.oilServiceTypeText || '',
+            amountMode: normalizeOilPaymentType(remark.amountMode) || 'amount',
+            paymentMethod: normalizeOilPaymentMethod(remark.paymentMethod) || 'cash',
             adminRemarks: remark.adminReviewRemarks || '',
             estimatedCost: remark.estimatedServiceCost ?? remark.estimatedCost ?? service?.value ?? '',
             responsibility: remark.costResponsibility || 'company',
@@ -320,13 +344,19 @@ export default function VehicleServiceFlowBoard({
 
     useEffect(() => {
         let active = true;
-        Promise.all([axiosInstance.get('/employee'), axiosInstance.get('/Company')])
-            .then(([empRes, companyRes]) => {
+        Promise.all([
+            axiosInstance.get('/employee'),
+            axiosInstance.get('/Company'),
+            axiosInstance.get('/AssetItem/oil-service-types').catch(() => ({ data: [] })),
+        ])
+            .then(([empRes, companyRes, oilRes]) => {
                 if (!active) return;
                 const list = Array.isArray(empRes.data) ? empRes.data : empRes.data?.employees || empRes.data?.data || [];
                 setEmployees(Array.isArray(list) ? list : []);
                 const companyList = companyRes.data?.companies || companyRes.data || [];
                 setCompanies(Array.isArray(companyList) ? companyList : []);
+                const types = Array.isArray(oilRes.data) ? oilRes.data.filter(Boolean) : [];
+                setOilTypes(types.length ? types : ['Engine Oil']);
             })
             .catch(() => {
                 if (active) {
@@ -340,6 +370,10 @@ export default function VehicleServiceFlowBoard({
     }, []);
 
     const vehicleName = asset?.name || asset?.assetId || 'Vehicle';
+    const vehicleBrand = getVehicleBrandLabel(asset);
+    const reviewVehicleName = vehicleBrand && vehicleName && !String(vehicleName).toLowerCase().includes(vehicleBrand.toLowerCase())
+        ? `${vehicleBrand} ${vehicleName}`
+        : vehicleName;
     const plate = [asset?.plateEmirate, asset?.plateNumber].filter(Boolean).join(' ').trim();
     const serviceNo = service?.serviceReqNo || service?.serviceNumber || '';
     const requester = serviceInitiatorName(remark, service);
@@ -429,34 +463,23 @@ export default function VehicleServiceFlowBoard({
     function adminPatch() {
         const driven = employeeOptions().find((row) => row.id === String(form.drivenById));
         const company = companyName(form.companyId);
-        const mode = form.responsibility === 'employee' ? 'person' : form.responsibility === 'shared' ? 'split' : 'company';
-        const employeeShare = form.responsibility === 'company' ? 0 : money(form.employeeShare);
-        const companyShare = form.responsibility === 'employee' ? 0 : money(form.companyShare);
+        const warranty = serviceType === 'Oil Service' && form.amountMode === 'warranty' && vehicleHasActiveWarranty(asset);
+        const cost = money(form.estimatedCost);
         return {
             problemDescription: form.problem,
             serviceIssue: form.problem,
             vehicleDrivenById: form.drivenById,
+            carDrivenByEmployeeId: form.drivenById,
             vehicleDrivenByName: driven?.name || '',
-            adminReviewRemarks: form.adminRemarks,
-            estimatedServiceCost: estimate,
-            estimatedCost: estimate,
-            costResponsibility: form.responsibility,
-            paymentByMode: mode,
+            oilServiceTypeText: serviceType === 'Oil Service' ? form.oilType : remark.oilServiceTypeText,
+            estimatedServiceCost: cost,
+            estimatedCost: cost,
+            amountMode: warranty ? 'warranty' : 'amount',
+            paymentMethod: warranty ? '' : (form.paymentMethod || 'cash'),
             companyPayPartyId: form.companyId,
             companyId: form.companyId,
             companyName: company,
             companyPayPartyName: company,
-            companyShare,
-            employeeShare,
-            hrReviewCompanyPay: companyShare,
-            hrReviewEmployeePay: employeeShare,
-            companyPayAmount: companyShare,
-            employeePayAmount: employeeShare,
-            approvedEmployeeShare: employeeShare,
-            employeeLiabilityRows:
-                employeeShare > 0 && form.drivenById
-                    ? [{ employeeId: form.drivenById, employeeName: driven?.name || '', paidAmount: employeeShare }]
-                    : [],
             attachmentName: quotes.q1?.name || remark.attachmentName,
             quotation1Name: quotes.q1?.name || remark.quotation1Name,
             quotation2Name: quotes.q2?.name || remark.quotation2Name,
@@ -464,18 +487,25 @@ export default function VehicleServiceFlowBoard({
         };
     }
 
-    async function saveAdmin(forward) {
-        if (!allocationOk()) {
-            toast({
-                variant: 'destructive',
-                title: 'Check the cost split',
-                description: 'Company and employee shares must add up to the estimated service cost.',
-            });
-            return;
+    function adminReviewProblem() {
+        if (!form.drivenById) return 'Choose who drove the vehicle.';
+        if (serviceType === 'Oil Service' && !String(form.oilType || '').trim()) return 'Choose the oil type.';
+        if (!(money(form.estimatedCost) > 0)) return 'Enter the estimated cost.';
+        if (serviceType !== 'Oil Service' || form.amountMode !== 'warranty' || !vehicleHasActiveWarranty(asset)) {
+            if (!form.paymentMethod) return 'Choose a payment method.';
         }
-        if (!form.drivenById || !String(form.problem || '').trim()) {
-            toast({ variant: 'destructive', title: 'Missing review details', description: 'Choose who drove the vehicle and enter the problem.' });
-            return;
+        if (!form.companyId) return 'Choose the company.';
+        if (!String(form.problem || '').trim()) return 'Enter the problem description.';
+        return '';
+    }
+
+    async function saveAdmin(forward) {
+        if (forward) {
+            const problem = adminReviewProblem();
+            if (problem) {
+                toast({ variant: 'destructive', title: 'Admin review is incomplete', description: problem });
+                return;
+            }
         }
         setBusy(true);
         try {
@@ -483,7 +513,7 @@ export default function VehicleServiceFlowBoard({
                 attachment: quotes.q1,
                 quotation2: quotes.q2,
                 quotation3: quotes.q3,
-            }, estimate);
+            }, money(form.estimatedCost) || undefined);
             if (!forward) {
                 finish(saved, 'Draft saved');
                 return;
@@ -491,11 +521,26 @@ export default function VehicleServiceFlowBoard({
             const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
                 action: 'approve',
                 serviceRecordId: serviceId,
-                comment: form.adminRemarks || 'Vehicle Admin Review submitted',
+                comment: 'Vehicle Admin Review submitted to HR',
             });
             finish(data, 'Sent to HR');
         } catch (error) {
             fail(error, 'Could not save the review');
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function recallFromHr() {
+        setBusy(true);
+        try {
+            const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
+                action: 'recall',
+                serviceRecordId: serviceId,
+            });
+            finish(data, 'Recalled to Admin');
+        } catch (error) {
+            fail(error, 'Could not recall the request');
         } finally {
             setBusy(false);
         }
@@ -525,13 +570,18 @@ export default function VehicleServiceFlowBoard({
                 finish(data, 'Sent to Accounts');
                 return;
             }
-            await saveWorkflow({ accountsRemarks: form.accountsRemarks });
+            const warrantyPay = String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty';
+            const chosenMethod = warrantyPay ? '' : (form.paymentMethod || remark.paymentMethod || 'cash');
+            await saveWorkflow({
+                accountsRemarks: form.accountsRemarks,
+                ...(warrantyPay ? { amountMode: 'warranty' } : { amountMode: 'amount', paymentMethod: chosenMethod }),
+            });
             if (serviceType === 'Oil Service') {
                 const { data } = await axiosInstance.put(
                     `/AssetItem/${vehicleId}/service/${serviceId}/oil-accounts-quote-approve`,
                     {
-                        amountMode: String(remark.amountMode || '').toLowerCase() === 'warranty' ? 'warranty' : 'amount',
-                        paymentMethod: 'cash',
+                        amountMode: warrantyPay ? 'warranty' : 'amount',
+                        paymentMethod: chosenMethod || 'cash',
                         description: form.accountsRemarks || '',
                     },
                 );
@@ -912,10 +962,22 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
+    const warrantyEnabled = serviceType === 'Oil Service' && vehicleHasActiveWarranty(asset);
+    const adminEditable = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step <= 2;
+    const withHr = canAdmin && !resolved.cancelled && !resolved.closed && resolved.step === 3;
+    const paymentType = warrantyEnabled && form.amountMode === 'warranty' ? 'warranty' : 'amount';
+    const quoteSlots = [
+        { key: 'q1', label: 'Quotation 1', url: service?.attachment, name: quotes.q1?.name || remark.attachmentName || remark.quotation1Name },
+        { key: 'q2', label: 'Quotation 2', url: service?.quotation2, name: quotes.q2?.name || remark.quotation2Name },
+        { key: 'q3', label: 'Quotation 3', url: service?.quotation3, name: quotes.q3?.name || remark.quotation3Name },
+    ];
+    const fieldClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50';
     const editable = (step, permission) => !resolved.cancelled && !resolved.closed && resolved.step === step && permission;
     const cardState = (step) => {
         if (resolved.closed) return 'done';
-        if (resolved.step === 2 && step === 1) return 'current';
+        if (resolved.cancelled) return step === 2 ? 'current' : step < 2 ? 'done' : 'future';
+        if (step === 1) return 'done';
+        if (resolved.step <= 2) return step === 2 ? 'current' : 'future';
         if (step < resolved.step) return 'done';
         if (step === resolved.step) return 'current';
         return 'future';
@@ -973,118 +1035,236 @@ export default function VehicleServiceFlowBoard({
             </div>
 
             <CardShell step={1} title={STEPS[0].title} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : startLines.join(' · ')}>
-                {initiation && resolved.step === 1 ? initiation : null}
-                {resolved.step === 2 ? (
-                    <div>
-                        {remark.awaitingResend && remark.workflowReturnNote ? (
-                            <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                                Rejected by {remark.workflowRejectedBy || 'the previous officer'} on {formatWhen(remark.workflowRejectedAt)}. {remark.workflowReturnNote}
-                            </p>
-                        ) : null}
-                        {initiation ? (
-                            initiation
-                        ) : (
-                            <>
-                                {startLines.map((line) => (
-                                    <p key={line} className="text-sm text-slate-700">{line}</p>
-                                ))}
-                                {initiateSummary}
-                            </>
-                        )}
-                        {canAdmin ? (
-                            <div className="mt-4 flex flex-wrap justify-end gap-2">
-                                <button type="button" className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setRejectOpen('cancel'); setCancelOpen(true); }}>Cancel</button>
-                                <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={approveFromInitiate}>Approve</button>
-                            </div>
-                        ) : (
-                            <p className="mt-2 text-sm text-slate-500">Waiting for the Vehicle Admin Officer to approve or cancel.</p>
-                        )}
-                    </div>
-                ) : resolved.step > 2 ? (
-                    <div>
-                        {startLines.map((line) => (
-                            <p key={line} className="text-sm text-slate-700">{line}</p>
-                        ))}
-                        {initiation || initiateSummary}
-                    </div>
-                ) : null}
+                <InitiatedRequestView
+                    asset={asset}
+                    service={service}
+                    remark={remark}
+                    serviceNo={serviceNo}
+                    serviceType={serviceType}
+                    requester={requester}
+                />
             </CardShell>
 
-            <CardShell step={3} title={STEPS[2].title} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)} subtitle={resolved.step === 3 ? 'Pending Approval' : remark.hrApprovedByName ? `Approved by ${remark.hrApprovedByName}` : ''}>
-                <p className="mb-4 text-sm text-slate-500">{[serviceNo, vehicleName, serviceType].filter(Boolean).join(' · ')}</p>
-                <div className="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+            <CardShell step={2} title="Vehicle Admin Review" state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>
+                {remark.awaitingResend && remark.workflowReturnNote ? (
+                    <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-normal text-red-800">
+                        Rejected by {remark.workflowRejectedBy || 'the previous officer'} on {formatWhen(remark.workflowRejectedAt)}. {remark.workflowReturnNote}
+                    </p>
+                ) : null}
+                <div className={`grid gap-4 ${serviceType === 'Oil Service' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+                    <label className="block">
+                        <QuietLabel required>Vehicle Driven By</QuietLabel>
+                        <select className={fieldClass} disabled={!adminEditable} value={form.drivenById || ''} onChange={(event) => set('drivenById', event.target.value)}>
+                            <option value="">Select employee</option>
+                            {employeeOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+                        </select>
+                    </label>
+                    {serviceType === 'Oil Service' ? (
+                        <label className="block">
+                            <QuietLabel required>Oil Type</QuietLabel>
+                            <select className={fieldClass} disabled={!adminEditable} value={form.oilType || ''} onChange={(event) => set('oilType', event.target.value)}>
+                                <option value="">Select oil type</option>
+                                {(form.oilType && !oilTypes.includes(form.oilType) ? [form.oilType, ...oilTypes] : oilTypes).map((type) => <option key={type} value={type}>{type}</option>)}
+                            </select>
+                        </label>
+                    ) : null}
+                    <label className="block">
+                        <QuietLabel required>Estimated Cost (AED)</QuietLabel>
+                        <input className={fieldClass} type="number" min="0" step="0.01" disabled={!adminEditable} value={form.estimatedCost} onChange={(event) => set('estimatedCost', event.target.value)} />
+                    </label>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {serviceType === 'Oil Service' ? (
+                        <div>
+                            <QuietLabel required>Payment Type</QuietLabel>
+                            <div className="grid grid-cols-2 gap-2">
+                                <ChoiceButton selected={paymentType === 'amount'} disabled={!adminEditable} onClick={() => set('amountMode', 'amount')}>Cash</ChoiceButton>
+                                <ChoiceButton
+                                    selected={paymentType === 'warranty'}
+                                    disabled={!adminEditable || !warrantyEnabled}
+                                    onClick={() => warrantyEnabled && set('amountMode', 'warranty')}
+                                >
+                                    Warranty
+                                </ChoiceButton>
+                            </div>
+                        </div>
+                    ) : null}
+                    <div className={serviceType === 'Oil Service' ? '' : 'sm:col-span-2'}>
+                        <QuietLabel required>Payment Method</QuietLabel>
+                        <div className="grid grid-cols-3 gap-2">
+                            {OIL_PAYMENT_METHOD_OPTIONS.map((option) => (
+                                <ChoiceButton
+                                    key={option.id}
+                                    selected={form.paymentMethod === option.id && paymentType !== 'warranty'}
+                                    disabled={!adminEditable || paymentType === 'warranty'}
+                                    onClick={() => set('paymentMethod', option.id)}
+                                >
+                                    {option.label}
+                                </ChoiceButton>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <label className="mt-4 block">
+                    <QuietLabel required>Company</QuietLabel>
+                    <select className={fieldClass} disabled={!adminEditable} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
+                        <option value="">Select company</option>
+                        {companies.map((row) => (
+                            <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>
+                        ))}
+                    </select>
+                </label>
+                <label className="mt-4 block">
+                    <QuietLabel required>Problem Description</QuietLabel>
+                    <GrowingText
+                        value={form.problem || ''}
+                        disabled={!adminEditable}
+                        placeholder="Describe the problem"
+                        onChange={(event) => set('problem', event.target.value)}
+                    />
+                </label>
+                <div className="mt-4">
+                    <QuietLabel>Service Quotations (Optional)</QuietLabel>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {quoteSlots.map((slot) => (
+                            <label key={slot.key} className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center">
+                                <Upload size={18} className="text-slate-300" />
+                                <span className="mt-2 text-sm font-normal text-slate-700">{slot.label}</span>
+                                <span className="mt-0.5 max-w-full truncate text-xs font-normal text-slate-400">{slot.name || 'Upload'}</span>
+                                <input
+                                    type="file"
+                                    accept="application/pdf,image/*"
+                                    className="hidden"
+                                    disabled={!adminEditable}
+                                    onChange={async (event) => {
+                                        const file = event.target.files?.[0];
+                                        event.target.value = '';
+                                        if (!file || !adminEditable) return;
+                                        const read = await readFile(file);
+                                        setQuotes((current) => ({ ...current, [slot.key]: read }));
+                                    }}
+                                />
+                            </label>
+                        ))}
+                    </div>
+                </div>
+                <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                    {adminEditable ? (
+                        <>
+                            <button type="button" className="text-sm font-normal text-red-500" disabled={busy} onClick={() => { setReason(''); setRejectOpen('cancel'); setCancelOpen(true); }}>Cancel Service</button>
+                            <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-normal text-slate-700" disabled={busy} onClick={() => saveAdmin(false)}>Save Draft</button>
+                            <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-normal text-white disabled:opacity-60" disabled={busy} onClick={() => saveAdmin(true)}>Send to HR</button>
+                        </>
+                    ) : withHr ? (
+                        <>
+                            <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-normal text-slate-700" disabled={busy} onClick={recallFromHr}>Recall</button>
+                            <button type="button" className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-normal text-slate-500" disabled>HR Submitted</button>
+                        </>
+                    ) : resolved.step > 2 ? (
+                        <button type="button" className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-normal text-slate-500" disabled>HR Submitted</button>
+                    ) : (
+                        <p className="text-sm font-normal text-slate-500">Waiting for the Vehicle Admin Officer.</p>
+                    )}
+                </div>
+            </CardShell>
+
+            <CardShell step={3} title={STEPS[2].title} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)}>
+                <div className="grid gap-4 sm:grid-cols-2">
                     <Info label="Original Requester" value={requester} />
                     <Info label="Reviewed By" value={remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName} />
-                    <div>
-                        <p className="text-xs text-slate-500">Estimated Cost</p>
-                        <p className="text-base font-bold text-slate-900">AED {moneyText(initiateAmount)}</p>
-                    </div>
+                    <Info label="Estimated Cost" value={initiateAmount ? `AED ${moneyText(initiateAmount)}` : ''} />
                     <Info label="Cost Responsibility" value={responsibilityLabel} />
                     {money(remark.companyShare) > 0 || money(remark.employeeShare) > 0 ? (
                         <>
-                            <p className="text-sm font-bold text-blue-700">Company Share<br />AED {moneyText(remark.companyShare)}</p>
-                            <p className="text-sm font-bold text-orange-600">Employee Share<br />AED {moneyText(remark.employeeShare)}</p>
+                            <Info label="Company Share" value={`AED ${moneyText(remark.companyShare)}`} />
+                            <Info label="Employee Share" value={`AED ${moneyText(remark.employeeShare)}`} />
                         </>
                     ) : (
                         <>
                             <Info label="Payment method" value={remark.paymentMethod} />
-                            <Info label="Amount" value={`AED ${moneyText(initiateAmount)}`} />
+                            <Info label="Amount" value={initiateAmount ? `AED ${moneyText(initiateAmount)}` : ''} />
                         </>
                     )}
                     <Info label="Oil type" value={remark.oilServiceTypeText} />
                     <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
                     <Info label="Driven by" value={drivenByName} />
-                    <Info label="Description" value={remark.scheduleDescription || remark.serviceIssue || service?.description} />
+                    <div className="sm:col-span-2">
+                        <Info label="Description" value={remark.problemDescription || remark.serviceIssue || service?.description} />
+                    </div>
                 </div>
                 {quotesView.length > 1 ? (
-                    <div className="mt-4 space-y-2">
-                        <p className="text-sm font-medium text-slate-700">Select one quotation</p>
-                        {quotesView.map((quote) => (
-                            <label key={quote.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                <span className="flex min-w-0 items-center gap-2">
-                                    <input
-                                        type="radio"
-                                        name="hr-quotation"
-                                        disabled={!editable(3, canHr)}
-                                        checked={form.approvedQuotationChoice === quote.key}
-                                        onChange={() => set('approvedQuotationChoice', quote.key)}
-                                    />
-                                    <span className="truncate">{quote.name || quote.label}</span>
-                                </span>
-                                {quote.url ? (
-                                    <a href={quote.url} target="_blank" rel="noreferrer" className="text-slate-400" aria-label={`Open ${quote.label}`}>
-                                        <Eye size={16} />
-                                    </a>
-                                ) : null}
-                            </label>
-                        ))}
+                    <div className="mt-4">
+                        <QuietLabel>Select one quotation</QuietLabel>
+                        <div className="space-y-2">
+                            {quotesView.map((quote) => (
+                                <label key={quote.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700">
+                                    <span className="flex min-w-0 items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="hr-quotation"
+                                            disabled={!editable(3, canHr)}
+                                            checked={form.approvedQuotationChoice === quote.key}
+                                            onChange={() => set('approvedQuotationChoice', quote.key)}
+                                        />
+                                        <span className="truncate">{quote.name || quote.label}</span>
+                                    </span>
+                                    {quote.url ? (
+                                        <a href={quote.url} target="_blank" rel="noreferrer" className="text-slate-400" aria-label={`Open ${quote.label}`}>
+                                            <Eye size={16} />
+                                        </a>
+                                    ) : null}
+                                </label>
+                            ))}
+                        </div>
                     </div>
                 ) : (
-                    <QuoteList rows={quotesView} />
+                    <div className="mt-4"><QuoteList rows={quotesView} /></div>
                 )}
-                <Field label="HR remarks / rejection reason">
-                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(3, canHr)} placeholder="Enter remarks..." value={form.hrRemarks || ''} onChange={(event) => set('hrRemarks', event.target.value)} />
-                </Field>
+                <label className="mt-4 block">
+                    <QuietLabel>HR remarks</QuietLabel>
+                    <textarea
+                        className="min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400 disabled:bg-slate-50"
+                        disabled={!editable(3, canHr)}
+                        placeholder="Enter HR remarks"
+                        value={form.hrRemarks || ''}
+                        onChange={(event) => set('hrRemarks', event.target.value)}
+                    />
+                </label>
                 {editable(3, canHr) ? (
-                    <div className="mt-4 flex flex-wrap justify-end gap-2">
-                        <button type="button" className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setCancelOpen(false); setRejectOpen('hr'); }}>Reject Request</button>
-                        <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => approveRole('hr')}>Approve & Forward to Accounts</button>
+                    <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                        <button type="button" className="text-sm font-normal text-red-500" disabled={busy} onClick={() => { setReason(''); setCancelOpen(false); setRejectOpen('hr'); }}>Reject</button>
+                        <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-normal text-white disabled:opacity-60" disabled={busy} onClick={() => approveRole('hr')}>Approve & Forward to Accounts</button>
                     </div>
                 ) : null}
             </CardShell>
 
-            <CardShell step={4} title={STEPS[3].title} state={cardState(4)} open={openStep === 4} onToggle={() => setOpenStep(openStep === 4 ? 0 : 4)} subtitle={remark.accountsQuoteApprovedByName || remark.accountsApprovedByName || ''}>
-                <ApprovalSummary remark={remark} requester={requester} vehicleName={vehicleName} plate={plate} serviceNo={serviceNo} serviceType={serviceType} quotes={quotesView} amount={initiateAmount} />
-                {remark.hrRemarks ? <Info label="HR remarks" value={remark.hrRemarks} /> : null}
-                <Field label="Accounts remarks / rejection reason">
-                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(4, canAccounts)} value={form.accountsRemarks || ''} onChange={(event) => set('accountsRemarks', event.target.value)} />
-                </Field>
-                {editable(4, canAccounts) ? (
-                    <div className="mt-4 flex flex-wrap justify-end gap-2">
-                        <button type="button" className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600" disabled={busy} onClick={() => { setReason(''); setCancelOpen(false); setRejectOpen('accounts'); }}>Reject Request</button>
-                        <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={() => approveRole('accounts')}>Approve & Forward for Service Schedule</button>
-                    </div>
-                ) : null}
+            <CardShell
+                step={4}
+                title={STEPS[3].title}
+                state={cardState(4)}
+                open={openStep === 4}
+                onToggle={() => setOpenStep(openStep === 4 ? 0 : 4)}
+                icon={<FileText size={18} />}
+                subtitle="Financial Review & Approval"
+                badge={cardState(4) === 'current' ? 'Pending Approval' : ''}
+            >
+                <AccountsApprovalPanel
+                    amount={initiateAmount || money(remark.estimatedServiceCost || remark.estimatedCost)}
+                    companyShare={money(remark.companyShare)}
+                    employeeShare={money(remark.employeeShare)}
+                    paymentMethod={form.paymentMethod || ''}
+                    warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
+                    editable={editable(4, canAccounts)}
+                    quotes={quotesView}
+                    chosenKey={remark.approvedQuotationChoice || form.approvedQuotationChoice}
+                    remarks={form.accountsRemarks || ''}
+                    hrRemarks={remark.hrRemarks || ''}
+                    busy={busy}
+                    onMethod={(value) => set('paymentMethod', value)}
+                    onRemarks={(value) => set('accountsRemarks', value)}
+                    onReject={() => { setReason(''); setCancelOpen(false); setRejectOpen('accounts'); }}
+                    onApprove={() => approveRole('accounts')}
+                />
             </CardShell>
 
             <CardShell step={5} title={STEPS[4].title} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
@@ -1120,14 +1300,22 @@ export default function VehicleServiceFlowBoard({
                             <Field label="Service instructions">
                                 <textarea className={`${inputClass} min-h-20`} value={form.instructions || ''} onChange={(event) => set('instructions', event.target.value)} />
                             </Field>
-                            <Field label="Service documents">
-                                <input className="mt-1 block text-sm" type="file" accept="application/pdf,image/*" onChange={async (event) => {
-                                    const file = event.target.files?.[0];
-                                    if (file) setScheduleFile(await readFile(file));
-                                }} />
-                                {scheduleFile ? <FileView name={scheduleFile.name} url={scheduleFile.data} /> : null}
-                                {scheduleDocumentUrl ? <FileView name={scheduleDocumentName} url={scheduleDocumentUrl} /> : null}
-                            </Field>
+                            <label className="mt-1 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-slate-400">
+                                <CloudUpload size={22} className="text-slate-400" strokeWidth={1.75} />
+                                <span className="mt-3 text-sm font-semibold text-slate-900">Service Documents & Attachments</span>
+                                <span className="mt-1 text-sm font-normal text-slate-500">Upload quotation, authorization letter or supporting documents</span>
+                                <input
+                                    className="sr-only"
+                                    type="file"
+                                    accept="application/pdf,image/*"
+                                    onChange={async (event) => {
+                                        const file = event.target.files?.[0];
+                                        if (file) setScheduleFile(await readFile(file));
+                                    }}
+                                />
+                            </label>
+                            {scheduleFile ? <FileView name={scheduleFile.name} url={scheduleFile.data} /> : null}
+                            {scheduleDocumentUrl ? <FileView name={scheduleDocumentName} url={scheduleDocumentUrl} /> : null}
                         </div>
                         <div className="sm:col-span-2 flex justify-end gap-2">
                             {scheduleSaved ? (
@@ -1179,135 +1367,138 @@ export default function VehicleServiceFlowBoard({
                 )}
             </CardShell>
 
-            <CardShell step={6} title={STEPS[5].title} state={cardState(6)} open={openStep === 6} onToggle={() => setOpenStep(openStep === 6 ? 0 : 6)} subtitle={remark.serviceCompletedByName || ''}>
-                <p className="mb-3 text-sm text-slate-500">{serviceNo} | {vehicleName} | {serviceType}</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="Actual service completion date *"><TextInput type="date" disabled={!editable(6, canAdmin)} value={form.completionDate || ''} onChange={(event) => set('completionDate', event.target.value)} /></Field>
-                    <Field label="Vehicle return date *"><TextInput type="date" disabled={!editable(6, canAdmin)} value={form.returnDate || ''} onChange={(event) => set('returnDate', event.target.value)} /></Field>
-                    <Field label="Vehicle handover date *"><TextInput type="date" disabled={!editable(6, canAdmin)} value={form.handoverDate || ''} onChange={(event) => set('handoverDate', event.target.value)} /></Field>
-                    <Field label="Handed over to *">
+            <CardShell
+                step={6}
+                title={STEPS[5].title}
+                state={cardState(6)}
+                open={openStep === 6}
+                onToggle={() => setOpenStep(openStep === 6 ? 0 : 6)}
+                icon={<Check size={18} strokeWidth={2.75} />}
+                iconClass="bg-emerald-50 text-emerald-600"
+                hideNumber
+            >
+                <p className="mb-4 text-sm font-normal text-slate-500">{serviceNo} | {vehicleName} | {serviceType}</p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-800">Actual Service Completion Date *</span>
+                        <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.completionDate || ''} onChange={(event) => set('completionDate', event.target.value)} />
+                    </label>
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-800">Vehicle Return Date *</span>
+                        <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.returnDate || ''} onChange={(event) => set('returnDate', event.target.value)} />
+                    </label>
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-800">Vehicle Handover Date *</span>
+                        <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.handoverDate || ''} onChange={(event) => set('handoverDate', event.target.value)} />
+                    </label>
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-800">Handed Over To *</span>
                         <select className={inputClass} disabled={!editable(6, canAdmin)} value={form.handedToId || ''} onChange={(event) => set('handedToId', event.target.value)}>
                             <option value="">Select employee</option>
                             {employeeOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
                         </select>
-                    </Field>
-                    <Field label="Actual service cost (AED) *"><TextInput type="number" min="0" step="0.01" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} /></Field>
-                    <Info label="Current KM – GPS" value={gps.text} />
-                    {serviceType === 'Oil Service' ? (
-                        <>
-                            <Field label="Next oil change date *"><TextInput type="date" disabled={!editable(6, canAdmin)} value={form.nextOilDate || ''} onChange={(event) => set('nextOilDate', event.target.value)} /></Field>
-                            <Field label="Next oil change KM *"><TextInput type="number" min="0" disabled={!editable(6, canAdmin)} value={form.nextOilKm} onChange={(event) => set('nextOilKm', event.target.value)} /></Field>
-                        </>
-                    ) : null}
-                </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div>
-                        {editable(6, canAdmin) || cardState(6) === 'future' ? (
-                            <Field label="Garage invoice *">
-                                <input className="block text-sm" type="file" accept="application/pdf,image/*" disabled={!editable(6, canAdmin)} onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }} />
-                            </Field>
-                        ) : null}
-                        {invoiceFile ? <FileView name={invoiceFile.name} url={invoiceFile.data} /> : null}
-                        {invoiceUrl ? <FileView name={invoiceName} url={invoiceUrl} /> : null}
+                    </label>
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-800">Actual Service Cost (AED) *</span>
+                        <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
+                    </label>
+                    <div className="text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-800">Current KM – GPS</span>
+                        <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800">
+                            <span>{gps.text || '—'}</span>
+                            <Gauge size={16} className="shrink-0 text-slate-400" />
+                        </div>
                     </div>
-                    <div>
-                        {editable(6, canAdmin) || cardState(6) === 'future' ? (
-                            <Field label="Garage report">
-                                <input className="block text-sm" type="file" accept="application/pdf,image/*" disabled={!editable(6, canAdmin)} onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }} />
-                            </Field>
-                        ) : null}
-                        {reportFile ? <FileView name={reportFile.name} url={reportFile.data} /> : null}
-                        {reportUrl ? <FileView name={reportName} url={reportUrl} /> : null}
-                    </div>
+                    <CompleteDocPick
+                        title="Garage Invoice"
+                        hint="Mandatory document"
+                        tone="blue"
+                        disabled={!editable(6, canAdmin)}
+                        onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }}
+                        picked={invoiceFile}
+                        savedName={invoiceName}
+                        savedUrl={invoiceUrl}
+                    />
+                    <CompleteDocPick
+                        title="Garage Report"
+                        hint="Optional document"
+                        disabled={!editable(6, canAdmin)}
+                        onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }}
+                        picked={reportFile}
+                        savedName={reportName}
+                        savedUrl={reportUrl}
+                    />
                 </div>
-                <Field label="Service completion remarks">
-                    <textarea className={`${inputClass} mt-1 min-h-20`} disabled={!editable(6, canAdmin)} value={form.completionRemarks || ''} onChange={(event) => set('completionRemarks', event.target.value)} />
-                </Field>
+                {serviceType === 'Oil Service' ? (
+                    <div className="mt-4 rounded-xl border border-slate-200 px-4 py-4">
+                        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+                            <Droplet size={16} className="text-blue-500" />
+                            Oil Service – Next Service Details
+                        </p>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <label className="block text-sm">
+                                <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change Date *</span>
+                                <CompleteDateInput disabled={!editable(6, canAdmin)} value={form.nextOilDate || ''} onChange={(event) => set('nextOilDate', event.target.value)} />
+                            </label>
+                            <label className="block text-sm">
+                                <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change KM *</span>
+                                <TextInput type="number" min="0" placeholder="Enter KM" disabled={!editable(6, canAdmin)} value={form.nextOilKm} onChange={(event) => set('nextOilKm', event.target.value)} />
+                            </label>
+                        </div>
+                    </div>
+                ) : null}
+                <label className="mt-4 block text-sm">
+                    <span className="mb-1.5 block font-medium text-slate-800">Service Completion Remarks / Short Note</span>
+                    <textarea
+                        className={`${inputClass} min-h-24`}
+                        disabled={!editable(6, canAdmin)}
+                        placeholder="Enter the completed service details and additional remarks..."
+                        value={form.completionRemarks || ''}
+                        onChange={(event) => set('completionRemarks', event.target.value)}
+                    />
+                </label>
                 {editable(6, canAdmin) ? (
-                    <div className="mt-4 flex justify-end gap-2">
-                        <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={saveCompletionDraft}>Save Draft</button>
-                        <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={completeService}>{busy ? <Loader2 className="animate-spin" size={16} /> : 'Complete Service'}</button>
+                    <div className="mt-4 flex justify-end gap-3">
+                        <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800" disabled={busy} onClick={saveCompletionDraft}>Save Draft</button>
+                        <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={completeService}>{busy ? <Loader2 className="animate-spin" size={16} /> : 'Complete Service'}</button>
                     </div>
                 ) : null}
             </CardShell>
 
-            <CardShell step={7} title={STEPS[6].title} state={cardState(7)} open={openStep === 7} onToggle={() => setOpenStep(openStep === 7 ? 0 : 7)} subtitle={resolved.step === 7 ? 'Payment pending with Accounts' : ''}>
-                <div className="mb-4 grid gap-3 text-sm sm:grid-cols-2">
-                    <Info label="Approved estimated cost" value={`AED ${moneyText(estimate || remark.estimatedServiceCost)}`} />
-                    <Info label="Actual invoice amount" value={`AED ${moneyText(actualInvoice)}`} />
-                    <p className={variance >= 0 ? 'text-emerald-700' : 'text-red-600'}>
-                        Cost variance: AED {moneyText(Math.abs(variance))} {variance >= 0 ? 'below estimate' : 'above estimate'}
-                    </p>
-                    <Info label="Service number" value={serviceNo} />
-                </div>
-                {serviceType === 'Car Wash' ? (
-                    <ZohoExpenseSupportSelects
-                        disabled={!editable(7, canAccounts)}
-                        expenseAccountId={form.expenseAccountId}
-                        paidThroughAccountId={form.paidThroughAccountId}
-                        onExpenseAccountChange={(row) => { set('expenseAccountId', row?.id || ''); set('expenseAccountName', row?.name || ''); }}
-                        onPaidThroughChange={(row) => { set('paidThroughAccountId', row?.id || ''); set('paidThroughAccountName', row?.name || ''); }}
-                    />
-                ) : (
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label="Vendor name *"><TextInput disabled={!editable(7, canAccounts)} value={form.vendorName || ''} onChange={(event) => set('vendorName', event.target.value)} /></Field>
-                        <Field label="Company *">
-                            <select className={inputClass} disabled={!editable(7, canAccounts)} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
-                                <option value="">Select company</option>
-                                {companies.map((row) => <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>)}
-                            </select>
-                        </Field>
-                        <Field label="Bill number *"><TextInput disabled={!editable(7, canAccounts)} value={form.billNumber || ''} onChange={(event) => set('billNumber', event.target.value)} /></Field>
-                        <Field label="Bill date *"><TextInput type="date" disabled={!editable(7, canAccounts)} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} /></Field>
-                        <div className="sm:col-span-2">
-                            <Field label="Chart of accounts *">
-                                <ZohoPayAccountSelect
-                                    disabled={!editable(7, canAccounts)}
-                                    value={form.payAccountId}
-                                    name={form.payAccountName}
-                                    onChange={(row) => { set('payAccountId', row?.id || ''); set('payAccountName', row?.name || ''); }}
-                                />
-                            </Field>
-                        </div>
-                        <Field label="Invoice amount (AED) *"><TextInput type="number" min="0" step="0.01" disabled={!editable(7, canAccounts)} value={form.invoiceAmount} onChange={(event) => set('invoiceAmount', event.target.value)} /></Field>
-                        <Field label="Payment status *">
-                            <select className={inputClass} disabled={!editable(7, canAccounts)} value={form.paymentStatus || ''} onChange={(event) => set('paymentStatus', event.target.value)}>
-                                <option value="">Select status</option>
-                                <option value="Pending">Pending</option>
-                                <option value="Paid">Paid</option>
-                                <option value="Partially Paid">Partially Paid</option>
-                            </select>
-                        </Field>
-                        <Field label="Payment reference"><TextInput disabled={!editable(7, canAccounts)} value={form.paymentReference || ''} onChange={(event) => set('paymentReference', event.target.value)} /></Field>
-                    </div>
-                )}
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <Field label="Company liability"><TextInput type="number" min="0" step="0.01" disabled={!editable(7, canAccounts)} value={form.companyLiability} onChange={(event) => set('companyLiability', event.target.value)} /></Field>
-                    <Field label="Employee liability"><TextInput type="number" min="0" step="0.01" disabled={!editable(7, canAccounts)} value={form.employeeLiability} onChange={(event) => set('employeeLiability', event.target.value)} /></Field>
-                    <Field label="Third-party contribution"><TextInput type="number" min="0" step="0.01" disabled={!editable(7, canAccounts)} value={form.thirdParty} onChange={(event) => set('thirdParty', event.target.value)} /></Field>
-                </div>
-                <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-3 text-sm">
-                    <p className="font-semibold text-slate-800">Vehicle Damage Fine</p>
-                    <p>Employee: {remark.vehicleDrivenByName || '—'}</p>
-                    <p>Fine amount: AED {moneyText(form.employeeLiability || approvedEmployee)}</p>
-                    <p>Fine type: Vehicle Damage</p>
-                    <p>Reference: {serviceNo || '—'}</p>
-                    <p>Linked fine: {(remark.serviceCompletionVehicleDamageFineIds || []).join(', ') || 'Not submitted yet'}</p>
-                    {editable(7, canAccounts) ? (
-                        <button type="button" className="mt-2 text-sm font-semibold text-blue-700" disabled={busy} onClick={linkFine}>Create / Update Linked Fine</button>
-                    ) : null}
-                </div>
-                <QuoteList rows={[{ label: 'Garage invoice', url: service?.shopInvoice, name: remark.garageInvoiceName }].filter((row) => row.url || row.name)} />
-                <Field label="Accounts remarks">
-                    <textarea className={`${inputClass} mt-1 min-h-16`} disabled={!editable(7, canAccounts)} value={form.paymentRemarks || ''} onChange={(event) => set('paymentRemarks', event.target.value)} />
-                </Field>
-                {editable(7, canAccounts) ? (
-                    <div className="mt-4 flex flex-wrap justify-end gap-2">
-                        <button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold" disabled={busy} onClick={savePaymentDraft}>Save Draft</button>
-                        <button type="button" className="rounded-lg border border-amber-300 px-4 py-2 text-sm font-semibold text-amber-800" disabled={busy} onClick={() => { setReason(''); setCancelOpen(false); setRejectOpen('payment'); }}>Return for Correction</button>
-                        <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" disabled={busy} onClick={finalizePayment}>Finalize & Close Service</button>
-                    </div>
-                ) : null}
+            <CardShell
+                step={7}
+                title={STEPS[6].title}
+                state={cardState(7)}
+                open={openStep === 7}
+                onToggle={() => setOpenStep(openStep === 7 ? 0 : 7)}
+                icon={<FileText size={18} />}
+                iconClass="bg-slate-100 text-slate-600"
+                hideNumber
+                badge={cardState(7) === 'current' ? 'Payment Pending' : ''}
+            >
+                <AccountsPaymentPanel
+                    form={form}
+                    set={set}
+                    remark={remark}
+                    serviceNo={serviceNo}
+                    serviceType={serviceType}
+                    companies={companies}
+                    estimate={estimate}
+                    actualInvoice={actualInvoice}
+                    variance={variance}
+                    approvedEmployee={approvedEmployee}
+                    invoiceName={invoiceName}
+                    invoiceUrl={invoiceUrl}
+                    editable={editable(7, canAccounts)}
+                    busy={busy}
+                    onLinkFine={linkFine}
+                    onSaveDraft={savePaymentDraft}
+                    onReturn={() => { setReason(''); setCancelOpen(false); setRejectOpen('payment'); }}
+                    onFinalize={finalizePayment}
+                    onExpenseAccountChange={(row) => { set('expenseAccountId', row?.id || ''); set('expenseAccountName', row?.name || ''); }}
+                    onPaidThroughChange={(row) => { set('paidThroughAccountId', row?.id || ''); set('paidThroughAccountName', row?.name || ''); }}
+                    onPayAccountChange={(row) => { set('payAccountId', row?.id || ''); set('payAccountName', row?.name || ''); }}
+                />
             </CardShell>
 
             {resolved.closed ? (
@@ -1321,7 +1512,7 @@ export default function VehicleServiceFlowBoard({
             {cancelOpen ? (
                 <Modal
                     title="Cancel Vehicle Service"
-                    subtitle={`${serviceNo || 'Service'} | ${vehicleName} | ${serviceType}`}
+                    subtitle={[serviceNo, reviewVehicleName, serviceType === 'Tire Change' ? 'Tyre Change' : serviceType].filter(Boolean).join(' | ')}
                     warning="Cancelling this request will close the associated Task Manager task and notify the original requester."
                     reason={reason}
                     setReason={setReason}
@@ -1332,7 +1523,24 @@ export default function VehicleServiceFlowBoard({
                     confirmClass="bg-red-600"
                 />
             ) : null}
-            {rejectOpen && rejectOpen !== 'cancel' ? (
+            {rejectOpen === 'hr' ? (
+                <Modal
+                    title="Reject Vehicle Service"
+                    alert
+                    subtitle={[serviceNo, reviewVehicleName, serviceType === 'Tire Change' ? 'Tyre Change' : serviceType].filter(Boolean).join(' | ')}
+                    warning="Rejecting this request sends it back to the Vehicle Admin Officer. The task returns to Admin Review."
+                    reasonLabel="Rejection Reason"
+                    reasonPlaceholder="Enter the reason for rejection..."
+                    reason={reason}
+                    setReason={setReason}
+                    busy={busy}
+                    onClose={() => setRejectOpen(null)}
+                    onConfirm={confirmReason}
+                    confirmLabel="Confirm Rejection"
+                    confirmClass="bg-red-600"
+                />
+            ) : null}
+            {rejectOpen && rejectOpen !== 'cancel' && rejectOpen !== 'hr' ? (
                 <Modal
                     title="Reject Request"
                     subtitle={rejectOpen === 'accounts-to-hr' ? 'Return this approval to HR' : 'The same task goes back to the officer who must correct it.'}
@@ -1365,11 +1573,142 @@ function vehicleServiceScheduleSaved(remark) {
     return Boolean(remark?.garageSubmittedByName || remark?.serviceScheduleCompletedAt || remark?.oilServiceScheduledAt);
 }
 
+function LockedView({ label, value }) {
+    return (
+        <label className="block">
+            <span className="text-sm text-slate-600">{label}</span>
+            <span className="mt-1 flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+                <span className="min-w-0 flex-1 truncate">{value || '—'}</span>
+                <Lock size={14} className="ml-2 shrink-0 text-slate-400" />
+            </span>
+        </label>
+    );
+}
+
+function InitiatedRequestView({ asset, service, remark, serviceNo, serviceType, requester }) {
+    const brand = getVehicleBrandLabel(asset);
+    const model = String(asset?.assetName || asset?.name || '').trim();
+    const vehicleName = brand && model && !model.toLowerCase().includes(brand.toLowerCase())
+        ? `${brand} ${model}`
+        : model || brand || asset?.assetId || '—';
+    const plate = [asset?.plateEmirate, asset?.plateNumber].filter(Boolean).join(' ').trim();
+    const kmValue = asset?.locator?.currentKilometer ?? service?.currentKm ?? asset?.currentKilometer;
+    const km = kmValue == null || String(kmValue).trim() === '' || !Number.isFinite(Number(kmValue))
+        ? ''
+        : `${Number(kmValue).toLocaleString()} km`;
+    const typeLabel = serviceType === 'Tire Change' ? 'Tyre Change' : serviceType;
+    const problem = remark?.problemDescription || remark?.serviceIssue || service?.description || '';
+    const files = Array.isArray(remark?.supportingFiles) ? remark.supportingFiles.filter((file) => file?.url || file?.name) : [];
+    return (
+        <div className="mb-4 grid gap-4 sm:grid-cols-2">
+            <LockedView label="Vehicle Name" value={vehicleName} />
+            <LockedView label="Vehicle Plate Number" value={plate} />
+            <LockedView label="Asset Number" value={asset?.assetId || ''} />
+            <LockedView label="Service Number" value={serviceNo} />
+            <LockedView label="Requested By" value={requester} />
+            <LockedView label="Requested Date" value={formatWhen(remark?.initiatedAt || service?.createdAt || service?.date)} />
+            <LockedView label="Service Type" value={typeLabel} />
+            <LockedView label="Current KM" value={km} />
+            <div className="sm:col-span-2">
+                <span className="text-sm text-slate-600">Problem Description</span>
+                <span className="mt-1 flex items-start rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+                    <span className="min-w-0 flex-1 whitespace-pre-wrap">{problem || '—'}</span>
+                    <Lock size={14} className="ml-2 mt-0.5 shrink-0 text-slate-400" />
+                </span>
+            </div>
+            {files.length ? (
+                <div className="sm:col-span-2">
+                    <p className="text-sm text-slate-600">Attachments</p>
+                    <SupportingFileLinks files={files} />
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function QuietLabel({ children, required }) {
+    return (
+        <span className="mb-1.5 block text-sm font-normal text-slate-600">
+            {children}
+            {required ? <span className="text-red-500"> *</span> : null}
+        </span>
+    );
+}
+
+function ChoiceButton({ selected, disabled, onClick, children }) {
+    return (
+        <button
+            type="button"
+            disabled={disabled}
+            onClick={onClick}
+            className={`rounded-lg border px-3 py-2.5 text-left text-sm font-normal disabled:cursor-not-allowed disabled:opacity-50 ${
+                selected ? 'border-blue-500 bg-blue-50 text-slate-800' : 'border-slate-200 bg-white text-slate-600'
+            }`}
+        >
+            {children}
+        </button>
+    );
+}
+
+function GrowingText({ value, disabled, onChange, placeholder }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const node = ref.current;
+        if (!node) return;
+        node.style.height = 'auto';
+        node.style.height = `${node.scrollHeight}px`;
+    }, [value]);
+    return (
+        <textarea
+            ref={ref}
+            rows={1}
+            disabled={disabled}
+            value={value}
+            placeholder={placeholder}
+            onChange={onChange}
+            className="w-full resize-none overflow-hidden rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50"
+        />
+    );
+}
+
 function Info({ label, value }) {
     return (
         <div>
             <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
-            <p className="text-sm font-semibold text-slate-800">{value || '—'}</p>
+            <p className="text-sm font-normal text-slate-800">{value || '—'}</p>
+        </div>
+    );
+}
+
+function CompleteDateInput({ value, disabled, onChange }) {
+    return (
+        <div className="relative">
+            <input
+                type="date"
+                disabled={disabled}
+                value={value || ''}
+                onChange={onChange}
+                className={`${inputClass} pr-10 [&::-webkit-calendar-picker-indicator]:opacity-0 ${value ? 'text-slate-800' : 'text-transparent'}`}
+            />
+            {value ? null : (
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-normal text-slate-400">Select date</span>
+            )}
+            <Calendar size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        </div>
+    );
+}
+
+function CompleteDocPick({ title, hint, tone, disabled, onChange, picked, savedName, savedUrl }) {
+    return (
+        <div>
+            <label className="flex min-h-[118px] cursor-pointer flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-6 text-center hover:bg-slate-50">
+                <FileText size={22} className={tone === 'blue' ? 'text-blue-500' : 'text-slate-400'} />
+                <span className="mt-2 text-sm font-semibold text-slate-900">{title}</span>
+                <span className="mt-1 text-xs font-normal text-slate-500">{picked?.name || hint}</span>
+                <input className="sr-only" type="file" accept="application/pdf,image/*" disabled={disabled} onChange={onChange} />
+            </label>
+            {picked ? <FileView name={picked.name} url={picked.data} /> : null}
+            {!picked && savedUrl ? <FileView name={savedName} url={savedUrl} /> : null}
         </div>
     );
 }
@@ -1407,6 +1746,369 @@ function FileView({ name, url }) {
     );
 }
 
+function AccountsPayFile({ name, detail, url }) {
+    const { toast } = useToast();
+    const [opening, setOpening] = useState(false);
+    if (!url && !name) return null;
+
+    async function openFile() {
+        if (!url || opening) return;
+        setOpening(true);
+        try {
+            const result = await openAttachmentInNewTab(url, { name: name || 'Document' });
+            if (result && result.ok === false) {
+                toast({ variant: 'destructive', title: 'Cannot open file', description: result.error || 'The file is unavailable.' });
+            }
+        } catch {
+            toast({ variant: 'destructive', title: 'Cannot open file', description: 'The file is unavailable.' });
+        } finally {
+            setOpening(false);
+        }
+    }
+
+    return (
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500">
+                <FileText size={18} />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-slate-900">{name || 'Document'}</span>
+                {detail ? <span className="block truncate text-xs text-slate-500">{detail}</span> : null}
+            </span>
+            {url ? (
+                <span className="flex shrink-0 items-center gap-2 text-slate-400">
+                    <button type="button" className="rounded-md p-1 hover:bg-slate-50 hover:text-slate-700" onClick={openFile} aria-label="View file">
+                        <Eye size={16} />
+                    </button>
+                    <button type="button" className="rounded-md p-1 hover:bg-slate-50 hover:text-slate-700" onClick={openFile} aria-label="Download file">
+                        <Download size={16} />
+                    </button>
+                </span>
+            ) : null}
+        </div>
+    );
+}
+
+function PayLabel({ children }) {
+    return <span className="mb-1.5 block text-sm font-medium text-slate-800">{children}</span>;
+}
+
+function AllocationAmount({ label, value, onChange, disabled, tone }) {
+    const color = tone === 'blue' ? 'text-blue-600' : tone === 'orange' ? 'text-orange-500' : 'text-slate-900';
+    return (
+        <div className="flex items-center justify-between gap-4 py-2.5">
+            <span className="text-sm font-normal text-slate-700">{label}</span>
+            <label className={`flex items-center gap-1.5 text-sm font-semibold ${color}`}>
+                <span>AED</span>
+                <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    disabled={disabled}
+                    value={value}
+                    onChange={onChange}
+                    className={`w-24 bg-transparent text-right text-sm font-semibold outline-none ${color} disabled:cursor-default`}
+                />
+            </label>
+        </div>
+    );
+}
+
+function AccountsPaymentPanel({
+    form,
+    set,
+    remark,
+    serviceNo,
+    serviceType,
+    companies,
+    estimate,
+    actualInvoice,
+    variance,
+    approvedEmployee,
+    invoiceName,
+    invoiceUrl,
+    editable,
+    busy,
+    onLinkFine,
+    onSaveDraft,
+    onReturn,
+    onFinalize,
+    onExpenseAccountChange,
+    onPaidThroughChange,
+    onPayAccountChange,
+}) {
+    const below = variance >= 0;
+    const fineIds = remark.serviceCompletionVehicleDamageFineIds || [];
+    const employeeName = remark.vehicleDrivenByName || form.drivenByName || '—';
+    return (
+        <div className="space-y-5 text-sm text-slate-800">
+            <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                <div>
+                    <p className="text-sm font-normal text-slate-500">Approved Estimated Cost</p>
+                    <p className="mt-1 text-base font-semibold text-slate-900">AED {moneyText(estimate)}</p>
+                </div>
+                <div>
+                    <p className="text-sm font-normal text-slate-500">Actual Invoice Amount</p>
+                    <p className="mt-1 text-base font-semibold text-slate-900">AED {moneyText(actualInvoice)}</p>
+                </div>
+                <div>
+                    <p className="text-sm font-normal text-slate-500">Cost Variance</p>
+                    <p className={`mt-1 text-sm font-medium ${below ? 'text-emerald-600' : 'text-red-600'}`}>
+                        AED {moneyText(Math.abs(variance))} {below ? 'below estimate' : 'above estimate'}
+                    </p>
+                </div>
+                <div>
+                    <p className="text-sm font-normal text-slate-500">Service Number</p>
+                    <p className="mt-1 text-sm font-medium text-slate-900">{serviceNo || '—'}</p>
+                </div>
+            </div>
+
+            {serviceType === 'Car Wash' ? (
+                <ZohoExpenseSupportSelects
+                    disabled={!editable}
+                    expenseAccountId={form.expenseAccountId}
+                    paidThroughAccountId={form.paidThroughAccountId}
+                    onExpenseAccountChange={onExpenseAccountChange}
+                    onPaidThroughChange={onPaidThroughChange}
+                />
+            ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                        <PayLabel>Vendor Name *</PayLabel>
+                        <ZohoVendorSelect
+                            className="w-full"
+                            value={form.vendorName || ''}
+                            disabled={!editable}
+                            placeholder="Select vendor"
+                            onChange={(nextValue) => set('vendorName', nextValue || '')}
+                        />
+                    </label>
+                    <label className="block">
+                        <PayLabel>Company *</PayLabel>
+                        <select className={inputClass} disabled={!editable} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
+                            <option value="">Select company</option>
+                            {companies.map((row) => <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>)}
+                        </select>
+                    </label>
+                    <label className="block">
+                        <PayLabel>Bill Number *</PayLabel>
+                        <TextInput placeholder="Enter invoice number" disabled={!editable} value={form.billNumber || ''} onChange={(event) => set('billNumber', event.target.value)} />
+                    </label>
+                    <label className="block">
+                        <PayLabel>Bill Date *</PayLabel>
+                        <CompleteDateInput disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
+                    </label>
+                    <label className="block">
+                        <PayLabel>Chart of Accounts *</PayLabel>
+                        <ZohoPayAccountSelect
+                            disabled={!editable}
+                            value={form.payAccountId}
+                            name={form.payAccountName}
+                            onChange={onPayAccountChange}
+                        />
+                    </label>
+                    <label className="block">
+                        <PayLabel>Invoice Amount (AED) *</PayLabel>
+                        <TextInput type="number" min="0" step="0.01" placeholder="0.00" disabled={!editable} value={form.invoiceAmount} onChange={(event) => set('invoiceAmount', event.target.value)} />
+                    </label>
+                    <label className="block">
+                        <PayLabel>Payment Status *</PayLabel>
+                        <select className={inputClass} disabled={!editable} value={form.paymentStatus || ''} onChange={(event) => set('paymentStatus', event.target.value)}>
+                            <option value="">Select status</option>
+                            <option>Pending</option>
+                            <option>Paid</option>
+                            <option>Partially Paid</option>
+                        </select>
+                    </label>
+                    <label className="block">
+                        <PayLabel>Payment Reference</PayLabel>
+                        <TextInput placeholder="Enter payment reference" disabled={!editable} value={form.paymentReference || ''} onChange={(event) => set('paymentReference', event.target.value)} />
+                    </label>
+                </div>
+            )}
+
+            <div>
+                <p className="mb-2 text-sm font-normal text-slate-600">Garage Invoice – Automatically linked from service completion</p>
+                {invoiceUrl || invoiceName ? (
+                    <AccountsPayFile
+                        name={invoiceName || 'Garage invoice'}
+                        detail={`Uploaded by ${remark.serviceCompletedByName || 'Vehicle Admin'}`}
+                        url={invoiceUrl}
+                    />
+                ) : (
+                    <p className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-400">No garage invoice linked yet</p>
+                )}
+            </div>
+
+            <div className="border-t border-slate-200 pt-4">
+                <p className="text-sm font-semibold text-slate-900">Final Cost Allocation</p>
+                <AllocationAmount label="Company Liability" tone="blue" disabled={!editable} value={form.companyLiability} onChange={(event) => set('companyLiability', event.target.value)} />
+                <AllocationAmount label="Employee Liability" tone="orange" disabled={!editable} value={form.employeeLiability} onChange={(event) => set('employeeLiability', event.target.value)} />
+                <AllocationAmount label="Third-party contribution" disabled={!editable} value={form.thirdParty} onChange={(event) => set('thirdParty', event.target.value)} />
+                <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3">
+                    <span className="text-sm font-semibold text-slate-900">Total Invoice Value</span>
+                    <span className="text-sm font-semibold text-slate-900">AED {moneyText(actualInvoice)}</span>
+                </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 px-4 py-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <FileText size={16} className="text-orange-500" />
+                    Vehicle Damage Fine
+                </p>
+                <div className="mt-3 space-y-2 text-sm">
+                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Employee Name</span><span className="font-medium text-slate-900">{employeeName}</span></div>
+                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Amount</span><span className="font-medium text-slate-900">AED {moneyText(form.employeeLiability || approvedEmployee)}</span></div>
+                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Type</span><span className="font-medium text-slate-900">Vehicle Damage</span></div>
+                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Reference</span><span className="font-medium text-slate-900">{serviceNo || '—'}</span></div>
+                    {fineIds.length ? (
+                        <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Linked Fine</span><span className="font-medium text-slate-900">{fineIds.join(', ')}</span></div>
+                    ) : null}
+                </div>
+                {editable ? (
+                    <button type="button" className="mt-4 w-full rounded-lg border border-slate-200 py-2.5 text-sm font-medium text-blue-600 disabled:opacity-60" disabled={busy} onClick={onLinkFine}>
+                        Create / Update Linked Fine
+                    </button>
+                ) : null}
+            </div>
+
+            <label className="block">
+                <PayLabel>Accounts Remarks</PayLabel>
+                <textarea
+                    className={`${inputClass} min-h-20`}
+                    disabled={!editable}
+                    placeholder="Enter remarks..."
+                    value={form.paymentRemarks || ''}
+                    onChange={(event) => set('paymentRemarks', event.target.value)}
+                />
+            </label>
+
+            {editable ? (
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    <button type="button" className="mr-auto text-sm font-medium text-amber-700" disabled={busy} onClick={onReturn}>Return for Correction</button>
+                    <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800" disabled={busy} onClick={onSaveDraft}>Save Draft</button>
+                    <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={onFinalize}>Finalize & Close Service</button>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function AccountsApprovalPanel({
+    amount,
+    companyShare,
+    employeeShare,
+    paymentMethod,
+    warranty,
+    editable,
+    quotes,
+    chosenKey,
+    remarks,
+    hrRemarks,
+    busy,
+    onMethod,
+    onRemarks,
+    onReject,
+    onApprove,
+}) {
+    const base = companyShare + employeeShare;
+    const companyPct = base > 0 ? (companyShare / base) * 100 : 0;
+    const employeePct = base > 0 ? (employeeShare / base) * 100 : 0;
+    const approved = quotes.find((row) => row.key && row.key === chosenKey) || quotes.find((row) => row.url || row.name);
+    return (
+        <div className="space-y-4 text-sm text-slate-800">
+            <div className="rounded-xl bg-[#f8fafc] px-4 py-6 text-center">
+                <p className="text-sm font-normal text-slate-500">Total Estimated Cost</p>
+                <p className="mt-1 text-[32px] font-semibold leading-none tracking-tight text-blue-600">AED {moneyText(amount)}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
+                    <p className="flex items-center gap-2 text-sm font-normal text-slate-600">
+                        <Building2 size={16} className="text-slate-500" />
+                        Company Share
+                    </p>
+                    <p className="mt-2 text-[22px] font-semibold leading-none text-slate-900">AED {moneyText(companyShare)}</p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
+                    <p className="flex items-center gap-2 text-sm font-normal text-slate-600">
+                        <UserRound size={16} className="text-slate-500" />
+                        Employee Share
+                    </p>
+                    <p className="mt-2 text-[22px] font-semibold leading-none text-slate-900">AED {moneyText(employeeShare)}</p>
+                </div>
+            </div>
+            <div>
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div className="bg-blue-600" style={{ width: `${companyPct}%` }} />
+                    <div className="bg-orange-500" style={{ width: `${employeePct}%` }} />
+                </div>
+                <div className="mt-2 flex justify-between text-xs font-normal text-slate-500">
+                    <span>Company: {companyPct.toFixed(2)}%</span>
+                    <span>Employee: {employeePct.toFixed(2)}%</span>
+                </div>
+            </div>
+            <div>
+                <p className="mb-3 text-sm font-medium text-slate-900">Payment Method {warranty ? '' : '*'}</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    {OIL_PAYMENT_METHOD_OPTIONS.map((option) => {
+                        const selected = !warranty && paymentMethod === option.id;
+                        return (
+                            <label key={option.id} className="inline-flex cursor-pointer items-center gap-2 text-sm font-normal text-slate-800">
+                                <input
+                                    type="radio"
+                                    name="accounts-approval-method"
+                                    className="sr-only"
+                                    disabled={!editable || warranty}
+                                    checked={selected}
+                                    onChange={() => onMethod(option.id)}
+                                />
+                                <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${selected ? 'border-slate-900' : 'border-slate-300'}`}>
+                                    {selected ? <span className="h-2 w-2 rounded-full bg-slate-900" /> : null}
+                                </span>
+                                {option.label}
+                            </label>
+                        );
+                    })}
+                </div>
+                {warranty ? <p className="mt-1 text-xs text-slate-500">Warranty — no payment method</p> : null}
+            </div>
+            {approved ? (
+                <div>
+                    <p className="mb-2 text-sm font-medium text-slate-900">Approved Quotation</p>
+                    <AccountsPayFile
+                        name={approved.name || approved.label}
+                        detail={`Approved quotation · AED ${moneyText(amount)}`}
+                        url={approved.url}
+                    />
+                </div>
+            ) : null}
+            {hrRemarks ? <Info label="HR remarks" value={hrRemarks} /> : null}
+            <label className="block">
+                <span className="mb-1 block text-sm font-medium text-slate-800">Accounts remarks</span>
+                <textarea
+                    className={`${inputClass} min-h-20`}
+                    disabled={!editable}
+                    value={remarks}
+                    onChange={(event) => onRemarks(event.target.value)}
+                    placeholder="Enter accounts remarks"
+                />
+            </label>
+            {editable ? (
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <button type="button" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-red-400 bg-white text-sm font-medium text-red-500 disabled:opacity-60" disabled={busy} onClick={onReject}>
+                        <XCircle size={16} />
+                        Reject
+                    </button>
+                    <button type="button" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-black text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={onApprove}>
+                        <CheckCircle2 size={16} />
+                        Approve
+                    </button>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
 function QuoteList({ rows = [] }) {
     const visible = rows.filter((row) => row.url || row.name);
     if (!visible.length) return null;
@@ -1419,23 +2121,3 @@ function QuoteList({ rows = [] }) {
     );
 }
 
-function ApprovalSummary({ remark, requester, vehicleName, plate, serviceNo, serviceType, quotes, amount }) {
-    const cost = amount > 0 ? amount : money(remark.estimatedServiceCost || remark.estimatedCost);
-    return (
-        <div className="mb-3 grid gap-3 text-sm sm:grid-cols-2">
-            <Info label="Service" value={`${serviceNo} · ${vehicleName} · ${serviceType}`} />
-            <Info label="Vehicle number" value={plate} />
-            <Info label="Original requester" value={requester} />
-            <Info label="Reviewed by" value={remark.adminOfficerAcceptedByName || remark.detailsEnteredByName} />
-            <Info label="Vehicle driven by" value={remark.vehicleDrivenByName} />
-            <Info label="Estimated cost" value={`AED ${moneyText(cost)}`} />
-            <Info label="Payment" value={[remark.amountMode, remark.paymentMethod].filter(Boolean).join(' · ')} />
-            <Info label="Description" value={remark.scheduleDescription || remark.serviceIssue} />
-            <Info label="Cost responsibility" value={remark.costResponsibility} />
-            <p className="text-blue-700">Company share: AED {moneyText(remark.companyShare)}</p>
-            <p className="text-orange-600">Employee share: AED {moneyText(remark.employeeShare)}</p>
-            <Info label="Admin remarks" value={remark.adminReviewRemarks} />
-            <QuoteList rows={quotes} />
-        </div>
-    );
-}

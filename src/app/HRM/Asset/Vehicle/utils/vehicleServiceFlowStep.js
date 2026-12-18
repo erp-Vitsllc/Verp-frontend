@@ -82,7 +82,7 @@ export function vehicleServiceScheduleDone(remark = {}) {
 }
 
 export function adminEnteredTheServiceDetails(remark = {}) {
-    if (remark.awaitingResend) return false;
+    if (remark.awaitingResend || remark.recalledToAdmin) return false;
     if (remark.detailsEnteredByIsAdminOfficer === true || remark.submittedByIsAdminOfficer === true) return true;
     const initiator = text(remark.initiatedByName || remark.requestedByName).toLowerCase();
     const sender = text(remark.detailsEnteredByName || remark.submittedByName).toLowerCase();

@@ -4,8 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Lock, Paperclip, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
+import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
 import {
     buildFleetListServicePendingRequestBody,
+    buildVehicleAccessServiceRowsFromAsset,
+    canAddNextSameTypeVehicleService,
+    sameTypeVehicleServiceRequestBlockMessage,
     VEHICLE_SERVICE_TAB_REQUEST_TYPES,
 } from './vehicleServiceUtils';
 
@@ -23,9 +27,16 @@ function storedUserName() {
     }
 }
 
+function vehicleName(vehicle) {
+    const brand = getVehicleBrandLabel(vehicle);
+    const name = String(vehicle?.assetName || vehicle?.name || '').trim();
+    if (brand && name && !name.toLowerCase().includes(brand.toLowerCase())) return `${brand} ${name}`;
+    return name || brand || vehicle?.assetId || 'Vehicle';
+}
+
 function vehicleLabel(vehicle) {
     const plate = [vehicle?.plateEmirate, vehicle?.plateNumber].filter(Boolean).join(' ').trim();
-    const name = [vehicle?.brand, vehicle?.name].filter(Boolean).join(' ').trim() || vehicle?.name || vehicle?.assetId || 'Vehicle';
+    const name = vehicleName(vehicle);
     return plate ? `${name} · ${plate}` : name;
 }
 
@@ -34,7 +45,7 @@ function plateText(vehicle) {
 }
 
 function kmText(vehicle) {
-    const km = vehicle?.currentKilometer;
+    const km = vehicle?.locator?.currentKilometer ?? vehicle?.currentKilometer;
     if (km == null || String(km).trim() === '' || !Number.isFinite(Number(km))) return '';
     return `${Number(km).toLocaleString()} km`;
 }
@@ -65,7 +76,18 @@ function LockedField({ label, value, placeholder }) {
     );
 }
 
-export default function VehicleInitiateServiceModal({ isOpen, vehicles = [], rows = [], onClose, onSuccess }) {
+export default function VehicleInitiateServiceModal({
+    isOpen,
+    vehicles = [],
+    rows = [],
+    onClose,
+    onSuccess,
+    presetVehicleId = '',
+    presetServiceType = '',
+    lockVehicle = false,
+    lockServiceType = false,
+    requestSource = 'vehicle_fleet_dashboard',
+}) {
     const { toast } = useToast();
     const [vehicleId, setVehicleId] = useState('');
     const [serviceType, setServiceType] = useState('');
@@ -82,17 +104,19 @@ export default function VehicleInitiateServiceModal({ isOpen, vehicles = [], row
                 .sort((a, b) => vehicleLabel(a).localeCompare(vehicleLabel(b))),
         [vehicles],
     );
-    const vehicle = fleet.find((item) => String(item._id) === String(vehicleId)) || null;
+    const activeVehicleId = vehicleId || (presetVehicleId ? String(presetVehicleId) : '');
+    const activeServiceType = serviceType || presetServiceType || '';
+    const vehicle = fleet.find((item) => String(item._id) === String(activeVehicleId)) || null;
 
     useEffect(() => {
         if (!isOpen) return;
         setRequestedAt(new Date());
-        setVehicleId('');
-        setServiceType('');
+        setVehicleId(presetVehicleId ? String(presetVehicleId) : '');
+        setServiceType(presetServiceType || '');
         setProblem('');
         setFiles([]);
         setSaving(false);
-    }, [isOpen]);
+    }, [isOpen, presetVehicleId, presetServiceType]);
 
     if (!isOpen) return null;
 
@@ -122,7 +146,7 @@ export default function VehicleInitiateServiceModal({ isOpen, vehicles = [], row
             toast({ variant: 'destructive', title: 'Choose a vehicle', description: 'Select the vehicle that needs service.' });
             return;
         }
-        if (!serviceType) {
+        if (!activeServiceType) {
             toast({ variant: 'destructive', title: 'Choose a service type', description: 'Select oil, tyre, mechanical, body, or accident repair.' });
             return;
         }
@@ -130,26 +154,34 @@ export default function VehicleInitiateServiceModal({ isOpen, vehicles = [], row
             toast({ variant: 'destructive', title: 'Describe the problem', description: 'Enter what needs to be done.' });
             return;
         }
-        const alreadyOpen = (Array.isArray(rows) ? rows : []).some(
+        const listedOpen = (Array.isArray(rows) ? rows : []).some(
             (row) =>
                 String(row.vehicleId) === String(vehicle._id) &&
-                row.serviceType === serviceType &&
+                row.serviceType === activeServiceType &&
                 !row.isNotYet &&
                 String(row.status || '').toLowerCase() !== 'completed',
         );
-        if (alreadyOpen) {
+        const assetOpen =
+            Array.isArray(vehicle.services) &&
+            !canAddNextSameTypeVehicleService(buildVehicleAccessServiceRowsFromAsset(vehicle, activeServiceType));
+        if (listedOpen || assetOpen) {
             toast({
                 variant: 'destructive',
                 title: 'Service already open',
-                description: `The latest ${serviceType} for this vehicle is still pending. Request another only after it is completed.`,
+                description: sameTypeVehicleServiceRequestBlockMessage(activeServiceType),
             });
             return;
         }
 
         setSaving(true);
         try {
-            const payload = buildFleetListServicePendingRequestBody(vehicle, serviceType);
+            const payload = buildFleetListServicePendingRequestBody(vehicle, activeServiceType, { source: requestSource });
             const remark = JSON.parse(payload.remark || '{}');
+            const gpsKm = Number(vehicle?.locator?.currentKilometer ?? vehicle?.currentKilometer);
+            if (Number.isFinite(gpsKm)) {
+                payload.currentKm = gpsKm;
+                remark.currentKm = gpsKm;
+            }
             remark.problemDescription = problem.trim();
             remark.serviceIssue = problem.trim();
             payload.description = problem.trim();
@@ -183,41 +215,53 @@ export default function VehicleInitiateServiceModal({ isOpen, vehicles = [], row
                     </button>
                 </div>
                 <div className="grid gap-4 px-6 py-5 sm:grid-cols-2">
-                    <label className="block">
-                        <span className="text-sm text-slate-600">Vehicle Name <span className="text-red-500">*</span></span>
-                        <select
-                            value={vehicleId}
-                            onChange={(event) => setVehicleId(event.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800"
-                        >
-                            <option value="">Select vehicle</option>
-                            {fleet.map((item) => (
-                                <option key={item._id} value={item._id}>
-                                    {vehicleLabel(item)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    {lockVehicle ? (
+                        <LockedField label="Vehicle Name *" value={vehicle ? vehicleName(vehicle) : ''} placeholder="Auto populated" />
+                    ) : (
+                        <label className="block">
+                            <span className="text-sm text-slate-600">Vehicle Name <span className="text-red-500">*</span></span>
+                            <select
+                                value={activeVehicleId}
+                                onChange={(event) => setVehicleId(event.target.value)}
+                                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800"
+                            >
+                                <option value="">Select vehicle</option>
+                                {fleet.map((item) => (
+                                    <option key={item._id} value={item._id}>
+                                        {vehicleLabel(item)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    )}
                     <LockedField label="Vehicle Plate Number" value={plateText(vehicle)} placeholder="Auto populated" />
                     <LockedField label="Asset Number" value={vehicle?.assetId || ''} placeholder="Auto populated" />
                     <LockedField label="Service Number" value="" placeholder="Auto generated" />
                     <LockedField label="Requested By" value={storedUserName()} placeholder="Logged-in employee" />
                     <LockedField label="Requested Date" value={requestedDate} placeholder="Automatic date & time" />
-                    <label className="block">
-                        <span className="text-sm text-slate-600">Service Type <span className="text-red-500">*</span></span>
-                        <select
-                            value={serviceType}
-                            onChange={(event) => setServiceType(event.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800"
-                        >
-                            <option value="">Select service type</option>
-                            {SERVICE_TYPES.map((type) => (
-                                <option key={type} value={type}>
-                                    {type === 'Tire Change' ? 'Tyre Change' : type}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    {lockServiceType ? (
+                        <LockedField
+                            label="Service Type *"
+                            value={activeServiceType === 'Tire Change' ? 'Tyre Change' : activeServiceType}
+                            placeholder="Select service type"
+                        />
+                    ) : (
+                        <label className="block">
+                            <span className="text-sm text-slate-600">Service Type <span className="text-red-500">*</span></span>
+                            <select
+                                value={activeServiceType}
+                                onChange={(event) => setServiceType(event.target.value)}
+                                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800"
+                            >
+                                <option value="">Select service type</option>
+                                {SERVICE_TYPES.map((type) => (
+                                    <option key={type} value={type}>
+                                        {type === 'Tire Change' ? 'Tyre Change' : type}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    )}
                     <LockedField label="Current KM" value={kmText(vehicle)} placeholder="From GPS" />
                     <label className="block sm:col-span-2">
                         <span className="text-sm text-slate-600">Problem Description <span className="text-red-500">*</span></span>

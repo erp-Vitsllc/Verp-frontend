@@ -143,6 +143,7 @@ import {
     isVehicleExpiryDatePast,
 } from '../../utils/vehicleExpirySources';
 import VehicleServiceModal from '../../components/VehicleServiceModal';
+import VehicleInitiateServiceModal from '../../components/VehicleInitiateServiceModal';
 import VehicleCarWashRequestModal from '../../components/VehicleCarWashRequestModal';
 import VehicleCarWashRequestTable from '../../components/VehicleCarWashRequestTable';
 import VehicleOilServiceRequestTable from '../../components/VehicleOilServiceRequestTable';
@@ -159,11 +160,9 @@ import {
 import VehicleAccessoriesListTab from '../../components/VehicleAccessoriesListTab';
 import {
     VEHICLE_SERVICE_TYPES,
-    buildOilServiceDraftRequestBody,
     buildOilServiceRequestRowsFromAsset,
     latestOilServiceBannerNextDate,
     buildCarWashRequestRowsFromAsset,
-    buildVehicleServiceTabPendingRequestBody,
     buildVehicleServiceTabRequestRowsFromAsset,
     canAddNextSameTypeVehicleService,
     sameTypeVehicleServiceRequestBlockMessage,
@@ -493,8 +492,8 @@ function VehicleDetailsPageContent() {
         return VEHICLE_SERVICE_TYPES[0];
     });
     const [documentAttachmentsLoaded, setDocumentAttachmentsLoaded] = useState(false);
-    const [creatingOilServiceRequest, setCreatingOilServiceRequest] = useState(false);
-    const [creatingVehicleServiceTabRequest, setCreatingVehicleServiceTabRequest] = useState(false);
+    const [detailInitiateOpen, setDetailInitiateOpen] = useState(false);
+    const [detailInitiateType, setDetailInitiateType] = useState('');
     const [vehicleServiceEditingRecord, setVehicleServiceEditingRecord] = useState(null);
     const [carWashModalOpen, setCarWashModalOpen] = useState(false);
     const [carWashModalService, setCarWashModalService] = useState(null);
@@ -4931,7 +4930,6 @@ function VehicleDetailsPageContent() {
                                 const isOilServiceTab = serviceInnerTab === 'Oil Service';
                                 const isCarWashTab = serviceInnerTab === 'Car Wash';
                                 const isVehicleServiceTabRequest = isVehicleServiceTabRequestType(serviceInnerTab);
-                                const canManageServiceTabRequest = canCreateOrInitiateService;
                                 const currentServiceRows = isOilServiceTab
                                     ? oilServiceRequestRows
                                     : isCarWashTab
@@ -4962,64 +4960,28 @@ function VehicleDetailsPageContent() {
                                         setCarWashModalOpen(true);
                                         return;
                                     }
-                                    if ((isOilServiceTab || isVehicleServiceTabRequest) && !canCreateOrInitiateService) {
-                                        toast({
-                                            variant: 'destructive',
-                                            title: 'Not allowed',
-                                            description: 'Sign in to raise this service request.',
-                                        });
+                                    if (isOilServiceTab || isVehicleServiceTabRequest) {
+                                        if (!canCreateOrInitiateService) {
+                                            toast({
+                                                variant: 'destructive',
+                                                title: 'Not allowed',
+                                                description: 'Sign in to raise this service request.',
+                                            });
+                                            return;
+                                        }
+                                        setDetailInitiateType(serviceInnerTab);
+                                        setDetailInitiateOpen(true);
                                         return;
                                     }
                                     setConfirmDialog({
                                         isOpen: true,
                                         title: `Request ${serviceInnerTab}?`,
-                                        description:
-                                            isOilServiceTab || isVehicleServiceTabRequest
-                                                ? `Click OK to add a pending ${serviceInnerTab.toLowerCase()} request for this vehicle.`
-                                                : `${serviceInnerTab} requests are coming soon. You can confirm to acknowledge, but no record will be added yet.`,
+                                        description: `${serviceInnerTab} requests are coming soon. You can confirm to acknowledge, but no record will be added yet.`,
                                         onConfirm: async () => {
-                                            if (!isOilServiceTab && !isVehicleServiceTabRequest) {
-                                                toast({
-                                                    title: 'Coming soon',
-                                                    description: `Request ${serviceInnerTab} will be available in a future update.`,
-                                                });
-                                                return;
-                                            }
-                                            const vehicleId = normalizeMongoId(asset?._id);
-                                            if (!vehicleId) return;
-                                            if (isOilServiceTab) {
-                                                setCreatingOilServiceRequest(true);
-                                            } else {
-                                                setCreatingVehicleServiceTabRequest(true);
-                                            }
-                                            try {
-                                                await axiosInstance.post(
-                                                    `/AssetItem/${vehicleId}/service`,
-                                                    isOilServiceTab
-                                                        ? buildOilServiceDraftRequestBody(asset)
-                                                        : buildVehicleServiceTabPendingRequestBody(asset, serviceInnerTab),
-                                                );
-                                                await fetchAssetDetails({ silent: true });
-                                                toast({
-                                                    title: 'Request added',
-                                                    description:
-                                                        'A new pending row was added. Click the row to complete assignment details.',
-                                                });
-                                            } catch (error) {
-                                                toast({
-                                                    variant: 'destructive',
-                                                    title: 'Could not create request',
-                                                    description:
-                                                        error.response?.data?.message ||
-                                                        'Try again in a moment.',
-                                                });
-                                            } finally {
-                                                if (isOilServiceTab) {
-                                                    setCreatingOilServiceRequest(false);
-                                                } else {
-                                                    setCreatingVehicleServiceTabRequest(false);
-                                                }
-                                            }
+                                            toast({
+                                                title: 'Coming soon',
+                                                description: `Request ${serviceInnerTab} will be available in a future update.`,
+                                            });
                                         },
                                     });
                                 };
@@ -5080,11 +5042,8 @@ function VehicleDetailsPageContent() {
                                                 onClick={openServiceTypeRequest}
                                                 disabled={
                                                     !canRequestNextSameType ||
-                                                    (isOilServiceTab &&
-                                                        (creatingOilServiceRequest || !canCreateOrInitiateService)) ||
-                                                    (isVehicleServiceTabRequest &&
-                                                        (creatingVehicleServiceTabRequest || !canCreateOrInitiateService)) ||
-                                                    (isCarWashTab && !canCreateOrInitiateService)
+                                                    ((isOilServiceTab || isVehicleServiceTabRequest || isCarWashTab) &&
+                                                        !canCreateOrInitiateService)
                                                 }
                                                 title={
                                                     !canCreateOrInitiateService
@@ -5095,13 +5054,7 @@ function VehicleDetailsPageContent() {
                                                 }
                                                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-2.5 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors shrink-0 w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
                                             >
-                                                {isOilServiceTab && creatingOilServiceRequest ? (
-                                                    <Loader2 size={16} className="shrink-0 animate-spin" />
-                                                ) : isVehicleServiceTabRequest && creatingVehicleServiceTabRequest ? (
-                                                    <Loader2 size={16} className="shrink-0 animate-spin" />
-                                                ) : (
-                                                    <PlusCircle size={16} className="shrink-0" />
-                                                )}
+                                                <PlusCircle size={16} className="shrink-0" />
                                                 Request {serviceInnerTab}
                                             </button>
                                             ) : null}
@@ -6265,6 +6218,18 @@ function VehicleDetailsPageContent() {
                 assetControllerId={asset?.assetControllerId || null}
                 existingService={carWashModalService}
                 accountsReviewMode={carWashModalCanApprove}
+            />
+
+            <VehicleInitiateServiceModal
+                isOpen={detailInitiateOpen}
+                vehicles={asset ? [asset] : []}
+                presetVehicleId={asset?._id || ''}
+                presetServiceType={detailInitiateType}
+                lockVehicle
+                lockServiceType
+                requestSource="vehicle_asset_detail"
+                onClose={() => setDetailInitiateOpen(false)}
+                onSuccess={() => fetchAssetDetails({ silent: true })}
             />
 
             <VehicleServiceModal

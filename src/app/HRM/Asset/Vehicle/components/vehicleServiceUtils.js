@@ -770,6 +770,7 @@ export function buildOilServicePendingRequestBody(asset) {
             serviceSubtype: 'Oil Service',
             amountMode: 'amount',
             requestStatus: 'pending',
+            initiatedAt: new Date().toISOString(),
             currentKm,
             // Next oil KM/date are entered when Completing Service — do not copy the
             // previous due month/km onto a brand-new open request.
@@ -1077,6 +1078,7 @@ export function buildVehicleServiceTabPendingRequestBody(asset, serviceType) {
             serviceSubtype: serviceType,
             amountMode: 'amount',
             requestStatus: 'pending',
+            initiatedAt: new Date().toISOString(),
             currentKm,
         }),
         serviceRequestSource: 'vehicle_asset_detail',
@@ -1112,6 +1114,7 @@ export function buildFleetListServicePendingRequestBody(asset, serviceType, { so
                 serviceSubtype: 'Car Wash',
                 amountMode: 'amount',
                 requestStatus: 'pending',
+                initiatedAt: new Date().toISOString(),
                 currentKm,
                 carWashMonth,
                 carWashType: 'Exterior',
@@ -1138,6 +1141,7 @@ export function buildFleetListServicePendingRequestBody(asset, serviceType, { so
             serviceSubtype: type || 'Other',
             amountMode: 'amount',
             requestStatus: 'pending',
+            initiatedAt: new Date().toISOString(),
         }),
         serviceRequestSource: source,
         isDraft: true,

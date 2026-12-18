@@ -75,6 +75,24 @@ function timestampOrNull(value) {
     return date.toISOString();
 }
 
+/** A stored calendar date has no click time. UTC midnight is that date, not 4:00 AM. */
+function clockInstant(value) {
+    if (value == null || value === '') return null;
+    const raw = value instanceof Date ? value.toISOString() : String(value).trim();
+    if (!raw || /^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return null;
+    if (
+        date.getUTCHours() === 0 &&
+        date.getUTCMinutes() === 0 &&
+        date.getUTCSeconds() === 0 &&
+        date.getUTCMilliseconds() === 0
+    ) {
+        return null;
+    }
+    return date.toISOString();
+}
+
 export function vehicleServiceHistorySubtitle(service) {
     if (String(service?.serviceType || vehicleServiceTypeKey(service) || '').trim() === 'Car Wash') {
         return 'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
@@ -86,6 +104,7 @@ function historyKind(row) {
     const action = String(row?.action || row?.type || '').toLowerCase();
     const stage = String(row?.stage || '').toLowerCase();
     const note = String(row?.note || '');
+    if (action === 'recall') return 'recall';
     if (action === 'reject' || action === 'rejected') return 'reject';
     if (action === 'approve' || action.endsWith('_approved')) {
         if (stage.includes('hr') || action === 'hr_approved' || /hr approved/i.test(note)) return 'hr';
@@ -180,6 +199,7 @@ function rejectLabel(stage) {
 
 function historyLabel(row) {
     const who = row.byName || '';
+    if (row.kind === 'recall') return 'Recalled to Admin';
     if (row.kind === 'initiate') return `Initiated by ${who || 'Employee'}`;
     if (row.kind === 'admin') return `Approved by ${who || 'Admin'}`;
     if (row.kind === 'hr') return 'HR approval';
@@ -200,6 +220,7 @@ function historyDetail(row) {
     if (row.kind === 'hr' || row.kind === 'accounts' || row.kind === 'admin' || row.kind === 'complete' || row.kind === 'schedule') {
         return row.byName ? `By ${row.byName}` : '';
     }
+    if (row.kind === 'recall') return row.note || 'Task returned from HR. Pending with Vehicle Admin';
     if (row.kind === 'initiate') return 'Service request sent';
     return row.note || '';
 }
@@ -239,11 +260,12 @@ function toEvent(row, index) {
         kind: 'workflow',
         stepNumber: index + 1,
         label: row.label,
-        badge: rejected ? 'Rejected' : pending ? 'Pending' : 'Done',
+        badge: rejected ? 'Rejected' : pending ? 'Pending' : 'Completed',
         badgeVariant: rejected ? 'rejected' : pending ? 'pending' : 'approved',
-        actor: '',
+        actor: row.actor || '',
         date: pending ? null : row.at,
         detail: row.detail || '',
+        titleEmphasis: Boolean(row.titleEmphasis),
         connectorGreen: !rejected && !pending,
         isLast: false,
     };
@@ -290,22 +312,40 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
     const opening = started
         ? serviceStartLines(namedRemark, service).filter((line) => !String(line).startsWith('Approval by'))
         : [];
-    const initiateAt = timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
-    const createdAt = timestampOrNull(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt || service?.date);
-    const captionRows = opening.map((label, index) => ({
-        kind: 'initiate',
-        at: index === 0 ? initiateAt || createdAt : createdAt || initiateAt,
-        byName: '',
-        note: '',
-        stage: '',
-        label,
-        detail: '',
-        fixedLabel: true,
-    }));
+    const createdLog = [...activityLogs].reverse().find((row) => (
+        /created|initiated/i.test(String(row?.type || '')) || /created|initiated/i.test(String(row?.note || ''))
+    ));
+    const initiateAt = clockInstant(remark.initiatedAt)
+        || clockInstant(createdLog?.at)
+        || clockInstant(service?.createdAt)
+        || timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
+    const createdAt = clockInstant(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt)
+        || initiateAt;
+    const followLines = opening.filter(
+        (line) => !/^Initiated by\b/i.test(line) && !/^Initiated and created by\b/i.test(line),
+    );
+    const captionRows = [
+        {
+            kind: 'initiate',
+            at: initiateAt || createdAt,
+            actor: requester,
+            label: `Initiated by ${requester || 'Employee'}`,
+            detail: '',
+            titleEmphasis: true,
+            fixedLabel: true,
+        },
+        ...followLines.map((label) => ({
+            kind: 'initiate',
+            at: createdAt || initiateAt,
+            label,
+            detail: '',
+            fixedLabel: true,
+        })),
+    ];
     let skippedOpeningAdmin = false;
     const kept = [];
     rows.forEach((row) => {
-        if (opening.length && row.kind === 'initiate') return;
+        if (row.kind === 'initiate') return;
         if (row.kind === 'admin' || row.kind === 'approve') {
             const at = new Date(row.at).getTime();
             const afterReject = rows.some((other) => other.kind === 'reject' && new Date(other.at).getTime() < at);
@@ -331,13 +371,6 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
     }));
 
     if (!started) {
-        events.unshift({
-            kind: 'initiate',
-            label: `Initiated by ${requester}`,
-            detail: '',
-            at: timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date),
-            fixedLabel: true,
-        });
         if (!cancelled) {
             events.push({
                 kind: 'pending',
