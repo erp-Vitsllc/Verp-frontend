@@ -1303,8 +1303,8 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                     <span className="font-semibold"> · Date: {remark.billDate}</span>
                                 ) : null}
                             </p>
-                        ) : !awaitingBilling ? (
-                            <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        ) : !awaitingBilling && !paymentGate.locked ? (
+                            <p className="text-sm font-normal text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                                 Accounts billing unlocks after garage / return steps reach the Accounts
                                 billing stage.
                             </p>
@@ -1318,7 +1318,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                             </p>
                         )}
 
-                        {awaitingBilling || isBilled ? (
+                        {awaitingBilling || isBilled || paymentGate.locked ? (
                             isAccidentMultiBill ? (
                                 <>
                                     <div className="space-y-1">

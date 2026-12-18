@@ -302,11 +302,13 @@ export default function VehicleServiceFlowBoard({
     onUpdated,
     initiation = null,
     afterInitiate = false,
+    skipApproval = false,
 }) {
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
     const remark = resolved.remark || serviceRemarkObject(service);
-    const focusStep = resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step;
+    const rawFocus = resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step;
+    const focusStep = skipApproval && rawFocus >= 3 && rawFocus <= 4 ? 5 : rawFocus;
     const [openStep, setOpenStep] = useState(focusStep);
     useEffect(() => {
         setOpenStep(focusStep);
@@ -1363,6 +1365,7 @@ export default function VehicleServiceFlowBoard({
             </CardShell>
             </>}
 
+            {skipApproval ? null : <>
             <CardShell step={3} title={stepTitle(2)} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)}>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Info label="Original Requester" value={requester} />
@@ -1467,6 +1470,7 @@ export default function VehicleServiceFlowBoard({
                     onApprove={() => approveRole('accounts')}
                 />
             </CardShell>
+            </>}
 
             <CardShell step={5} title={stepTitle(4)} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
