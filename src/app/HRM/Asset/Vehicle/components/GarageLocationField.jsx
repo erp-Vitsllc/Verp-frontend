@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink, LocateFixed, MapPin, Search } from 'lucide-react';
-import 'leaflet/dist/leaflet.css';
+
+const LEAFLET_STYLESHEET = '/vendor/leaflet/leaflet.css';
 
 const DUBAI = { lat: 25.2048, lng: 55.2708 };
 
@@ -120,6 +121,17 @@ export default function GarageLocationField({ location = '', mapLink = '', onCha
             setResolving(false);
         });
     };
+
+    useEffect(() => {
+        const id = 'leaflet-stylesheet';
+        if (document.getElementById(id)) return undefined;
+        const link = document.createElement('link');
+        link.id = id;
+        link.rel = 'stylesheet';
+        link.href = LEAFLET_STYLESHEET;
+        document.head.appendChild(link);
+        return undefined;
+    }, []);
 
     useEffect(() => {
         if (!open) return undefined;
