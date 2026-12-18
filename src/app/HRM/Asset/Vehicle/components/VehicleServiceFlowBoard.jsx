@@ -1135,7 +1135,7 @@ export default function VehicleServiceFlowBoard({
         }
     }
 
-    const oilFlow = serviceType === 'Oil Service';
+    const oilFlow = serviceType === 'Oil Service' || serviceType === 'Tire Change';
     const stepTitle = (index) => {
         if (oilFlow) return STEPS[index].title;
         return [
@@ -1199,8 +1199,10 @@ export default function VehicleServiceFlowBoard({
             <Info label="Vehicle" value={vehicleName} />
             <Info label="Vehicle number" value={plate} />
             <Info label="Service type" value={serviceType} />
-            <Info label="Oil type" value={remark.oilServiceTypeText} />
-            <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
+            {serviceType === 'Tire Change' ? null : <Info label="Oil type" value={remark.oilServiceTypeText} />}
+            {serviceType === 'Tire Change' ? null : (
+                <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
+            )}
             <Info label="Payment type" value={remark.amountMode} />
             <Info label="Payment method" value={remark.paymentMethod} />
             <Info label="Amount" value={service?.value != null && service.value !== '' ? `AED ${moneyText(service.value)}` : ''} />
@@ -1374,8 +1376,10 @@ export default function VehicleServiceFlowBoard({
                             <Info label="Amount" value={initiateAmount ? `AED ${moneyText(initiateAmount)}` : ''} />
                         </>
                     )}
-                    <Info label="Oil type" value={remark.oilServiceTypeText} />
-                    <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
+                    {serviceType === 'Tire Change' ? null : <Info label="Oil type" value={remark.oilServiceTypeText} />}
+                    {serviceType === 'Tire Change' ? null : (
+                        <Info label="Current KM" value={service?.currentKm != null && service.currentKm !== '' ? `${Number(service.currentKm).toLocaleString()} km` : ''} />
+                    )}
                     <Info label="Driven by" value={drivenByName} />
                     <div className="sm:col-span-2">
                         <Info label="Description" value={remark.problemDescription || remark.serviceIssue || service?.description} />
@@ -1636,13 +1640,15 @@ export default function VehicleServiceFlowBoard({
                         <span className="mb-1.5 block font-medium text-slate-800">Actual Service Cost (AED) *</span>
                         <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
                     </label>
-                    <div className="text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-800">Current KM – GPS</span>
-                        <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800">
-                            <span>{gps.text || '—'}</span>
-                            <Gauge size={16} className="shrink-0 text-slate-400" />
+                    {serviceType === 'Tire Change' ? null : (
+                        <div className="text-sm">
+                            <span className="mb-1.5 block font-medium text-slate-800">Current KM – GPS</span>
+                            <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800">
+                                <span>{gps.text || '—'}</span>
+                                <Gauge size={16} className="shrink-0 text-slate-400" />
+                            </div>
                         </div>
-                    </div>
+                    )}
                     <CompleteDocPick
                         title="Garage Invoice"
                         hint="Mandatory document"

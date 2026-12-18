@@ -347,7 +347,7 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         || timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
     const createdAt = clockInstant(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt)
         || initiateAt;
-    const oil = serviceType === 'Oil Service';
+    const oil = serviceType === 'Oil Service' || serviceType === 'Tire Change';
     const reviewer = cleanName(
         remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName,
     );

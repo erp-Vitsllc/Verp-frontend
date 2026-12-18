@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useNotificationFocusScroll } from '@/hooks/useNotificationFocusScroll';
 import Sidebar from '@/components/Sidebar';
@@ -13,33 +13,18 @@ import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskActio
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleTireChangeDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailHeaderCards';
-import VehicleTireChangeDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailForm';
-import VehicleTireChangeQuoteApprovalCard from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeQuoteApprovalCard';
-import VehicleTireChangeGarageCard from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeGarageCard';
-import VehicleTireChangeReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeReturnCard';
-import VehicleShopServiceAccountsApproveCard from '@/app/HRM/Asset/Vehicle/components/VehicleShopServiceAccountsApproveCard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
+import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleTireChangePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangePreviousHistoryPanel';
 import VehicleTireChangeDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDriverHistoryPanel';
 import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
-import VehicleServiceAdminOfficerGateCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAdminOfficerGateCard';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import {
-    canUserManageTireChange,
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
-    isCurrentUserFlowchartAdminOfficer,
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
-import {
-    resolveTireChangeWorkflowStage,
-    showTireChangeGarageCard,
-    showTireChangeQuoteCard,
-    showTireChangeReturnCard,
-    TIRE_CHANGE_WORKFLOW_STAGES,
-} from '@/app/HRM/Asset/Vehicle/utils/vehicleTireChangeWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import {
@@ -76,36 +61,16 @@ function VehicleTireChangeDetailPageContent() {
 
     const [asset, setAsset] = useState(() => readWarmShopServiceAsset(vehicleId, serviceId));
     const [loading, setLoading] = useState(() => !readWarmShopServiceAsset(vehicleId, serviceId));
-    const draftSubmitRef = useRef(null);
-    const [draftUi, setDraftUi] = useState({ canRequest: false, requesting: false });
     const [currentUser, setCurrentUser] = useState(null);
-    const [currentUserEmployeeId, setCurrentUserEmployeeId] = useState(null);
     const [flowchartRows, setFlowchartRows] = useState([]);
-    const [liveHrReview, setLiveHrReview] = useState(null);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
         const parsed = parseStoredSessionUser();
         setCurrentUser(parsed);
-        setCurrentUserEmployeeId(
-            String(parsed?.employeeObjectId || parsed?._id || parsed?.id || '').trim() || null,
-        );
         fetchFlowchartRows()
             .then((rows) => setFlowchartRows(rows))
             .catch(() => setFlowchartRows([]));
-    }, []);
-
-    const handleHrReviewSummaryChange = useCallback((summary) => {
-        setLiveHrReview(summary);
-    }, []);
-
-    const handleDraftStateChange = useCallback((next) => {
-        setDraftUi((prev) => {
-            if (prev.canRequest === next.canRequest && prev.requesting === next.requesting) {
-                return prev;
-            }
-            return next;
-        });
     }, []);
 
     const load = useCallback(async ({ silent = false, light = false, deferServiceSigning = false } = {}) => {
@@ -170,20 +135,7 @@ function VehicleTireChangeDetailPageContent() {
         return isOilServiceAssignmentPending(remark);
     }, [service]);
 
-    const isFlowchartAdminOfficer = useMemo(
-        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
-        [currentUser, flowchartRows],
-    );
-
-    const canManageTireChange = useMemo(
-        () =>
-            canUserManageTireChange(asset, currentUserEmployeeId, currentUser, isFlowchartAdminOfficer, {
-                flowchartRows,
-            }),
-        [asset, currentUserEmployeeId, currentUser, isFlowchartAdminOfficer, flowchartRows],
-    );
-
-    /** Schedule/Reschedule — Admin / Admin Officer / Asset Controller / super user. */
+    /** Schedule, complete, and admin review — Admin / Admin Officer / Asset Controller / super user. */
     const canAdminScheduleSteps = useMemo(
         () => canUserEditShopSchedule(currentUser, flowchartRows),
         [currentUser, flowchartRows],
@@ -234,15 +186,17 @@ function VehicleTireChangeDetailPageContent() {
     const canActAsHr = isFlowchartHr || inheritedService.canAct;
     const canActAsAccounts = isFlowchartAccounts || inheritedService.canAct;
 
-    const tireWorkflowStage = useMemo(
-        () => resolveTireChangeWorkflowStage(asset, serviceId, service),
-        [asset, service, serviceId],
+    const refreshAfterMutation = useCallback(
+        (updatedAsset) => {
+            if (updatedAsset?._id) {
+                writeWarmVehicleDetail(vehicleId, updatedAsset);
+                setAsset(updatedAsset);
+                return;
+            }
+            void load({ silent: true, deferServiceSigning: true });
+        },
+        [load, vehicleId],
     );
-
-    const canRespondToTireWorkflow = useMemo(() => {
-        if (!asset || tireWorkflowStage !== TIRE_CHANGE_WORKFLOW_STAGES.HR) return false;
-        return asset.canRespondToServiceWorkflow === true || inheritedService.canAct;
-    }, [asset, tireWorkflowStage, inheritedService.canAct]);
 
     /** Until the Zoho bill is accepted, any signed-in user may edit Initiate Service. */
     const canEditAssignment = canEditVehicleServiceInitiate({
@@ -250,12 +204,6 @@ function VehicleTireChangeDetailPageContent() {
         service,
         asset,
     });
-
-    const handleRequested = useCallback(() => {
-        if (typeof draftSubmitRef.current === 'function') {
-            void draftSubmitRef.current();
-        }
-    }, []);
 
     const handleBack = useListReturnBack(
         useCallback(() => {
@@ -333,9 +281,6 @@ function VehicleTireChangeDetailPageContent() {
                         service={service}
                         isDraft={assignmentPending}
                         canEditAssignment={canEditAssignment}
-                        canRequest={draftUi.canRequest}
-                        requesting={draftUi.requesting}
-                        onRequested={handleRequested}
                     />
 
                     {assignmentPending && !canCreateOrInitiate ? (
@@ -344,123 +289,25 @@ function VehicleTireChangeDetailPageContent() {
                         </div>
                     ) : null}
 
-                    {!assignmentPending && !canManageTireChange && !canActAsHr && !canActAsAccounts ? (
+                    {!assignmentPending && !canAdminScheduleSteps && !canActAsHr && !canActAsAccounts ? (
                         <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                            Only the Super User, Admin Officer, or assigned user can submit service details.
+                            Schedule, Reschedule, and Complete Service are actioned by the flowchart Admin
+                            Officer. HR and Accounts handle their approval and payment steps.
                         </div>
                     ) : null}
 
                     <div className={`${tireChangePageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={tireChangePageLayout.mainColumnClassName}>
-                            <VehicleTireChangeDetailForm
+                            <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
                                 vehicleId={vehicleId}
                                 serviceId={serviceId}
-                                canEditAssignment={canEditAssignment}
-                                isFlowchartHr={canActAsHr}
-                                isFlowchartAccounts={canActAsAccounts}
-                                workflowStage={tireWorkflowStage}
-                                liveHrReview={liveHrReview}
-                                onSaved={() => {
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                draftSubmitRef={draftSubmitRef}
-                                onDraftStateChange={handleDraftStateChange}
-                                flowchartRows={flowchartRows}
-                                className="w-full shrink-0"
-                            />
-                            <VehicleServiceAdminOfficerGateCard
-                                asset={asset}
-                                service={service}
-                                flowchartRows={flowchartRows}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                            />
-                            {showTireChangeGarageCard(assignmentPending, tireWorkflowStage) ? (
-                                <VehicleTireChangeGarageCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canAdminScheduleSteps}
-                                    workflowStage={tireWorkflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            <div className="grid w-full shrink-0 grid-cols-1 gap-4 lg:grid-cols-2">
-                                {showTireChangeQuoteCard(assignmentPending) ? (
-                                    <VehicleTireChangeQuoteApprovalCard
-                                        asset={asset}
-                                        service={service}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canActHr={canActAsHr}
-                                        canRespondToWorkflow={canRespondToTireWorkflow}
-                                        canManageTireChange={canManageTireChange}
-                                        workflowStage={tireWorkflowStage}
-                                        onReviewSummaryChange={handleHrReviewSummaryChange}
-                                        onUpdated={(updatedAsset) => {
-                                            if (updatedAsset) {
-                                                setAsset(updatedAsset);
-                                            }
-                                            void load({ silent: true, deferServiceSigning: true });
-                                        }}
-                                        className="w-full min-w-0"
-                                    />
-                                ) : null}
-                                <VehicleShopServiceAccountsApproveCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canActAccounts={canActAsAccounts}
-                                    assignmentPending={assignmentPending}
-                                    workflowStage={tireWorkflowStage}
-                                    serviceTypeLabel="Tire Change"
-                                    liveHrReview={liveHrReview}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full min-w-0"
-                                />
-                            </div>
-                            {showTireChangeReturnCard(assignmentPending, tireWorkflowStage) ? (
-                                <VehicleTireChangeReturnCard
-                                    asset={asset}
-                                    service={service}
-                                    vehicleId={vehicleId}
-                                    serviceId={serviceId}
-                                    canManage={canManageTireChange}
-                                    workflowStage={tireWorkflowStage}
-                                    onUpdated={(updatedAsset) => {
-                                        if (updatedAsset) setAsset(updatedAsset);
-                                        void load({ silent: true, deferServiceSigning: true });
-                                    }}
-                                    className="w-full shrink-0"
-                                />
-                            ) : null}
-                            <VehicleServiceAccountsZohoBillingCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={tireWorkflowStage}
-                                serviceTypeLabel="Tire Change"
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                className="w-full shrink-0"
+                                serviceType="Tire Change"
+                                canAdmin={canAdminScheduleSteps}
+                                canHr={canActAsHr}
+                                canAccounts={canActAsAccounts}
+                                onUpdated={refreshAfterMutation}
                             />
                         </div>
 
@@ -478,11 +325,9 @@ function VehicleTireChangeDetailPageContent() {
                             <VehicleOilServiceWorkflowPanel
                                 asset={asset}
                                 service={service}
+                                flowchartRows={flowchartRows}
                                 className="min-h-[320px] flex-1"
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
+                                onUpdated={refreshAfterMutation}
                             />
                             <VehicleServiceAttachmentsPanel
                                 service={service}
