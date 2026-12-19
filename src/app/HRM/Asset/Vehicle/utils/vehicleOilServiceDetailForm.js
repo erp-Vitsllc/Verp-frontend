@@ -185,7 +185,6 @@ export function validateOilServiceDetailCreateForm(formData) {
     };
 
     const errors = validateVehicleServiceForm(payload);
-    delete errors.vehicleOwnerEmployeeId;
 
     // Initiate Service only — schedule fields / quotes / description handled on later cards.
     delete errors.attachment;

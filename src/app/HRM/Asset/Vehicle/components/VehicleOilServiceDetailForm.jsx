@@ -20,6 +20,7 @@ import {
     OIL_SERVICE_DETAIL_GRID_ACCENTS,
     OIL_SERVICE_DETAIL_GRID_LAYOUT,
 } from '../utils/vehicleOilServiceDetailGrid';
+import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import {
     isOilServiceAssignmentPending,
     isOilServiceLive,
@@ -27,6 +28,8 @@ import {
 } from '../utils/vehicleOilServiceAccess';
 import { lockedServiceFieldAccess } from '../utils/vehicleServiceInitiateEditAccess';
 import {
+    resolveDefaultVehicleServiceAssignedOwnerLabel,
+    resolveFlowchartAdminEmployeeRef,
     resolveVehicleServiceAssignedOwnerId,
 } from '../utils/vehicleServiceAssignedOwner';
 import {
@@ -446,7 +449,29 @@ export default function VehicleOilServiceDetailForm({
     }, []);
 
     const warrantyExpiryLabel = formatWarrantyExpiryFromAsset(asset);
+    const serviceReqNo = formatVehicleServiceReqNo(service, asset);
     const isSuperUser = mounted && isSystemSuperUser();
+
+    const vehicleAssignedLabel = useMemo(() => {
+        const id = formData.vehicleOwnerEmployeeId;
+        const fromLicensed = licensedEmployees.find((e) => String(e._id) === String(id));
+        if (fromLicensed) {
+            return (
+                `${fromLicensed.firstName || ''} ${fromLicensed.lastName || ''}`.trim() ||
+                fromLicensed.employeeId ||
+                '—'
+            );
+        }
+        const assignee = asset?.assignedTo;
+        if (assignee && typeof assignee === 'object' && String(assignee._id || assignee.id || '') === String(id)) {
+            return `${assignee.firstName || ''} ${assignee.lastName || ''}`.trim() || assignee.employeeId || '—';
+        }
+        const admin = resolveFlowchartAdminEmployeeRef(flowchartRows);
+        if (admin.id && String(admin.id) === String(id)) {
+            return admin.label;
+        }
+        return resolveDefaultVehicleServiceAssignedOwnerLabel(asset, flowchartRows);
+    }, [asset?.assignedTo, licensedEmployees, formData.vehicleOwnerEmployeeId, flowchartRows]);
 
     const oilTypeOptions = useMemo(() => {
         const set = new Set(oilTypes);
@@ -768,6 +793,15 @@ export default function VehicleOilServiceDetailForm({
                         />
                     </FormFieldCell>
 
+                    <FormFieldCell label="Vehicle assigned to" accentClass={accent(0)} minHeightPx={fieldMinHeightPx}>
+                        <input
+                            className={fieldInput}
+                            type="text"
+                            readOnly
+                            value={vehicleAssignedLabel}
+                            disabled
+                        />
+                    </FormFieldCell>
                     <FormFieldCell label="Vehicle Driven By (optional)" accentClass={accent(1)} minHeightPx={fieldMinHeightPx}>
                         <select
                             className={fieldSelect}
@@ -778,6 +812,9 @@ export default function VehicleOilServiceDetailForm({
                             <option value="">Select employee with driving license</option>
                             {employeeOptions}
                         </select>
+                    </FormFieldCell>
+                    <FormFieldCell label="VSR No" accentClass={accent(2)} minHeightPx={fieldMinHeightPx}>
+                        <input className={fieldInput} type="text" readOnly value={serviceReqNo} disabled />
                     </FormFieldCell>
 
                     {cashPaymentMode ? (
