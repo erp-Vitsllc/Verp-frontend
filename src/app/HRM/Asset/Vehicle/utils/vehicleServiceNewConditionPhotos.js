@@ -6,6 +6,7 @@ import {
 import { hasAssessmentPhoto } from './vehicleHandoverReceiverAssessment';
 
 export const SERVICE_NEW_CONDITION_PHOTO_SLOTS = BODY_CONDITION_VIEW_FIELDS.length;
+export const SERVICE_COMPLETE_PHOTO_SLOTS = 10;
 
 export const SERVICE_BODY_PART_OPTIONS = BODY_CONDITION_VIEW_FIELDS.map((field) => ({
     key: field.key,

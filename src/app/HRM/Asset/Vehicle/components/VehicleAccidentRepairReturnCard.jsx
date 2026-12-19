@@ -31,7 +31,7 @@ import {
     validateAccidentRepairReturnForm,
 } from '../utils/vehicleAccidentRepairReturnForm';
 import {
-    SERVICE_NEW_CONDITION_PHOTO_SLOTS,
+    SERVICE_COMPLETE_PHOTO_SLOTS,
     labelForServiceBodyPartKey,
 } from '../utils/vehicleServiceNewConditionPhotos';
 import {
@@ -625,7 +625,7 @@ export default function VehicleAccidentRepairReturnCard({
                         <div className="mb-2 flex items-center justify-between gap-3">
                             <span className="text-sm font-normal text-slate-700">New Condition Photos</span>
                             <span className="text-xs font-normal text-slate-400">
-                                {conditionPhotoCount}/{SERVICE_NEW_CONDITION_PHOTO_SLOTS} Photos
+                                {conditionPhotoCount}/{SERVICE_COMPLETE_PHOTO_SLOTS} Photos
                             </span>
                         </div>
                         <VehicleServiceNewConditionPhotoStrip

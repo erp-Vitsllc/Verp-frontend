@@ -7,6 +7,7 @@ import { ERP_JPEG_ACCEPT, validateErpJpegFile } from '@/utils/uploadFileTypes';
 import useAssessmentMediaUrl from '../hooks/useAssessmentMediaUrl';
 import {
     SERVICE_BODY_PART_OPTIONS,
+    SERVICE_COMPLETE_PHOTO_SLOTS,
     labelForServiceBodyPartKey,
     usedServiceBodyPartKeys,
 } from '../utils/vehicleServiceNewConditionPhotos';
@@ -214,7 +215,10 @@ export default function VehicleServiceNewConditionPhotoStrip({
     const nextBodyPartKey = availableParts[0]?.key || '';
 
     if (appearance === 'squares') {
-        const unlabeledRows = addedRows.filter((row) => !row.bodyPartKey);
+        const squareParts = SERVICE_BODY_PART_OPTIONS.slice(0, SERVICE_COMPLETE_PHOTO_SLOTS);
+        const squarePartKeys = new Set(squareParts.map((part) => part.key));
+        const extraRows = addedRows.filter((row) => !row.bodyPartKey || !squarePartKeys.has(row.bodyPartKey));
+        const nextSquarePartKey = squareParts.find((part) => !usedKeys.has(part.key))?.key || '';
         const openSquareUpload = (bodyPartKey) => {
             squareUploadKeyRef.current = bodyPartKey;
             setPendingBodyPartKey(bodyPartKey);
@@ -224,7 +228,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
         return (
             <div>
                 <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-                    {SERVICE_BODY_PART_OPTIONS.map((part) => {
+                    {squareParts.map((part) => {
                         const row = addedRows.find((item) => item.bodyPartKey === part.key);
                         if (row) {
                             return (
@@ -244,7 +248,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
                                 />
                             );
                         }
-                        if (!disabled && part.key === nextBodyPartKey) {
+                        if (!disabled && part.key === nextSquarePartKey) {
                             return (
                                 <button
                                     key={part.key}
@@ -278,7 +282,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
                             />
                         );
                     })}
-                    {unlabeledRows.map((row) => (
+                    {extraRows.map((row) => (
                         <SquarePhotoThumb
                             key={row.id}
                             id={row.id}
@@ -287,6 +291,11 @@ export default function VehicleServiceNewConditionPhotoStrip({
                             photo={row.photo}
                             onPreview={onPreview}
                             disabled={disabled}
+                            onRemove={
+                                row.removable && row.bodyPartKey
+                                    ? () => onClearBodyPartImage?.(row.bodyPartKey)
+                                    : undefined
+                            }
                         />
                     ))}
                 </div>
@@ -297,7 +306,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
                     accept={ERP_JPEG_ACCEPT}
                     disabled={disabled}
                     onChange={(e) => {
-                        handleUpload(e.target.files?.[0], squareUploadKeyRef.current || nextBodyPartKey);
+                        handleUpload(e.target.files?.[0], squareUploadKeyRef.current || nextSquarePartKey);
                         e.target.value = '';
                     }}
                 />
