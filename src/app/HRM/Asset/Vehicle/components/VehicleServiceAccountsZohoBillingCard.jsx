@@ -5,7 +5,6 @@ import { Building2, CheckCircle2, ChevronDown, FileText, Loader2, Lock, Plus, Tr
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
-import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
@@ -13,7 +12,6 @@ import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicle
 import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import VehicleGarageZohoBillRetry from './VehicleGarageZohoBillRetry';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
-import VehicleServiceLockedSection from './VehicleServiceLockedSection';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import {
     SHOP_SERVICE_CARD,
@@ -1830,66 +1828,35 @@ export default function VehicleServiceAccountsZohoBillingCard({
 
     return (
         <div id="service-focus-payment" className={`w-full ${className}`.trim()}>
-            {invoiceSheet ? (
-                <section className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                    <button
-                        type="button"
-                        className="flex w-full items-center gap-3 px-6 py-4 text-left"
-                        onClick={() => setPaymentOpen((prev) => !prev)}
-                        aria-expanded={paymentOpen}
-                    >
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                            <FileText size={24} />
-                        </span>
-                        <span className="min-w-0 flex-1 text-lg font-bold text-gray-800">Make Payment</span>
-                        <span
-                            className={`shrink-0 text-xs font-medium ${
-                                isBilled
-                                    ? 'rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700'
-                                    : paymentLocked
-                                      ? 'text-slate-400'
-                                      : 'rounded-full bg-orange-50 px-2.5 py-0.5 text-orange-600'
-                            }`}
-                        >
-                            {isBilled ? 'Payment Done' : paymentLocked ? 'Locked' : 'Pending'}
-                        </span>
-                        <ChevronDown
-                            size={16}
-                            className={`shrink-0 text-slate-400 transition ${paymentOpen ? 'rotate-180' : ''}`}
-                        />
-                    </button>
-                    {paymentOpen ? <div className="border-t border-gray-100 px-6 py-5">{paymentBody}</div> : null}
-                </section>
-            ) : (
-                <VehicleServiceLockedSection
-                    locked={paymentGate.locked && !isBilled}
-                    message={paymentGate.message || 'Complete Service first — then Make Payment unlocks'}
+            <section className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                <button
+                    type="button"
+                    className="flex w-full items-center gap-3 px-6 py-4 text-left"
+                    onClick={() => setPaymentOpen((prev) => !prev)}
+                    aria-expanded={paymentOpen}
                 >
-                    <FineFormCard
-                        title="Make Payment"
-                        icon={Wallet}
-                        iconBg="bg-emerald-50"
-                        iconColor="text-emerald-700"
-                        className="w-full"
-                        headerAction={
-                            panel && isBilled ? (
-                                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">Payment Done</span>
-                            ) : null
-                        }
-                        subtitle={
-                            panel
-                                ? ''
-                                : isBilled
-                                ? 'Zoho bill already created — payment done'
-                                : awaitingBilling
-                                  ? 'Accounts can edit amounts. HR can edit amounts and the invoice file, including after the bill is complete.'
-                                  : 'Complete Service first — then Make Payment unlocks'
-                        }
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                        {invoiceSheet ? <FileText size={24} /> : <Wallet size={24} />}
+                    </span>
+                    <span className="min-w-0 flex-1 text-lg font-bold text-gray-800">Make Payment</span>
+                    <span
+                        className={`shrink-0 text-xs font-medium ${
+                            isBilled
+                                ? 'rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700'
+                                : paymentLocked
+                                  ? 'text-slate-400'
+                                  : 'rounded-full bg-orange-50 px-2.5 py-0.5 text-orange-600'
+                        }`}
                     >
-                        {paymentBody}
-                    </FineFormCard>
-                </VehicleServiceLockedSection>
-            )}
+                        {isBilled ? 'Payment Done' : paymentLocked ? 'Locked' : 'Pending'}
+                    </span>
+                    <ChevronDown
+                        size={16}
+                        className={`shrink-0 text-slate-400 transition ${paymentOpen ? 'rotate-180' : ''}`}
+                    />
+                </button>
+                {paymentOpen ? <div className="border-t border-gray-100 px-6 py-5">{paymentBody}</div> : null}
+            </section>
         </div>
     );
 }
