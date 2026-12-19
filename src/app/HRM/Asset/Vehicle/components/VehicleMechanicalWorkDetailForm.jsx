@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Camera, ClipboardList, Download, Eye, Loader2, Lock, Upload } from 'lucide-react';
+import { Camera, ClipboardList, Download, Eye, Loader2, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { serviceForwardLabel, serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
 import { VehicleServiceDeleteButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
@@ -16,7 +16,6 @@ import {
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
-import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import VehicleServicePaymentDetailsFields, {
     vehicleServicePaymentSelectClass,
 } from './VehicleServicePaymentDetailsFields';
@@ -28,10 +27,7 @@ import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
 import { lockedServiceFieldAccess } from '../utils/vehicleServiceInitiateEditAccess';
-import {
-    resolveFlowchartAdminEmployeeRef,
-    resolveVehicleServiceAssignedOwnerId,
-} from '../utils/vehicleServiceAssignedOwner';
+import { resolveVehicleServiceAssignedOwnerId } from '../utils/vehicleServiceAssignedOwner';
 import {
     buildMechanicalWorkDetailFormState,
     buildMechanicalWorkDetailSubmitBody,
@@ -358,12 +354,6 @@ export default function VehicleMechanicalWorkDetailForm({
         [photoGalleryItems],
     );
 
-    const employeeOptions = employees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
-
     const employeeOptionsForRow = (rowIndex) => {
         const selectedElsewhere = new Set(
             (formData.employeeLiabilityRows || [])
@@ -387,16 +377,6 @@ export default function VehicleMechanicalWorkDetailForm({
                 </option>
             ));
     };
-
-    const adminOfficerRef = resolveFlowchartAdminEmployeeRef(flowchartRows);
-    const adminOfficerInEmployees = Boolean(
-        adminOfficerRef.id &&
-            employees.some(
-                (emp) =>
-                    String(emp._id) === String(adminOfficerRef.id) ||
-                    String(emp.employeeId || '') === String(adminOfficerRef.code || ''),
-            ),
-    );
 
     const drivenByEmployeeOptions = licensedEmployees.map((emp) => (
         <option key={emp._id} value={String(emp._id)}>
@@ -743,7 +723,7 @@ export default function VehicleMechanicalWorkDetailForm({
         <>
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
-                    title="Initiate Service"
+                    title="Vehicle Admin Review"
                     subtitle=""
                     icon={ClipboardList}
                     iconBg="bg-blue-50"
@@ -767,21 +747,6 @@ export default function VehicleMechanicalWorkDetailForm({
                 >
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label className="block text-sm font-normal text-slate-600">
-                            Vehicle Assigned
-                            <select
-                                className={`${fieldClass} mt-1.5`}
-                                value={formData.vehicleOwnerEmployeeId || ''}
-                                onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                disabled={fieldsDisabled}
-                            >
-                                <option value="">Select employee</option>
-                                {adminOfficerRef.id && !adminOfficerInEmployees ? (
-                                    <option value={adminOfficerRef.id}>{adminOfficerRef.label}</option>
-                                ) : null}
-                                {employeeOptions}
-                            </select>
-                        </label>
-                        <label className="block text-sm font-normal text-slate-600">
                             Vehicle Driven By
                             <select
                                 className={`${fieldClass} mt-1.5`}
@@ -792,30 +757,6 @@ export default function VehicleMechanicalWorkDetailForm({
                                 <option value="">Select employee</option>
                                 {drivenByEmployeeOptions}
                             </select>
-                        </label>
-                        <label className="block text-sm font-normal text-slate-600">
-                            VSR No.
-                            <span className="relative mt-1.5 block">
-                                <input
-                                    className={`${fieldClass} pr-9`}
-                                    type="text"
-                                    readOnly
-                                    disabled
-                                    value={formatVehicleServiceReqNo(service, asset)}
-                                />
-                                <Lock size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                            </span>
-                        </label>
-                        <label className="block text-sm font-normal text-slate-600">
-                            Type of Service <span className="text-red-500">*</span>
-                            <input
-                                className={`${fieldClass} mt-1.5`}
-                                type="text"
-                                value={formData.mechanicalServiceKind || ''}
-                                onChange={(e) => set('mechanicalServiceKind', e.target.value)}
-                                disabled={fieldsDisabled}
-                                placeholder="Enter type of service"
-                            />
                         </label>
                     </div>
 

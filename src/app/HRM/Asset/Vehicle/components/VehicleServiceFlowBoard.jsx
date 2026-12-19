@@ -303,6 +303,7 @@ export default function VehicleServiceFlowBoard({
     afterInitiate = false,
     skipApproval = false,
     externalComplete = false,
+    reviewForm = null,
 }) {
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
@@ -1241,7 +1242,9 @@ export default function VehicleServiceFlowBoard({
                 />
             </CardShell>
 
-            {afterInitiate ? null : <>
+            {reviewForm}
+
+            {afterInitiate || reviewForm ? null : <>
             <CardShell step={2} title={stepTitle(1)} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>
                 {remark.awaitingResend && remark.workflowReturnNote ? (
                     <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-normal text-red-800">

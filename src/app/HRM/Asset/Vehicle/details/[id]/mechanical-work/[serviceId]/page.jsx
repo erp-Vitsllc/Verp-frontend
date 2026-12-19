@@ -326,21 +326,6 @@ function VehicleMechanicalWorkDetailPageContent() {
 
                     <div className={`${mechanicalWorkPageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={mechanicalWorkPageLayout.mainColumnClassName}>
-                            <VehicleMechanicalWorkDetailForm
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canEditAssignment={canEditAssignment}
-                                isFlowchartHr={canActAsHr}
-                                isFlowchartAccounts={canActAsAccounts}
-                                workflowStage={mechanicalWorkflowStage}
-                                onSaved={refreshAfterMutation}
-                                draftSubmitRef={draftSubmitRef}
-                                onDraftStateChange={handleDraftStateChange}
-                                flowchartRows={flowchartRows}
-                                className="w-full shrink-0"
-                            />
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
@@ -352,6 +337,23 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
                                 afterInitiate
+                                reviewForm={(
+                                    <VehicleMechanicalWorkDetailForm
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canEditAssignment={canEditAssignment}
+                                        isFlowchartHr={canActAsHr}
+                                        isFlowchartAccounts={canActAsAccounts}
+                                        workflowStage={mechanicalWorkflowStage}
+                                        onSaved={refreshAfterMutation}
+                                        draftSubmitRef={draftSubmitRef}
+                                        onDraftStateChange={handleDraftStateChange}
+                                        flowchartRows={flowchartRows}
+                                        className="w-full shrink-0"
+                                    />
+                                )}
                             />
                             <VehicleServiceAccountsZohoBillingCard
                                 asset={asset}

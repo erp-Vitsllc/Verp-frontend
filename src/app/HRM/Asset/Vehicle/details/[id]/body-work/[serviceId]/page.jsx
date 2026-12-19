@@ -338,24 +338,6 @@ function VehicleBodyWorkDetailPageContent() {
 
                     <div className={`${bodyWorkPageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={bodyWorkPageLayout.mainColumnClassName}>
-                            <VehicleBodyWorkDetailForm
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canEditAssignment={canEditAssignment}
-                                isFlowchartHr={canActAsHr}
-                                isFlowchartAccounts={canActAsAccounts}
-                                workflowStage={bodyWorkflowStage}
-                                liveHrReview={liveHrReview}
-                                onSaved={() => {
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                draftSubmitRef={draftSubmitRef}
-                                onDraftStateChange={handleDraftStateChange}
-                                flowchartRows={flowchartRows}
-                                className="w-full shrink-0"
-                            />
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
@@ -371,6 +353,26 @@ function VehicleBodyWorkDetailPageContent() {
                                 }}
                                 afterInitiate
                                 externalComplete
+                                reviewForm={(
+                                    <VehicleBodyWorkDetailForm
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canEditAssignment={canEditAssignment}
+                                        isFlowchartHr={canActAsHr}
+                                        isFlowchartAccounts={canActAsAccounts}
+                                        workflowStage={bodyWorkflowStage}
+                                        liveHrReview={liveHrReview}
+                                        onSaved={() => {
+                                            void load({ silent: true, deferServiceSigning: true });
+                                        }}
+                                        draftSubmitRef={draftSubmitRef}
+                                        onDraftStateChange={handleDraftStateChange}
+                                        flowchartRows={flowchartRows}
+                                        className="w-full shrink-0"
+                                    />
+                                )}
                             />
                             <VehicleBodyWorkReturnCard
                                 asset={asset}

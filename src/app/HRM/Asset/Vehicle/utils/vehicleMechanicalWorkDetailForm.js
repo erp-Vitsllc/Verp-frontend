@@ -445,9 +445,6 @@ export function validateMechanicalWorkDetailForm(formData, asset = null) {
     if (!String(formData.carDrivenByEmployeeId || '').trim()) {
         e.carDrivenByEmployeeId = 'Vehicle Driven By is required';
     }
-    if (!String(formData.mechanicalServiceKind || '').trim()) {
-        e.mechanicalServiceKind = 'Type of service is required';
-    }
     if (!formData.paymentByMode) {
         e.paymentByMode = 'Payment by is required';
     }

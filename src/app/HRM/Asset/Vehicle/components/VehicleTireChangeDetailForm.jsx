@@ -768,7 +768,7 @@ export default function VehicleTireChangeDetailForm({
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
                     bare={embedded}
-                    title="Initiate Service"
+                    title="Vehicle Admin Review"
                     subtitle={
                         assignmentPending
                             ? 'Complete all fields, then click Send / Submit for Approval'

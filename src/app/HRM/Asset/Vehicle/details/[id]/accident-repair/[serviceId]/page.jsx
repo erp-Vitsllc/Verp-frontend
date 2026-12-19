@@ -361,24 +361,6 @@ function VehicleAccidentRepairDetailPageContent() {
 
                     <div className={`${accidentRepairPageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={accidentRepairPageLayout.mainColumnClassName}>
-                            <VehicleAccidentRepairDetailForm
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canEditAssignment={canEditAssignment}
-                                isFlowchartHr={canActAsHr}
-                                isFlowchartAccounts={canActAsAccounts}
-                                workflowStage={accidentRepairflowStage}
-                                liveHrReview={liveHrReview}
-                                onSaved={() => {
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                draftSubmitRef={draftSubmitRef}
-                                onDraftStateChange={handleDraftStateChange}
-                                flowchartRows={flowchartRows}
-                                className="w-full shrink-0"
-                            />
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
@@ -395,6 +377,26 @@ function VehicleAccidentRepairDetailPageContent() {
                                 afterInitiate
                                 skipApproval={skipAccidentHrAccounts}
                                 externalComplete
+                                reviewForm={(
+                                    <VehicleAccidentRepairDetailForm
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canEditAssignment={canEditAssignment}
+                                        isFlowchartHr={canActAsHr}
+                                        isFlowchartAccounts={canActAsAccounts}
+                                        workflowStage={accidentRepairflowStage}
+                                        liveHrReview={liveHrReview}
+                                        onSaved={() => {
+                                            void load({ silent: true, deferServiceSigning: true });
+                                        }}
+                                        draftSubmitRef={draftSubmitRef}
+                                        onDraftStateChange={handleDraftStateChange}
+                                        flowchartRows={flowchartRows}
+                                        className="w-full shrink-0"
+                                    />
+                                )}
                             />
                             <VehicleAccidentRepairReturnCard
                                 asset={asset}

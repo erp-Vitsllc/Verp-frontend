@@ -1128,7 +1128,7 @@ export default function VehicleAccidentRepairDetailForm({
         <>
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
-                    title="Initiate Service"
+                    title="Vehicle Admin Review"
                     subtitle={
                         assignmentPending
                             ? `Dated: ${headerDateLabel || '—'} · Complete all fields, then click Send`
