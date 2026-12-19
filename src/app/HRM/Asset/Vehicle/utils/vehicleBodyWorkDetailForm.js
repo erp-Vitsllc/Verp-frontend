@@ -352,7 +352,6 @@ export function buildBodyWorkDetailFormState(service, asset, { flowchartRows = [
 
 const BODY_WORK_FIELD_LABELS = {
     vehicleOwnerEmployeeId: 'Vehicle assigned',
-    carDrivenByEmployeeId: 'Vehicle Driven By',
     paymentByMode: 'Payment by',
     amountMode: 'Payment type',
     paymentMethod: 'Payment method',
@@ -439,9 +438,6 @@ export function validateBodyWorkDetailForm(formData, asset = null) {
     delete e.quotation2Amount;
     delete e.quotation3Amount;
 
-    if (!String(formData.carDrivenByEmployeeId || '').trim()) {
-        e.carDrivenByEmployeeId = 'Vehicle Driven By is required';
-    }
     if (!formData.paymentByMode) {
         e.paymentByMode = 'Payment by is required';
     }

@@ -649,7 +649,8 @@ export default function VehicleServiceFlowBoard({
     function adminReviewProblem() {
         if (!form.drivenById) return 'Choose who drove the vehicle.';
         if (serviceType === 'Oil Service' && !String(form.oilType || '').trim()) return 'Choose the oil type.';
-        if (!(money(form.estimatedCost) > 0)) return 'Enter the estimated cost.';
+        const oilWarranty = serviceType === 'Oil Service' && form.amountMode === 'warranty' && vehicleHasActiveWarranty(asset);
+        if (!(money(form.estimatedCost) > 0) && !oilWarranty) return 'Enter the estimated cost.';
         if (serviceType !== 'Oil Service' || form.amountMode !== 'warranty' || !vehicleHasActiveWarranty(asset)) {
             if (!form.paymentMethod) return 'Choose a payment method.';
         }
@@ -668,7 +669,11 @@ export default function VehicleServiceFlowBoard({
         }
         setBusy(true);
         try {
-            const saved = await saveWorkflow(adminPatch(), {
+            const patch = adminPatch();
+            if (forward && serviceType === 'Oil Service' && !String(remark.oilServiceInitiatedAt || '').trim()) {
+                patch.oilServiceInitiatedAt = new Date().toISOString();
+            }
+            const saved = await saveWorkflow(patch, {
                 attachment: quotes.q1,
                 quotation2: quotes.q2,
                 quotation3: quotes.q3,

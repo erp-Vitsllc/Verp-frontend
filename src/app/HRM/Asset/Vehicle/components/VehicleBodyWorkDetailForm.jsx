@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Camera, ClipboardList, Download, Eye, Loader2, Lock, Upload } from 'lucide-react';
+import { Camera, ClipboardList, Download, Eye, Loader2, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -14,14 +14,12 @@ import {
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
-import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import VehicleServicePaymentDetailsFields, {
     vehicleServicePaymentSelectClass,
 } from './VehicleServicePaymentDetailsFields';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
-import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
@@ -181,11 +179,6 @@ export default function VehicleBodyWorkDetailForm({
             active = false;
         };
     }, []);
-
-    const licensedEmployees = useDrivingLicenseHolders({
-        preserveEmployeeId: formData.carDrivenByEmployeeId,
-        sourceEmployees: employees,
-    });
 
     const set = useCallback((key, value) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
@@ -396,12 +389,6 @@ export default function VehicleBodyWorkDetailForm({
                     String(emp.employeeId || '') === String(adminOfficerRef.code || ''),
             ),
     );
-
-    const drivenByEmployeeOptions = licensedEmployees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
 
     const QUOTE_SLOTS = useMemo(
         () => [
@@ -780,31 +767,6 @@ export default function VehicleBodyWorkDetailForm({
                                 ) : null}
                                 {employeeOptions}
                             </select>
-                        </label>
-                        <label className="block text-sm font-normal text-slate-600">
-                            Vehicle Driven By
-                            <select
-                                className={`${fieldClass} mt-1.5`}
-                                value={formData.carDrivenByEmployeeId || ''}
-                                onChange={(e) => set('carDrivenByEmployeeId', e.target.value)}
-                                disabled={fieldsDisabled}
-                            >
-                                <option value="">Select employee with driving license</option>
-                                {drivenByEmployeeOptions}
-                            </select>
-                        </label>
-                        <label className="block text-sm font-normal text-slate-600 sm:col-span-2">
-                            VSR No.
-                            <span className="relative mt-1.5 block max-w-md">
-                                <input
-                                    className={`${fieldClass} pr-9`}
-                                    type="text"
-                                    readOnly
-                                    disabled
-                                    value={formatVehicleServiceReqNo(service, asset)}
-                                />
-                                <Lock size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                            </span>
                         </label>
                     </div>
 

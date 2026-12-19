@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useNotificationFocusScroll } from '@/hooks/useNotificationFocusScroll';
 import Sidebar from '@/components/Sidebar';
@@ -13,22 +13,16 @@ import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskActio
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleOilServiceDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailHeaderCards';
-import VehicleOilServiceDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailForm';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import VehicleOilServicePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServicePreviousHistoryPanel';
-import { isPortalSuperUser, parseStoredSessionUser } from '@/utils/permissions';
+import { parseStoredSessionUser } from '@/utils/permissions';
 import {
-    canUserManageOilService,
     canUserCreateOrInitiateVehicleService,
-    canUserEditOilServiceDates,
     canUserEditShopSchedule,
-    isCurrentUserFlowchartAdminOfficer,
     isOilServiceAssignmentPending,
-    resolveOilServiceWorkflowStage,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
-import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import {
     readWarmVehicleDetail,
@@ -36,7 +30,6 @@ import {
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleDetailWarmCache';
 import { fetchFlowchartRows } from '@/utils/flowchartRowsCache';
 import {
-    buildOilServiceScheduleRowFromAsset,
     normalizeMongoId,
     parseVehicleServiceRemark,
     vehicleServiceTypeKey,
@@ -60,10 +53,7 @@ function VehicleOilServiceDetailPageContent() {
 
     const [asset, setAsset] = useState(() => readWarmVehicleDetail(vehicleId) || null);
     const [loading, setLoading] = useState(() => !readWarmVehicleDetail(vehicleId));
-    const draftSubmitRef = useRef(null);
-    const [draftUi, setDraftUi] = useState({ canRequest: false, requesting: false });
     const [currentUser, setCurrentUser] = useState(null);
-    const [currentUserEmployeeId, setCurrentUserEmployeeId] = useState(null);
 
     const [flowchartRows, setFlowchartRows] = useState([]);
 
@@ -71,21 +61,9 @@ function VehicleOilServiceDetailPageContent() {
         if (typeof window === 'undefined') return;
         const parsed = parseStoredSessionUser();
         setCurrentUser(parsed);
-        setCurrentUserEmployeeId(
-            String(parsed?.employeeObjectId || parsed?._id || parsed?.id || '').trim() || null,
-        );
         fetchFlowchartRows()
             .then((rows) => setFlowchartRows(rows))
             .catch(() => setFlowchartRows([]));
-    }, []);
-
-    const handleDraftStateChange = useCallback((next) => {
-        setDraftUi((prev) => {
-            if (prev.canRequest === next.canRequest && prev.requesting === next.requesting) {
-                return prev;
-            }
-            return next;
-        });
     }, []);
 
     const load = useCallback(async ({ silent = false, light = false, deferServiceSigning = false } = {}) => {
@@ -159,21 +137,11 @@ function VehicleOilServiceDetailPageContent() {
         );
     }, [asset?.services, serviceId]);
 
-    const scheduleRow = useMemo(() => {
-        if (!asset || !service) return null;
-        return buildOilServiceScheduleRowFromAsset(asset, { service });
-    }, [asset, service]);
-
     const assignmentPending = useMemo(() => {
         const remark = parseVehicleServiceRemark(service) || {};
         if (String(remark.oilServiceInitiatedAt || '').trim()) return false;
         return isOilServiceAssignmentPending(remark);
     }, [service]);
-
-    const isFlowchartAdminOfficer = useMemo(
-        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
-        [currentUser, flowchartRows],
-    );
 
     /** Schedule + Complete Service — Admin / Admin Officer / Asset Controller / super user. */
     const canAdminOilSteps = useMemo(
@@ -181,35 +149,9 @@ function VehicleOilServiceDetailPageContent() {
         [currentUser, flowchartRows],
     );
 
-    const canManageOilService = useMemo(
-        () =>
-            canUserManageOilService(asset, currentUserEmployeeId, currentUser, isFlowchartAdminOfficer, {
-                flowchartRows,
-            }),
-        [asset, currentUserEmployeeId, currentUser, isFlowchartAdminOfficer, flowchartRows],
-    );
-
     const canCreateOrInitiate = useMemo(
         () => canUserCreateOrInitiateVehicleService(asset, currentUser),
         [asset, currentUser],
-    );
-
-
-
-    const canEditServiceDates = useMemo(
-        () =>
-            canUserEditOilServiceDates(asset, service, {
-                isFlowchartAdminOfficer,
-                currentUser,
-                currentUserEmployeeId,
-                flowchartRows,
-            }),
-        [asset, service, isFlowchartAdminOfficer, currentUser, currentUserEmployeeId, flowchartRows],
-    );
-
-    const oilWorkflowStage = useMemo(
-        () => resolveOilServiceWorkflowStage(service, asset),
-        [service, asset],
     );
 
     const isFlowchartHr = useMemo(() => {
@@ -251,20 +193,6 @@ function VehicleOilServiceDetailPageContent() {
     const inheritedService = useInheritedTaskAction(vehicleId, { serviceId });
     const canActAsHr = isFlowchartHr || inheritedService.canAct;
     const canActAsAccounts = isFlowchartAccounts || inheritedService.canAct;
-
-    /** Until the Zoho bill is accepted, any signed-in user may edit Initiate Service. */
-    const canEditAssignment = canEditVehicleServiceInitiate({
-        canCreateOrInitiate,
-        service,
-        asset,
-    });
-
-
-    const handleRequested = useCallback(() => {
-        if (typeof draftSubmitRef.current === 'function') {
-            void draftSubmitRef.current();
-        }
-    }, []);
 
     useNotificationFocusScroll({
         loading,
@@ -341,10 +269,7 @@ function VehicleOilServiceDetailPageContent() {
                         vehicle={asset}
                         service={service}
                         isDraft={assignmentPending}
-                        canEditAssignment={canEditAssignment}
-                        canRequest={draftUi.canRequest}
-                        requesting={draftUi.requesting}
-                        onRequested={handleRequested}
+                        canEditAssignment={false}
                     />
 
                     {assignmentPending && !canCreateOrInitiate ? (
@@ -374,26 +299,6 @@ function VehicleOilServiceDetailPageContent() {
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
-                                reviewForm={assignmentPending ? (
-                                    <VehicleOilServiceDetailForm
-                                        asset={asset}
-                                        service={service}
-                                        scheduleRow={scheduleRow}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canEditAssignment={canEditAssignment}
-                                        canAdmin={canAdminOilSteps}
-                                        isFlowchartHr={canActAsHr}
-                                        isFlowchartAccounts={canActAsAccounts}
-                                        workflowStage={oilWorkflowStage}
-                                        canEditServiceDates={canEditServiceDates}
-                                        onSaved={refreshAfterMutation}
-                                        draftSubmitRef={draftSubmitRef}
-                                        onDraftStateChange={handleDraftStateChange}
-                                        flowchartRows={flowchartRows}
-                                        className="w-full shrink-0"
-                                    />
-                                ) : null}
                             />
                         </div>
 
