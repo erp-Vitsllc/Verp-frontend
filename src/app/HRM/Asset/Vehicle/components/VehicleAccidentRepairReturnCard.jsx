@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ClipboardCheck, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
+import { Check, CheckCircle2, CircleX, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -14,7 +14,6 @@ import { openAttachmentInNewTab, extractStorageReference, loadStorageFileBlob } 
 import { parseVehicleServiceRemark, normalizeMongoId } from './vehicleServiceUtils';
 import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
 import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
-import VehicleAccidentRepairFormFieldCell from './VehicleAccidentRepairFormFieldCell';
 import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
@@ -32,14 +31,12 @@ import {
     validateAccidentRepairReturnForm,
 } from '../utils/vehicleAccidentRepairReturnForm';
 import {
+    SERVICE_NEW_CONDITION_PHOTO_SLOTS,
     labelForServiceBodyPartKey,
 } from '../utils/vehicleServiceNewConditionPhotos';
 import {
-    ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT,
-    tireAccent,
     tireBtnPrimary,
     tireBtnSecondary,
-    tireDatePickerClass,
 } from '../utils/vehicleAccidentRepairDetailUi';
 import {
     ERP_PDF_ACCEPT,
@@ -65,7 +62,7 @@ function readUploadFile(file, onDone) {
     reader.readAsDataURL(file);
 }
 
-function UploadField({ label, fileName, existingUrl, disabled, onFile }) {
+function UploadField({ label, cardTitle, fileName, existingUrl, disabled, onFile }) {
     const { toast } = useToast();
     const [viewing, setViewing] = useState(false);
 
@@ -117,8 +114,29 @@ function UploadField({ label, fileName, existingUrl, disabled, onFile }) {
     };
 
     const filled = !!(fileName || existingUrl);
+    if (!filled) {
+        return (
+            <label className={`flex min-h-[108px] flex-col items-center justify-center rounded-xl border border-blue-200 bg-blue-50/30 px-3 py-4 text-center ${disabled ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-blue-50'}`}>
+                <Upload size={20} className="text-blue-500" />
+                <span className="mt-2 text-sm font-normal text-slate-700">{cardTitle || label}</span>
+                <span className="text-xs font-normal text-slate-400">Upload Document</span>
+                {!disabled ? (
+                    <input
+                        type="file"
+                        className="sr-only"
+                        accept={ERP_PDF_ACCEPT}
+                        disabled={disabled}
+                        onChange={(e) => {
+                            onFile(e.target.files?.[0]);
+                            e.target.value = '';
+                        }}
+                    />
+                ) : null}
+            </label>
+        );
+    }
     return (
-        <div className={`flex min-h-[108px] flex-col justify-center rounded-xl border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-blue-400 bg-blue-50/40'}`}>
+        <div className="flex min-h-[108px] flex-col justify-center rounded-xl border border-slate-200 bg-white px-3 py-3">
             <p className="break-words text-sm font-normal text-slate-800">{fileName || label}</p>
             <div className="mt-2 flex items-center gap-2">
                 {existingUrl ? (
@@ -145,7 +163,7 @@ function UploadField({ label, fileName, existingUrl, disabled, onFile }) {
                 {!disabled ? (
                     <label className="ml-auto inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
                         <Upload size={14} />
-                        {filled ? 'Change' : 'Upload'}
+                        Change
                         <input
                             type="file"
                             className="sr-only"
@@ -192,8 +210,6 @@ export default function VehicleAccidentRepairReturnCard({
 
     const canEditReturn = canEditAccidentRepairReturn(stage, canManage, isComplete, asset);
     const fieldsDisabled = !canEditReturn || saving || assignmentPending;
-    const { fieldMinHeightPx, gapClass } = ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT;
-    const accent = tireAccent;
 
     const photoGalleryItems = useMemo(() => {
         const items = [];
@@ -250,6 +266,10 @@ export default function VehicleAccidentRepairReturnCard({
     );
 
     const viewerItems = viewerExtraItems.length ? viewerExtraItems : photoGalleryItems;
+    const conditionPhotoCount =
+        (formData.existingNewConditionImages || []).length + (formData.newConditionImages || []).length;
+    const completeDatePickerClass =
+        'h-11 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800';
 
     useEffect(() => {
         setFormData(buildAccidentRepairReturnFormState(service, asset));
@@ -462,76 +482,75 @@ export default function VehicleAccidentRepairReturnCard({
                 <VehicleServiceLockedSection locked={completeLocked} message={completeLockMessage}>
                 <FineFormCard
                     title="Complete Service"
-                    subtitle={
-                        completeLocked
-                            ? 'Locked until previous steps are done'
-                            : isComplete
-                              ? 'Service record completed'
-                              : canEditReturn
-                                ? 'Fill return dates and condition photos — garage report and invoice are optional'
-                                : 'Service completion — view return details below'
-                    }
-                    icon={ClipboardCheck}
-                    iconBg="bg-teal-50"
-                    iconColor="text-teal-600"
+                    subtitle=""
+                    icon={CheckCircle2}
+                    iconBg="bg-emerald-50"
+                    iconColor="text-emerald-600"
                     className="w-full"
-                >
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Garage Report (optional)"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
+                    headerAction={
+                        <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                isComplete
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-orange-50 text-orange-600'
+                            }`}
                         >
+                            {isComplete ? 'Completed' : 'Pending'}
+                        </span>
+                    }
+                >
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <p className="mb-1.5 text-sm font-normal text-slate-600">Garage Report (optional)</p>
                             <UploadField
                                 label="Garage Report"
+                                cardTitle="Garage Report"
                                 fileName={formData.garageReportName}
                                 existingUrl={formData.existingGarageReportUrl}
                                 disabled={fieldsDisabled}
                                 onFile={(file) => handleDocFile('garageReport', file)}
                             />
-                        </VehicleAccidentRepairFormFieldCell>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Garage Invoice (optional)"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </div>
+                        <div>
+                            <p className="mb-1.5 text-sm font-normal text-slate-600">Garage Invoice (optional)</p>
                             <UploadField
                                 label="Garage Invoice"
+                                cardTitle="Garage Invoice"
                                 fileName={formData.garageInvoiceName}
                                 existingUrl={formData.existingGarageInvoiceUrl}
                                 disabled={fieldsDisabled}
                                 onFile={(file) => handleDocFile('garageInvoice', file)}
                             />
-                        </VehicleAccidentRepairFormFieldCell>
-                        {(formData.returnOtherDocs || []).map((row, index) => (
-                            <div
-                                key={row.id}
-                                className="relative flex min-h-[108px] flex-col justify-center rounded-xl border border-slate-200 bg-white px-3 py-3"
-                            >
-                                {!fieldsDisabled ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => removeOtherDocRow(row.id)}
-                                        className="absolute right-1.5 top-1.5 rounded px-1 text-[calc(11px*var(--erp-ui))] font-bold leading-none text-red-500 hover:bg-red-50"
-                                        title="Remove"
-                                    >
-                                        {'\u00d7'}
-                                    </button>
-                                ) : null}
-                                {fieldsDisabled ? (
-                                    <span className="pr-4 text-sm font-normal text-slate-600">
-                                        {row.docType || `Other Document ${index + 1}`}
-                                    </span>
-                                ) : (
-                                    <input
-                                        type="text"
-                                        className="w-full border-0 bg-transparent p-0 pr-4 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-600 placeholder:text-gray-400 focus:outline-none focus:ring-0"
-                                        value={row.docType || ''}
-                                        onChange={(e) => updateOtherDocRow(row.id, { docType: e.target.value })}
-                                        placeholder="File name"
-                                    />
-                                )}
-                                <div className="mt-1.5 min-w-0">
+                        </div>
+                    </div>
+
+                    {(formData.returnOtherDocs || []).length || !fieldsDisabled ? (
+                        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {(formData.returnOtherDocs || []).map((row, index) => (
+                                <div key={row.id} className="relative">
+                                    {!fieldsDisabled ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => removeOtherDocRow(row.id)}
+                                            className="absolute right-0 top-0 rounded px-1 text-sm leading-none text-red-500 hover:bg-red-50"
+                                            title="Remove"
+                                        >
+                                            {'\u00d7'}
+                                        </button>
+                                    ) : null}
+                                    {fieldsDisabled ? (
+                                        <p className="mb-1.5 pr-4 text-sm font-normal text-slate-600">
+                                            {row.docType || `Other Document ${index + 1}`}
+                                        </p>
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            className="mb-1.5 w-full border-0 bg-transparent p-0 pr-4 text-sm font-normal text-slate-600 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+                                            value={row.docType || ''}
+                                            onChange={(e) => updateOtherDocRow(row.id, { docType: e.target.value })}
+                                            placeholder="File name"
+                                        />
+                                    )}
                                     <UploadField
                                         label={row.docType || `Other Document ${index + 1}`}
                                         fileName={row.name}
@@ -540,35 +559,34 @@ export default function VehicleAccidentRepairReturnCard({
                                         onFile={(file) => handleOtherDocFile(row.id, file)}
                                     />
                                 </div>
-                            </div>
-                        ))}
-                        {!fieldsDisabled ? (
-                            <div className="flex items-end">
-                                <button
-                                    type="button"
-                                    onClick={addOtherDocRow}
-                                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-bold text-blue-600 hover:bg-blue-100"
-                                    title="Add other document"
-                                >
-                                    <Plus size={16} />
-                                    Add
-                                </button>
-                            </div>
-                        ) : null}
-                    </div>
+                            ))}
+                            {!fieldsDisabled ? (
+                                <div className="flex items-end">
+                                    <button
+                                        type="button"
+                                        onClick={addOtherDocRow}
+                                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-normal text-blue-600 hover:bg-blue-100"
+                                        title="Add other document"
+                                    >
+                                        <Plus size={16} />
+                                        Add
+                                    </button>
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : null}
 
-                    <div className={`mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Return Date"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <p className="mb-1.5 text-sm font-normal text-slate-600">Return Date</p>
                             <DatePicker
                                 value={formData.returnDate || ''}
                                 onChange={(value) => set('returnDate', value || '')}
-                                placeholder="dd/mm/yyyy"
-                                className={tireDatePickerClass}
+                                placeholder="Select date"
+                                className={completeDatePickerClass}
                                 disabled={fieldsDisabled}
+                                displayFormat="dd/MM/yy"
+                                showChevron
                                 disabledDays={
                                     formData.serviceEndDate
                                         ? {
@@ -579,18 +597,17 @@ export default function VehicleAccidentRepairReturnCard({
                                         : undefined
                                 }
                             />
-                        </VehicleAccidentRepairFormFieldCell>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Hand Over Date"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </div>
+                        <div>
+                            <p className="mb-1.5 text-sm font-normal text-slate-600">Hand Over Date</p>
                             <DatePicker
                                 value={formData.handOverDate || ''}
                                 onChange={(value) => set('handOverDate', value || '')}
-                                placeholder="dd/mm/yyyy"
-                                className={tireDatePickerClass}
+                                placeholder="Select date"
+                                className={completeDatePickerClass}
                                 disabled={fieldsDisabled}
+                                displayFormat="dd/MM/yy"
+                                showChevron
                                 disabledDays={
                                     formData.serviceEndDate
                                         ? {
@@ -600,33 +617,35 @@ export default function VehicleAccidentRepairReturnCard({
                                           }
                                         : undefined
                                 }
-                            />
-                        </VehicleAccidentRepairFormFieldCell>
-                    </div>
-
-                    <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-sm font-bold text-slate-900">
-                            New Condition Photos
-                        </span>
-                        <div className="mt-2">
-                            <VehicleServiceNewConditionPhotoStrip
-                                existingImages={formData.existingNewConditionImages}
-                                newImages={formData.newConditionImages}
-                                resolvedExistingSrc={resolvedExistingPhotoSrc}
-                                disabled={fieldsDisabled}
-                                onPreview={openPhotoViewer}
-                                onSetBodyPartImage={setBodyPartNewImage}
-                                onClearBodyPartImage={clearBodyPartNewImage}
                             />
                         </div>
                     </div>
 
-                    <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-sm font-bold text-slate-900">
-                            Description (optional)
+                    <div className="mt-5">
+                        <div className="mb-2 flex items-center justify-between gap-3">
+                            <span className="text-sm font-normal text-slate-700">New Condition Photos</span>
+                            <span className="text-xs font-normal text-slate-400">
+                                {conditionPhotoCount}/{SERVICE_NEW_CONDITION_PHOTO_SLOTS} Photos
+                            </span>
+                        </div>
+                        <VehicleServiceNewConditionPhotoStrip
+                            appearance="squares"
+                            existingImages={formData.existingNewConditionImages}
+                            newImages={formData.newConditionImages}
+                            resolvedExistingSrc={resolvedExistingPhotoSrc}
+                            disabled={fieldsDisabled}
+                            onPreview={openPhotoViewer}
+                            onSetBodyPartImage={setBodyPartNewImage}
+                            onClearBodyPartImage={clearBodyPartNewImage}
+                        />
+                    </div>
+
+                    <div className="mt-5">
+                        <span className="text-sm font-normal text-slate-700">
+                            Description (Optional)
                         </span>
                         <textarea
-                            className="mt-1.5 w-full min-h-[88px] resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500"
+                            className="mt-1.5 w-full min-h-[96px] resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500"
                             rows={3}
                             value={formData.returnDescription || ''}
                             onChange={(e) => set('returnDescription', e.target.value)}
@@ -642,7 +661,7 @@ export default function VehicleAccidentRepairReturnCard({
                     ) : null}
 
                     {canEditReturn ? (
-                        <div className="mt-4 border-t border-gray-100 pt-4">
+                        <div className="mt-5 border-t border-gray-100 pt-4">
                             {serviceAwaitingResendStep(remark) === 'complete' ? (
                                 <VehicleServiceReturnNote remark={remark} />
                             ) : null}
@@ -656,13 +675,16 @@ export default function VehicleAccidentRepairReturnCard({
                                 rejectFrom="complete"
                                 onUpdated={onUpdated}
                                 disabled={saving}
+                                className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-normal text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                icon={<CircleX size={16} />}
                             />
                             <button
                                 type="button"
                                 disabled={saving || fieldsDisabled || !isAccidentRepairReturnFormComplete(formData)}
                                 onClick={() => void handleSubmit()}
-                                className={tireBtnPrimary}
+                                className={`${tireBtnPrimary} inline-flex items-center justify-center gap-1.5`}
                             >
+                                <Check size={16} />
                                 {saving ? 'Completing…' : serviceForwardLabel(remark, 'complete', 'Done')}
                             </button>
                         </div>

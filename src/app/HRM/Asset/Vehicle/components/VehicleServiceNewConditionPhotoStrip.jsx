@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { ImageIcon, Upload, X } from 'lucide-react';
+import { Camera, ImageIcon, Upload, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ERP_JPEG_ACCEPT, validateErpJpegFile } from '@/utils/uploadFileTypes';
 import useAssessmentMediaUrl from '../hooks/useAssessmentMediaUrl';
@@ -60,6 +60,45 @@ function AddedPhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled 
     );
 }
 
+function SquarePhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled }) {
+    const isInlineUrl =
+        typeof src === 'string' &&
+        (src.startsWith('data:') || src.startsWith('blob:'));
+    const proxyTarget = isInlineUrl ? null : photo || src || null;
+    const resolved = useAssessmentMediaUrl(proxyTarget);
+    const displaySrc = isInlineUrl ? src : resolved.url || '';
+
+    return (
+        <div className="relative">
+            <button
+                type="button"
+                onClick={() => onPreview?.(id)}
+                disabled={!displaySrc && !resolved.loading}
+                title={label}
+                className="aspect-square w-full overflow-hidden rounded-lg border border-slate-200 bg-white"
+            >
+                {displaySrc ? (
+                    <img src={displaySrc} alt={label} className="h-full w-full object-cover" />
+                ) : (
+                    <span className="flex h-full items-center justify-center text-slate-300">
+                        <ImageIcon size={16} />
+                    </span>
+                )}
+            </button>
+            {!disabled && onRemove ? (
+                <button
+                    type="button"
+                    onClick={onRemove}
+                    className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-slate-400 shadow-sm ring-1 ring-slate-200 hover:bg-red-50 hover:text-red-600"
+                    title="Remove"
+                >
+                    <X size={11} />
+                </button>
+            ) : null}
+        </div>
+    );
+}
+
 /**
  * New Condition Photos — select body part, then upload.
  * On Complete, mapped photos replace that body part on the handover report.
@@ -72,9 +111,11 @@ export default function VehicleServiceNewConditionPhotoStrip({
     onPreview,
     onSetBodyPartImage,
     onClearBodyPartImage,
+    appearance = 'default',
 }) {
     const { toast } = useToast();
     const fileInputRef = useRef(null);
+    const squareUploadKeyRef = useRef('');
     const [pendingBodyPartKey, setPendingBodyPartKey] = useState('');
 
     const usedKeys = useMemo(() => {
@@ -124,9 +165,9 @@ export default function VehicleServiceNewConditionPhotoStrip({
         return rows;
     }, [existingImages, newImages, resolvedExistingSrc]);
 
-    const handleUpload = (file) => {
+    const handleUpload = (file, bodyPartKey = '') => {
         if (!file) return;
-        const key = String(pendingBodyPartKey || '').trim();
+        const key = String(bodyPartKey || pendingBodyPartKey || '').trim();
         if (!key) {
             toast({
                 variant: 'destructive',
@@ -170,6 +211,99 @@ export default function VehicleServiceNewConditionPhotoStrip({
     };
 
     const canUpload = !disabled && Boolean(pendingBodyPartKey) && availableParts.length > 0;
+    const nextBodyPartKey = availableParts[0]?.key || '';
+
+    if (appearance === 'squares') {
+        const unlabeledRows = addedRows.filter((row) => !row.bodyPartKey);
+        const openSquareUpload = (bodyPartKey) => {
+            squareUploadKeyRef.current = bodyPartKey;
+            setPendingBodyPartKey(bodyPartKey);
+            fileInputRef.current?.click();
+        };
+
+        return (
+            <div>
+                <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+                    {SERVICE_BODY_PART_OPTIONS.map((part) => {
+                        const row = addedRows.find((item) => item.bodyPartKey === part.key);
+                        if (row) {
+                            return (
+                                <SquarePhotoThumb
+                                    key={part.key}
+                                    id={row.id}
+                                    label={part.label}
+                                    src={row.src}
+                                    photo={row.photo}
+                                    onPreview={onPreview}
+                                    disabled={disabled}
+                                    onRemove={
+                                        row.removable
+                                            ? () => onClearBodyPartImage?.(part.key)
+                                            : undefined
+                                    }
+                                />
+                            );
+                        }
+                        if (!disabled && part.key === nextBodyPartKey) {
+                            return (
+                                <button
+                                    key={part.key}
+                                    type="button"
+                                    className="flex aspect-square items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
+                                    aria-label={`Upload ${part.label}`}
+                                    title={part.label}
+                                    onClick={() => openSquareUpload(part.key)}
+                                >
+                                    <Camera size={18} />
+                                </button>
+                            );
+                        }
+                        if (!disabled) {
+                            return (
+                                <button
+                                    key={part.key}
+                                    type="button"
+                                    className="aspect-square rounded-lg bg-slate-100 hover:bg-slate-200"
+                                    aria-label={`Upload ${part.label}`}
+                                    title={part.label}
+                                    onClick={() => openSquareUpload(part.key)}
+                                />
+                            );
+                        }
+                        return (
+                            <span
+                                key={part.key}
+                                title={part.label}
+                                className="aspect-square rounded-lg bg-slate-100"
+                            />
+                        );
+                    })}
+                    {unlabeledRows.map((row) => (
+                        <SquarePhotoThumb
+                            key={row.id}
+                            id={row.id}
+                            label={row.label}
+                            src={row.src}
+                            photo={row.photo}
+                            onPreview={onPreview}
+                            disabled={disabled}
+                        />
+                    ))}
+                </div>
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    className="sr-only"
+                    accept={ERP_JPEG_ACCEPT}
+                    disabled={disabled}
+                    onChange={(e) => {
+                        handleUpload(e.target.files?.[0], squareUploadKeyRef.current || nextBodyPartKey);
+                        e.target.value = '';
+                    }}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-2.5">

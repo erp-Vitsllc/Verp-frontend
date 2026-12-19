@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { format, parse, isValid } from "date-fns"
-import { Calendar as CalendarIcon } from "lucide-react"
+import { Calendar as CalendarIcon, ChevronDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -146,6 +146,8 @@ export function DatePicker({
     modifiersStyles,
     calendarClassNames,
     footer,
+    displayFormat = "PPP",
+    showChevron = false,
 }) {
     const [open, setOpen] = React.useState(false)
     const [date, setDate] = React.useState(undefined)
@@ -284,7 +286,8 @@ export function DatePicker({
                     disabled={disabled}
                 >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP") : <span>{placeholder}</span>}
+                    {date ? format(date, displayFormat) : <span>{placeholder}</span>}
+                    {showChevron ? <ChevronDown className="ml-auto h-4 w-4 text-slate-400" /> : null}
                 </Button>
             </PopoverTrigger>
             <PopoverContent

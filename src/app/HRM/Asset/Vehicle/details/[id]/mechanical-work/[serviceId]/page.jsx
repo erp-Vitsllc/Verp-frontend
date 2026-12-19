@@ -362,7 +362,7 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 canEditInvoiceValue={canActAsHr}
                                 workflowStage={mechanicalWorkflowStage}
                                 serviceTypeLabel="Mechanical Work"
-                                appearance="panel"
+                                appearance="invoice"
                                 onUpdated={refreshAfterMutation}
                                 className="w-full shrink-0"
                             />
