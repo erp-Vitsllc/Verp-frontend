@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, ChevronDown, Loader2, Plus } from 'lucide-react';
+import { ClipboardList, ChevronDown, Loader2, Plus, Wallet } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
@@ -848,47 +848,55 @@ export default function VehicleOilServiceDetailForm({
                     </FormFieldCell>
                 </div>
 
-                <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                    <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
+                <div className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+                    <h5 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <Wallet size={16} className="text-blue-500" />
                         Payment Details
-                    </span>
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <FormFieldCell label="Payment Type" accentClass={accent(0)} minHeightPx={fieldMinHeightPx}>
-                            <SegmentedToggle
-                                options={OIL_PAYMENT_TYPE_OPTIONS}
-                                value={normalizeOilPaymentType(formData.amountMode)}
-                                selectedFallback="amount"
-                                onChange={(mode) => set('amountMode', mode)}
-                                disabled={fieldsDisabled}
-                            />
-                        </FormFieldCell>
-                        <FormFieldCell label="Payment Method" accentClass={accent(1)} minHeightPx={fieldMinHeightPx}>
-                            {cashPaymentMode ? (
+                    </h5>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <label className="block text-sm font-normal text-slate-600">
+                            Payment Type
+                            <div className="mt-1.5">
                                 <SegmentedToggle
-                                    options={OIL_PAYMENT_METHOD_OPTIONS}
-                                    value={normalizeOilPaymentMethod(formData.paymentMethod)}
-                                    selectedFallback="cash"
-                                    onChange={(mode) => set('paymentMethod', mode)}
+                                    options={OIL_PAYMENT_TYPE_OPTIONS}
+                                    value={normalizeOilPaymentType(formData.amountMode)}
+                                    selectedFallback="amount"
+                                    onChange={(mode) => set('amountMode', mode)}
                                     disabled={fieldsDisabled}
                                 />
-                            ) : (
-                                <input
-                                    className={`${fieldInput} opacity-60`}
-                                    type="text"
-                                    readOnly
-                                    value="—"
-                                    disabled
-                                />
-                            )}
-                        </FormFieldCell>
+                            </div>
+                        </label>
+                        <label className="block text-sm font-normal text-slate-600">
+                            Payment Method
+                            <div className="mt-1.5">
+                                {cashPaymentMode ? (
+                                    <SegmentedToggle
+                                        options={OIL_PAYMENT_METHOD_OPTIONS}
+                                        value={normalizeOilPaymentMethod(formData.paymentMethod)}
+                                        selectedFallback="cash"
+                                        onChange={(mode) => set('paymentMethod', mode)}
+                                        disabled={fieldsDisabled}
+                                    />
+                                ) : (
+                                    <input
+                                        className={`${fieldInput} h-11 opacity-60`}
+                                        type="text"
+                                        readOnly
+                                        value="—"
+                                        disabled
+                                    />
+                                )}
+                            </div>
+                        </label>
                         {cashPaymentMode ? (
-                            <FormFieldCell label="Amount" accentClass={accent(0)} minHeightPx={fieldMinHeightPx}>
-                                <div className="relative">
-                                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                            <label className="block text-sm font-normal text-slate-600">
+                                Amount (AED)
+                                <div className="relative mt-1.5">
+                                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
                                         AED
                                     </span>
                                     <input
-                                        className={`${fieldInput} pl-11`}
+                                        className={`${fieldInput} h-11 pl-12 text-right`}
                                         type="number"
                                         min="0"
                                         value={formData.value || ''}
@@ -900,7 +908,7 @@ export default function VehicleOilServiceDetailForm({
                                         placeholder="0"
                                     />
                                 </div>
-                            </FormFieldCell>
+                            </label>
                         ) : null}
                     </div>
                 </div>

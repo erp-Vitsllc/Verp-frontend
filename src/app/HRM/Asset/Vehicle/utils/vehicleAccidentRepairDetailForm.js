@@ -320,14 +320,15 @@ export function buildAccidentRepairDetailFormState(service, asset, { flowchartRo
         paymentByModeRaw === 'person' || paymentByModeRaw === 'company' || paymentByModeRaw === 'split'
             ? paymentByModeRaw
             : '';
-    const liabilityRows = Array.isArray(remark.employeeLiabilityRows)
-        ? remark.employeeLiabilityRows.map((row) => ({
-              employeeId: String(row?.employeeId || ''),
-              paidAmount: row?.paidAmount != null ? String(row.paidAmount) : '',
-          }))
-        : defaultEmployeeRows(
-              String(remark.carDrivenByEmployeeId || remark.vehicleOwnerEmployeeId || assigneeIdStr || ''),
-          );
+    const liabilityRows =
+        Array.isArray(remark.employeeLiabilityRows) && remark.employeeLiabilityRows.length
+            ? remark.employeeLiabilityRows.map((row) => ({
+                  employeeId: String(row?.employeeId || ''),
+                  paidAmount: row?.paidAmount != null ? String(row.paidAmount) : '',
+              }))
+            : defaultEmployeeRows(
+                  String(remark.carDrivenByEmployeeId || remark.vehicleOwnerEmployeeId || assigneeIdStr || ''),
+              );
 
     const insuranceFine = Number(remark.insuranceFineAmount) || 0;
     const policeFine = Number(remark.policeFineAmount) || 0;

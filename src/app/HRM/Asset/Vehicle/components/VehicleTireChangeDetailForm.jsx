@@ -18,7 +18,9 @@ import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import VehicleTireChangeFormFieldCell from './VehicleTireChangeFormFieldCell';
-import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
+import VehicleServicePaymentDetailsFields, {
+    vehicleServicePaymentSelectClass,
+} from './VehicleServicePaymentDetailsFields';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
@@ -69,32 +71,6 @@ function directBodyWorkImageSrc(img) {
     if (!url) return '';
     if (url.startsWith('data:') || url.startsWith('blob:')) return url;
     return '';
-}
-
-function PaymentByToggle({ value, onChange, disabled }) {
-    return (
-        <div className="inline-flex w-full rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-            {[
-                { id: 'person', label: 'EMP' },
-                { id: 'company', label: 'CMPY' },
-                { id: 'split', label: 'EMP & CMPY' },
-            ].map((opt) => (
-                <button
-                    key={opt.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => onChange(opt.id)}
-                    className={`flex-1 rounded-md px-1 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold transition-all ${
-                        value === opt.id
-                            ? 'bg-white text-blue-600 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-700'
-                    } disabled:opacity-60`}
-                >
-                    {opt.label}
-                </button>
-            ))}
-        </div>
-    );
 }
 
 export default function VehicleTireChangeDetailForm({
@@ -955,272 +931,62 @@ export default function VehicleTireChangeDetailForm({
                         </VehicleTireChangeFormFieldCell>
                     </div>
 
-                    <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
-                            Payment Details
-                        </span>
-                        <div className={`grid grid-cols-1 sm:grid-cols-2 ${gapClass}`}>
-                            <VehicleTireChangeFormFieldCell
-                                label="Estimated Cost"
-                                accentClass={accent(0)}
-                                minHeightPx={fieldMinHeightPx}
+                    <VehicleServicePaymentDetailsFields
+                        estimatedCostRequired
+                        estimatedCost={formData.estimatedCost || ''}
+                        onEstimatedCostChange={(value) => applyPayAmountChange('estimatedCost', value)}
+                        amountDisabled={amountDisabled}
+                        fieldsDisabled={fieldsDisabled}
+                        paymentByMode={paymentByMode || 'company'}
+                        onPaymentByChange={setPaymentByMode}
+                        showCompanyFields={showCompanyFields}
+                        showEmployeeFields={showEmployeeFields}
+                        companies={companies}
+                        companyPayPartyId={formData.companyPayPartyId || ''}
+                        companyPartyError={companyPartyError}
+                        onCompanyChange={({ companyPayPartyId, companyPayPartyName }) =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                companyPayPartyId,
+                                companyPayPartyName,
+                            }))
+                        }
+                        companyPayAmount={formData.companyPayAmount ?? ''}
+                        onCompanyAmountChange={(value) => applyPayAmountChange('companyPay', value)}
+                        employeeRows={formData.employeeLiabilityRows || []}
+                        renderEmployeeName={(row, index) => (
+                            <select
+                                className={vehicleServicePaymentSelectClass}
+                                value={row.employeeId || ''}
+                                onChange={(e) => updateEmployeeRow(index, 'employeeId', e.target.value)}
+                                disabled={fieldsDisabled}
                             >
-                                <div className="relative">
-                                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
-                                        AED
-                                    </span>
-                                    <input
-                                        className={`${tireMoneyInput} pl-11 text-lg font-bold`}
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        value={formData.estimatedCost || ''}
-                                        onChange={(e) =>
-                                            applyPayAmountChange('estimatedCost', e.target.value)
-                                        }
-                                        disabled={amountDisabled}
-                                        placeholder="0.00"
-                                        {...numberInputNoScrollProps}
-                                    />
-                                </div>
-                            </VehicleTireChangeFormFieldCell>
-                            <VehicleTireChangeFormFieldCell
-                                label="Payment By"
-                                accentClass={accent(2)}
-                                minHeightPx={fieldMinHeightPx}
-                            >
-                                <PaymentByToggle
-                                    value={paymentByMode || 'company'}
-                                    onChange={setPaymentByMode}
-                                    disabled={fieldsDisabled}
-                                />
-                            </VehicleTireChangeFormFieldCell>
-                        </div>
-                        {showCompanyFields || showEmployeeFields ? (
-                            <div className="w-full rounded-xl border border-gray-200 bg-white p-4 space-y-4">
-                                {showCompanyFields ? (
-                                    <div className="space-y-2.5">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                                                Company payment
-                                            </span>
-                                            <div
-                                                className={`flex w-[160px] shrink-0 items-center justify-end gap-1 ${
-                                                    paySplitError || companyPartyError
-                                                        ? 'text-amber-700'
-                                                        : ''
-                                                }`}
-                                            >
-                                                <input
-                                                    className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    value={formData.companyPayAmount ?? ''}
-                                                    onChange={(e) =>
-                                                        applyPayAmountChange(
-                                                            'companyPay',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    disabled={amountDisabled}
-                                                    {...numberInputNoScrollProps}
-                                                />
-                                                <span className="text-sm font-bold text-gray-500">
-                                                    AED
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div className="flex min-w-0 flex-1 items-center gap-2">
-                                                <VehicleCompanyPayPartySelect
-                                                    companies={companies}
-                                                    value={formData.companyPayPartyId || ''}
-                                                    disabled={fieldsDisabled}
-                                                    error={companyPartyError}
-                                                    onChange={({
-                                                        companyPayPartyId,
-                                                        companyPayPartyName,
-                                                    }) =>
-                                                        setFormData((prev) => ({
-                                                            ...prev,
-                                                            companyPayPartyId,
-                                                            companyPayPartyName,
-                                                        }))
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : null}
-                                {showEmployeeFields ? (
-                                    <div className="space-y-2.5">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                                                Employee payment
-                                            </span>
-                                            <div
-                                                className={`flex w-[160px] shrink-0 items-center justify-end gap-1 ${
-                                                    paySplitError || employeeRowsError
-                                                        ? 'text-amber-700'
-                                                        : ''
-                                                }`}
-                                            >
-                                                <input
-                                                    className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    value={formData.employeePayAmount ?? ''}
-                                                    onChange={(e) =>
-                                                        applyPayAmountChange(
-                                                            'employeePay',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    disabled={amountDisabled}
-                                                    {...numberInputNoScrollProps}
-                                                />
-                                                <span className="text-sm font-bold text-gray-500">
-                                                    AED
-                                                </span>
-                                            </div>
-                                        </div>
-                                        {(formData.employeeLiabilityRows || []).map((row, index) => {
-                                            const isLastRow =
-                                                index ===
-                                                (formData.employeeLiabilityRows || []).length - 1;
-                                            return (
-                                                <div
-                                                    key={`emp-row-${index}`}
-                                                    className="flex items-center justify-between gap-3"
-                                                >
-                                                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                                                        <select
-                                                            className="min-h-[40px] w-full max-w-[280px] appearance-none border-0 bg-transparent px-0 py-2 text-sm font-semibold text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
-                                                            value={row.employeeId || ''}
-                                                            onChange={(e) =>
-                                                                updateEmployeeRow(
-                                                                    index,
-                                                                    'employeeId',
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            disabled={fieldsDisabled}
-                                                        >
-                                                            <option value="">Select employee</option>
-                                                            {employeeOptionsForRow(index)}
-                                                        </select>
-                                                        {!fieldsDisabled &&
-                                                        (formData.employeeLiabilityRows || [])
-                                                            .length > 1 ? (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    removeEmployeeRow(index)
-                                                                }
-                                                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-red-500 hover:bg-red-50"
-                                                                title="Remove"
-                                                            >
-                                                                ×
-                                                            </button>
-                                                        ) : null}
-                                                        {!fieldsDisabled && isLastRow ? (
-                                                            <button
-                                                                type="button"
-                                                                onClick={addEmployeeRow}
-                                                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
-                                                                title="Add employee"
-                                                            >
-                                                                <Plus size={18} />
-                                                            </button>
-                                                        ) : null}
-                                                    </div>
-                                                    <div className="flex w-[140px] shrink-0 items-center justify-end gap-1">
-                                                        <span className="text-xs font-semibold text-gray-400">
-                                                            AED
-                                                        </span>
-                                                        <input
-                                                            className="w-full min-w-0 border-0 bg-transparent py-2 text-right text-xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
-                                                            type="number"
-                                                            min="0"
-                                                            step="0.01"
-                                                            value={row.paidAmount ?? ''}
-                                                            onChange={(e) =>
-                                                                setEmployeeRowPaidAmount(
-                                                                    index,
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            onBlur={() =>
-                                                                finalizeEmployeeRowPaidAmount(index)
-                                                            }
-                                                            disabled={amountDisabled}
-                                                            placeholder="0"
-                                                            {...numberInputNoScrollProps}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                ) : null}
-                                <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
-                                    <span className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                                        Total amount
-                                    </span>
-                                    <div
-                                        className={`flex w-[160px] shrink-0 items-center justify-end gap-1 ${
-                                            paySplitError ? 'text-amber-700' : ''
-                                        }`}
-                                    >
-                                        <input
-                                            className="w-full min-w-0 border-0 bg-transparent py-1 text-right text-2xl font-bold tabular-nums text-gray-900 outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-gray-500"
-                                            type="number"
-                                            min="0"
-                                            step="0.01"
-                                            value={formData.estimatedCost ?? ''}
-                                            onChange={(e) =>
-                                                applyPayAmountChange(
-                                                    'totalAmount',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            disabled={amountDisabled}
-                                            {...numberInputNoScrollProps}
-                                        />
-                                        <span className="text-sm font-bold text-gray-500">
-                                            AED
-                                        </span>
-                                    </div>
-                                </div>
-                                {paySplitError || employeeRowsError || companyPartyError ? (
-                                    <div className="space-y-1 text-xs font-semibold text-amber-700">
-                                        {companyPartyError ? (
-                                            <p>
-                                                {getInitiatePayValidationMessage(formData, {
-                                                    requirePayable: false,
-                                                    requireCompanyParty: true,
-                                                }) || 'Select company under Company payment'}
-                                            </p>
-                                        ) : null}
-                                        {paySplitError ? (
-                                            <p>
-                                                Company pay + Employee pay must equal Total (
-                                                {estimatedCost.toLocaleString()} AED)
-                                            </p>
-                                        ) : null}
-                                        {employeeRowsError ? (
-                                            <p>
-                                                Employee amounts must total Employee pay (
-                                                {employeePayAmount.toLocaleString()} AED)
-                                            </p>
-                                        ) : null}
-                                    </div>
-                                ) : null}
-                            </div>
-                        ) : null}
-                    </div>
+                                <option value="">Select employee</option>
+                                {employeeOptionsForRow(index)}
+                            </select>
+                        )}
+                        onEmployeeAmountChange={setEmployeeRowPaidAmount}
+                        onEmployeeAmountBlur={finalizeEmployeeRowPaidAmount}
+                        onAddEmployee={addEmployeeRow}
+                        onRemoveEmployee={removeEmployeeRow}
+                        employeeShare={employeePayAmount}
+                        companyShare={companyPayAmount}
+                        totalAmount={estimatedCost}
+                        validationMessages={[
+                            companyPartyError
+                                ? getInitiatePayValidationMessage(formData, {
+                                      requirePayable: false,
+                                      requireCompanyParty: true,
+                                  }) || 'Select company under Company payment'
+                                : '',
+                            paySplitError
+                                ? `Company pay + Employee pay must equal Total (${estimatedCost.toLocaleString()} AED)`
+                                : '',
+                            employeeRowsError
+                                ? `Employee amounts must total Employee pay (${employeePayAmount.toLocaleString()} AED)`
+                                : '',
+                        ].filter(Boolean)}
+                    />
 
                     {canEditInitiateFields && missingFields.length > 0 ? (
                         <p className="mt-4 text-xs text-amber-700">
