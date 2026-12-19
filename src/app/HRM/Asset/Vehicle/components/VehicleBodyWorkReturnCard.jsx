@@ -207,7 +207,8 @@ export default function VehicleBodyWorkReturnCard({
             remark.tireActivityLog.some((entry) => entry.type === 'service_completed'));
 
     const canEditReturn = canEditBodyWorkReturn(stage, canManage, isComplete, asset);
-    const fieldsDisabled = !canManage || isComplete || saving;
+    const completeLocked = !isComplete && (!canEditReturn || assignmentPending);
+    const fieldsDisabled = completeLocked || saving;
     const canSubmitComplete = canEditReturn && !assignmentPending && !saving;
 
     const photoGalleryItems = useMemo(() => {
@@ -464,7 +465,7 @@ export default function VehicleBodyWorkReturnCard({
     return (
         <>
             <div className={`w-full ${className}`.trim()}>
-                <VehicleServiceCompleteDropdownCard isComplete={isComplete}>
+                <VehicleServiceCompleteDropdownCard isComplete={isComplete} locked={completeLocked}>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <p className="mb-1.5 text-sm font-normal text-slate-600">Garage Report</p>

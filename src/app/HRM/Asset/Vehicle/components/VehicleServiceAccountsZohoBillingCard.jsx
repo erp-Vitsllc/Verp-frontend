@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, CheckCircle2, FileText, Loader2, Lock, Plus, Trash2, Upload, Wallet } from 'lucide-react';
+import { Building2, CheckCircle2, ChevronDown, FileText, Loader2, Lock, Plus, Trash2, Upload, Wallet } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -285,6 +285,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
 }) {
     const { toast } = useToast();
     const [busy, setBusy] = useState(false);
+    const [paymentOpen, setPaymentOpen] = useState(true);
     const [employees, setEmployees] = useState([]);
     const [companies, setCompanies] = useState([]);
     const remark = parseVehicleServiceRemark(service) || {};
@@ -417,12 +418,6 @@ export default function VehicleServiceAccountsZohoBillingCard({
     const canAct = Boolean(canActAccounts) && awaitingBilling && !isBilled;
     const roleCanEditAmounts = Boolean(canActAccounts) || Boolean(canEditInvoiceValue);
     const paymentVisible = awaitingBilling || isBilled;
-    const canEditAmounts = paymentVisible && roleCanEditAmounts;
-    const canEditFiles =
-        (awaitingBilling && !isBilled && roleCanEditAmounts) ||
-        (isBilled && Boolean(canEditInvoiceValue));
-    const canEditBillMeta = canEditFiles;
-
     const assignmentPending = isOilServiceAssignmentPending(remark);
     const paymentGate = resolveShopServiceCardGate({
         assignmentPending,
@@ -430,6 +425,13 @@ export default function VehicleServiceAccountsZohoBillingCard({
         service,
         cardKey: SHOP_SERVICE_CARD.PAYMENT,
     });
+    const paymentLocked = Boolean(paymentGate.locked) && !isBilled;
+    const canEditAmounts = paymentVisible && roleCanEditAmounts && !paymentLocked;
+    const canEditFiles =
+        !paymentLocked &&
+        ((awaitingBilling && !isBilled && roleCanEditAmounts) ||
+            (isBilled && Boolean(canEditInvoiceValue)));
+    const canEditBillMeta = canEditFiles;
 
     const setLine = (index, patch) => {
         setBilling((prev) => {
@@ -1449,35 +1451,8 @@ export default function VehicleServiceAccountsZohoBillingCard({
         </div>
     );
 
-    return (
-        <div id="service-focus-payment" className={`w-full ${className}`.trim()}>
-            <VehicleServiceLockedSection
-                locked={paymentGate.locked && !isBilled}
-                message={paymentGate.message || 'Complete Service first — then Make Payment unlocks'}
-            >
-                <FineFormCard
-                    title="Make Payment"
-                    icon={invoiceSheet ? FileText : Wallet}
-                    iconBg="bg-emerald-50"
-                    iconColor="text-emerald-700"
-                    className="w-full"
-                    headerAction={
-                        panel && isBilled ? (
-                            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">Payment Done</span>
-                        ) : invoiceSheet ? (
-                            <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-medium text-orange-600">Pending</span>
-                        ) : null
-                    }
-                    subtitle={
-                        panel
-                            ? ''
-                            : isBilled
-                            ? 'Zoho bill already created — payment done'
-                            : awaitingBilling
-                              ? 'Accounts can edit amounts. HR can edit amounts and the invoice file, including after the bill is complete.'
-                              : 'Complete Service first — then Make Payment unlocks'
-                    }
-                >
+    const paymentBody = (
+        <>
                     <VehicleGarageZohoBillRetry
                         vehicleId={vehicleId}
                         serviceId={serviceId}
@@ -1850,8 +1825,71 @@ export default function VehicleServiceAccountsZohoBillingCard({
                             Waiting for flowchart Accounts to submit billing to Zoho.
                         </p>
                     ) : null}
-                </FineFormCard>
-            </VehicleServiceLockedSection>
+        </>
+    );
+
+    return (
+        <div id="service-focus-payment" className={`w-full ${className}`.trim()}>
+            {invoiceSheet ? (
+                <section className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                    <button
+                        type="button"
+                        className="flex w-full items-center gap-3 px-6 py-4 text-left"
+                        onClick={() => setPaymentOpen((prev) => !prev)}
+                        aria-expanded={paymentOpen}
+                    >
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                            <FileText size={24} />
+                        </span>
+                        <span className="min-w-0 flex-1 text-lg font-bold text-gray-800">Make Payment</span>
+                        <span
+                            className={`shrink-0 text-xs font-medium ${
+                                isBilled
+                                    ? 'rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700'
+                                    : paymentLocked
+                                      ? 'text-slate-400'
+                                      : 'rounded-full bg-orange-50 px-2.5 py-0.5 text-orange-600'
+                            }`}
+                        >
+                            {isBilled ? 'Payment Done' : paymentLocked ? 'Locked' : 'Pending'}
+                        </span>
+                        <ChevronDown
+                            size={16}
+                            className={`shrink-0 text-slate-400 transition ${paymentOpen ? 'rotate-180' : ''}`}
+                        />
+                    </button>
+                    {paymentOpen ? <div className="border-t border-gray-100 px-6 py-5">{paymentBody}</div> : null}
+                </section>
+            ) : (
+                <VehicleServiceLockedSection
+                    locked={paymentGate.locked && !isBilled}
+                    message={paymentGate.message || 'Complete Service first — then Make Payment unlocks'}
+                >
+                    <FineFormCard
+                        title="Make Payment"
+                        icon={Wallet}
+                        iconBg="bg-emerald-50"
+                        iconColor="text-emerald-700"
+                        className="w-full"
+                        headerAction={
+                            panel && isBilled ? (
+                                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">Payment Done</span>
+                            ) : null
+                        }
+                        subtitle={
+                            panel
+                                ? ''
+                                : isBilled
+                                ? 'Zoho bill already created — payment done'
+                                : awaitingBilling
+                                  ? 'Accounts can edit amounts. HR can edit amounts and the invoice file, including after the bill is complete.'
+                                  : 'Complete Service first — then Make Payment unlocks'
+                        }
+                    >
+                        {paymentBody}
+                    </FineFormCard>
+                </VehicleServiceLockedSection>
+            )}
         </div>
     );
 }

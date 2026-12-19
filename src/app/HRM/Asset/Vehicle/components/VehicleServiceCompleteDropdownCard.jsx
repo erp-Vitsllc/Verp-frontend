@@ -5,10 +5,12 @@ import { CheckCircle2, ChevronDown } from 'lucide-react';
 
 export default function VehicleServiceCompleteDropdownCard({
     isComplete = false,
+    locked = false,
     children,
     className = '',
 }) {
     const [open, setOpen] = useState(true);
+    const status = isComplete ? 'Completed' : locked ? 'Locked' : 'Pending';
 
     return (
         <section className={`w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm ${className}`.trim()}>
@@ -23,11 +25,15 @@ export default function VehicleServiceCompleteDropdownCard({
                 </span>
                 <span className="min-w-0 flex-1 text-lg font-bold text-gray-800">Complete Service</span>
                 <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        isComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-600'
+                    className={`shrink-0 text-xs font-medium ${
+                        isComplete
+                            ? 'rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700'
+                            : locked
+                              ? 'text-slate-400'
+                              : 'rounded-full bg-orange-50 px-2.5 py-0.5 text-orange-600'
                     }`}
                 >
-                    {isComplete ? 'Completed' : 'Pending'}
+                    {status}
                 </span>
                 <ChevronDown
                     size={16}
