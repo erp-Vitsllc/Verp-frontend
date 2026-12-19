@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleAccidentRepairDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDetailHeaderCards';
 import VehicleAccidentRepairDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDetailForm';
+import VehicleAccidentRepairReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairReturnCard';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleAccidentRepairPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairPreviousHistoryPanel';
@@ -393,6 +394,20 @@ function VehicleAccidentRepairDetailPageContent() {
                                 }}
                                 afterInitiate
                                 skipApproval={skipAccidentHrAccounts}
+                                externalComplete
+                            />
+                            <VehicleAccidentRepairReturnCard
+                                asset={asset}
+                                service={service}
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                canManage={canManageAccidentRepair}
+                                workflowStage={accidentRepairflowStage}
+                                onUpdated={(updatedAsset) => {
+                                    if (updatedAsset) setAsset(updatedAsset);
+                                    void load({ silent: true, deferServiceSigning: true });
+                                }}
+                                className="w-full shrink-0"
                             />
                             {hideAccidentZohoBill ? null : (
                             <VehicleServiceAccountsZohoBillingCard

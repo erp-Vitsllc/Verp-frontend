@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleBodyWorkDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkDetailHeaderCards';
 import VehicleBodyWorkDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkDetailForm';
+import VehicleBodyWorkReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkReturnCard';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleBodyWorkPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkPreviousHistoryPanel';
@@ -369,6 +370,20 @@ function VehicleBodyWorkDetailPageContent() {
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
                                 afterInitiate
+                                externalComplete
+                            />
+                            <VehicleBodyWorkReturnCard
+                                asset={asset}
+                                service={service}
+                                vehicleId={vehicleId}
+                                serviceId={serviceId}
+                                canManage={canManageBodyWork}
+                                workflowStage={bodyWorkflowStage}
+                                onUpdated={(updatedAsset) => {
+                                    if (updatedAsset) setAsset(updatedAsset);
+                                    void load({ silent: true, deferServiceSigning: true });
+                                }}
+                                className="w-full shrink-0"
                             />
                             <VehicleServiceAccountsZohoBillingCard
                                 asset={asset}

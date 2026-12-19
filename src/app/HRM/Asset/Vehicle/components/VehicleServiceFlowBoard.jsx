@@ -303,6 +303,7 @@ export default function VehicleServiceFlowBoard({
     initiation = null,
     afterInitiate = false,
     skipApproval = false,
+    externalComplete = false,
 }) {
     const { toast } = useToast();
     const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
@@ -1613,7 +1614,7 @@ export default function VehicleServiceFlowBoard({
                 )}
             </CardShell>
 
-            <CardShell
+            {externalComplete ? null : <CardShell
                 step={6}
                 title={stepTitle(5)}
                 state={cardState(6)}
@@ -1711,7 +1712,7 @@ export default function VehicleServiceFlowBoard({
                         <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={completeService}>{busy ? <Loader2 className="animate-spin" size={16} /> : 'Complete Service'}</button>
                     </div>
                 ) : null}
-            </CardShell>
+            </CardShell>}
 
             {tireSections ? null : <CardShell
                 step={7}

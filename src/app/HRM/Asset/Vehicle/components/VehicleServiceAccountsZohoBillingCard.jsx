@@ -288,7 +288,8 @@ export default function VehicleServiceAccountsZohoBillingCard({
     const [companies, setCompanies] = useState([]);
     const remark = parseVehicleServiceRemark(service) || {};
     const isAccidentMultiBill = String(serviceTypeLabel || '').trim() === 'Accident Repair';
-    const panel = appearance === 'panel' && !isAccidentMultiBill;
+    const panel = appearance === 'panel';
+    const panelLayout = panel ? 'panel' : 'default';
 
     const [billing, setBilling] = useState(() =>
         buildInitialBillingState(service, { asset, employees: [], companies: [] }),
@@ -1267,7 +1268,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                     />
 
                     <div className="space-y-4">
-                        {panel && isBilled ? (
+                        {panel && isBilled && !isAccidentMultiBill ? (
                             <div className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
                                 <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
                                     <CheckCircle2 size={16} />
@@ -1322,10 +1323,10 @@ export default function VehicleServiceAccountsZohoBillingCard({
                             isAccidentMultiBill ? (
                                 <>
                                     <div className="space-y-1">
-                                        <span className="text-xs font-bold uppercase tracking-wide text-gray-500">
+                                        <span className="text-sm font-semibold text-slate-900">
                                             Zoho Bills (from cost payments)
                                         </span>
-                                        <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">
+                                        <p className="text-sm font-normal text-slate-500">
                                             One Zoho bill per cost line (Insurance Excess, Police Fine,
                                             Other Fine). Payable parties are the same on every bill;
                                             amounts start equalized and stay editable. Each bill&apos;s
@@ -1352,10 +1353,10 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                             return (
                                                 <div
                                                     key={bill.id}
-                                                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
+                                                    className="space-y-4 rounded-xl border border-slate-200 bg-white p-4"
                                                 >
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <h4 className="text-sm font-bold text-slate-800">
+                                                        <h4 className="text-sm font-semibold text-slate-900">
                                                             {title}
                                                             {bill.billNumber ? (
                                                                 <span className="ml-2 text-xs font-semibold text-slate-600">
@@ -1413,7 +1414,9 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                                 bill.garageAttachment?.mime,
                                                             ),
                                                         hasFileHint: hasFile,
-                                                        fileLabel: `${
+                                                        fileLabel: panel
+                                                            ? (bill.garageAttachment?.name || bill.existingGarageAttachmentName || 'Garage invoice')
+                                                            : `${
                                                             bill.garageAttachment?.name ||
                                                             bill.existingGarageAttachmentName ||
                                                             'Garage invoice from service details'
@@ -1423,10 +1426,12 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                                 ? ' — will attach to Zoho bill'
                                                                 : ''
                                                         }`,
+                                                        linked: Boolean(String(bill.zohoBillId || bill.zohoBillNumber || '').trim()),
                                                         canEdit: canEditFiles,
                                                         zohoBillNumber: String(
                                                             bill.zohoBillNumber || bill.zohoBillId || '',
                                                         ).trim(),
+                                                        layout: panelLayout,
                                                     })}
 
                                                     {renderBillNoAndDate({
@@ -1434,6 +1439,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                         billDate: bill.billDate,
                                                         onChange: (patch) => setBillField(bill.id, patch),
                                                         canEdit: canEditBillMeta,
+                                                        layout: panelLayout,
                                                     })}
 
                                                     {renderPayableTable({
@@ -1446,6 +1452,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                         subtotal: payableSum,
                                                         canEdit: canEditAmounts,
                                                         canSelectAccount: canAct || canEditAmounts,
+                                                        layout: panelLayout,
                                                     })}
                                                 </div>
                                             );
@@ -1454,10 +1461,10 @@ export default function VehicleServiceAccountsZohoBillingCard({
 
                                     <div className="space-y-1 border-t border-gray-100 pt-3 text-sm">
                                         <div className="flex items-center justify-between">
-                                            <span className="font-semibold text-gray-500">
+                                            <span className="font-normal text-slate-600">
                                                 Cost total (Initiate)
                                             </span>
-                                            <span className="font-bold text-gray-900">
+                                            <span className="font-normal text-slate-900">
                                                 AED{' '}
                                                 {expectedAccidentCostTotal.toLocaleString(undefined, {
                                                     minimumFractionDigits: 2,
@@ -1465,10 +1472,10 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                             </span>
                                         </div>
                                         <div className="flex items-center justify-between">
-                                            <span className="font-semibold text-gray-500">
+                                            <span className="font-normal text-slate-600">
                                                 Bill totals
                                             </span>
-                                            <span className="font-bold text-gray-900">
+                                            <span className="font-normal text-slate-900">
                                                 AED{' '}
                                                 {grandTotalFromBills.toLocaleString(undefined, {
                                                     minimumFractionDigits: 2,
@@ -1476,11 +1483,11 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                             </span>
                                         </div>
                                         <div className="flex items-center justify-between">
-                                            <span className="font-semibold text-gray-500">
+                                            <span className="font-normal text-slate-600">
                                                 Payables total
                                             </span>
                                             <span
-                                                className={`font-bold ${
+                                                className={`font-semibold ${
                                                     Math.abs(
                                                         payablesGrandTotal - grandTotalFromBills,
                                                     ) <= 0.01 &&
