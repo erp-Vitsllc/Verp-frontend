@@ -13,7 +13,6 @@ import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskActio
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleTireChangeDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailHeaderCards';
-import VehicleTireChangeDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailForm';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleTireChangePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangePreviousHistoryPanel';
@@ -316,22 +315,6 @@ function VehicleTireChangeDetailPageContent() {
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
-                                reviewForm={assignmentPending ? (
-                                    <VehicleTireChangeDetailForm
-                                        asset={asset}
-                                        service={service}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canEditAssignment={canEditAssignment}
-                                        canAdmin={canAdminScheduleSteps}
-                                        isFlowchartHr={canActAsHr}
-                                        isFlowchartAccounts={canActAsAccounts}
-                                        workflowStage={tireWorkflowStage}
-                                        onSaved={refreshAfterMutation}
-                                        flowchartRows={flowchartRows}
-                                        className="w-full shrink-0"
-                                    />
-                                ) : null}
                             />
                             <VehicleServiceAccountsZohoBillingCard
                                 asset={asset}
