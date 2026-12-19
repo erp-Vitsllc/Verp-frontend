@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, CheckCircle2, CircleX, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
+import { Check, CircleX, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
-import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
-import VehicleServiceLockedSection from './VehicleServiceLockedSection';
+import VehicleServiceCompleteDropdownCard from './VehicleServiceCompleteDropdownCard';
 import VehicleServiceNewConditionPhotoStrip from './VehicleServiceNewConditionPhotoStrip';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { openAttachmentInNewTab, extractStorageReference, loadStorageFileBlob } from '@/utils/attachmentPreview';
@@ -19,8 +18,6 @@ import {
 } from '../utils/vehicleOilServiceAccess';
 import {
     canEditAccidentRepairReturn,
-    isAccidentRepairGarageSubmitted,
-    isAccidentOtherPartyService,
     ACCIDENT_REPAIR_WORKFLOW_STAGES,
 } from '../utils/vehicleAccidentRepairWorkflow';
 import {
@@ -201,7 +198,6 @@ export default function VehicleAccidentRepairReturnCard({
     const [formData, setFormData] = useState(() => buildAccidentRepairReturnFormState(service, asset));
 
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
-    const otherParty = useMemo(() => isAccidentOtherPartyService(service), [service]);
     const assignmentPending = isOilServiceAssignmentPending(remark);
     const stage = String(workflowStage || '').toLowerCase();
     const isComplete =
@@ -209,7 +205,8 @@ export default function VehicleAccidentRepairReturnCard({
         String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live';
 
     const canEditReturn = canEditAccidentRepairReturn(stage, canManage, isComplete, asset);
-    const fieldsDisabled = !canEditReturn || saving || assignmentPending;
+    const fieldsDisabled = !canManage || isComplete || saving;
+    const canSubmitComplete = canEditReturn && !assignmentPending && !saving;
 
     const photoGalleryItems = useMemo(() => {
         const items = [];
@@ -424,7 +421,7 @@ export default function VehicleAccidentRepairReturnCard({
     };
 
     const handleSubmit = async () => {
-        if (!vehicleId || !serviceId || fieldsDisabled) return;
+        if (!vehicleId || !serviceId || !canSubmitComplete) return;
         if (!isAccidentRepairReturnFormComplete(formData)) {
             const errors = validateAccidentRepairReturnForm(formData);
             toast({
@@ -462,43 +459,10 @@ export default function VehicleAccidentRepairReturnCard({
         ? Object.values(validateAccidentRepairReturnForm(formData))
         : [];
 
-    const garageDone = isAccidentRepairGarageSubmitted(asset, service);
-    const completeLocked =
-        assignmentPending ||
-        (!garageDone &&
-            !['pending_admin_return', 'scheduled_service', 'pending_billing', 'billed', 'complete'].includes(
-                stage,
-            ) &&
-            !isComplete);
-    const completeLockMessage = assignmentPending
-        ? 'Complete Initiate Service and click Send first'
-        : otherParty
-          ? 'Complete Schedule/Reschedule first'
-          : 'Complete Schedule and HR Approval first';
-
     return (
         <>
             <div className={`w-full ${className}`.trim()}>
-                <VehicleServiceLockedSection locked={completeLocked} message={completeLockMessage}>
-                <FineFormCard
-                    title="Complete Service"
-                    subtitle=""
-                    icon={CheckCircle2}
-                    iconBg="bg-emerald-50"
-                    iconColor="text-emerald-600"
-                    className="w-full"
-                    headerAction={
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                                isComplete
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-orange-50 text-orange-600'
-                            }`}
-                        >
-                            {isComplete ? 'Completed' : 'Pending'}
-                        </span>
-                    }
-                >
+                <VehicleServiceCompleteDropdownCard isComplete={isComplete}>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <p className="mb-1.5 text-sm font-normal text-slate-600">Garage Report (optional)</p>
@@ -660,7 +624,7 @@ export default function VehicleAccidentRepairReturnCard({
                         </p>
                     ) : null}
 
-                    {canEditReturn ? (
+                    {canManage && !isComplete ? (
                         <div className="mt-5 border-t border-gray-100 pt-4">
                             {serviceAwaitingResendStep(remark) === 'complete' ? (
                                 <VehicleServiceReturnNote remark={remark} />
@@ -674,13 +638,13 @@ export default function VehicleAccidentRepairReturnCard({
                                 serviceId={serviceId}
                                 rejectFrom="complete"
                                 onUpdated={onUpdated}
-                                disabled={saving}
+                                disabled={saving || !canEditReturn}
                                 className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-normal text-red-600 hover:bg-red-50 disabled:opacity-50"
                                 icon={<CircleX size={16} />}
                             />
                             <button
                                 type="button"
-                                disabled={saving || fieldsDisabled || !isAccidentRepairReturnFormComplete(formData)}
+                                disabled={!canSubmitComplete || !isAccidentRepairReturnFormComplete(formData)}
                                 onClick={() => void handleSubmit()}
                                 className={`${tireBtnPrimary} inline-flex items-center justify-center gap-1.5`}
                             >
@@ -697,8 +661,7 @@ export default function VehicleAccidentRepairReturnCard({
                             Saving…
                         </div>
                     ) : null}
-                </FineFormCard>
-                </VehicleServiceLockedSection>
+                </VehicleServiceCompleteDropdownCard>
             </div>
 
             <VehicleHandoverAssessmentPhotoViewer

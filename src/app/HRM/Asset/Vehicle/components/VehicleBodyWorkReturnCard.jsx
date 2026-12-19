@@ -2,18 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, CheckCircle2, CircleX, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
+import { Check, CircleX, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
-import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
-import VehicleServiceLockedSection from './VehicleServiceLockedSection';
+import VehicleServiceCompleteDropdownCard from './VehicleServiceCompleteDropdownCard';
 import VehicleServiceNewConditionPhotoStrip from './VehicleServiceNewConditionPhotoStrip';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
-import {
-    SHOP_SERVICE_CARD,
-    resolveShopServiceCardGate,
-} from '../utils/vehicleShopServiceCardGates';
 import { openAttachmentInNewTab, extractStorageReference, loadStorageFileBlob } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark, normalizeMongoId } from './vehicleServiceUtils';
 import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
@@ -212,7 +207,8 @@ export default function VehicleBodyWorkReturnCard({
             remark.tireActivityLog.some((entry) => entry.type === 'service_completed'));
 
     const canEditReturn = canEditBodyWorkReturn(stage, canManage, isComplete, asset);
-    const fieldsDisabled = !canEditReturn || saving || assignmentPending;
+    const fieldsDisabled = !canManage || isComplete || saving;
+    const canSubmitComplete = canEditReturn && !assignmentPending && !saving;
 
     const photoGalleryItems = useMemo(() => {
         const items = [];
@@ -427,7 +423,7 @@ export default function VehicleBodyWorkReturnCard({
     };
 
     const handleSubmit = async () => {
-        if (!vehicleId || !serviceId || fieldsDisabled) return;
+        if (!vehicleId || !serviceId || !canSubmitComplete) return;
         if (!isBodyWorkReturnFormComplete(formData)) {
             const errors = validateBodyWorkReturnForm(formData);
             toast({
@@ -465,39 +461,10 @@ export default function VehicleBodyWorkReturnCard({
         ? Object.values(validateBodyWorkReturnForm(formData))
         : [];
 
-    const completeGate = resolveShopServiceCardGate({
-        assignmentPending,
-        workflowStage: stage,
-        service,
-        cardKey: SHOP_SERVICE_CARD.COMPLETE,
-    });
-
     return (
         <>
             <div className={`w-full ${className}`.trim()}>
-                <VehicleServiceLockedSection
-                    locked={completeGate.locked}
-                    message={completeGate.message || 'Complete Schedule and Reschedule Service first'}
-                >
-                <FineFormCard
-                    title="Complete Service"
-                    subtitle=""
-                    icon={CheckCircle2}
-                    iconBg="bg-emerald-50"
-                    iconColor="text-emerald-600"
-                    className="w-full"
-                    headerAction={
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                                isComplete
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-orange-50 text-orange-600'
-                            }`}
-                        >
-                            {isComplete ? 'Completed' : 'Pending'}
-                        </span>
-                    }
-                >
+                <VehicleServiceCompleteDropdownCard isComplete={isComplete}>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <p className="mb-1.5 text-sm font-normal text-slate-600">Garage Report</p>
@@ -659,7 +626,7 @@ export default function VehicleBodyWorkReturnCard({
                         </p>
                     ) : null}
 
-                    {canEditReturn ? (
+                    {canManage && !isComplete ? (
                         <div className="mt-5 border-t border-gray-100 pt-4">
                             {serviceAwaitingResendStep(remark) === 'complete' ? (
                                 <VehicleServiceReturnNote remark={remark} />
@@ -673,13 +640,13 @@ export default function VehicleBodyWorkReturnCard({
                                 serviceId={serviceId}
                                 rejectFrom="complete"
                                 onUpdated={onUpdated}
-                                disabled={saving}
+                                disabled={saving || !canEditReturn}
                                 className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-normal text-red-600 hover:bg-red-50 disabled:opacity-50"
                                 icon={<CircleX size={16} />}
                             />
                             <button
                                 type="button"
-                                disabled={saving || fieldsDisabled}
+                                disabled={!canSubmitComplete}
                                 onClick={() => void handleSubmit()}
                                 className={`${tireBtnPrimary} inline-flex items-center justify-center gap-1.5`}
                             >
@@ -696,8 +663,7 @@ export default function VehicleBodyWorkReturnCard({
                             Saving…
                         </div>
                     ) : null}
-                </FineFormCard>
-                </VehicleServiceLockedSection>
+                </VehicleServiceCompleteDropdownCard>
             </div>
 
             <VehicleHandoverAssessmentPhotoViewer
