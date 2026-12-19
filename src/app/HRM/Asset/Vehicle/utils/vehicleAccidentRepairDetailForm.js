@@ -485,6 +485,7 @@ export function validateAccidentRepairDetailForm(formData, asset = null) {
     delete e.accidentRepairDurationDays;
     delete e.date;
     delete e.value;
+    delete e.vehicleOwnerEmployeeId;
 
     if (!isCarDrivenBySelected(formData)) {
         e.carDrivenByEmployeeId = 'Vehicle Driven By is required';

@@ -429,6 +429,7 @@ export function validateBodyWorkDetailForm(formData, asset = null) {
     };
 
     const e = validateVehicleServiceForm(payload);
+    delete e.vehicleOwnerEmployeeId;
     if (hasRectificationPhotos(normalized)) {
         delete e.tireCondition;
         delete e.bodyWorkImages;

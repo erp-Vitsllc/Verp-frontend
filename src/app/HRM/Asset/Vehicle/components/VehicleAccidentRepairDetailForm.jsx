@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Camera, ClipboardList, Download, Eye, Loader2, Lock, Plus, Upload } from 'lucide-react';
+import { Camera, ClipboardList, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -23,16 +23,12 @@ import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 import { formatDisplayDate } from './VehicleAccidentRepairForm';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
-import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
 import { lockedServiceFieldAccess } from '../utils/vehicleServiceInitiateEditAccess';
-import {
-    resolveFlowchartAdminEmployeeRef,
-    resolveVehicleServiceAssignedOwnerId,
-} from '../utils/vehicleServiceAssignedOwner';
+import { resolveVehicleServiceAssignedOwnerId } from '../utils/vehicleServiceAssignedOwner';
 import {
     buildAccidentRepairDetailFormState,
     buildAccidentRepairDetailSubmitBody,
@@ -131,13 +127,6 @@ const GARAGE_QUOTE_KIND_FIELDS = {
     },
 };
 
-function normalizeControllerEmployeeId(rawId) {
-    const id = String(rawId || '').trim();
-    if (!id) return '';
-    if (id.startsWith('flowchart_')) return id.replace(/^flowchart_/, '').trim();
-    return id;
-}
-
 function formatShortDate(isoOrDate) {
     if (!isoOrDate) return '—';
     const d = new Date(isoOrDate);
@@ -229,6 +218,7 @@ export default function VehicleAccidentRepairDetailForm({
             buildAccidentRepairDetailFormState(service, asset, { flowchartRows }),
         ),
     );
+    const [accidentPhotoAddOpen, setAccidentPhotoAddOpen] = useState(false);
 
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
     const assignmentPending = isOilServiceAssignmentPending(remark);
@@ -241,56 +231,6 @@ export default function VehicleAccidentRepairDetailForm({
         isFlowchartHr,
         isFlowchartAccounts,
     });
-
-    const assetController = asset?.assetController || null;
-    const assetControllerId = asset?.assetControllerId || null;
-    const resolvedAssetControllerEmployeeId = normalizeControllerEmployeeId(
-        assetController?._id || assetController?.id || assetController?.employeeId || assetControllerId,
-    );
-
-    const adminOfficerRef = resolveFlowchartAdminEmployeeRef(flowchartRows);
-
-    const assetControllerName = useMemo(() => {
-        const toLabel = (emp) => {
-            if (!emp) return '';
-            if (typeof emp === 'string') return emp.trim();
-            const nm = `${emp.firstName || ''} ${emp.lastName || ''}`.trim();
-            return nm || emp.employeeName || emp.name || emp.employeeId || '';
-        };
-
-        const direct = toLabel(assetController);
-        if (direct) return direct;
-
-        const lookupId = resolvedAssetControllerEmployeeId || String(assetControllerId || '').trim();
-        if (lookupId) {
-            const byId = (employees || []).find((emp) => String(emp?._id || emp?.id || '') === lookupId);
-            const byEmpCode = (employees || []).find((emp) => String(emp?.employeeId || '') === lookupId);
-            const label = toLabel(byId || byEmpCode);
-            if (label) return label;
-        }
-
-        const byRole = (employees || []).find((emp) => {
-            const department = String(emp?.department || '').toLowerCase();
-            const designation = String(emp?.designation || '').toLowerCase();
-            const role = String(emp?.role || '').toLowerCase();
-            return (
-                department.includes('asset controller') ||
-                designation.includes('asset controller') ||
-                role.includes('asset controller')
-            );
-        });
-        return toLabel(byRole) || 'Asset Controller';
-    }, [assetController, assetControllerId, employees, resolvedAssetControllerEmployeeId]);
-
-    const hasResolvedControllerInEmployees = useMemo(() => {
-        const target = String(resolvedAssetControllerEmployeeId || '').trim();
-        if (!target) return false;
-        return (employees || []).some(
-            (emp) =>
-                String(emp?._id || emp?.id || '') === target ||
-                String(emp?.employeeId || '') === target,
-        );
-    }, [employees, resolvedAssetControllerEmployeeId]);
 
     useEffect(() => {
         const next = buildAccidentRepairDetailFormState(service, asset, { flowchartRows });
@@ -832,13 +772,13 @@ export default function VehicleAccidentRepairDetailForm({
                 reader.onloadend = () => {
                     const base64 = String(reader.result || '').split(',')[1] || '';
                     if (!base64) return;
-                    setFormData((prev) => ({
-                        ...prev,
-                        accidentImages: [
-                            ...(prev.accidentImages || []),
-                            { name: file.name, data: base64, mimeType: file.type || 'image/jpeg' },
-                        ],
-                    }));
+                    setFormData((prev) => {
+                        const existingCount = (prev.existingAccidentImages || []).length;
+                        const nextImages = [...(prev.accidentImages || [])];
+                        if (existingCount + nextImages.length >= 10) return prev;
+                        nextImages.push({ name: file.name, data: base64, mimeType: file.type || 'image/jpeg' });
+                        return { ...prev, accidentImages: nextImages };
+                    });
                 };
                 reader.readAsDataURL(file);
             });
@@ -992,12 +932,6 @@ export default function VehicleAccidentRepairDetailForm({
         onDraftStateChange({ canRequest, requesting: saving });
     }, [canRequest, onDraftStateChange, saving]);
 
-    const employeeOptions = employees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
-
     const UploadField = ({ label, kind, fileName, existingUrl }) => {
         const filled = !!(fileName || existingUrl);
         return (
@@ -1131,7 +1065,7 @@ export default function VehicleAccidentRepairDetailForm({
             return src ? { key: `new-${index}`, src } : null;
         }),
     ].filter(Boolean);
-    const accidentPhotoSlotCount = Math.max(10, accidentPhotoItems.length);
+    const canAddAccidentPhoto = !attachmentDisabled && accidentPhotoItems.length < 10;
 
     return (
         <>
@@ -1207,31 +1141,6 @@ export default function VehicleAccidentRepairDetailForm({
                         </VehicleAccidentRepairFormFieldCell>
 
                         <VehicleAccidentRepairFormFieldCell
-                            label="Vehicle Assigned"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <select
-                                className={fieldClass}
-                                value={formData.vehicleOwnerEmployeeId || ''}
-                                onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                disabled={fieldsDisabled}
-                            >
-                                {adminOfficerRef.id ? (
-                                    <option value={adminOfficerRef.id}>{adminOfficerRef.label}</option>
-                                ) : null}
-                                {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                    <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                                ) : null}
-                                <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                {employeeOptions}
-                            </select>
-                            {errors.vehicleOwnerEmployeeId ? (
-                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.vehicleOwnerEmployeeId}</p>
-                            ) : null}
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
                             label="Vehicle Driven By"
                             accentClass={accent(1)}
                             minHeightPx={fieldMinHeightPx}
@@ -1252,20 +1161,6 @@ export default function VehicleAccidentRepairDetailForm({
                             {errors.carDrivenByEmployeeId ? (
                                 <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.carDrivenByEmployeeId}</p>
                             ) : null}
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
-                            label="VSR No"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <input
-                                className={fieldClass}
-                                type="text"
-                                readOnly
-                                disabled
-                                value={formatVehicleServiceReqNo(service, asset)}
-                            />
                         </VehicleAccidentRepairFormFieldCell>
 
                         <VehicleAccidentRepairFormFieldCell
@@ -1440,40 +1335,43 @@ export default function VehicleAccidentRepairDetailForm({
                     <div className="mt-6">
                         <div className="mb-3 flex items-center justify-between gap-3">
                             <h5 className="text-sm font-bold text-slate-900">Accident Photos</h5>
-                            <span className="text-xs font-normal text-slate-400">{accidentPhotoItems.length}/10 Photos</span>
+                            {canAddAccidentPhoto ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setAccidentPhotoAddOpen(true)}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-normal text-blue-600 hover:bg-blue-100"
+                                >
+                                    <Plus size={16} />
+                                    Add
+                                </button>
+                            ) : (
+                                <span className="text-xs font-normal text-slate-400">{accidentPhotoItems.length}/10 Photos</span>
+                            )}
                         </div>
-                        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-                            {Array.from({ length: accidentPhotoSlotCount }, (_, index) => {
-                                const photo = accidentPhotoItems[index];
-                                const camera = !photo && index === accidentPhotoItems.length && !attachmentDisabled;
-                                if (photo) {
-                                    return (
-                                        <button
-                                            key={photo.key}
-                                            type="button"
-                                            onClick={() => openPhotoViewer(photo.key)}
-                                            className="aspect-square overflow-hidden rounded-lg border border-slate-200 bg-white"
-                                        >
-                                            <img src={photo.src} alt="" className="h-full w-full object-cover" />
-                                        </button>
-                                    );
-                                }
-                                if (camera) {
-                                    return (
-                                        <button
-                                            key="photo-camera"
-                                            type="button"
-                                            onClick={() => photoInputRef.current?.click()}
-                                            className="flex aspect-square items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
-                                            aria-label="Upload accident photo"
-                                        >
-                                            <Camera size={18} />
-                                        </button>
-                                    );
-                                }
-                                return <span key={`photo-empty-${index}`} className="aspect-square rounded-lg bg-slate-100" />;
-                            })}
-                        </div>
+                        {accidentPhotoItems.length || (accidentPhotoAddOpen && canAddAccidentPhoto) ? (
+                            <div className="flex flex-wrap gap-2">
+                                {accidentPhotoItems.map((photo) => (
+                                    <button
+                                        key={photo.key}
+                                        type="button"
+                                        onClick={() => openPhotoViewer(photo.key)}
+                                        className="h-16 w-16 overflow-hidden rounded-lg border border-slate-200 bg-white"
+                                    >
+                                        <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                                    </button>
+                                ))}
+                                {accidentPhotoAddOpen && canAddAccidentPhoto ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => photoInputRef.current?.click()}
+                                        className="flex h-16 w-16 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
+                                        aria-label="Upload accident photo"
+                                    >
+                                        <Camera size={18} />
+                                    </button>
+                                ) : null}
+                            </div>
+                        ) : null}
                         <input
                             ref={photoInputRef}
                             type="file"

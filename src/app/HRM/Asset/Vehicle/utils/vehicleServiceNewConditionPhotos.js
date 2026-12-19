@@ -116,3 +116,97 @@ export function buildNewConditionImagesPayload(images = []) {
             bodyPartKey: String(img.bodyPartKey).trim(),
         }));
 }
+
+function inlineConditionPhotoSrc(img) {
+    if (img?.data) {
+        const mime = img.mimeType || 'image/jpeg';
+        return `data:${mime};base64,${img.data}`;
+    }
+    const url = String(img?.url || '').trim();
+    if (url.startsWith('data:') || url.startsWith('blob:')) return url;
+    return '';
+}
+
+/** Preview gallery for Complete Service: uploaded view wins, then saved, then latest handover. */
+export function buildServiceCompletePhotoGallery({
+    handoverPhotosByKey = {},
+    existingImages = [],
+    newImages = [],
+    resolvedExistingSrc = {},
+} = {}) {
+    return BODY_CONDITION_VIEW_FIELDS.map((field) => {
+        const uploaded = findNewConditionImageForBodyPart(newImages, field.key);
+        if (uploaded) {
+            const url = inlineConditionPhotoSrc(uploaded);
+            return {
+                key: `view-${field.key}`,
+                label: field.label,
+                photo: url || uploaded,
+                ...(url ? { url } : {}),
+            };
+        }
+
+        const existingIndex = (existingImages || []).findIndex(
+            (img) => String(img?.bodyPartKey || '').trim() === field.key,
+        );
+        if (existingIndex >= 0) {
+            const img = existingImages[existingIndex];
+            const resolved = resolvedExistingSrc[`existing-${existingIndex}`] || '';
+            const url =
+                typeof resolved === 'string' && (resolved.startsWith('data:') || resolved.startsWith('blob:'))
+                    ? resolved
+                    : inlineConditionPhotoSrc(img);
+            return {
+                key: `view-${field.key}`,
+                label: field.label,
+                photo: img || url,
+                ...(url ? { url } : {}),
+            };
+        }
+
+        const handoverPhoto = handoverPhotosByKey?.[field.key]?.photo;
+        if (!hasAssessmentPhoto(handoverPhoto)) return null;
+        return {
+            key: `view-${field.key}`,
+            label: field.label,
+            photo: handoverPhoto,
+        };
+    }).filter(Boolean).concat(
+        (existingImages || []).flatMap((img, idx) => {
+            const key = String(img?.bodyPartKey || '').trim();
+            if (isValidServiceBodyPartKey(key)) return [];
+            const resolved = resolvedExistingSrc[`existing-${idx}`] || '';
+            const url =
+                typeof resolved === 'string' && (resolved.startsWith('data:') || resolved.startsWith('blob:'))
+                    ? resolved
+                    : inlineConditionPhotoSrc(img);
+            return [{
+                key: `existing-${idx}`,
+                label: img?.name || `Saved ${idx + 1}`,
+                photo: img || url,
+                ...(url ? { url } : {}),
+            }];
+        }),
+        (newImages || []).flatMap((img, idx) => {
+            const key = String(img?.bodyPartKey || '').trim();
+            if (isValidServiceBodyPartKey(key)) return [];
+            const url = inlineConditionPhotoSrc(img);
+            if (!url) return [];
+            return [{
+                key: `new-${idx}`,
+                label: img?.name || `New ${idx + 1}`,
+                photo: url,
+                url,
+            }];
+        }),
+    );
+}
+
+export function countServiceCompleteUploadedViews(newImages = [], existingImages = []) {
+    const keys = new Set();
+    [...(existingImages || []), ...(newImages || [])].forEach((img) => {
+        const key = String(img?.bodyPartKey || '').trim();
+        if (isValidServiceBodyPartKey(key)) keys.add(key);
+    });
+    return keys.size;
+}

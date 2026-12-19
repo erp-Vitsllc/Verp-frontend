@@ -1,17 +1,21 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { Camera, ImageIcon, Upload, X } from 'lucide-react';
+import { ImageIcon, Loader2, Upload, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ERP_JPEG_ACCEPT, validateErpJpegFile } from '@/utils/uploadFileTypes';
 import useAssessmentMediaUrl from '../hooks/useAssessmentMediaUrl';
 import {
     SERVICE_BODY_PART_OPTIONS,
-    SERVICE_COMPLETE_PHOTO_SLOTS,
+    findNewConditionImageForBodyPart,
     labelForServiceBodyPartKey,
     usedServiceBodyPartKeys,
 } from '../utils/vehicleServiceNewConditionPhotos';
 import { tireFieldSelect, tireUploadBtn } from '../utils/vehicleAccidentRepairDetailUi';
+import {
+    HANDOVER_BODY_CONDITION_GRID_CLASS,
+    HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS,
+} from '../utils/vehicleHandoverReceiverAssessment';
 
 function directDataUrl(img) {
     if (!img?.data) return '';
@@ -19,10 +23,12 @@ function directDataUrl(img) {
     return `data:${mime};base64,${img.data}`;
 }
 
+function isInlinePhotoSrc(value) {
+    return typeof value === 'string' && (value.startsWith('data:') || value.startsWith('blob:'));
+}
+
 function AddedPhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled }) {
-    const isInlineUrl =
-        typeof src === 'string' &&
-        (src.startsWith('data:') || src.startsWith('blob:'));
+    const isInlineUrl = isInlinePhotoSrc(src);
     // Bare storage keys / objects go through the proxy; never use raw Wasabi http in <img>.
     const proxyTarget = isInlineUrl ? null : photo || src || null;
     const resolved = useAssessmentMediaUrl(proxyTarget);
@@ -61,43 +67,135 @@ function AddedPhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled 
     );
 }
 
-function SquarePhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled }) {
-    const isInlineUrl =
-        typeof src === 'string' &&
-        (src.startsWith('data:') || src.startsWith('blob:'));
+function HandoverViewPhoto({ label, src, photo }) {
+    const isInlineUrl = isInlinePhotoSrc(src);
     const proxyTarget = isInlineUrl ? null : photo || src || null;
     const resolved = useAssessmentMediaUrl(proxyTarget);
     const displaySrc = isInlineUrl ? src : resolved.url || '';
 
+    if (resolved.loading && !displaySrc) {
+        return (
+            <span className="flex h-full items-center justify-center text-slate-400">
+                <Loader2 size={18} className="animate-spin" />
+            </span>
+        );
+    }
+
+    if (displaySrc) {
+        return <img src={displaySrc} alt={label} className="h-full w-full object-cover object-center" />;
+    }
+
     return (
-        <div className="relative">
-            <button
-                type="button"
-                onClick={() => onPreview?.(id)}
-                disabled={!displaySrc && !resolved.loading}
-                title={label}
-                className="aspect-square w-full overflow-hidden rounded-lg border border-slate-200 bg-white"
-            >
-                {displaySrc ? (
-                    <img src={displaySrc} alt={label} className="h-full w-full object-cover" />
-                ) : (
-                    <span className="flex h-full items-center justify-center text-slate-300">
-                        <ImageIcon size={16} />
-                    </span>
-                )}
-            </button>
-            {!disabled && onRemove ? (
+        <span className="flex h-full flex-col items-center justify-center gap-1 text-slate-300">
+            <ImageIcon size={18} strokeWidth={1.5} />
+        </span>
+    );
+}
+
+function HandoverViewCell({
+    part,
+    photo,
+    src,
+    previewId,
+    disabled,
+    replaced,
+    onPreview,
+    onUpload,
+    onClear,
+}) {
+    const hasPhoto = Boolean(src || photo);
+
+    return (
+        <div className="min-w-0">
+            <div className={`relative ${HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS} border border-slate-200 bg-slate-50`}>
                 <button
                     type="button"
-                    onClick={onRemove}
-                    className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-slate-400 shadow-sm ring-1 ring-slate-200 hover:bg-red-50 hover:text-red-600"
-                    title="Remove"
+                    onClick={() => (hasPhoto ? onPreview?.(previewId) : !disabled && onUpload?.(part.key))}
+                    className="absolute inset-0 overflow-hidden text-left"
+                    aria-label={hasPhoto ? `View ${part.label}` : `Upload ${part.label}`}
+                    title={part.label}
                 >
-                    <X size={11} />
+                    <HandoverViewPhoto label={part.label} src={src} photo={photo} />
                 </button>
-            ) : null}
+                <button
+                    type="button"
+                    onClick={() => onUpload?.(part.key)}
+                    disabled={disabled}
+                    className="absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-white/95 px-1.5 py-1 text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                    aria-label={`Upload ${part.label}`}
+                    title={`Upload ${part.label}`}
+                >
+                    <Upload size={11} />
+                    {hasPhoto ? 'Change' : 'Upload'}
+                </button>
+                {!disabled && replaced && onClear ? (
+                    <button
+                        type="button"
+                        onClick={onClear}
+                        className="absolute right-1.5 top-1.5 z-10 rounded-full bg-white p-0.5 text-slate-400 shadow-sm ring-1 ring-slate-200 hover:bg-red-50 hover:text-red-600"
+                        title="Remove uploaded photo"
+                    >
+                        <X size={11} />
+                    </button>
+                ) : null}
+            </div>
+            <p
+                className="mt-1.5 truncate text-center text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700"
+                title={part.label}
+            >
+                {part.label}
+            </p>
         </div>
     );
+}
+
+function resolveCompleteViewMedia({
+    bodyPartKey,
+    newImages,
+    existingImages,
+    resolvedExistingSrc,
+    handoverPhotosByKey,
+}) {
+    const uploaded = findNewConditionImageForBodyPart(newImages, bodyPartKey);
+    if (uploaded) {
+        return {
+            photo: uploaded,
+            src: directDataUrl(uploaded),
+            previewId: `view-${bodyPartKey}`,
+            replaced: true,
+        };
+    }
+
+    const existingIndex = (existingImages || []).findIndex(
+        (img) => String(img?.bodyPartKey || '').trim() === bodyPartKey,
+    );
+    if (existingIndex >= 0) {
+        const img = existingImages[existingIndex];
+        const resolved = resolvedExistingSrc[`existing-${existingIndex}`] || '';
+        return {
+            photo: img,
+            src: isInlinePhotoSrc(resolved) ? resolved : '',
+            previewId: `view-${bodyPartKey}`,
+            replaced: false,
+        };
+    }
+
+    const handover = handoverPhotosByKey?.[bodyPartKey];
+    if (handover?.photo) {
+        return {
+            photo: handover.photo,
+            src: '',
+            previewId: `view-${bodyPartKey}`,
+            replaced: false,
+        };
+    }
+
+    return {
+        photo: null,
+        src: '',
+        previewId: `view-${bodyPartKey}`,
+        replaced: false,
+    };
 }
 
 /**
@@ -108,6 +206,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
     newImages = [],
     existingImages = [],
     resolvedExistingSrc = {},
+    handoverPhotosByKey = {},
     disabled = false,
     onPreview,
     onSetBodyPartImage,
@@ -138,11 +237,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
         (existingImages || []).forEach((img, idx) => {
             const key = String(img?.bodyPartKey || '').trim();
             const resolved = resolvedExistingSrc[`existing-${idx}`] || '';
-            const inline =
-                typeof resolved === 'string' &&
-                (resolved.startsWith('data:') || resolved.startsWith('blob:'))
-                    ? resolved
-                    : '';
+            const inline = isInlinePhotoSrc(resolved) ? resolved : '';
             rows.push({
                 id: `existing-${idx}`,
                 bodyPartKey: key,
@@ -212,93 +307,64 @@ export default function VehicleServiceNewConditionPhotoStrip({
     };
 
     const canUpload = !disabled && Boolean(pendingBodyPartKey) && availableParts.length > 0;
-    const nextBodyPartKey = availableParts[0]?.key || '';
 
-    if (appearance === 'squares') {
-        const squareParts = SERVICE_BODY_PART_OPTIONS.slice(0, SERVICE_COMPLETE_PHOTO_SLOTS);
-        const squarePartKeys = new Set(squareParts.map((part) => part.key));
-        const extraRows = addedRows.filter((row) => !row.bodyPartKey || !squarePartKeys.has(row.bodyPartKey));
-        const nextSquarePartKey = squareParts.find((part) => !usedKeys.has(part.key))?.key || '';
-        const openSquareUpload = (bodyPartKey) => {
+    if (appearance === 'squares' || appearance === 'handover') {
+        const openViewUpload = (bodyPartKey) => {
             squareUploadKeyRef.current = bodyPartKey;
             setPendingBodyPartKey(bodyPartKey);
             fileInputRef.current?.click();
         };
 
+        const mappedKeys = new Set(SERVICE_BODY_PART_OPTIONS.map((part) => part.key));
+        const extraRows = addedRows.filter((row) => !row.bodyPartKey || !mappedKeys.has(row.bodyPartKey));
+
         return (
             <div>
-                <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-                    {squareParts.map((part) => {
-                        const row = addedRows.find((item) => item.bodyPartKey === part.key);
-                        if (row) {
-                            return (
-                                <SquarePhotoThumb
-                                    key={part.key}
-                                    id={row.id}
-                                    label={part.label}
-                                    src={row.src}
-                                    photo={row.photo}
-                                    onPreview={onPreview}
-                                    disabled={disabled}
-                                    onRemove={
-                                        row.removable
-                                            ? () => onClearBodyPartImage?.(part.key)
-                                            : undefined
-                                    }
-                                />
-                            );
-                        }
-                        if (!disabled && part.key === nextSquarePartKey) {
-                            return (
-                                <button
-                                    key={part.key}
-                                    type="button"
-                                    className="flex aspect-square items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
-                                    aria-label={`Upload ${part.label}`}
-                                    title={part.label}
-                                    onClick={() => openSquareUpload(part.key)}
-                                >
-                                    <Camera size={18} />
-                                </button>
-                            );
-                        }
-                        if (!disabled) {
-                            return (
-                                <button
-                                    key={part.key}
-                                    type="button"
-                                    className="aspect-square rounded-lg bg-slate-100 hover:bg-slate-200"
-                                    aria-label={`Upload ${part.label}`}
-                                    title={part.label}
-                                    onClick={() => openSquareUpload(part.key)}
-                                />
-                            );
-                        }
+                <div className={HANDOVER_BODY_CONDITION_GRID_CLASS}>
+                    {SERVICE_BODY_PART_OPTIONS.map((part) => {
+                        const media = resolveCompleteViewMedia({
+                            bodyPartKey: part.key,
+                            newImages,
+                            existingImages,
+                            resolvedExistingSrc,
+                            handoverPhotosByKey,
+                        });
                         return (
-                            <span
+                            <HandoverViewCell
                                 key={part.key}
-                                title={part.label}
-                                className="aspect-square rounded-lg bg-slate-100"
+                                part={part}
+                                photo={media.photo}
+                                src={media.src}
+                                previewId={media.previewId}
+                                disabled={disabled}
+                                replaced={media.replaced}
+                                onPreview={onPreview}
+                                onUpload={openViewUpload}
+                                onClear={() => onClearBodyPartImage?.(part.key)}
                             />
                         );
                     })}
-                    {extraRows.map((row) => (
-                        <SquarePhotoThumb
-                            key={row.id}
-                            id={row.id}
-                            label={row.label}
-                            src={row.src}
-                            photo={row.photo}
-                            onPreview={onPreview}
-                            disabled={disabled}
-                            onRemove={
-                                row.removable && row.bodyPartKey
-                                    ? () => onClearBodyPartImage?.(row.bodyPartKey)
-                                    : undefined
-                            }
-                        />
-                    ))}
                 </div>
+                {extraRows.length ? (
+                    <div className="mt-3 flex flex-wrap gap-3">
+                        {extraRows.map((row) => (
+                            <AddedPhotoThumb
+                                key={row.id}
+                                id={row.id}
+                                label={row.label}
+                                src={row.src}
+                                photo={row.photo}
+                                onPreview={onPreview}
+                                disabled={disabled}
+                                onRemove={
+                                    row.removable && row.bodyPartKey
+                                        ? () => onClearBodyPartImage?.(row.bodyPartKey)
+                                        : undefined
+                                }
+                            />
+                        ))}
+                    </div>
+                ) : null}
                 <input
                     ref={fileInputRef}
                     type="file"
@@ -306,7 +372,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
                     accept={ERP_JPEG_ACCEPT}
                     disabled={disabled}
                     onChange={(e) => {
-                        handleUpload(e.target.files?.[0], squareUploadKeyRef.current || nextSquarePartKey);
+                        handleUpload(e.target.files?.[0], squareUploadKeyRef.current);
                         e.target.value = '';
                     }}
                 />

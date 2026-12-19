@@ -28,9 +28,11 @@ import {
     validateBodyWorkReturnForm,
 } from '../utils/vehicleBodyWorkReturnForm';
 import {
-    SERVICE_COMPLETE_PHOTO_SLOTS,
-    labelForServiceBodyPartKey,
+    SERVICE_NEW_CONDITION_PHOTO_SLOTS,
+    buildServiceCompletePhotoGallery,
+    countServiceCompleteUploadedViews,
 } from '../utils/vehicleServiceNewConditionPhotos';
+import useLatestBodyConditionPhotos from '../hooks/useLatestBodyConditionPhotos';
 import {
     tireBtnPrimary,
     tireBtnSecondary,
@@ -196,6 +198,7 @@ export default function VehicleBodyWorkReturnCard({
     const [viewerExtraItems, setViewerExtraItems] = useState([]);
     const [resolvedExistingPhotoSrc, setResolvedExistingPhotoSrc] = useState({});
     const [formData, setFormData] = useState(() => buildBodyWorkReturnFormState(service, asset));
+    const handoverPhotosByKey = useLatestBodyConditionPhotos(vehicleId);
 
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
     const assignmentPending = isOilServiceAssignmentPending(remark);
@@ -211,47 +214,21 @@ export default function VehicleBodyWorkReturnCard({
     const fieldsDisabled = completeLocked || saving;
     const canSubmitComplete = canEditReturn && !assignmentPending && !saving;
 
-    const photoGalleryItems = useMemo(() => {
-        const items = [];
-        (formData.existingNewConditionImages || []).forEach((img, idx) => {
-            const thumb =
-                resolvedExistingPhotoSrc[`existing-${idx}`] || directConditionImageSrc(img);
-            const previewUrl =
-                typeof thumb === 'string' &&
-                (thumb.startsWith('data:') || thumb.startsWith('blob:'))
-                    ? thumb
-                    : '';
-            if (!img && !previewUrl) return;
-            items.push({
-                key: `existing-${idx}`,
-                label:
-                    labelForServiceBodyPartKey(img?.bodyPartKey) ||
-                    `Condition photo ${items.length + 1}`,
-                // Keep storage ref for proxy; pass ready blob/data as url for instant view.
-                photo: img || previewUrl,
-                ...(previewUrl ? { url: previewUrl } : {}),
-            });
-        });
-        (formData.newConditionImages || []).forEach((img, idx) => {
-            const url = img?.data
-                ? `data:${img.mimeType || 'image/jpeg'};base64,${img.data}`
-                : '';
-            if (!url) return;
-            items.push({
-                key: `new-${idx}`,
-                label:
-                    labelForServiceBodyPartKey(img?.bodyPartKey) ||
-                    `Condition photo ${items.length + 1}`,
-                photo: url,
-                url,
-            });
-        });
-        return items;
-    }, [
-        formData.existingNewConditionImages,
-        formData.newConditionImages,
-        resolvedExistingPhotoSrc,
-    ]);
+    const photoGalleryItems = useMemo(
+        () =>
+            buildServiceCompletePhotoGallery({
+                handoverPhotosByKey,
+                existingImages: formData.existingNewConditionImages,
+                newImages: formData.newConditionImages,
+                resolvedExistingSrc: resolvedExistingPhotoSrc,
+            }),
+        [
+            formData.existingNewConditionImages,
+            formData.newConditionImages,
+            handoverPhotosByKey,
+            resolvedExistingPhotoSrc,
+        ],
+    );
 
     const openPhotoViewer = useCallback(
         (key) => {
@@ -266,8 +243,10 @@ export default function VehicleBodyWorkReturnCard({
     );
 
     const viewerItems = viewerExtraItems.length ? viewerExtraItems : photoGalleryItems;
-    const conditionPhotoCount =
-        (formData.existingNewConditionImages || []).length + (formData.newConditionImages || []).length;
+    const conditionPhotoCount = countServiceCompleteUploadedViews(
+        formData.newConditionImages,
+        formData.existingNewConditionImages,
+    );
     const completeDatePickerClass =
         'h-11 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800';
 
@@ -592,14 +571,15 @@ export default function VehicleBodyWorkReturnCard({
                         <div className="mb-2 flex items-center justify-between gap-3">
                             <span className="text-sm font-normal text-slate-700">New Condition Photos</span>
                             <span className="text-xs font-normal text-slate-400">
-                                {conditionPhotoCount}/{SERVICE_COMPLETE_PHOTO_SLOTS} Photos
+                                {conditionPhotoCount}/{SERVICE_NEW_CONDITION_PHOTO_SLOTS} Photos
                             </span>
                         </div>
                         <VehicleServiceNewConditionPhotoStrip
-                            appearance="squares"
+                            appearance="handover"
                             existingImages={formData.existingNewConditionImages}
                             newImages={formData.newConditionImages}
                             resolvedExistingSrc={resolvedExistingPhotoSrc}
+                            handoverPhotosByKey={handoverPhotosByKey}
                             disabled={fieldsDisabled}
                             onPreview={openPhotoViewer}
                             onSetBodyPartImage={setBodyPartNewImage}

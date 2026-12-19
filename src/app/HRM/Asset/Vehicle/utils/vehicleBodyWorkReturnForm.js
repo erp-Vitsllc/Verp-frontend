@@ -109,14 +109,6 @@ export function validateBodyWorkReturnForm(formData) {
         }
     });
 
-    const existingPhotos = Array.isArray(formData.existingNewConditionImages)
-        ? formData.existingNewConditionImages.length
-        : 0;
-    const newPhotos = Array.isArray(formData.newConditionImages) ? formData.newConditionImages.length : 0;
-    if (existingPhotos + newPhotos === 0) {
-        errors.newConditionImages = 'New condition photos are required';
-    }
-
     Object.assign(errors, validateNewConditionBodyPartMappings(formData));
 
     const hasGarageInvoice =
