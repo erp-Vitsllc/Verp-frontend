@@ -31,7 +31,7 @@ function PaymentByToggle({ value, onChange, disabled }) {
                         type="button"
                         disabled={disabled}
                         onClick={() => onChange(opt.id)}
-                        className={`flex h-[92px] flex-col items-center justify-center gap-2 rounded-xl border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`flex h-12 flex-row items-center justify-center gap-2 rounded-xl border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                             selected
                                 ? 'border-blue-500 bg-blue-50 text-blue-600'
                                 : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300'

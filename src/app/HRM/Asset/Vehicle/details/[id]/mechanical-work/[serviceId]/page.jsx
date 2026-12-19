@@ -344,6 +344,7 @@ function VehicleMechanicalWorkDetailPageContent() {
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
                                         canEditAssignment={canEditAssignment}
+                                        canAdmin={canAdminScheduleSteps}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={mechanicalWorkflowStage}

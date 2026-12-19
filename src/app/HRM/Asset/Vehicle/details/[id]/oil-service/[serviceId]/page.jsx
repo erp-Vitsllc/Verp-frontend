@@ -166,6 +166,7 @@ function VehicleOilServiceDetailPageContent() {
 
     const assignmentPending = useMemo(() => {
         const remark = parseVehicleServiceRemark(service) || {};
+        if (String(remark.oilServiceInitiatedAt || '').trim()) return false;
         return isOilServiceAssignmentPending(remark);
     }, [service]);
 
@@ -381,6 +382,7 @@ function VehicleOilServiceDetailPageContent() {
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
                                         canEditAssignment={canEditAssignment}
+                                        canAdmin={canAdminOilSteps}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={oilWorkflowStage}

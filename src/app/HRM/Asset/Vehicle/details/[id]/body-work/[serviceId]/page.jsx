@@ -360,6 +360,7 @@ function VehicleBodyWorkDetailPageContent() {
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
                                         canEditAssignment={canEditAssignment}
+                                        canAdmin={canAdminScheduleSteps}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={bodyWorkflowStage}

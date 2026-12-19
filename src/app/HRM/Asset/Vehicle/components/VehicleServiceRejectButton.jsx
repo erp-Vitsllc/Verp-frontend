@@ -96,39 +96,42 @@ export function VehicleServiceRejectButton({
                 )}
             </button>
             {open ? (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
-                        <p className="text-sm font-semibold text-slate-900">
-                            {label === 'Cancel' ? 'Cancel this service' : 'Rejection reason'}
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
+                    <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+                        <p className="text-base font-semibold text-slate-900">
+                            {label === 'Cancel' ? 'Cancel Vehicle Service' : 'Reject Request'}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-2 text-sm font-normal text-slate-500">
                             {label === 'Cancel'
-                                ? 'Write why this service is cancelled. The task is closed.'
-                                : 'This reason is saved on the service and on the Task Manager work update.'}
+                                ? 'Cancelling this request will close the associated Task Manager task and notify the original requester.'
+                                : 'The same task goes back to the officer who must correct it.'}
                         </p>
-                        <textarea
-                            className="mt-3 min-h-[120px] w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-100"
-                            value={reason}
-                            onChange={(event) => setReason(event.target.value)}
-                            placeholder="Write the reason"
-                            autoFocus
-                        />
+                        <label className="mt-4 block text-sm font-normal text-slate-800">
+                            {label === 'Cancel' ? 'Cancellation Reason' : 'Rejection Reason'} <span className="text-red-500">*</span>
+                            <textarea
+                                className="mt-2 min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400"
+                                value={reason}
+                                onChange={(event) => setReason(event.target.value)}
+                                placeholder={label === 'Cancel' ? 'Enter the reason for cancellation...' : 'Enter the reason for rejection...'}
+                                autoFocus
+                            />
+                        </label>
                         <div className="mt-4 flex justify-end gap-2">
                             <button
                                 type="button"
                                 disabled={busy}
                                 onClick={close}
-                                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
+                                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-normal text-slate-700"
                             >
-                                Cancel
+                                Go Back
                             </button>
                             <button
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void submit()}
-                                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
                             >
-                                {busy ? 'Sending…' : label === 'Cancel' ? 'Close task' : 'Send back'}
+                                {busy ? 'Saving...' : label === 'Cancel' ? 'Confirm Cancellation' : 'Confirm Rejection'}
                             </button>
                         </div>
                     </div>

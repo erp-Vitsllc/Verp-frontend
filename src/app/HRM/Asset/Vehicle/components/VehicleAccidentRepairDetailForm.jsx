@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Camera, ClipboardList, Download, Eye, Loader2, Lock, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
-import { serviceForwardLabel, serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
-import { VehicleServiceDeleteButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
+import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
 import {
     extractStorageReference,
@@ -51,7 +49,6 @@ import { resolveShopServicePayAmounts, syncInitiateServicePayAmounts, resolveIni
 import {
     ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT,
     tireAccent,
-    tireBtnPrimary,
 } from '../utils/vehicleAccidentRepairDetailUi';
 
 const fieldClass = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
@@ -207,6 +204,7 @@ export default function VehicleAccidentRepairDetailForm({
     draftSubmitRef,
     onDraftStateChange,
     canEditAssignment = true,
+    canAdmin = false,
     isFlowchartHr = false,
     isFlowchartAccounts = false,
     workflowStage = '',
@@ -214,8 +212,8 @@ export default function VehicleAccidentRepairDetailForm({
     liveHrReview = null,
     className = '',
 }) {
-    const router = useRouter();
     const { toast } = useToast();
+    const sendRef = useRef(null);
     const photoInputRef = useRef(null);
     const [employees, setEmployees] = useState([]);
     const [companies, setCompanies] = useState([]);
@@ -936,11 +934,6 @@ export default function VehicleAccidentRepairDetailForm({
         [assignmentPending, formData, onSaved, serviceId, toast, vehicleId],
     );
 
-    const handleSubmit = useCallback(async () => {
-        if (!assignmentPending || !isAccidentRepairDetailFormComplete(formData, asset)) return;
-        await persistForm({ submitAfterSave: true });
-    }, [asset, assignmentPending, formData, persistForm]);
-
     const handleSaveDraft = async () => {
         if (!assignmentPending) {
             const blocking = getAccidentRepairDetailFormMissingFields(formData, asset);
@@ -956,26 +949,42 @@ export default function VehicleAccidentRepairDetailForm({
         await persistForm({ submitAfterSave: false });
     };
 
-    const handleCancel = () => {
-        if (vehicleId) {
-            router.push(`/HRM/Asset/Vehicle/details/${vehicleId}?tab=service`);
-        } else {
-            router.back();
+    const saveBeforeSend = async () => {
+        if (!isAccidentRepairDetailFormComplete(formData, asset)) {
+            toast({
+                variant: 'destructive',
+                title: 'Admin review is incomplete',
+                description: getAccidentRepairDetailFormMissingFields(formData, asset).join(', ') || 'Complete the required fields.',
+            });
+            return false;
+        }
+        setSaving(true);
+        try {
+            const body = buildAccidentRepairDetailSubmitBody(formData, { keepPending: assignmentPending });
+            await axiosInstance.put(`/AssetItem/${vehicleId}/service/${serviceId}`, body);
+            return true;
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not save',
+                description: error.response?.data?.message || 'Try again.',
+            });
+            return false;
+        } finally {
+            setSaving(false);
         }
     };
 
     const canRequest =
-        assignmentPending && !saving && canEditAssignment && isAccidentRepairDetailFormComplete(formData, asset);
+        !saving && canEditAssignment && isAccidentRepairDetailFormComplete(formData, asset);
     const missingFields = useMemo(
         () =>
             canEditInitiateFields ? getAccidentRepairDetailFormMissingFields(formData, asset) : [],
         [asset, formData, canEditInitiateFields],
     );
 
-    const submitHandlerRef = useRef(handleSubmit);
-    submitHandlerRef.current = handleSubmit;
     if (draftSubmitRef) {
-        draftSubmitRef.current = canRequest ? submitHandlerRef.current : null;
+        draftSubmitRef.current = canRequest ? () => sendRef.current?.() : null;
     }
 
     useEffect(() => {
@@ -1754,58 +1763,26 @@ export default function VehicleAccidentRepairDetailForm({
                         </p>
                     ) : null}
 
-                    {assignmentPending && canEditAssignment ? (
-                        <div className="mt-4 border-t border-slate-100 pt-4">
-                            {serviceAwaitingResendStep(remark) === 'initiate' ? (
-                                <VehicleServiceReturnNote remark={remark} />
-                            ) : null}
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <VehicleServiceDeleteButton
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                disabled={saving}
-                                className="bg-transparent px-0 text-sm font-medium text-red-500 hover:bg-transparent disabled:opacity-50"
-                            />
-                            <div className="flex flex-wrap justify-end gap-2">
-                                <button
-                                    type="button"
-                                    disabled={saving}
-                                    onClick={handleCancel}
-                                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-normal text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={saving || !canRequest}
-                                    onClick={() => void handleSubmit()}
-                                    className="rounded-lg border border-emerald-500 bg-white px-4 py-2 text-sm font-medium text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
-                                >
-                                    {saving ? 'Sending…' : serviceForwardLabel(remark, 'initiate', 'Send')}
-                                </button>
-                            </div>
-                        </div>
-                        </div>
-                    ) : null}
-
-                    {!assignmentPending && (canEditInitiateFields || showOverrideSave) ? (
-                        <div className="mt-4 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
-                            <button
-                                type="button"
-                                disabled={saving || (canEditInitiateFields && missingFields.length > 0)}
-                                onClick={() => {
-                                    if (showOverrideSave && !canEditInitiateFields) {
-                                        void persistForm({ submitAfterSave: false });
-                                        return;
-                                    }
-                                    void handleSaveDraft();
-                                }}
-                                className={tireBtnPrimary}
-                            >
-                                {saving ? 'Saving…' : 'Save'}
-                            </button>
-                        </div>
-                    ) : null}
+                    <VehicleServiceAdminReviewActions
+                        vehicleId={vehicleId}
+                        serviceId={serviceId}
+                        asset={asset}
+                        service={service}
+                        workflowStage={workflowStage}
+                        canAdmin={canAdmin}
+                        canEdit={canEditAssignment}
+                        pending={assignmentPending}
+                        formComplete={isAccidentRepairDetailFormComplete(formData, asset)}
+                        busy={saving}
+                        serviceType="Accident Repair"
+                        submitMode="shop"
+                        sendRef={sendRef}
+                        onSaveDraft={() => void handleSaveDraft()}
+                        onBeforeSend={saveBeforeSend}
+                        onUpdated={onSaved}
+                        showOverrideSave={showOverrideSave && !canEditInitiateFields}
+                        onOverrideSave={() => void persistForm({ submitAfterSave: false })}
+                    />
 
                     {saving ? (
                         <div className="mt-3 flex items-center gap-2 text-sm text-gray-500">

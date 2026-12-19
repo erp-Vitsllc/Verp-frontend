@@ -7,8 +7,7 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { isSystemSuperUser } from '@/utils/permissions';
-import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
-import { VehicleServiceDeleteButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
+import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -346,6 +345,7 @@ export default function VehicleOilServiceDetailForm({
     draftSubmitRef,
     onDraftStateChange,
     canEditAssignment = true,
+    canAdmin = false,
     isFlowchartHr = false,
     isFlowchartAccounts = false,
     canEditServiceDates = false,
@@ -355,6 +355,7 @@ export default function VehicleOilServiceDetailForm({
     embedded = false,
 }) {
     const { toast } = useToast();
+    const sendRef = useRef(null);
     const [oilTypes, setOilTypes] = useState([DEFAULT_OIL_SERVICE_TYPE]);
     const [saving, setSaving] = useState(false);
     const [mounted, setMounted] = useState(false);
@@ -586,38 +587,50 @@ export default function VehicleOilServiceDetailForm({
         }
     }, [canEditServiceDates, formData.serviceEndDate, formData.serviceStartDate, onSaved, serviceId, toast, vehicleId]);
 
-    const handleCreate = useCallback(async () => {
-        if (!assignmentPending || saving || !isOilServiceDetailFormComplete(formData) || !vehicleId || !serviceId) {
-            return;
-        }
+    const handleSaveDraft = useCallback(async () => {
+        if (!assignmentPending || saving || !vehicleId || !serviceId) return;
         setSaving(true);
         try {
-            const body = buildOilServiceDetailSubmitBody(formData, { initiated: true });
-            const { data } = await axiosInstance.put(`/AssetItem/${vehicleId}/service/${serviceId}`, body);
-            toast({
-                title: 'Service initiated',
-                description: 'The Vehicle Admin Officer now has this task.',
-            });
-            if (typeof onSaved === 'function') {
-                onSaved(data?.asset || data || null);
-            }
-            if (typeof window !== 'undefined') {
-                window.setTimeout(() => {
-                    document
-                        .getElementById('oil-service-schedule-panel')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 350);
-            }
+            const body = buildOilServiceDetailSubmitBody(formData, { initiated: false });
+            await axiosInstance.put(`/AssetItem/${vehicleId}/service/${serviceId}`, body);
+            toast({ title: 'Draft saved', description: 'Oil service draft saved.' });
+            if (typeof onSaved === 'function') onSaved();
         } catch (error) {
             toast({
                 variant: 'destructive',
-                title: 'Could not initiate service',
-                description: error.response?.data?.message || 'Try again in a moment.',
+                title: 'Could not save',
+                description: error.response?.data?.message || 'Try again.',
             });
         } finally {
             setSaving(false);
         }
-    }, [formData, assignmentPending, onSaved, saving, serviceId, toast, vehicleId]);
+    }, [assignmentPending, formData, onSaved, saving, serviceId, toast, vehicleId]);
+
+    const saveBeforeSend = useCallback(async () => {
+        if (!isOilServiceDetailFormComplete(formData) || !vehicleId || !serviceId) {
+            toast({
+                variant: 'destructive',
+                title: 'Admin review is incomplete',
+                description: getOilServiceDetailFormMissingFields(formData).join(', ') || 'Complete the required fields.',
+            });
+            return false;
+        }
+        setSaving(true);
+        try {
+            const body = buildOilServiceDetailSubmitBody(formData, { initiated: true });
+            await axiosInstance.put(`/AssetItem/${vehicleId}/service/${serviceId}`, body);
+            return true;
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not send this request',
+                description: error.response?.data?.message || 'Try again in a moment.',
+            });
+            return false;
+        } finally {
+            setSaving(false);
+        }
+    }, [formData, serviceId, toast, vehicleId]);
 
     const handleSaveInitiate = useCallback(async () => {
         if (!initiateDone || saving || !vehicleId || !serviceId) return;
@@ -645,18 +658,15 @@ export default function VehicleOilServiceDetailForm({
     }, [canEditAssignment, formData, initiateDone, onSaved, saving, serviceId, showOverrideSave, toast, vehicleId]);
 
     const canRequest =
-        assignmentPending && !saving && canEditAssignment && !initiateDone && isOilServiceDetailFormComplete(formData);
+        !saving && canEditAssignment && !initiateDone && isOilServiceDetailFormComplete(formData);
     const missingFields = useMemo(() => {
         if (!canEditInitiateFields) return [];
         return getOilServiceDetailFormMissingFields(formData).filter(
             (label) => !/^vehicle driven by$/i.test(String(label).trim()),
         );
     }, [formData, canEditInitiateFields]);
-    const submitHandlerRef = useRef(handleCreate);
-    submitHandlerRef.current = handleCreate;
-
     if (draftSubmitRef) {
-        draftSubmitRef.current = canRequest ? submitHandlerRef.current : null;
+        draftSubmitRef.current = canRequest ? () => sendRef.current?.() : null;
     }
 
     useEffect(() => {
@@ -916,36 +926,31 @@ export default function VehicleOilServiceDetailForm({
                 </div>
 
                 {assignmentPending && canEditAssignment && !initiateDone ? (
-                    <div className="mt-4 border-t border-gray-100 pt-4">
+                    <>
                         {missingFields.length > 0 ? (
-                            <p className="mb-3 text-xs text-amber-700">
+                            <p className="mt-4 text-xs text-amber-700">
                                 Still required: {missingFields.join(', ')}
                             </p>
                         ) : null}
-                        {serviceAwaitingResendStep(remark) === 'initiate' ? (
-                            <VehicleServiceReturnNote remark={remark} />
-                        ) : null}
-                        <div className="flex justify-end gap-3">
-                            <VehicleServiceDeleteButton
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                disabled={saving}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => void handleCreate()}
-                                disabled={!canRequest}
-                                className="min-w-[140px] rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
-                                title={
-                                    missingFields.length
-                                        ? `Missing: ${missingFields.join(', ')}`
-                                        : ''
-                                }
-                            >
-                                {saving ? 'Sending...' : serviceForwardLabel(remark, 'initiate', 'Send')}
-                            </button>
-                        </div>
-                    </div>
+                        <VehicleServiceAdminReviewActions
+                            vehicleId={vehicleId}
+                            serviceId={serviceId}
+                            asset={asset}
+                            service={service}
+                            workflowStage={workflowStage}
+                            canAdmin={canAdmin}
+                            canEdit={canEditAssignment}
+                            pending={assignmentPending}
+                            formComplete={isOilServiceDetailFormComplete(formData)}
+                            busy={saving}
+                            serviceType="Oil Service"
+                            submitMode="oil"
+                            sendRef={sendRef}
+                            onSaveDraft={() => void handleSaveDraft()}
+                            onBeforeSend={saveBeforeSend}
+                            onUpdated={onSaved}
+                        />
+                    </>
                 ) : null}
 
                 {initiateDone && (canEditInitiateFields || showOverrideSave) ? (

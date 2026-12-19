@@ -384,6 +384,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
                                         canEditAssignment={canEditAssignment}
+                                        canAdmin={canAdminScheduleSteps}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={accidentRepairflowStage}
