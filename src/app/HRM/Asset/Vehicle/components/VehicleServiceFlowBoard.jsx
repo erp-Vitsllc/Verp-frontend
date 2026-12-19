@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Building2, Calendar, Check, CheckCircle2, ChevronDown, CloudUpload, Download, Droplet, Eye, FileText, Gauge, Loader2, Lock, Upload, UserRound, XCircle } from 'lucide-react';
+import { AlertTriangle, Building2, Calendar, Check, CheckCircle2, ChevronDown, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Upload, UserRound, XCircle } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
@@ -10,6 +10,7 @@ import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
 import { resolveVehicleServiceFlowStep, serviceRemarkObject, serviceInitiatorName } from '../utils/vehicleServiceFlowStep';
+import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
 import { vehicleHasActiveWarranty } from '../utils/vehicleOilServiceWarranty';
 import { normalizeOilPaymentMethod, normalizeOilPaymentType, OIL_PAYMENT_METHOD_OPTIONS } from '../utils/vehicleOilServiceDetailForm';
@@ -132,16 +133,18 @@ function readFile(file) {
     });
 }
 
-function gpsReading(asset) {
-    const status = String(asset?.locatorGpsStatus || '').toLowerCase();
-    const updated = asset?.locatorLastUpdate || asset?.locatorSyncedAt;
-    const km = asset?.currentKilometer;
-    const offline = !status || ['offline', 'inactive', 'unknown', 'error', 'disconnected'].includes(status);
-    if (offline && !updated) return { available: false, text: 'GPS reading unavailable' };
-    if (km == null || String(km).trim() === '') return { available: false, text: 'GPS reading unavailable' };
-    const n = Number(km);
-    if (!Number.isFinite(n)) return { available: false, text: 'GPS reading unavailable' };
-    return { available: true, text: `${n.toLocaleString()} km` };
+const SERVICE_KM_GPS_MESSAGE = 'Update your GPS before complete this service';
+
+function vehicleCurrentKm(asset) {
+    const raw = asset?.currentKilometer ?? asset?.locator?.currentKilometer;
+    const km = Number(raw);
+    return Number.isFinite(km) ? km : null;
+}
+
+function serviceKmAheadOfVehicle(reading, asset) {
+    const entered = Number(reading);
+    const current = vehicleCurrentKm(asset);
+    return Number.isFinite(entered) && current != null && entered > current;
 }
 
 function formatWhen(value) {
@@ -297,7 +300,6 @@ export default function VehicleServiceFlowBoard({
     canHr = false,
     canAccounts = false,
     onUpdated,
-    initiation = null,
     afterInitiate = false,
     skipApproval = false,
     externalComplete = false,
@@ -382,6 +384,7 @@ export default function VehicleServiceFlowBoard({
             actualCost: remark.actualServiceCost ?? remark.totalServiceCharge ?? remark.garageBillAmount ?? '',
             nextOilDate: String(remark.nextServiceDate || '').slice(0, 10),
             nextOilKm: remark.nextChangeKm ?? '',
+            serviceKmReading: remark.serviceKmReading ?? '',
             completionRemarks: remark.returnDescription || remark.completionRemarks || '',
             vendorName: remark.vendorName || remark.garageName || '',
             billNumber: remark.billNumber || '',
@@ -488,7 +491,6 @@ export default function VehicleServiceFlowBoard({
     const plate = [asset?.plateEmirate, asset?.plateNumber].filter(Boolean).join(' ').trim();
     const serviceNo = service?.serviceReqNo || service?.serviceNumber || '';
     const requester = serviceInitiatorName(remark, service);
-    const gps = gpsReading(asset);
     const estimate = money(form.estimatedCost);
     const actualInvoice = money(form.invoiceAmount || form.actualCost);
     const variance = estimate - actualInvoice;
@@ -714,14 +716,22 @@ export default function VehicleServiceFlowBoard({
                     });
                     return;
                 }
+                const approvedQuotationChoice = form.approvedQuotationChoice || quotesView[0]?.key || '';
                 await saveWorkflow({
                     hrRemarks: form.hrRemarks,
-                    approvedQuotationChoice: form.approvedQuotationChoice || quotesView[0]?.key || '',
+                    approvedQuotationChoice,
                 });
                 const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
                     action: 'approve',
                     serviceRecordId: serviceId,
                     comment: form.hrRemarks || 'HR approved',
+                    serviceUpdates: {
+                        remark: JSON.stringify({
+                            ...remark,
+                            hrRemarks: form.hrRemarks,
+                            approvedQuotationChoice,
+                        }),
+                    },
                 });
                 finish(data, 'Sent to Accounts');
                 return;
@@ -867,8 +877,8 @@ export default function VehicleServiceFlowBoard({
             nextChangeKm: form.nextOilKm,
             returnDescription: form.completionRemarks,
             completionRemarks: form.completionRemarks,
-            currentKm: gps.available ? asset.currentKilometer : remark.currentKm,
-            gpsKmAvailable: gps.available,
+            serviceKmReading: form.serviceKmReading,
+            currentKm: form.serviceKmReading,
         };
     }
 
@@ -895,6 +905,17 @@ export default function VehicleServiceFlowBoard({
         if (serviceType === 'Oil Service' && (!form.nextOilDate || !form.nextOilKm)) {
             toast({ variant: 'destructive', title: 'Next oil service is required', description: 'Enter the next oil change date and kilometres.' });
             return;
+        }
+        if (!tireSections) {
+            const reading = Number(form.serviceKmReading);
+            if (!Number.isFinite(reading) || String(form.serviceKmReading).trim() === '') {
+                toast({ variant: 'destructive', title: 'KM reading during service is required', description: 'Enter the KM reading during service.' });
+                return;
+            }
+            if (serviceKmAheadOfVehicle(reading, asset)) {
+                toast({ variant: 'destructive', title: 'KM reading is higher than the vehicle', description: SERVICE_KM_GPS_MESSAGE });
+                return;
+            }
         }
         if (!invoiceFile && !service?.shopInvoice && !remark.shopInvoiceUrl && !remark.garageInvoiceUrl) {
             toast({ variant: 'destructive', title: 'Garage invoice is required', description: 'Upload the garage invoice before completing the service.' });
@@ -1210,20 +1231,17 @@ export default function VehicleServiceFlowBoard({
 
     return (
         <div className="flex w-full flex-col gap-3">
-            {afterInitiate ? null : <>
             <CardShell step={1} title={stepTitle(0)} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)}>
-                {initiation || (
-                    <InitiatedRequestView
-                        asset={asset}
-                        service={service}
-                        remark={remark}
-                        serviceNo={serviceNo}
-                        serviceType={serviceType}
-                        requester={requester}
-                    />
-                )}
+                <InitiatedRequestView
+                    asset={asset}
+                    service={service}
+                    remark={remark}
+                    serviceType={serviceType}
+                    requester={requester}
+                />
             </CardShell>
 
+            {afterInitiate ? null : <>
             <CardShell step={2} title={stepTitle(1)} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>
                 {remark.awaitingResend && remark.workflowReturnNote ? (
                     <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-normal text-red-800">
@@ -1632,13 +1650,21 @@ export default function VehicleServiceFlowBoard({
                         <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
                     </label>
                     {tireSections ? null : (
-                        <div className="text-sm">
-                            <span className="mb-1.5 block font-medium text-slate-800">Current KM – GPS</span>
-                            <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800">
-                                <span>{gps.text || '—'}</span>
-                                <Gauge size={16} className="shrink-0 text-slate-400" />
-                            </div>
-                        </div>
+                        <label className="block text-sm">
+                            <span className="mb-1.5 block font-medium text-slate-800">KM reading during service *</span>
+                            <TextInput
+                                type="number"
+                                min="0"
+                                step="0.1"
+                                placeholder="Enter KM"
+                                disabled={!editable(6, canAdmin)}
+                                value={form.serviceKmReading}
+                                onChange={(event) => set('serviceKmReading', event.target.value)}
+                            />
+                            {serviceKmAheadOfVehicle(form.serviceKmReading, asset) ? (
+                                <span className="mt-1 block text-xs text-red-600">{SERVICE_KM_GPS_MESSAGE}</span>
+                            ) : null}
+                        </label>
                     )}
                     <CompleteDocPick
                         title="Garage Invoice"
@@ -1816,14 +1842,14 @@ function LockedView({ label, value }) {
     );
 }
 
-function InitiatedRequestView({ asset, service, remark, serviceNo, serviceType, requester }) {
+function InitiatedRequestView({ asset, service, remark, serviceType, requester }) {
     const brand = getVehicleBrandLabel(asset);
     const model = String(asset?.assetName || asset?.name || '').trim();
     const vehicleName = brand && model && !model.toLowerCase().includes(brand.toLowerCase())
         ? `${brand} ${model}`
         : model || brand || asset?.assetId || '—';
     const plate = [asset?.plateEmirate, asset?.plateNumber].filter(Boolean).join(' ').trim();
-    const kmValue = asset?.locator?.currentKilometer ?? service?.currentKm ?? asset?.currentKilometer;
+    const kmValue = remark?.currentKm ?? service?.currentKm ?? asset?.locator?.currentKilometer ?? asset?.currentKilometer;
     const km = kmValue == null || String(kmValue).trim() === '' || !Number.isFinite(Number(kmValue))
         ? ''
         : `${Number(kmValue).toLocaleString()} km`;
@@ -1831,11 +1857,11 @@ function InitiatedRequestView({ asset, service, remark, serviceNo, serviceType, 
     const problem = remark?.problemDescription || remark?.serviceIssue || service?.description || '';
     const files = Array.isArray(remark?.supportingFiles) ? remark.supportingFiles.filter((file) => file?.url || file?.name) : [];
     return (
-        <div className="mb-4 grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
             <LockedView label="Vehicle Name" value={vehicleName} />
             <LockedView label="Vehicle Plate Number" value={plate} />
             <LockedView label="Asset Number" value={asset?.assetId || ''} />
-            <LockedView label="Service Number" value={serviceNo} />
+            <LockedView label="Service Number" value={formatVehicleServiceReqNo(service, asset)} />
             <LockedView label="Requested By" value={requester} />
             <LockedView label="Requested Date" value={formatWhen(remark?.initiatedAt || service?.createdAt || service?.date)} />
             <LockedView label="Service Type" value={typeLabel} />
@@ -1847,12 +1873,16 @@ function InitiatedRequestView({ asset, service, remark, serviceNo, serviceType, 
                     <Lock size={14} className="ml-2 mt-0.5 shrink-0 text-slate-400" />
                 </span>
             </div>
-            {files.length ? (
-                <div className="sm:col-span-2">
-                    <p className="text-sm text-slate-600">Attachments</p>
+            <div className="sm:col-span-2">
+                <p className="text-sm text-slate-600">Attachments</p>
+                {files.length ? (
                     <SupportingFileLinks files={files} />
-                </div>
-            ) : null}
+                ) : (
+                    <p className="mt-1 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
+                        No supporting photos or documents
+                    </p>
+                )}
+            </div>
         </div>
     );
 }

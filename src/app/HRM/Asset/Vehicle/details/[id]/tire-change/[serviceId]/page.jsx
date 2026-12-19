@@ -306,6 +306,21 @@ function VehicleTireChangeDetailPageContent() {
 
                     <div className={`${tireChangePageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
                         <div className={`${tireChangePageLayout.mainColumnClassName} !gap-3`}>
+                            {assignmentPending ? (
+                                <VehicleTireChangeDetailForm
+                                    asset={asset}
+                                    service={service}
+                                    vehicleId={vehicleId}
+                                    serviceId={serviceId}
+                                    canEditAssignment={canEditAssignment}
+                                    isFlowchartHr={canActAsHr}
+                                    isFlowchartAccounts={canActAsAccounts}
+                                    workflowStage={tireWorkflowStage}
+                                    onSaved={refreshAfterMutation}
+                                    flowchartRows={flowchartRows}
+                                    className="w-full shrink-0"
+                                />
+                            ) : null}
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}
@@ -316,22 +331,6 @@ function VehicleTireChangeDetailPageContent() {
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
-                                initiation={(
-                                    <VehicleTireChangeDetailForm
-                                        asset={asset}
-                                        service={service}
-                                        vehicleId={vehicleId}
-                                        serviceId={serviceId}
-                                        canEditAssignment={canEditAssignment}
-                                        isFlowchartHr={canActAsHr}
-                                        isFlowchartAccounts={canActAsAccounts}
-                                        workflowStage={tireWorkflowStage}
-                                        onSaved={refreshAfterMutation}
-                                        flowchartRows={flowchartRows}
-                                        className="w-full shrink-0"
-                                        embedded
-                                    />
-                                )}
                             />
                             <VehicleServiceAccountsZohoBillingCard
                                 asset={asset}

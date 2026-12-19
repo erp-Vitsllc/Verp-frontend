@@ -267,6 +267,7 @@ export default function AddBillModal({
                         ? axiosInstance.get(`/zoho/bills/${encodeURIComponent(editId)}`, {
                               skipToast: true,
                               timeout: 120000,
+                              params: { sync: 'true' },
                           })
                         : Promise.resolve(null),
                 ]);

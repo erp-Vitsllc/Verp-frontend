@@ -207,28 +207,7 @@ export default function FineVendorPayModal({
             return mapZohoVendors(response?.data?.data);
         };
 
-        let mapped = await readLocal();
-        if (mapped.length) return mapped;
-
-        let zohoPage = 1;
-        for (let guard = 0; guard < 40; guard += 1) {
-            const response = await axiosInstance.get('/zoho/vendors', {
-                skipToast: true,
-                timeout: 120000,
-                params: {
-                    ...orgParams,
-                    sync: 'true',
-                    zohoPage,
-                    chunkLimit: 400,
-                },
-            });
-            const meta = response?.data?.meta || {};
-            if (!meta.hasMore) break;
-            zohoPage = Number(meta.nextZohoPage) || zohoPage + 1;
-        }
-
-        mapped = await readLocal();
-        return mapped;
+        return readLocal();
     }, [organizationId]);
 
     useEffect(() => {

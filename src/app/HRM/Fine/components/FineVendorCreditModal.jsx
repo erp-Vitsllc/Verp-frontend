@@ -291,17 +291,6 @@ export default function FineVendorCreditModal({
             setWarehouseLocationId((prev) => prev || preferredLocation?.id || '');
 
             let mappedVendors = mapZohoVendors(localVendorsRes?.data?.data);
-            let zohoPage = 1;
-            for (let guard = 0; guard < 40; guard += 1) {
-                const response = await axiosInstance.get('/zoho/vendors', {
-                    params: { organizationId, sync: 'true', zohoPage, chunkLimit: 400 },
-                    skipToast: true,
-                    timeout: 120000,
-                });
-                const meta = response?.data?.meta || {};
-                if (!meta.hasMore) break;
-                zohoPage = Number(meta.nextZohoPage) || zohoPage + 1;
-            }
             const refreshed = await axiosInstance.get('/zoho/vendors', {
                 params: { organizationId, sync: 'false' },
                 skipToast: true,

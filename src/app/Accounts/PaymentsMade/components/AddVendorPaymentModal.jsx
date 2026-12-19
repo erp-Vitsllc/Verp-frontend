@@ -421,28 +421,7 @@ export default function AddVendorPaymentModal({
             return mapZohoVendors(response?.data?.data);
         };
 
-        let mapped = await readLocal();
-        if (mapped.length) return mapped;
-
-        // Auto-sync from Zoho Books for the active org (VEGA / NNIT).
-        let zohoPage = 1;
-        for (let guard = 0; guard < 40; guard += 1) {
-            const response = await axiosInstance.get('/zoho/vendors', {
-                skipToast: true,
-                timeout: 120000,
-                params: orgQuery({
-                    sync: 'true',
-                    zohoPage,
-                    chunkLimit: 400,
-                }),
-            });
-            const meta = response?.data?.meta || {};
-            if (!meta.hasMore) break;
-            zohoPage = Number(meta.nextZohoPage) || zohoPage + 1;
-        }
-
-        mapped = await readLocal();
-        return mapped;
+        return readLocal();
     }, [orgQuery]);
 
     const fetchSupport = useCallback(
@@ -580,7 +559,7 @@ export default function AddVendorPaymentModal({
                         {
                             skipToast: true,
                             timeout: 60000,
-                            params: orgQuery(),
+                            params: orgQuery({ sync: 'true' }),
                         },
                     );
                     existingPayment = paymentResponse?.data?.data || null;

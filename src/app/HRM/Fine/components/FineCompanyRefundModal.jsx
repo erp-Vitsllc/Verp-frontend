@@ -517,25 +517,7 @@ export default function FineCompanyRefundModal({
                 return mapZohoVendors(response?.data?.data);
             };
 
-            let mapped = await readLocal();
-            // Always refresh from Zoho so Vendor dropdown is complete (same as Payments Made).
-            let zohoPage = 1;
-            for (let guard = 0; guard < 40; guard += 1) {
-                const response = await axiosInstance.get('/zoho/vendors', {
-                    params: {
-                        organizationId,
-                        sync: 'true',
-                        zohoPage,
-                        chunkLimit: 400,
-                    },
-                    skipToast: true,
-                    timeout: 120000,
-                });
-                const meta = response?.data?.meta || {};
-                if (!meta.hasMore) break;
-                zohoPage = Number(meta.nextZohoPage) || zohoPage + 1;
-            }
-            mapped = await readLocal();
+            const mapped = await readLocal();
             setVendors(mapped);
         } catch (err) {
             setVendors([]);
