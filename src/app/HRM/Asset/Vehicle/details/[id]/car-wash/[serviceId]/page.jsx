@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskAction';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
+import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
 import { normalizeMongoId } from '@/app/HRM/Asset/Vehicle/components/vehicleServiceUtils';
 import { canUserEditShopSchedule } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { parseStoredSessionUser } from '@/utils/permissions';
@@ -111,6 +112,13 @@ function CarWashServicePage() {
                                     else load();
                                 }}
                             />
+                            <div className="mt-4">
+                                <VehicleOilServiceWorkflowPanel
+                                    asset={asset}
+                                    service={service}
+                                    flowchartRows={flowchartRows}
+                                />
+                            </div>
                         </div>
                     )}
                 </div>

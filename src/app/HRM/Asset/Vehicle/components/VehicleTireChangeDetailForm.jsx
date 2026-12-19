@@ -88,6 +88,7 @@ export default function VehicleTireChangeDetailForm({
     flowchartRows = [],
     liveHrReview = null,
     className = '',
+    embedded = false,
 }) {
     const router = useRouter();
     const { toast } = useToast();
@@ -766,6 +767,7 @@ export default function VehicleTireChangeDetailForm({
         <>
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
+                    bare={embedded}
                     title="Initiate Service"
                     subtitle={
                         assignmentPending

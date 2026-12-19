@@ -1212,14 +1212,16 @@ export default function VehicleServiceFlowBoard({
         <div className="flex w-full flex-col gap-3">
             {afterInitiate ? null : <>
             <CardShell step={1} title={stepTitle(0)} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)}>
-                <InitiatedRequestView
-                    asset={asset}
-                    service={service}
-                    remark={remark}
-                    serviceNo={serviceNo}
-                    serviceType={serviceType}
-                    requester={requester}
-                />
+                {initiation || (
+                    <InitiatedRequestView
+                        asset={asset}
+                        service={service}
+                        remark={remark}
+                        serviceNo={serviceNo}
+                        serviceType={serviceType}
+                        requester={requester}
+                    />
+                )}
             </CardShell>
 
             <CardShell step={2} title={stepTitle(1)} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>

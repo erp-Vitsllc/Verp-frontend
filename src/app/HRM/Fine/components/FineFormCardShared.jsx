@@ -37,7 +37,10 @@ export function fineTypeFinancialSectionTitle(fine) {
     return `${subject} & Financial Details`;
 }
 
-export function FineFormCard({ icon: Icon, iconBg, iconColor, title, subtitle, children, className = '', headerAction = null }) {
+export function FineFormCard({ icon: Icon, iconBg, iconColor, title, subtitle, children, className = '', headerAction = null, bare = false }) {
+    if (bare) {
+        return <div className={`flex w-full flex-col ${className}`}>{children}</div>;
+    }
     return (
         <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col w-full overflow-hidden ${className}`}>
             <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-4 mb-4">

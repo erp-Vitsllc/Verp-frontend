@@ -352,6 +352,7 @@ export default function VehicleOilServiceDetailForm({
     workflowStage = '',
     flowchartRows = [],
     className = '',
+    embedded = false,
 }) {
     const { toast } = useToast();
     const [oilTypes, setOilTypes] = useState([DEFAULT_OIL_SERVICE_TYPE]);
@@ -672,6 +673,7 @@ export default function VehicleOilServiceDetailForm({
     return (
         <div className={`flex w-full ${className}`.trim()}>
             <FineFormCard
+                bare={embedded}
                 title="Initiate Service"
                 subtitle={
                     !initiateDone && assignmentPending

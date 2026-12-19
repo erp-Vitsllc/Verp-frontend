@@ -25,10 +25,10 @@ function presentEvent(event) {
     const rejected = event?.badgeVariant === 'rejected';
     return {
         title: event?.label || 'Update',
-        person: by ? by[1] : event?.actor || '',
+        person: event?.actor || (by ? by[1] : ''),
         note: by ? '' : detail,
         emphasis: Boolean(event?.titleEmphasis),
-        when: pending ? '' : historyWhen(event?.date),
+        when: historyWhen(event?.date),
         pending,
         rejected,
         done: !pending && !rejected,

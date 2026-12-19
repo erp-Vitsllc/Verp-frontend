@@ -390,6 +390,7 @@ function VehicleOilServiceDetailPageContent() {
                                         onDraftStateChange={handleDraftStateChange}
                                         flowchartRows={flowchartRows}
                                         className="w-full shrink-0"
+                                        embedded
                                     />
                                 )}
                             />

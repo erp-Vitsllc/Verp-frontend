@@ -7,6 +7,7 @@
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
 import { adminEnteredTheServiceDetails, serviceInitiatorName, serviceStartLines } from './vehicleServiceFlowStep';
+import { resolveShopServiceFlowchartActors } from './vehicleShopServiceWorkflowActors';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
     'Initiate, Admin Review, HR, Accounts, Schedule, Complete, Payment and bill';
@@ -258,27 +259,47 @@ function pendingLine(stage, remark, scheduleDone, workFinished, oil) {
             admin: 'Vehicle Admin Review',
         };
     if (!isInitiateDone(remark) || step === 'initiate' || step === 'pending' || step === 'draft') {
-        return { label: names.initiate, detail: oil ? 'Add the service details, then send' : 'Add the service details, then send' };
+        return { label: names.initiate, detail: 'Add the service details, then send to Vehicle Admin Review' };
     }
     if (adminEnteredTheServiceDetails(remark) && (step === 'admin' || step === 'pending_admin_officer')) {
-        return { label: names.hr, detail: 'HR must approve' };
+        return { label: names.hr, detail: 'Send to HR approval' };
     }
     if (step === 'hr' || step === 'pending_hr') {
-        return { label: names.hr, detail: 'HR must approve' };
+        return { label: names.hr, detail: 'Send to HR approval' };
     }
     if (step === 'payment' || step === 'pending_billing' || ((step === 'accounts' || step === 'pending_accounts') && workFinished)) {
-        return { label: names.payment, detail: 'Accounts submits the invoice and cost allocation' };
+        return { label: names.payment, detail: 'Send to Accounts payment' };
     }
     if (step === 'accounts' || step === 'pending_accounts') {
-        return { label: names.accounts, detail: 'Accounts must approve' };
+        return { label: names.accounts, detail: 'Send to Accounts approval' };
     }
     if (step === 'schedule' || (step === 'scheduled_service' && !scheduleDone && resend !== 'complete')) {
-        return { label: names.schedule, detail: 'Admin Officer sets the garage and the service dates' };
+        return { label: names.schedule, detail: 'Set the garage and the service dates' };
     }
     if (step === 'complete' || step === 'pending_admin_return' || (step === 'scheduled_service' && scheduleDone)) {
-        return { label: names.complete, detail: 'Admin Officer completes the service' };
+        return { label: names.complete, detail: 'Complete the service' };
     }
-    return { label: names.admin, detail: 'Enter quotation, cost, and liability, then submit' };
+    return { label: names.admin, detail: 'Send to HR approval' };
+}
+
+function completedNextAction(kind, oil) {
+    if (kind === 'initiate') return 'Sent to Vehicle Admin Review';
+    if (kind === 'admin' || kind === 'approve') return 'Sent to HR approval';
+    if (kind === 'hr') return 'Sent to Accounts approval';
+    if (kind === 'accounts') return 'Sent to Vehicle Service Schedule';
+    if (kind === 'schedule') return 'Sent to Complete Vehicle Service';
+    if (kind === 'complete') return oil ? 'Sent to Accounts payment' : 'Sent to Zoho payment';
+    if (kind === 'payment') return 'Service completed';
+    if (kind === 'reject' || kind === 'recall') return 'Returned to Vehicle Admin Review';
+    return '';
+}
+
+function pendingActorName(label, actors, requester) {
+    const text = String(label || '').toLowerCase();
+    if (text.includes('initiate')) return requester || actors.adminOfficer;
+    if (text.includes('hr')) return actors.hr;
+    if (text.includes('account') || text.includes('payment')) return actors.accounts;
+    return actors.adminOfficer;
 }
 
 function toEvent(row, index) {
@@ -291,8 +312,8 @@ function toEvent(row, index) {
         label: row.label,
         badge: rejected ? 'Rejected' : pending ? 'Pending' : 'Completed',
         badgeVariant: rejected ? 'rejected' : pending ? 'pending' : 'approved',
-        actor: row.actor || '',
-        date: pending ? null : row.at,
+        actor: row.actor || row.byName || '',
+        date: row.at || null,
         detail: row.detail || '',
         titleEmphasis: Boolean(row.titleEmphasis),
         connectorGreen: !rejected && !pending,
@@ -300,7 +321,7 @@ function toEvent(row, index) {
     };
 }
 
-export function buildVehicleServiceHistoryEvents(asset, service) {
+export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows = []) {
     const remark = parseVehicleServiceRemark(service) || {};
     const serviceType = String(service?.serviceType || vehicleServiceTypeKey(service) || '').trim();
     const { stage, history, wf } = resolveWorkflow(asset, service);
@@ -348,7 +369,8 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
         || timestampOrNull(remark.initiatedAt || service?.createdAt || service?.date);
     const createdAt = clockInstant(remark.oilServiceInitiatedAt || remark.assignmentSubmittedAt)
         || initiateAt;
-    const oil = serviceType === 'Oil Service' || serviceType === 'Tire Change' || serviceType === 'Mechanical Work' || serviceType === 'Body Work' || serviceType === 'Accident Repair';
+    const oil = serviceType === 'Oil Service' || serviceType === 'Tire Change' || serviceType === 'Mechanical Work' || serviceType === 'Body Work' || serviceType === 'Accident Repair' || serviceType === 'Car Wash';
+    const actors = resolveShopServiceFlowchartActors(flowchartRows);
     const reviewer = cleanName(
         remark.adminOfficerAcceptedByName || remark.detailsEnteredByName || remark.submittedByName,
     );
@@ -442,14 +464,34 @@ export function buildVehicleServiceHistoryEvents(asset, service) {
             events.push({
                 kind: 'pending',
                 label: oil ? 'Initiate Service' : 'Initiate',
-                detail: 'Enter the service details, then send',
-                at: null,
+                detail: 'Add the service details, then send to Vehicle Admin Review',
+                actor: requester,
+                at: initiateAt || createdAt,
             });
         }
     } else if (!cancelled && !closed) {
         const pending = pendingLine(stage, remark, scheduleDone, workFinished, oil);
-        events.push({ kind: 'pending', label: pending.label, detail: pending.detail, at: null });
+        const previousAt = events.length ? events[events.length - 1].at : initiateAt || createdAt;
+        events.push({
+            kind: 'pending',
+            label: pending.label,
+            detail: pending.detail,
+            actor: pendingActorName(pending.label, actors, requester),
+            at: previousAt || null,
+        });
     }
+
+    events.forEach((row) => {
+        if (row.kind === 'pending') return;
+        if (!row.actor && row.byName) row.actor = row.byName;
+        if (row.kind === 'reject') {
+            row.detail = [row.note, completedNextAction('reject', oil)].filter(Boolean).join('. ');
+            return;
+        }
+        if (!row.detail || /^By\s+/i.test(row.detail)) {
+            row.detail = completedNextAction(row.kind, oil);
+        }
+    });
 
     const built = events.map((row, index) => toEvent(row, index));
     built.forEach((row, index) => {
