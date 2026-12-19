@@ -304,7 +304,7 @@ function VehicleTireChangeDetailPageContent() {
                     ) : null}
 
                     <div className={`${tireChangePageLayout.rowClassName} ${PAGE_SECTION_ANIMATION} delay-150`}>
-                        <div className={tireChangePageLayout.mainColumnClassName}>
+                        <div className={`${tireChangePageLayout.mainColumnClassName} !gap-3`}>
                             <VehicleServiceFlowBoard
                                 asset={asset}
                                 service={service}

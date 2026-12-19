@@ -1828,17 +1828,17 @@ export default function VehicleServiceAccountsZohoBillingCard({
 
     return (
         <div id="service-focus-payment" className={`w-full ${className}`.trim()}>
-            <section className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <section className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <button
                     type="button"
-                    className="flex w-full items-center gap-3 px-6 py-4 text-left"
+                    className="flex h-14 w-full items-center gap-3 px-4 text-left"
                     onClick={() => setPaymentOpen((prev) => !prev)}
                     aria-expanded={paymentOpen}
                 >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                        {invoiceSheet ? <FileText size={24} /> : <Wallet size={24} />}
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                        {invoiceSheet ? <FileText size={18} /> : <Wallet size={18} />}
                     </span>
-                    <span className="min-w-0 flex-1 text-lg font-bold text-gray-800">Make Payment</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold leading-5 text-slate-900">Make Payment</span>
                     <span
                         className={`shrink-0 text-xs font-medium ${
                             isBilled

@@ -9,7 +9,7 @@ import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
-import { resolveVehicleServiceFlowStep, serviceRemarkObject, vehicleServiceFlowStatusLabel, serviceInitiatorName, serviceStartLines } from '../utils/vehicleServiceFlowStep';
+import { resolveVehicleServiceFlowStep, serviceRemarkObject, serviceInitiatorName } from '../utils/vehicleServiceFlowStep';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
 import { vehicleHasActiveWarranty } from '../utils/vehicleOilServiceWarranty';
 import { normalizeOilPaymentMethod, normalizeOilPaymentType, OIL_PAYMENT_METHOD_OPTIONS } from '../utils/vehicleOilServiceDetailForm';
@@ -201,33 +201,30 @@ function TextInput(props) {
     return <input {...props} className={inputClass} />;
 }
 
-function CardShell({ step, title, open, onToggle, state, children, subtitle, badge, icon, iconClass, hideNumber }) {
+function CardShell({ step, title, open, onToggle, state, children, badge, icon, iconClass, hideNumber }) {
     const locked = state === 'future';
     const done = state === 'done';
     const expanded = open;
     return (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
             <button
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+                className="flex h-14 w-full items-center gap-3 px-4 text-left"
                 onClick={onToggle}
             >
-                {icon ? (
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconClass || 'bg-blue-50 text-blue-600'}`}>{icon}</span>
-                ) : done ? (
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-                        <Check size={12} strokeWidth={3} />
-                    </span>
-                ) : locked ? (
-                    <Lock size={16} className="shrink-0 text-slate-400" />
-                ) : (
-                    <span className="h-5 w-5 shrink-0" />
-                )}
-                <span className="min-w-0 flex-1">
-                    <span className={`block font-semibold leading-5 text-slate-900 ${icon ? 'text-[15px]' : 'text-sm'}`}>
-                        {icon && hideNumber ? title : icon ? `${step}. ${title}` : `${String(step).padStart(2, '0')}. ${title}`}
-                    </span>
-                    {subtitle ? <span className="mt-0.5 block text-xs font-normal text-slate-500">{subtitle}</span> : null}
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center">
+                    {icon ? (
+                        <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${iconClass || 'bg-blue-50 text-blue-600'}`}>{icon}</span>
+                    ) : done ? (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
+                            <Check size={12} strokeWidth={3} />
+                        </span>
+                    ) : locked ? (
+                        <Lock size={16} className="text-slate-400" />
+                    ) : null}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold leading-5 text-slate-900">
+                    {icon && hideNumber ? title : icon ? `${step}. ${title}` : `${String(step).padStart(2, '0')}. ${title}`}
                 </span>
                 {badge ? <span className="shrink-0 text-sm font-medium text-orange-500">{badge}</span> : null}
                 {done && !badge ? <span className="shrink-0 text-sm font-normal text-slate-400">Completed</span> : null}
@@ -491,7 +488,6 @@ export default function VehicleServiceFlowBoard({
     const plate = [asset?.plateEmirate, asset?.plateNumber].filter(Boolean).join(' ').trim();
     const serviceNo = service?.serviceReqNo || service?.serviceNumber || '';
     const requester = serviceInitiatorName(remark, service);
-    const statusLabel = vehicleServiceFlowStatusLabel(resolved);
     const gps = gpsReading(asset);
     const estimate = money(form.estimatedCost);
     const actualInvoice = money(form.invoiceAmount || form.actualCost);
@@ -1175,16 +1171,6 @@ export default function VehicleServiceFlowBoard({
         return 'future';
     };
 
-    const assigneeLabel = {
-        2: 'Vehicle Admin Officer',
-        3: 'HR Officer',
-        4: 'Accounts Officer',
-        5: 'Vehicle Admin Officer',
-        6: 'Vehicle Admin Officer',
-        7: 'Accounts Officer',
-    }[resolved.step];
-
-    const startLines = serviceStartLines({ ...remark, initiatedByName: requester, requestedByName: requester || remark.requestedByName }, service);
     const calendar = calendarParts(form.startDate);
     const today = todayInputValue();
     const endDateMin = form.startDate && form.startDate > today ? form.startDate : today;
@@ -1224,14 +1210,8 @@ export default function VehicleServiceFlowBoard({
 
     return (
         <div className="flex w-full flex-col gap-3">
-            <div className={`rounded-xl px-4 py-3 text-sm ${resolved.cancelled ? 'bg-red-50 text-red-800' : resolved.closed ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-700'}`}>
-                <span className="font-semibold">{statusLabel}</span>
-                {assigneeLabel && !resolved.closed && !resolved.cancelled ? <span> · Assigned to {assigneeLabel}</span> : null}
-                {requester ? <span> · Requested by {requester}</span> : null}
-            </div>
-
             {afterInitiate ? null : <>
-            <CardShell step={1} title={stepTitle(0)} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)} subtitle={resolved.step === 1 ? '' : startLines.join(' · ')}>
+            <CardShell step={1} title={stepTitle(0)} state={cardState(1)} open={openStep === 1} onToggle={() => setOpenStep(openStep === 1 ? 0 : 1)}>
                 <InitiatedRequestView
                     asset={asset}
                     service={service}
