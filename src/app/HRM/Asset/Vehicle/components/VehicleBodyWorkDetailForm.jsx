@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Camera, ClipboardList, Download, Eye, Loader2, Upload } from 'lucide-react';
+import { ClipboardList, Download, Eye, Loader2, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ import VehicleServicePaymentDetailsFields, {
     vehicleServicePaymentSelectClass,
 } from './VehicleServicePaymentDetailsFields';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
+import VehicleRectificationAreaPhotos from './VehicleRectificationAreaPhotos';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 import { companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 import {
@@ -42,7 +43,6 @@ import {
     roundMoney2,
 } from '../utils/vehicleShopHrReviewPay';
 import {
-    ERP_JPEG_ACCEPT,
     ERP_PDF_ACCEPT,
     filterErpUploadFiles,
     validateErpPdfFile,
@@ -529,10 +529,15 @@ export default function VehicleBodyWorkDetailForm({
                 const base64 = raw.includes(',') ? raw.split(',')[1] : raw;
                 setFormData((prev) => ({
                     ...prev,
-                    bodyWorkImages: [
-                        ...(prev.bodyWorkImages || []),
-                        { name: file.name, data: base64, mimeType: file.type || 'image/jpeg' },
-                    ],
+                    bodyWorkImages: (() => {
+                        const existingCount = (prev.existingBodyWorkImages || []).length;
+                        const nextImages = prev.bodyWorkImages || [];
+                        if (existingCount + nextImages.length >= 10) return nextImages;
+                        return [
+                            ...nextImages,
+                            { name: file.name, data: base64, mimeType: file.type || 'image/jpeg' },
+                        ];
+                    })(),
                 }));
             };
             reader.readAsDataURL(file);
@@ -723,8 +728,6 @@ export default function VehicleBodyWorkDetailForm({
             return src ? { key: `new-${index}`, src } : null;
         }),
     ].filter(Boolean);
-    const photoSlotCount = Math.max(10, photoItems.length);
-
     return (
         <>
             <div className={`flex w-full ${className}`.trim()}>
@@ -890,55 +893,13 @@ export default function VehicleBodyWorkDetailForm({
                         </div>
                     </div>
 
-                    <div className="mt-6">
-                        <div className="mb-3 flex items-center justify-between gap-3">
-                            <h5 className="text-sm font-bold text-slate-900">Rectification Area Photos</h5>
-                            <span className="text-xs font-normal text-slate-400">{photoItems.length}/10 Photos</span>
-                        </div>
-                        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-                            {Array.from({ length: photoSlotCount }, (_, index) => {
-                                const photo = photoItems[index];
-                                const camera = !photo && index === photoItems.length && !attachmentDisabled;
-                                if (photo) {
-                                    return (
-                                        <button
-                                            key={photo.key}
-                                            type="button"
-                                            onClick={() => openPhotoViewer(photo.key)}
-                                            className="aspect-square overflow-hidden rounded-lg border border-slate-200 bg-white"
-                                        >
-                                            <img src={photo.src} alt="" className="h-full w-full object-cover" />
-                                        </button>
-                                    );
-                                }
-                                if (camera) {
-                                    return (
-                                        <button
-                                            key="photo-camera"
-                                            type="button"
-                                            onClick={() => photoInputRef.current?.click()}
-                                            className="flex aspect-square items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
-                                            aria-label="Upload rectification photo"
-                                        >
-                                            <Camera size={18} />
-                                        </button>
-                                    );
-                                }
-                                return <span key={`photo-empty-${index}`} className="aspect-square rounded-lg bg-slate-100" />;
-                            })}
-                        </div>
-                        <input
-                            ref={photoInputRef}
-                            type="file"
-                            multiple
-                            accept={ERP_JPEG_ACCEPT}
-                            className="hidden"
-                            onChange={(event) => {
-                                appendPhotos(event.target.files);
-                                event.target.value = '';
-                            }}
-                        />
-                    </div>
+                    <VehicleRectificationAreaPhotos
+                        photoItems={photoItems}
+                        disabled={attachmentDisabled}
+                        onPreview={openPhotoViewer}
+                        inputRef={photoInputRef}
+                        onFiles={appendPhotos}
+                    />
 
                     <label className="mt-6 block text-sm font-normal text-slate-600">
                         Description (optional)

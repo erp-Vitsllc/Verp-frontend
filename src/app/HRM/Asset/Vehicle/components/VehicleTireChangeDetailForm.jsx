@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, Loader2, Plus, Upload } from 'lucide-react';
+import { ClipboardList, Loader2, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +20,7 @@ import VehicleServicePaymentDetailsFields, {
     vehicleServicePaymentSelectClass,
 } from './VehicleServicePaymentDetailsFields';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
+import VehicleRectificationAreaPhotos from './VehicleRectificationAreaPhotos';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
@@ -50,13 +51,10 @@ import {
     tireFieldInput,
     tireFieldSelect,
     tireMoneyInput,
-    tirePhotoAddBtn,
-    tirePhotoThumb,
     tireUploadBtn,
     tireViewBtn,
 } from '../utils/vehicleTireChangeDetailUi';
 import {
-    ERP_JPEG_ACCEPT,
     ERP_PDF_ACCEPT,
     filterErpUploadFiles,
     validateErpPdfFile,
@@ -551,13 +549,18 @@ export default function VehicleTireChangeDetailForm({
             reader.onloadend = () => {
                 const raw = String(reader.result || '');
                 const base64 = raw.includes(',') ? raw.split(',')[1] : raw;
-                setFormData((prev) => ({
-                    ...prev,
-                    bodyWorkImages: [
-                        ...(prev.bodyWorkImages || []),
-                        { name: file.name, data: base64, mimeType: file.type || 'image/jpeg' },
-                    ],
-                }));
+                setFormData((prev) => {
+                    const existingCount = (prev.existingBodyWorkImages || []).length;
+                    const nextImages = prev.bodyWorkImages || [];
+                    if (existingCount + nextImages.length >= 10) return prev;
+                    return {
+                        ...prev,
+                        bodyWorkImages: [
+                            ...nextImages,
+                            { name: file.name, data: base64, mimeType: file.type || 'image/jpeg' },
+                        ],
+                    };
+                });
             };
             reader.readAsDataURL(file);
         });
@@ -770,6 +773,16 @@ export default function VehicleTireChangeDetailForm({
 
     const { fieldMinHeightPx, gapClass } = TIRE_CHANGE_DETAIL_GRID_LAYOUT;
     const accent = tireAccent;
+    const photoItems = [
+        ...(formData.existingBodyWorkImages || []).map((img, index) => {
+            const src = resolvedExistingPhotoSrc[`existing-${index}`] || directBodyWorkImageSrc(img);
+            return src ? { key: `existing-${index}`, src } : null;
+        }),
+        ...(formData.bodyWorkImages || []).map((img, index) => {
+            const src = img?.data ? `data:${img.mimeType || 'image/jpeg'};base64,${img.data}` : '';
+            return src ? { key: `new-${index}`, src } : null;
+        }),
+    ].filter(Boolean);
 
     return (
         <>
@@ -862,67 +875,14 @@ export default function VehicleTireChangeDetailForm({
                         </>
                     </div>
 
-                    <div className="mt-4 border-t border-gray-100 pt-4">
-                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
-                            Rectification Area Photos
-                        </span>
-                        <div className="mt-2 flex flex-wrap gap-2 items-center">
-                            {(formData.existingBodyWorkImages || []).map((img, idx) => {
-                                const src =
-                                    resolvedExistingPhotoSrc[`existing-${idx}`] ||
-                                    directBodyWorkImageSrc(img);
-                                if (!src) return null;
-                                return (
-                                    <button
-                                        key={`existing-photo-${idx}`}
-                                        type="button"
-                                        onClick={() => openPhotoViewer(`existing-${idx}`)}
-                                        className={tirePhotoThumb}
-                                    >
-                                        <img src={src} alt="" className="w-full h-full object-cover" />
-                                    </button>
-                                );
-                            })}
-                            {(formData.bodyWorkImages || []).map((img, idx) => {
-                                const src = img?.data
-                                    ? `data:${img.mimeType || 'image/jpeg'};base64,${img.data}`
-                                    : '';
-                                if (!src) return null;
-                                return (
-                                    <button
-                                        key={`new-photo-${idx}`}
-                                        type="button"
-                                        onClick={() => openPhotoViewer(`new-${idx}`)}
-                                        className={tirePhotoThumb}
-                                    >
-                                        <img src={src} alt="" className="w-full h-full object-cover" />
-                                    </button>
-                                );
-                            })}
-                            {!attachmentDisabled ? (
-                                <>
-                                    <button
-                                        type="button"
-                                        onClick={() => photoInputRef.current?.click()}
-                                        className={tirePhotoAddBtn}
-                                    >
-                                        <Plus size={20} />
-                                    </button>
-                                    <input
-                                        ref={photoInputRef}
-                                        type="file"
-                                        multiple
-                                        accept={ERP_JPEG_ACCEPT}
-                                        className="hidden"
-                                        onChange={(e) => {
-                                            appendPhotos(e.target.files);
-                                            e.target.value = '';
-                                        }}
-                                    />
-                                </>
-                            ) : null}
-                        </div>
-                    </div>
+                    <VehicleRectificationAreaPhotos
+                        className="mt-4 border-t border-gray-100 pt-4"
+                        photoItems={photoItems}
+                        disabled={attachmentDisabled}
+                        onPreview={openPhotoViewer}
+                        inputRef={photoInputRef}
+                        onFiles={appendPhotos}
+                    />
 
                     <div className="mt-4">
                         <VehicleTireChangeFormFieldCell
