@@ -380,6 +380,21 @@ function VehicleAccidentRepairDetailPageContent() {
                                 skipApproval={skipAccidentHrAccounts}
                                 skipPayment={hideAccidentZohoBill}
                                 externalComplete
+                                completeSlot={(
+                                    <VehicleAccidentRepairReturnCard
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canManage={canManageAccidentRepair}
+                                        workflowStage={accidentRepairflowStage}
+                                        onUpdated={(updatedAsset) => {
+                                            if (updatedAsset) setAsset(updatedAsset);
+                                            void load({ silent: true, deferServiceSigning: true });
+                                        }}
+                                        className="w-full shrink-0"
+                                    />
+                                )}
                                 reviewForm={(
                                     <VehicleAccidentRepairDetailForm
                                         asset={asset}
@@ -401,19 +416,6 @@ function VehicleAccidentRepairDetailPageContent() {
                                         className="w-full shrink-0"
                                     />
                                 )}
-                            />
-                            <VehicleAccidentRepairReturnCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canManage={canManageAccidentRepair}
-                                workflowStage={accidentRepairflowStage}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                className="w-full shrink-0"
                             />
                         </div>
 

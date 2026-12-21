@@ -355,6 +355,21 @@ function VehicleBodyWorkDetailPageContent() {
                                 afterInitiate
                                 workflowStage={bodyWorkflowStage}
                                 externalComplete
+                                completeSlot={(
+                                    <VehicleBodyWorkReturnCard
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canManage={canManageBodyWork}
+                                        workflowStage={bodyWorkflowStage}
+                                        onUpdated={(updatedAsset) => {
+                                            if (updatedAsset) setAsset(updatedAsset);
+                                            void load({ silent: true, deferServiceSigning: true });
+                                        }}
+                                        className="w-full shrink-0"
+                                    />
+                                )}
                                 reviewForm={(
                                     <VehicleBodyWorkDetailForm
                                         asset={asset}
@@ -376,19 +391,6 @@ function VehicleBodyWorkDetailPageContent() {
                                         className="w-full shrink-0"
                                     />
                                 )}
-                            />
-                            <VehicleBodyWorkReturnCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canManage={canManageBodyWork}
-                                workflowStage={bodyWorkflowStage}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                className="w-full shrink-0"
                             />
                         </div>
 

@@ -466,6 +466,7 @@ export default function VehicleServiceFlowBoard({
     skipApproval = false,
     skipPayment = false,
     externalComplete = false,
+    completeSlot = null,
     reviewForm = null,
     workflowStage = '',
 }) {
@@ -2190,7 +2191,7 @@ export default function VehicleServiceFlowBoard({
                 )}
             </CardShell>
 
-            {externalComplete ? null : <CardShell
+            {externalComplete ? completeSlot : <CardShell
                 step={6}
                 title={stepTitle(5)}
                 state={cardState(6)}

@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { ImageIcon, Loader2, Upload, X } from 'lucide-react';
+import { ChevronDown, ImageIcon, Loader2, Upload, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ERP_JPEG_ACCEPT, validateErpJpegFile } from '@/utils/uploadFileTypes';
 import useAssessmentMediaUrl from '../hooks/useAssessmentMediaUrl';
 import {
     SERVICE_BODY_PART_OPTIONS,
+    SERVICE_NEW_CONDITION_PHOTO_SLOTS,
     findNewConditionImageForBodyPart,
     labelForServiceBodyPartKey,
     usedServiceBodyPartKeys,
@@ -16,6 +17,7 @@ import {
     HANDOVER_BODY_CONDITION_GRID_CLASS,
     HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS,
 } from '../utils/vehicleHandoverReceiverAssessment';
+import VehicleHandoverPhotoCompareViewer from './VehicleHandoverPhotoCompareViewer';
 
 function directDataUrl(img) {
     if (!img?.data) return '';
@@ -99,7 +101,9 @@ function HandoverViewCell({
     previewId,
     disabled,
     replaced,
+    canCompare,
     onPreview,
+    onCompare,
     onUpload,
     onClear,
 }) {
@@ -110,9 +114,19 @@ function HandoverViewCell({
             <div className={`relative ${HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS} border border-slate-200 bg-slate-50`}>
                 <button
                     type="button"
-                    onClick={() => (hasPhoto ? onPreview?.(previewId) : !disabled && onUpload?.(part.key))}
+                    onClick={() => {
+                        if (!hasPhoto) {
+                            if (!disabled) onUpload?.(part.key);
+                            return;
+                        }
+                        if (canCompare) {
+                            onCompare?.(part.key);
+                            return;
+                        }
+                        onPreview?.(previewId);
+                    }}
                     className="absolute inset-0 overflow-hidden text-left"
-                    aria-label={hasPhoto ? `View ${part.label}` : `Upload ${part.label}`}
+                    aria-label={hasPhoto ? (canCompare ? `Compare ${part.label}` : `View ${part.label}`) : `Upload ${part.label}`}
                     title={part.label}
                 >
                     <HandoverViewPhoto label={part.label} src={src} photo={photo} />
@@ -149,6 +163,38 @@ function HandoverViewCell({
     );
 }
 
+function resolvePreviousViewMedia({
+    bodyPartKey,
+    existingImages,
+    resolvedExistingSrc,
+    handoverPhotosByKey,
+}) {
+    const existingIndex = (existingImages || []).findIndex(
+        (img) => String(img?.bodyPartKey || '').trim() === bodyPartKey,
+    );
+    if (existingIndex >= 0) {
+        const img = existingImages[existingIndex];
+        const resolved = resolvedExistingSrc[`existing-${existingIndex}`] || '';
+        return {
+            photo: img,
+            src: isInlinePhotoSrc(resolved) ? resolved : '',
+        };
+    }
+
+    const handover = handoverPhotosByKey?.[bodyPartKey];
+    if (handover?.photo) {
+        return {
+            photo: handover.photo,
+            src: '',
+        };
+    }
+
+    return {
+        photo: null,
+        src: '',
+    };
+}
+
 function resolveCompleteViewMedia({
     bodyPartKey,
     newImages,
@@ -166,36 +212,22 @@ function resolveCompleteViewMedia({
         };
     }
 
-    const existingIndex = (existingImages || []).findIndex(
-        (img) => String(img?.bodyPartKey || '').trim() === bodyPartKey,
-    );
-    if (existingIndex >= 0) {
-        const img = existingImages[existingIndex];
-        const resolved = resolvedExistingSrc[`existing-${existingIndex}`] || '';
-        return {
-            photo: img,
-            src: isInlinePhotoSrc(resolved) ? resolved : '',
-            previewId: `view-${bodyPartKey}`,
-            replaced: false,
-        };
-    }
-
-    const handover = handoverPhotosByKey?.[bodyPartKey];
-    if (handover?.photo) {
-        return {
-            photo: handover.photo,
-            src: '',
-            previewId: `view-${bodyPartKey}`,
-            replaced: false,
-        };
-    }
-
+    const previous = resolvePreviousViewMedia({
+        bodyPartKey,
+        existingImages,
+        resolvedExistingSrc,
+        handoverPhotosByKey,
+    });
     return {
-        photo: null,
-        src: '',
+        photo: previous.photo,
+        src: previous.src,
         previewId: `view-${bodyPartKey}`,
         replaced: false,
     };
+}
+
+function hasPreviousViewMedia(previous) {
+    return Boolean(previous?.photo || previous?.src);
 }
 
 /**
@@ -212,11 +244,16 @@ export default function VehicleServiceNewConditionPhotoStrip({
     onSetBodyPartImage,
     onClearBodyPartImage,
     appearance = 'default',
+    collapsible = false,
+    photoCount = 0,
+    photoSlots = SERVICE_NEW_CONDITION_PHOTO_SLOTS,
 }) {
     const { toast } = useToast();
     const fileInputRef = useRef(null);
     const squareUploadKeyRef = useRef('');
     const [pendingBodyPartKey, setPendingBodyPartKey] = useState('');
+    const [photosOpen, setPhotosOpen] = useState(!collapsible);
+    const [compareView, setCompareView] = useState(null);
 
     const usedKeys = useMemo(() => {
         const used = usedServiceBodyPartKeys(newImages);
@@ -295,6 +332,20 @@ export default function VehicleServiceNewConditionPhotoStrip({
                 photoSource: 'new',
             });
             setPendingBodyPartKey('');
+            const previous = resolvePreviousViewMedia({
+                bodyPartKey: key,
+                existingImages,
+                resolvedExistingSrc,
+                handoverPhotosByKey,
+            });
+            if (hasPreviousViewMedia(previous)) {
+                setCompareView({
+                    viewLabel: labelForServiceBodyPartKey(key) || key,
+                    previousPhoto: previous.src ? null : previous.photo,
+                    previousPhotoUrl: previous.src || null,
+                    currentPhotoUrl: dataUrl,
+                });
+            }
         };
         reader.onerror = () => {
             toast({
@@ -317,53 +368,100 @@ export default function VehicleServiceNewConditionPhotoStrip({
 
         const mappedKeys = new Set(SERVICE_BODY_PART_OPTIONS.map((part) => part.key));
         const extraRows = addedRows.filter((row) => !row.bodyPartKey || !mappedKeys.has(row.bodyPartKey));
+        const showPhotos = !collapsible || photosOpen;
+
+        const openCompareForPart = (bodyPartKey) => {
+            const uploaded = findNewConditionImageForBodyPart(newImages, bodyPartKey);
+            const previous = resolvePreviousViewMedia({
+                bodyPartKey,
+                existingImages,
+                resolvedExistingSrc,
+                handoverPhotosByKey,
+            });
+            if (!uploaded || !hasPreviousViewMedia(previous)) return;
+            setCompareView({
+                viewLabel: labelForServiceBodyPartKey(bodyPartKey) || bodyPartKey,
+                previousPhoto: previous.src ? null : previous.photo,
+                previousPhotoUrl: previous.src || null,
+                currentPhotoUrl: directDataUrl(uploaded),
+            });
+        };
 
         return (
             <div>
-                <div className={HANDOVER_BODY_CONDITION_GRID_CLASS}>
-                    {SERVICE_BODY_PART_OPTIONS.map((part) => {
-                        const media = resolveCompleteViewMedia({
-                            bodyPartKey: part.key,
-                            newImages,
-                            existingImages,
-                            resolvedExistingSrc,
-                            handoverPhotosByKey,
-                        });
-                        return (
-                            <HandoverViewCell
-                                key={part.key}
-                                part={part}
-                                photo={media.photo}
-                                src={media.src}
-                                previewId={media.previewId}
-                                disabled={disabled}
-                                replaced={media.replaced}
-                                onPreview={onPreview}
-                                onUpload={openViewUpload}
-                                onClear={() => onClearBodyPartImage?.(part.key)}
-                            />
-                        );
-                    })}
-                </div>
-                {extraRows.length ? (
-                    <div className="mt-3 flex flex-wrap gap-3">
-                        {extraRows.map((row) => (
-                            <AddedPhotoThumb
-                                key={row.id}
-                                id={row.id}
-                                label={row.label}
-                                src={row.src}
-                                photo={row.photo}
-                                onPreview={onPreview}
-                                disabled={disabled}
-                                onRemove={
-                                    row.removable && row.bodyPartKey
-                                        ? () => onClearBodyPartImage?.(row.bodyPartKey)
-                                        : undefined
-                                }
-                            />
-                        ))}
-                    </div>
+                {collapsible ? (
+                    <button
+                        type="button"
+                        className="flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left"
+                        onClick={() => setPhotosOpen((prev) => !prev)}
+                        aria-expanded={photosOpen}
+                    >
+                        <span className="min-w-0 flex-1 text-sm font-normal text-slate-700">New Condition Photos</span>
+                        <span className="shrink-0 text-xs font-normal text-slate-400">
+                            {photoCount}/{photoSlots} Photos
+                        </span>
+                        <ChevronDown
+                            size={16}
+                            className={`shrink-0 text-slate-400 transition ${photosOpen ? 'rotate-180' : ''}`}
+                        />
+                    </button>
+                ) : null}
+                {showPhotos ? (
+                    <>
+                        <div className={`${HANDOVER_BODY_CONDITION_GRID_CLASS}${collapsible ? ' mt-3' : ''}`}>
+                            {SERVICE_BODY_PART_OPTIONS.map((part) => {
+                                const media = resolveCompleteViewMedia({
+                                    bodyPartKey: part.key,
+                                    newImages,
+                                    existingImages,
+                                    resolvedExistingSrc,
+                                    handoverPhotosByKey,
+                                });
+                                const previous = resolvePreviousViewMedia({
+                                    bodyPartKey: part.key,
+                                    existingImages,
+                                    resolvedExistingSrc,
+                                    handoverPhotosByKey,
+                                });
+                                return (
+                                    <HandoverViewCell
+                                        key={part.key}
+                                        part={part}
+                                        photo={media.photo}
+                                        src={media.src}
+                                        previewId={media.previewId}
+                                        disabled={disabled}
+                                        replaced={media.replaced}
+                                        canCompare={media.replaced && hasPreviousViewMedia(previous)}
+                                        onPreview={onPreview}
+                                        onCompare={openCompareForPart}
+                                        onUpload={openViewUpload}
+                                        onClear={() => onClearBodyPartImage?.(part.key)}
+                                    />
+                                );
+                            })}
+                        </div>
+                        {extraRows.length ? (
+                            <div className="mt-3 flex flex-wrap gap-3">
+                                {extraRows.map((row) => (
+                                    <AddedPhotoThumb
+                                        key={row.id}
+                                        id={row.id}
+                                        label={row.label}
+                                        src={row.src}
+                                        photo={row.photo}
+                                        onPreview={onPreview}
+                                        disabled={disabled}
+                                        onRemove={
+                                            row.removable && row.bodyPartKey
+                                                ? () => onClearBodyPartImage?.(row.bodyPartKey)
+                                                : undefined
+                                        }
+                                    />
+                                ))}
+                            </div>
+                        ) : null}
+                    </>
                 ) : null}
                 <input
                     ref={fileInputRef}
@@ -375,6 +473,15 @@ export default function VehicleServiceNewConditionPhotoStrip({
                         handleUpload(e.target.files?.[0], squareUploadKeyRef.current);
                         e.target.value = '';
                     }}
+                />
+                <VehicleHandoverPhotoCompareViewer
+                    open={Boolean(compareView)}
+                    viewLabel={compareView?.viewLabel}
+                    previousPhoto={compareView?.previousPhoto}
+                    currentPhoto={compareView?.currentPhoto}
+                    previousPhotoUrl={compareView?.previousPhotoUrl}
+                    currentPhotoUrl={compareView?.currentPhotoUrl}
+                    onClose={() => setCompareView(null)}
                 />
             </div>
         );
