@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback, Suspense, startTransition } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useListReturnBack } from '@/hooks/useListReturnBack';
 import { useDetailNavigationState, buildDetailNavigationHref } from '@/hooks/useDetailNavigationState';
@@ -56,7 +57,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useNotificationFocusScroll } from '@/hooks/useNotificationFocusScroll';
 import { runNotificationFocusScroll } from '@/utils/notificationFocusNavigation';
 import { ASSET_FOCUS_PREFIX } from '@/utils/assetNotificationRouting';
-import DocumentViewerModal from '@/app/emp/[employeeId]/components/modals/DocumentViewerModal';
 import { openBlankPreviewTab, resolveAttachmentForViewer } from '@/utils/attachmentPreview';
 import { isAdmin as checkIsAdmin, hasPermission, parseStoredSessionUser } from '@/utils/permissions';
 import {
@@ -74,26 +74,7 @@ import {
     resolveAdminInCompanyFlowchart,
     ZERO_ASSET_VALUE_TRANSFER_MESSAGE,
 } from '../../../utils/canPerformAssetAction';
-import AssignAssetModal from '../../../components/AssignAssetModal';
-import HandoverFormModal from '../../../components/HandoverFormModal';
-import VehicleGeneralDocumentModal from '../../components/VehicleGeneralDocumentModal';
-import AddVehicleModal from '../../components/AddVehicleModal';
-
-
-import VehicleRegistrationModal from '../../components/VehicleRegistrationModal';
-import VehicleInsuranceModal from '../../components/VehicleInsuranceModal';
-import VehicleWarrantyModal from '../../components/VehicleWarrantyModal';
-import VehiclePermitModal from '../../components/VehiclePermitModal';
-import VehicleFuelTab from '../../components/VehicleFuelTab';
-import VehiclePetrolModal from '../../components/VehiclePetrolModal';
-import VehicleTollModal from '../../components/VehicleTollModal';
-import VehicleMortgageModal from '../../components/VehicleMortgageModal';
-import VehicleMortgageCloseModal from '../../components/VehicleMortgageCloseModal';
-import VehicleAssetHistoryTab from '../../components/VehicleAssetHistoryTab';
 import VehicleAssetProfileHeader from '../../components/VehicleAssetProfileHeader';
-import VehicleActivationSubmitModal from '../../components/VehicleActivationSubmitModal';
-import VehicleProfileEditSubmitModal from '../../components/VehicleProfileEditSubmitModal';
-import VehicleProfileActivationReviewModal from '../../components/VehicleProfileActivationReviewModal';
 import {
     computeVehicleProfileCompletionPercent,
     getVehicleBrandLabel,
@@ -105,8 +86,6 @@ import {
     buildVehicleProfileEditSnapshots,
 } from '../../lib/vehicleProfileEditSnapshots';
 import { invalidateAssetPendingInbox } from '@/app/HRM/Asset/utils/assetPendingInboxCount';
-import VehicleDispositionRequestModal from '../../components/VehicleDispositionRequestModal';
-import VehicleDispositionReviewModal from '../../components/VehicleDispositionReviewModal';
 import VehicleExpirySummaryCard from '../../components/VehicleExpirySummaryCard';
 import { HEADER_PAIR_CARD_FIXED, HEADER_PAIR_GRID } from '@/utils/headerPairLayout';
 import {
@@ -142,22 +121,11 @@ import {
     resolveVehicleExpirySources,
     isVehicleExpiryDatePast,
 } from '../../utils/vehicleExpirySources';
-import VehicleServiceModal from '../../components/VehicleServiceModal';
-import VehicleInitiateServiceModal from '../../components/VehicleInitiateServiceModal';
-import VehicleCarWashRequestModal from '../../components/VehicleCarWashRequestModal';
-import VehicleCarWashRequestTable from '../../components/VehicleCarWashRequestTable';
-import VehicleOilServiceRequestTable from '../../components/VehicleOilServiceRequestTable';
-import VehicleServiceTabRequestTable from '../../components/VehicleServiceTabRequestTable';
-import VehicleDocumentTabServiceSections, {
-    documentTabHasServiceRows,
-} from '../../components/VehicleDocumentTabServiceSections';
-import VehicleHandoverHistoryTable from '../../components/VehicleHandoverHistoryTable';
 import {
     isSameHandoverAssignee,
     isVehicleInspectionHandoverEntry,
     isVehicleReturnHandoverEntry,
 } from '../../utils/vehicleHandoverHistory';
-import VehicleAccessoriesListTab from '../../components/VehicleAccessoriesListTab';
 import {
     VEHICLE_SERVICE_TYPES,
     buildOilServiceRequestRowsFromAsset,
@@ -172,6 +140,7 @@ import {
     vehicleServiceDetailPath,
     vehicleServiceTypeKey,
     normalizeMongoId,
+    documentTabHasServiceRows,
 } from '../../components/vehicleServiceUtils';
 import { canUserManageOilService, canUserCreateOrInitiateVehicleService } from '../../utils/vehicleOilServiceAccess';
 import {
@@ -187,9 +156,6 @@ import {
 } from '../../utils/vehicleDetailWarmCache';
 import { parseServiceRemark } from '../../components/vehicleServicePayload';
 import { vehicleAssetStatusBadgeClass } from '../../components/vehicleAssetStatusUi';
-import FineManagementContent from '@/app/HRM/Fine/components/FineManagementContent';
-
-const VEHICLE_DETAIL_FINE_TYPES = ['Vehicle Fine', 'Vehicle Damage'];
 import {
     AlertDialog,
     AlertDialogContent,
@@ -200,6 +166,45 @@ import {
     AlertDialogAction,
     AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
+
+const VEHICLE_DETAIL_FINE_TYPES = ['Vehicle Fine', 'Vehicle Damage'];
+
+const tabChunkLoading = () => (
+    <div className="flex items-center justify-center py-16">
+        <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
+    </div>
+);
+
+const AssignAssetModal = dynamic(() => import('../../../components/AssignAssetModal'), { ssr: false });
+const HandoverFormModal = dynamic(() => import('../../../components/HandoverFormModal'), { ssr: false });
+const VehicleGeneralDocumentModal = dynamic(() => import('../../components/VehicleGeneralDocumentModal'), { ssr: false });
+const AddVehicleModal = dynamic(() => import('../../components/AddVehicleModal'), { ssr: false });
+const VehicleRegistrationModal = dynamic(() => import('../../components/VehicleRegistrationModal'), { ssr: false });
+const VehicleInsuranceModal = dynamic(() => import('../../components/VehicleInsuranceModal'), { ssr: false });
+const VehicleWarrantyModal = dynamic(() => import('../../components/VehicleWarrantyModal'), { ssr: false });
+const VehiclePermitModal = dynamic(() => import('../../components/VehiclePermitModal'), { ssr: false });
+const VehicleFuelTab = dynamic(() => import('../../components/VehicleFuelTab'), { ssr: false, loading: tabChunkLoading });
+const VehiclePetrolModal = dynamic(() => import('../../components/VehiclePetrolModal'), { ssr: false });
+const VehicleTollModal = dynamic(() => import('../../components/VehicleTollModal'), { ssr: false });
+const VehicleMortgageModal = dynamic(() => import('../../components/VehicleMortgageModal'), { ssr: false });
+const VehicleMortgageCloseModal = dynamic(() => import('../../components/VehicleMortgageCloseModal'), { ssr: false });
+const VehicleAssetHistoryTab = dynamic(() => import('../../components/VehicleAssetHistoryTab'), { ssr: false, loading: tabChunkLoading });
+const VehicleDispositionRequestModal = dynamic(() => import('../../components/VehicleDispositionRequestModal'), { ssr: false });
+const VehicleDispositionReviewModal = dynamic(() => import('../../components/VehicleDispositionReviewModal'), { ssr: false });
+const VehicleServiceModal = dynamic(() => import('../../components/VehicleServiceModal'), { ssr: false });
+const VehicleInitiateServiceModal = dynamic(() => import('../../components/VehicleInitiateServiceModal'), { ssr: false });
+const VehicleCarWashRequestModal = dynamic(() => import('../../components/VehicleCarWashRequestModal'), { ssr: false });
+const VehicleCarWashRequestTable = dynamic(() => import('../../components/VehicleCarWashRequestTable'), { ssr: false, loading: tabChunkLoading });
+const VehicleOilServiceRequestTable = dynamic(() => import('../../components/VehicleOilServiceRequestTable'), { ssr: false, loading: tabChunkLoading });
+const VehicleServiceTabRequestTable = dynamic(() => import('../../components/VehicleServiceTabRequestTable'), { ssr: false, loading: tabChunkLoading });
+const VehicleDocumentTabServiceSections = dynamic(() => import('../../components/VehicleDocumentTabServiceSections'), { ssr: false, loading: tabChunkLoading });
+const VehicleHandoverHistoryTable = dynamic(() => import('../../components/VehicleHandoverHistoryTable'), { ssr: false, loading: tabChunkLoading });
+const VehicleAccessoriesListTab = dynamic(() => import('../../components/VehicleAccessoriesListTab'), { ssr: false, loading: tabChunkLoading });
+const FineManagementContent = dynamic(() => import('@/app/HRM/Fine/components/FineManagementContent'), { ssr: false, loading: tabChunkLoading });
+const DocumentViewerModal = dynamic(() => import('@/app/emp/[employeeId]/components/modals/DocumentViewerModal'), { ssr: false });
+const VehicleActivationSubmitModal = dynamic(() => import('../../components/VehicleActivationSubmitModal'), { ssr: false });
+const VehicleProfileEditSubmitModal = dynamic(() => import('../../components/VehicleProfileEditSubmitModal'), { ssr: false });
+const VehicleProfileActivationReviewModal = dynamic(() => import('../../components/VehicleProfileActivationReviewModal'), { ssr: false });
 
 function fleetServiceWorkflowLabel(srv) {
     const st = String(srv?.workflowSnapshot?.stage || '').trim();
@@ -926,7 +931,7 @@ function VehicleDetailsPageContent() {
                 setAsset(null);
             }
         } finally {
-            if (ticket === fetchAssetDetailsTicketRef.current && !silent) {
+            if (ticket === fetchAssetDetailsTicketRef.current) {
                 setLoading(false);
             }
         }
@@ -1758,9 +1763,15 @@ function VehicleDetailsPageContent() {
 
     const openCarWashRow = useCallback((row) => {
         if (!row) return;
+        const vehicleId = normalizeMongoId(asset?._id);
+        const serviceId = normalizeMongoId(row?.serviceId || row?.id);
+        if (vehicleId && serviceId) {
+            router.push(`/HRM/Asset/Vehicle/details/${vehicleId}/car-wash/${serviceId}`);
+            return;
+        }
         setCarWashModalService(row.serviceRecord || null);
         setCarWashModalOpen(true);
-    }, []);
+    }, [asset?._id, router]);
 
     const openCarWashReviewFromUrl = useCallback(
         (serviceId) => {
@@ -5016,6 +5027,14 @@ function VehicleDetailsPageContent() {
                                                         <button
                                                             key={type}
                                                             type="button"
+                                                            {...navHrefProps(
+                                                                buildDetailNavigationHref(
+                                                                    pathname,
+                                                                    searchParams,
+                                                                    buildVehicleTabUpdates('service', { serviceTab: type }),
+                                                                    vehicleTabOmitDefaults,
+                                                                ),
+                                                            )}
                                                             onClick={() => navigateToServiceInnerTab(type)}
                                                             className={`relative px-4 py-2 rounded-xl text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest transition-all ${serviceInnerTab === type
                                                                 ? 'bg-white text-blue-600 border border-slate-200 shadow-sm'
@@ -5085,6 +5104,20 @@ function VehicleDetailsPageContent() {
                                                     rows={oilServiceRequestRows}
                                                     emptyHint={`Use Request ${serviceInnerTab} to add the first entry.`}
                                                     onRowClick={openOilServiceDetail}
+                                                    getRowHref={(row) =>
+                                                        vehicleServiceDetailPath(
+                                                            asset?._id,
+                                                            row?.serviceId || row?.id,
+                                                            'Oil Service',
+                                                        ) || ''
+                                                    }
+                                                    router={router}
+                                                    listReturnHref={buildDetailNavigationHref(
+                                                        pathname,
+                                                        searchParams,
+                                                        buildVehicleTabUpdates('service', { serviceTab: 'Oil Service' }),
+                                                        vehicleTabOmitDefaults,
+                                                    )}
                                                     canDelete={canDeleteVehicleServiceRecords && !isSoldVehicle}
                                                     onDelete={requestDeleteVehicleService}
                                                     deletingServiceId={deletingServiceId}
@@ -5094,6 +5127,20 @@ function VehicleDetailsPageContent() {
                                                     rows={carWashRequestRows}
                                                     emptyHint={`Use Request ${serviceInnerTab} to add the first entry.`}
                                                     onRowClick={openCarWashRow}
+                                                    getRowHref={(row) =>
+                                                        vehicleServiceDetailPath(
+                                                            asset?._id,
+                                                            row?.serviceId || row?.id,
+                                                            'Car Wash',
+                                                        ) || ''
+                                                    }
+                                                    router={router}
+                                                    listReturnHref={buildDetailNavigationHref(
+                                                        pathname,
+                                                        searchParams,
+                                                        buildVehicleTabUpdates('service', { serviceTab: 'Car Wash' }),
+                                                        vehicleTabOmitDefaults,
+                                                    )}
                                                     canDelete={canDeleteVehicleServiceRecords && !isSoldVehicle}
                                                     onDelete={requestDeleteVehicleService}
                                                     deletingServiceId={deletingServiceId}
@@ -5103,6 +5150,20 @@ function VehicleDetailsPageContent() {
                                                     rows={vehicleServiceTabRequestRows}
                                                     emptyHint={`Use Request ${serviceInnerTab} to add the first entry.`}
                                                     onRowClick={openVehicleServiceTabRow}
+                                                    getRowHref={(row) =>
+                                                        vehicleServiceDetailPath(
+                                                            asset?._id,
+                                                            row?.serviceId || row?.id,
+                                                            serviceInnerTab,
+                                                        ) || ''
+                                                    }
+                                                    router={router}
+                                                    listReturnHref={buildDetailNavigationHref(
+                                                        pathname,
+                                                        searchParams,
+                                                        buildVehicleTabUpdates('service', { serviceTab: serviceInnerTab }),
+                                                        vehicleTabOmitDefaults,
+                                                    )}
                                                     canDelete={canDeleteVehicleServiceRecords && !isSoldVehicle}
                                                     onDelete={requestDeleteVehicleService}
                                                     deletingServiceId={deletingServiceId}
@@ -6184,6 +6245,7 @@ function VehicleDetailsPageContent() {
                 </div>
             </div>
 
+            {showAssignModal && (
             <AssignAssetModal
                 isOpen={showAssignModal && fleetProfileActiveForAssignment}
                 onClose={() => setShowAssignModal(false)}
@@ -6192,14 +6254,18 @@ function VehicleDetailsPageContent() {
                 fleetAssigneeReassignRequest={fleetAssigneeReassignRequest}
                 assignmentContext="vehicle"
             />
+            )}
 
+            {showHandoverModal && (
             <HandoverFormModal
                 isOpen={showHandoverModal}
                 onClose={() => setShowHandoverModal(false)}
                 asset={asset}
                 employee={asset?.assignedTo}
             />
+            )}
 
+            {carWashModalOpen && (
             <VehicleCarWashRequestModal
                 isOpen={carWashModalOpen}
                 onClose={closeCarWashModal}
@@ -6219,7 +6285,9 @@ function VehicleDetailsPageContent() {
                 existingService={carWashModalService}
                 accountsReviewMode={carWashModalCanApprove}
             />
+            )}
 
+            {detailInitiateOpen && (
             <VehicleInitiateServiceModal
                 isOpen={detailInitiateOpen}
                 vehicles={asset ? [asset] : []}
@@ -6231,7 +6299,9 @@ function VehicleDetailsPageContent() {
                 onClose={() => setDetailInitiateOpen(false)}
                 onSuccess={() => fetchAssetDetails({ silent: true })}
             />
+            )}
 
+            {vehicleServiceModalOpen && (
             <VehicleServiceModal
                 isOpen={vehicleServiceModalOpen}
                 onClose={() => {
@@ -6262,7 +6332,9 @@ function VehicleDetailsPageContent() {
                 lastCompletedServiceDate={null}
                 serviceRequestSource="vehicle_asset_detail"
             />
+            )}
 
+            {showVehicleGeneralDocModal && (
             <VehicleGeneralDocumentModal
                 isOpen={showVehicleGeneralDocModal}
                 onClose={() => {
@@ -6277,7 +6349,9 @@ function VehicleDetailsPageContent() {
                 isRenew={vehicleGeneralDocRenew}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
 
+            {showVehicleActivationModal && (
             <VehicleActivationSubmitModal
                 isOpen={showVehicleActivationModal}
                 onClose={() => setShowVehicleActivationModal(false)}
@@ -6286,7 +6360,9 @@ function VehicleDetailsPageContent() {
                 onSuccess={refreshData}
                 activationApproverTier={vehicleActivationApproverTier}
             />
+            )}
 
+            {showVehicleProfileEditSubmitModal && (
             <VehicleProfileEditSubmitModal
                 isOpen={showVehicleProfileEditSubmitModal}
                 onClose={() => {
@@ -6298,7 +6374,9 @@ function VehicleDetailsPageContent() {
                 readOnly={vehicleProfileEditModalReadOnly}
                 onSuccess={refreshData}
             />
+            )}
 
+            {showVehicleActivationReviewModal && (
             <VehicleProfileActivationReviewModal
                 isOpen={showVehicleActivationReviewModal}
                 onClose={() => setShowVehicleActivationReviewModal(false)}
@@ -6306,6 +6384,7 @@ function VehicleDetailsPageContent() {
                 assetMongoId={assetId}
                 onSuccess={refreshData}
             />
+            )}
 
             {editBasicDetailsModalOpen && (
                 <AddVehicleModal
@@ -6321,6 +6400,7 @@ function VehicleDetailsPageContent() {
                 />
             )}
 
+            {showDispositionRequestModal && (
             <VehicleDispositionRequestModal
                 isOpen={showDispositionRequestModal}
                 onClose={() => {
@@ -6335,7 +6415,9 @@ function VehicleDetailsPageContent() {
                 asset={asset}
                 targetStatus={dispositionRequestTarget}
             />
+            )}
 
+            {showDispositionReviewModal && (
             <VehicleDispositionReviewModal
                 isOpen={showDispositionReviewModal}
                 onClose={() => setShowDispositionReviewModal(false)}
@@ -6344,9 +6426,9 @@ function VehicleDetailsPageContent() {
                 asset={asset}
                 mode={dispositionReviewMode}
             />
+            )}
 
-
-
+            {showRegistrationModal && (
             <VehicleRegistrationModal
                 isOpen={showRegistrationModal}
                 onClose={() => { setShowRegistrationModal(false); setIsRegistrationRenew(false); setDocTabRegistrationOverride(null); }}
@@ -6358,7 +6440,9 @@ function VehicleDetailsPageContent() {
                 isRenew={isRegistrationRenew}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
 
+            {showInsuranceModal && (
             <VehicleInsuranceModal
                 isOpen={showInsuranceModal}
                 onClose={() => { setShowInsuranceModal(false); setIsInsuranceRenew(false); setDocTabInsuranceDoc(null); }}
@@ -6377,7 +6461,9 @@ function VehicleDetailsPageContent() {
                 isRenew={isInsuranceRenew}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
 
+            {showWarrantyModal && (
             <VehicleWarrantyModal
                 isOpen={showWarrantyModal}
                 onClose={() => { setShowWarrantyModal(false); setIsWarrantyRenew(false); setDocTabWarrantyDoc(null); }}
@@ -6394,7 +6480,9 @@ function VehicleDetailsPageContent() {
                 excludedCoverageTypes={excludedWarrantyCoverageTypes}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
 
+            {showPermitModal && (
             <VehiclePermitModal
                 isOpen={showPermitModal}
                 onClose={() => { setShowPermitModal(false); setIsPermitRenew(false); setSelectedPermitDoc(null); }}
@@ -6406,6 +6494,7 @@ function VehicleDetailsPageContent() {
                 isRenew={isPermitRenew}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
 
             {showReturnModal && asset && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -6464,12 +6553,14 @@ function VehicleDetailsPageContent() {
             )}
 
             {/* File Preview Modal */}
+            {viewingDocument && (
             <DocumentViewerModal
                 isOpen={!!viewingDocument}
                 onClose={() => setViewingDocument(null)}
                 viewingDocument={viewingDocument}
                 previewWindow={previewTabRef.current}
             />
+            )}
 
             <AlertDialog open={confirmDialog.isOpen} onOpenChange={(open) => setConfirmDialog(prev => ({ ...prev, isOpen: open }))}>
                 <AlertDialogContent className="rounded-[32px] p-8 border border-slate-200 shadow-2xl z-[1000] max-w-sm">
@@ -6575,6 +6666,7 @@ function VehicleDetailsPageContent() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+            {showPetrolModal && (
             <VehiclePetrolModal
                 isOpen={showPetrolModal}
                 onClose={() => setShowPetrolModal(false)}
@@ -6585,6 +6677,8 @@ function VehicleDetailsPageContent() {
                 existingAttachmentRows={petrolAttachments}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
+            {showTollModal && (
             <VehicleTollModal
                 isOpen={showTollModal}
                 onClose={() => setShowTollModal(false)}
@@ -6595,6 +6689,8 @@ function VehicleDetailsPageContent() {
                 existingAttachmentRows={tollAttachments}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
+            {showMortgageModal && (
             <VehicleMortgageModal
                 isOpen={showMortgageModal}
                 onClose={() => setShowMortgageModal(false)}
@@ -6603,12 +6699,15 @@ function VehicleDetailsPageContent() {
                 asset={asset}
                 hrMayApplyDirectly={canApplyVehicleDocRenewalDirectly}
             />
+            )}
+            {showMortgageCloseModal && (
             <VehicleMortgageCloseModal
                 isOpen={showMortgageCloseModal}
                 onClose={() => setShowMortgageCloseModal(false)}
                 assetMongoId={assetId}
                 onSuccess={fetchAssetDetails}
             />
+            )}
         </div>
     );
 }

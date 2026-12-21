@@ -5,6 +5,20 @@ export function serviceAwaitingResendStep(remark) {
     return String(remark.awaitingResendStep || '').trim();
 }
 
+export function serviceResubmitsToAccounts(remark) {
+    if (!remark?.awaitingResend) return false;
+    const from = String(remark.workflowRejectedFrom || '').trim().toLowerCase();
+    return from === 'accounts' || from === 'pending_accounts';
+}
+
+/** Admin review action shared by every service type. */
+export function adminForwardButtonLabel(remark) {
+    if (serviceResubmitsToAccounts(remark)) return 'Resend to Accounts';
+    const from = String(remark?.workflowRejectedFrom || '').trim().toLowerCase();
+    if (remark?.awaitingResend && (from === 'hr' || from === 'pending_hr')) return 'Resend to HR';
+    return 'Send to HR';
+}
+
 export function serviceForwardLabel(remark, step, label) {
     return serviceAwaitingResendStep(remark) === step ? 'Resend' : label;
 }

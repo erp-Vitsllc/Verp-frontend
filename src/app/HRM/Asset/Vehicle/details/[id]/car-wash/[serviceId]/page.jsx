@@ -13,7 +13,7 @@ import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskActio
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
 import { normalizeMongoId } from '@/app/HRM/Asset/Vehicle/components/vehicleServiceUtils';
-import { canUserEditShopSchedule } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
+import { canUserEditShopSchedule, isCurrentUserFlowchartAdminOfficer } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import { fetchFlowchartRows } from '@/utils/flowchartRowsCache';
 import {
@@ -80,6 +80,10 @@ function CarWashServicePage() {
         () => canUserEditShopSchedule(currentUser, flowchartRows),
         [currentUser, flowchartRows],
     );
+    const canAdminReview = useMemo(
+        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
+        [currentUser, flowchartRows],
+    );
     const canHr = sameEmployee(pickFlowchartHrRow(flowchartRows), currentUser) || inherited.canAct;
     const canAccounts = sameEmployee(pickFlowchartAccountsRow(flowchartRows), currentUser) || inherited.canAct;
 
@@ -105,6 +109,7 @@ function CarWashServicePage() {
                                 serviceId={serviceId}
                                 serviceType="Car Wash"
                                 canAdmin={canAdmin}
+                                canAdminReview={canAdminReview}
                                 canHr={canHr}
                                 canAccounts={canAccounts}
                                 onUpdated={(updated) => {

@@ -19,7 +19,7 @@ import VehicleServicePaymentDetailsFields, {
 } from './VehicleServicePaymentDetailsFields';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
-import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
+import { companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import {
     isOilServiceAssignmentPending,
@@ -292,7 +292,6 @@ export default function VehicleMechanicalWorkDetailForm({
         Math.abs(employeeLiabilitySum - employeePayAmount) > 0.01;
     const companyPartyError =
         showCompanyFields &&
-        companyPayAmount > 0 &&
         !String(formData.companyPayPartyId || '').trim() &&
         !String(formData.companyPayPartyName || '').trim();
 
@@ -779,9 +778,10 @@ export default function VehicleMechanicalWorkDetailForm({
                                 const item = filledQuotes[index];
                                 const active = !item && index === filledQuotes.length && !attachmentDisabled;
                                 if (!item) {
+                                    const emptyAmountKey = index === 0 ? 'quotation1Amount' : index === 1 ? 'quotation2Amount' : index === 2 ? 'quotation3Amount' : '';
                                     return (
+                                        <div key={`quote-empty-${index}`}>
                                         <label
-                                            key={`quote-empty-${index}`}
                                             className={`flex min-h-[108px] flex-col items-center justify-center rounded-xl border px-3 py-4 text-center ${
                                                 active
                                                     ? 'cursor-pointer border-blue-400 bg-blue-50/40 hover:bg-blue-50'
@@ -807,10 +807,34 @@ export default function VehicleMechanicalWorkDetailForm({
                                                 />
                                             ) : null}
                                         </label>
+                                        {emptyAmountKey ? (
+                                            <label className="mt-2 block text-sm font-normal text-slate-600">
+                                                Amount (AED)
+                                                <input
+                                                    className={`${fieldClass} mt-1.5`}
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    value={formData[emptyAmountKey] ?? ''}
+                                                    onChange={(event) => set(emptyAmountKey, event.target.value)}
+                                                    disabled={amountDisabled}
+                                                    placeholder="0.00"
+                                                />
+                                            </label>
+                                        ) : null}
+                                        </div>
                                     );
                                 }
+                                const amountKey = item.kind === 'attachment'
+                                    ? 'quotation1Amount'
+                                    : item.kind === 'quotation2'
+                                      ? 'quotation2Amount'
+                                      : item.kind === 'quotation3'
+                                        ? 'quotation3Amount'
+                                        : '';
                                 return (
-                                    <div key={item.kind} className="flex min-h-[108px] flex-col justify-center rounded-xl border border-slate-200 bg-white px-3 py-3">
+                                    <div key={item.kind}>
+                                    <div className="flex min-h-[108px] flex-col justify-center rounded-xl border border-slate-200 bg-white px-3 py-3">
                                         <p className="break-words text-sm font-normal text-slate-800">{item.fileName || `Quotation ${index + 1}`}</p>
                                         <div className="mt-2 flex items-center gap-2">
                                             {item.existingUrl ? (
@@ -843,6 +867,22 @@ export default function VehicleMechanicalWorkDetailForm({
                                                 </button>
                                             ) : null}
                                         </div>
+                                    </div>
+                                    {amountKey ? (
+                                        <label className="mt-2 block text-sm font-normal text-slate-600">
+                                            Amount (AED)
+                                            <input
+                                                className={`${fieldClass} mt-1.5`}
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={formData[amountKey] ?? ''}
+                                                onChange={(event) => set(amountKey, event.target.value)}
+                                                disabled={amountDisabled}
+                                                placeholder="0.00"
+                                            />
+                                        </label>
+                                    ) : null}
                                     </div>
                                 );
                             })}
@@ -912,9 +952,8 @@ export default function VehicleMechanicalWorkDetailForm({
                     </label>
 
                     <VehicleServicePaymentDetailsFields
-                        estimatedCostRequired
-                        estimatedCost={formData.estimatedCost || ''}
-                        onEstimatedCostChange={(value) => applyPayAmountChange('estimatedCost', value)}
+                        showEstimatedCost={false}
+                        showPayAmounts={false}
                         amountDisabled={amountDisabled}
                         fieldsDisabled={fieldsDisabled}
                         paymentByMode={paymentByMode || 'company'}
@@ -953,18 +992,7 @@ export default function VehicleMechanicalWorkDetailForm({
                         companyShare={companyPayAmount}
                         totalAmount={estimatedCost}
                         validationMessages={[
-                            companyPartyError
-                                ? getInitiatePayValidationMessage(formData, {
-                                      requirePayable: false,
-                                      requireCompanyParty: true,
-                                  }) || 'Select company under Company payment'
-                                : '',
-                            paySplitError
-                                ? `Company pay + Employee pay must equal Total (${estimatedCost.toLocaleString()} AED)`
-                                : '',
-                            employeeRowsError
-                                ? `Employee amounts must total Employee pay (${employeePayAmount.toLocaleString()} AED)`
-                                : '',
+                            companyPartyError ? 'Select company under Company payment' : '',
                         ].filter(Boolean)}
                     />
 

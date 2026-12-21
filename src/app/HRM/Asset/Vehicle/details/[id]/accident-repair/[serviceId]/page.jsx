@@ -16,7 +16,6 @@ import VehicleAccidentRepairDetailHeaderCards from '@/app/HRM/Asset/Vehicle/comp
 import VehicleAccidentRepairDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDetailForm';
 import VehicleAccidentRepairReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairReturnCard';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleAccidentRepairPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairPreviousHistoryPanel';
 import VehicleAccidentRepairDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairDriverHistoryPanel';
 import VehicleAccidentRepairWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleAccidentRepairWorkflowPanel';
@@ -29,6 +28,7 @@ import {
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
+import { vehicleServiceAdminReviewOpen } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceFlowStep';
 import {
     pickFlowchartAccountsRow,
     pickFlowchartHrRow,
@@ -368,6 +368,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                 serviceId={serviceId}
                                 serviceType="Accident Repair"
                                 canAdmin={canAdminScheduleSteps}
+                                canAdminReview={isFlowchartAdminOfficer}
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={(updatedAsset) => {
@@ -376,6 +377,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                 }}
                                 afterInitiate
                                 skipApproval={skipAccidentHrAccounts}
+                                skipPayment={hideAccidentZohoBill}
                                 externalComplete
                                 reviewForm={(
                                     <VehicleAccidentRepairDetailForm
@@ -383,8 +385,8 @@ function VehicleAccidentRepairDetailPageContent() {
                                         service={service}
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
-                                        canEditAssignment={canEditAssignment}
-                                        canAdmin={canAdminScheduleSteps}
+                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service)}
+                                        canAdmin={isFlowchartAdminOfficer}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={accidentRepairflowStage}
@@ -412,24 +414,6 @@ function VehicleAccidentRepairDetailPageContent() {
                                 }}
                                 className="w-full shrink-0"
                             />
-                            {hideAccidentZohoBill ? null : (
-                            <VehicleServiceAccountsZohoBillingCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={accidentRepairflowStage}
-                                serviceTypeLabel="Accident Repair"
-                                appearance="invoice"
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                className="w-full shrink-0"
-                            />
-                            )}
                         </div>
 
                         <div className={accidentRepairPageLayout.sideColumnClassName}>

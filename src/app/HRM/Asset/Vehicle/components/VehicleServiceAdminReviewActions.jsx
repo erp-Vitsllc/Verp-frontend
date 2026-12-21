@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { AlertTriangle, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { serviceRemarkObject, serviceWorkflowStage } from '../utils/vehicleServiceFlowStep';
+import { adminForwardButtonLabel, serviceResubmitsToAccounts } from '../utils/vehicleServiceResend';
 import { VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 
 function findService(asset, serviceId) {
@@ -24,39 +26,61 @@ function waitingWithHr(stage) {
 }
 
 function ReasonModal({ title, subtitle, warning, reason, setReason, busy, onClose, onConfirm, confirmLabel, reasonLabel, reasonPlaceholder }) {
-    return (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
-            <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
-                <div className="flex items-center gap-2">
-                    <AlertTriangle size={18} className="shrink-0 text-amber-500" />
-                    <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+    if (typeof document === 'undefined') return null;
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => { if (!busy) onClose(); }}
+        >
+            <div
+                className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
+                    <div className="flex min-w-0 items-start gap-3">
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                            <AlertTriangle size={18} />
+                        </span>
+                        <div className="min-w-0">
+                            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+                            {subtitle ? <p className="mt-1 text-sm font-normal text-slate-500">{subtitle}</p> : null}
+                        </div>
+                    </div>
+                    <button type="button" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-700" onClick={onClose} disabled={busy} aria-label="Close">
+                        <X size={18} />
+                    </button>
                 </div>
-                {subtitle ? <p className="mt-2 text-sm font-normal text-slate-500">{subtitle}</p> : null}
-                {warning ? <p className="mt-4 text-sm font-normal leading-6 text-slate-700">{warning}</p> : null}
-                <label className="mt-4 block text-sm font-normal text-slate-800">
-                    {reasonLabel} <span className="text-red-500">*</span>
-                    <textarea
-                        className="mt-2 min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400"
-                        value={reason}
-                        onChange={(event) => setReason(event.target.value)}
-                        placeholder={reasonPlaceholder}
-                    />
-                </label>
-                <div className="mt-4 flex justify-end gap-2">
-                    <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-normal text-slate-700" onClick={onClose} disabled={busy}>
-                        Go Back
-                    </button>
-                    <button
-                        type="button"
-                        disabled={busy}
-                        className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                        onClick={onConfirm}
-                    >
-                        {busy ? 'Saving...' : confirmLabel}
-                    </button>
+                <div className="px-6 py-5">
+                    {warning ? <p className="text-sm font-normal leading-6 text-slate-600">{warning}</p> : null}
+                    <label className="mt-4 block text-sm font-medium text-slate-800">
+                        {reasonLabel} <span className="text-red-500">*</span>
+                        <textarea
+                            className="mt-2 min-h-28 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400"
+                            value={reason}
+                            onChange={(event) => setReason(event.target.value)}
+                            placeholder={reasonPlaceholder}
+                            autoFocus
+                        />
+                    </label>
+                    <div className="mt-5 flex justify-end gap-2">
+                        <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" onClick={onClose} disabled={busy}>
+                            Go Back
+                        </button>
+                        <button
+                            type="button"
+                            disabled={busy}
+                            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                            onClick={onConfirm}
+                        >
+                            {busy ? 'Saving...' : confirmLabel}
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }
 
@@ -90,6 +114,7 @@ export default function VehicleServiceAdminReviewActions({
     const cancelled = String(remark.requestStatus || '').toLowerCase() === 'cancelled' || stage === 'rejected';
     const reviewOpen = !cancelled && adminReviewOpen(stage, pending);
     const withHr = !cancelled && waitingWithHr(stage);
+    const submittedLabel = stage === 'pending_accounts' || stage === 'accounts' ? 'Accounts Submitted' : 'HR Submitted';
     const [acting, setActing] = useState(false);
     const [cancelOpen, setCancelOpen] = useState(false);
     const [reason, setReason] = useState('');
@@ -148,13 +173,20 @@ export default function VehicleServiceAdminReviewActions({
                 if (!live.stage) live = await loadLive();
             }
             const current = String(live.stage || '').toLowerCase();
+            const liveResubmitToAccounts = serviceResubmitsToAccounts(serviceRemarkObject(live.service));
             if (canAdmin && (current === 'pending_admin_officer' || current === 'admin' || !current)) {
                 const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
                     action: 'approve',
                     serviceRecordId: serviceId,
-                    comment: 'Vehicle Admin Review submitted to HR',
+                    comment: liveResubmitToAccounts
+                        ? 'Vehicle Admin Review submitted to Accounts'
+                        : 'Vehicle Admin Review submitted to HR',
                 });
-                finish(data, 'Sent to HR');
+                finish(data, liveResubmitToAccounts ? 'Sent to Accounts' : 'Sent to HR');
+                return;
+            }
+            if (current === 'pending_accounts' || current === 'accounts') {
+                finish({ asset: live.asset, message: 'Accounts was emailed and will see this in the vehicle inbox.' }, 'Sent to Accounts');
                 return;
             }
             if (current === 'pending_hr') {
@@ -257,7 +289,7 @@ export default function VehicleServiceAdminReviewActions({
                             disabled={locked || !formComplete}
                             onClick={() => void sendToHr()}
                         >
-                            Send to HR
+                            {adminForwardButtonLabel(remark)}
                         </button>
                     </>
                 ) : withHr ? (
@@ -283,7 +315,7 @@ export default function VehicleServiceAdminReviewActions({
                             </button>
                         ) : null}
                         <button type="button" className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-normal text-slate-500" disabled>
-                            HR Submitted
+                            {submittedLabel}
                         </button>
                     </>
                 ) : showOverrideSave ? (
@@ -306,14 +338,14 @@ export default function VehicleServiceAdminReviewActions({
                             Save Draft
                         </button>
                         <button type="button" className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-normal text-slate-500" disabled>
-                            HR Submitted
+                            {submittedLabel}
                         </button>
                     </>
                 ) : reviewOpen ? (
                     <p className="text-sm font-normal text-slate-500">Waiting for the Vehicle Admin Officer.</p>
                 ) : (
                     <button type="button" className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-normal text-slate-500" disabled>
-                        HR Submitted
+                        {submittedLabel}
                     </button>
                 )}
             </div>

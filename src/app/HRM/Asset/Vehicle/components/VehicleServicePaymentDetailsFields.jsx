@@ -72,6 +72,7 @@ export default function VehicleServicePaymentDetailsFields({
     employeeShare = 0,
     companyShare = 0,
     totalAmount = 0,
+    showPayAmounts = true,
     validationMessages = [],
 }) {
     const visibleEmployeeRows =
@@ -119,7 +120,7 @@ export default function VehicleServicePaymentDetailsFields({
                         <Building2 size={16} className="text-blue-500" />
                         Company Payment
                     </p>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className={`grid grid-cols-1 gap-4 ${showPayAmounts ? 'sm:grid-cols-2' : ''}`}>
                         <label className="block text-sm font-normal text-slate-600">
                             Company Name <span className="text-red-500">*</span>
                             <div className="mt-1.5">
@@ -133,25 +134,27 @@ export default function VehicleServicePaymentDetailsFields({
                                 />
                             </div>
                         </label>
-                        <label className="block text-sm font-normal text-slate-600">
-                            Company Amount (AED)
-                            <div className="relative mt-1.5">
-                                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-                                    AED
-                                </span>
-                                <input
-                                    className={`${fieldClass} pl-12 text-right`}
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    value={companyPayAmount ?? ''}
-                                    onChange={(e) => onCompanyAmountChange?.(e.target.value)}
-                                    disabled={amountDisabled}
-                                    placeholder="0.00"
-                                    {...numberInputNoScrollProps}
-                                />
-                            </div>
-                        </label>
+                        {showPayAmounts ? (
+                            <label className="block text-sm font-normal text-slate-600">
+                                Company Amount (AED)
+                                <div className="relative mt-1.5">
+                                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                                        AED
+                                    </span>
+                                    <input
+                                        className={`${fieldClass} pl-12 text-right`}
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={companyPayAmount ?? ''}
+                                        onChange={(e) => onCompanyAmountChange?.(e.target.value)}
+                                        disabled={amountDisabled}
+                                        placeholder="0.00"
+                                        {...numberInputNoScrollProps}
+                                    />
+                                </div>
+                            </label>
+                        ) : null}
                     </div>
                 </div>
             ) : null}
@@ -176,7 +179,7 @@ export default function VehicleServicePaymentDetailsFields({
                     </div>
                     <div className="space-y-3">
                         {visibleEmployeeRows.map((row, index) => (
-                            <div key={`emp-pay-${index}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div key={`emp-pay-${index}`} className={`grid grid-cols-1 gap-4 ${showPayAmounts ? 'sm:grid-cols-2' : ''}`}>
                                 <label className="block text-sm font-normal text-slate-600">
                                     Employee Name <span className="text-red-500">*</span>
                                     <div className="mt-1.5 flex items-center gap-2">
@@ -195,32 +198,36 @@ export default function VehicleServicePaymentDetailsFields({
                                         ) : null}
                                     </div>
                                 </label>
-                                <label className="block text-sm font-normal text-slate-600">
-                                    Employee Amount (AED)
-                                    <input
-                                        className={`${fieldClass} mt-1.5`}
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        value={row.paidAmount ?? ''}
-                                        onChange={(e) => onEmployeeAmountChange?.(index, e.target.value)}
-                                        onBlur={() => onEmployeeAmountBlur?.(index)}
-                                        disabled={amountDisabled}
-                                        placeholder="0"
-                                        {...numberInputNoScrollProps}
-                                    />
-                                </label>
+                                {showPayAmounts ? (
+                                    <label className="block text-sm font-normal text-slate-600">
+                                        Employee Amount (AED)
+                                        <input
+                                            className={`${fieldClass} mt-1.5`}
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            value={row.paidAmount ?? ''}
+                                            onChange={(e) => onEmployeeAmountChange?.(index, e.target.value)}
+                                            onBlur={() => onEmployeeAmountBlur?.(index)}
+                                            disabled={amountDisabled}
+                                            placeholder="0"
+                                            {...numberInputNoScrollProps}
+                                        />
+                                    </label>
+                                ) : null}
                             </div>
                         ))}
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                        <span className="text-sm font-normal text-slate-600">Total Employee Share</span>
-                        <span className="text-sm font-semibold text-orange-500">AED {money(employeeShare)}</span>
-                    </div>
+                    {showPayAmounts ? (
+                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                            <span className="text-sm font-normal text-slate-600">Total Employee Share</span>
+                            <span className="text-sm font-semibold text-orange-500">AED {money(employeeShare)}</span>
+                        </div>
+                    ) : null}
                 </div>
             ) : null}
 
-            {showCompanyFields || showEmployeeFields ? (
+            {showPayAmounts && (showCompanyFields || showEmployeeFields) ? (
                 <div className="space-y-2 border-t border-slate-100 pt-3">
                     {showCompanyFields ? (
                         <div className="flex items-center justify-between text-sm">

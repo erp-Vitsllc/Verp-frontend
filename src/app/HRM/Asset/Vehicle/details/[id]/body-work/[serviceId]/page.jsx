@@ -16,7 +16,6 @@ import VehicleBodyWorkDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components
 import VehicleBodyWorkDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkDetailForm';
 import VehicleBodyWorkReturnCard from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkReturnCard';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleBodyWorkPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkPreviousHistoryPanel';
 import VehicleBodyWorkDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkDriverHistoryPanel';
 import VehicleBodyWorkWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleBodyWorkWorkflowPanel';
@@ -29,6 +28,7 @@ import {
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
+import { vehicleServiceAdminReviewOpen } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceFlowStep';
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
 import { resolveBodyWorkWorkflowStage } from '@/app/HRM/Asset/Vehicle/utils/vehicleBodyWorkWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
@@ -345,6 +345,7 @@ function VehicleBodyWorkDetailPageContent() {
                                 serviceId={serviceId}
                                 serviceType="Body Work"
                                 canAdmin={canAdminScheduleSteps}
+                                canAdminReview={isFlowchartAdminOfficer}
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={(updatedAsset) => {
@@ -359,8 +360,8 @@ function VehicleBodyWorkDetailPageContent() {
                                         service={service}
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
-                                        canEditAssignment={canEditAssignment}
-                                        canAdmin={canAdminScheduleSteps}
+                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service)}
+                                        canAdmin={isFlowchartAdminOfficer}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={bodyWorkflowStage}
@@ -382,22 +383,6 @@ function VehicleBodyWorkDetailPageContent() {
                                 serviceId={serviceId}
                                 canManage={canManageBodyWork}
                                 workflowStage={bodyWorkflowStage}
-                                onUpdated={(updatedAsset) => {
-                                    if (updatedAsset) setAsset(updatedAsset);
-                                    void load({ silent: true, deferServiceSigning: true });
-                                }}
-                                className="w-full shrink-0"
-                            />
-                            <VehicleServiceAccountsZohoBillingCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={bodyWorkflowStage}
-                                serviceTypeLabel="Body Work"
-                                appearance="invoice"
                                 onUpdated={(updatedAsset) => {
                                     if (updatedAsset) setAsset(updatedAsset);
                                     void load({ silent: true, deferServiceSigning: true });

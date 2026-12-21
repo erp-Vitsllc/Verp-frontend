@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Check, CircleX, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
+import { Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -11,8 +10,8 @@ import VehicleServiceNewConditionPhotoStrip from './VehicleServiceNewConditionPh
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { openAttachmentInNewTab, extractStorageReference, loadStorageFileBlob } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark, normalizeMongoId } from './vehicleServiceUtils';
-import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
-import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
+import { serviceAwaitingResendStep } from '../utils/vehicleServiceResend';
+import { VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
@@ -33,10 +32,6 @@ import {
     countServiceCompleteUploadedViews,
 } from '../utils/vehicleServiceNewConditionPhotos';
 import useLatestBodyConditionPhotos from '../hooks/useLatestBodyConditionPhotos';
-import {
-    tireBtnPrimary,
-    tireBtnSecondary,
-} from '../utils/vehicleBodyWorkDetailUi';
 import {
     ERP_PDF_ACCEPT,
     validateErpPdfFile,
@@ -190,7 +185,6 @@ export default function VehicleBodyWorkReturnCard({
     onUpdated,
     className = '',
 }) {
-    const router = useRouter();
     const { toast } = useToast();
     const [saving, setSaving] = useState(false);
     const [viewerOpen, setViewerOpen] = useState(false);
@@ -394,11 +388,37 @@ export default function VehicleBodyWorkReturnCard({
         }));
     }, []);
 
-    const handleCancel = () => {
-        if (vehicleId) {
-            router.push(`/HRM/Asset/Vehicle/details/${vehicleId}?tab=service`);
-        } else {
-            router.back();
+    const handleSaveDraft = async () => {
+        if (!vehicleId || !serviceId || !canEditReturn) return;
+        setSaving(true);
+        try {
+            const body = buildBodyWorkReturnUpdateBody(formData);
+            const patch = body.remark ? JSON.parse(body.remark) : {};
+            const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
+                action: 'save',
+                serviceRecordId: serviceId,
+                serviceUpdates: {
+                    remark: JSON.stringify({ ...remark, ...patch }),
+                    ...(body.shopInvoice ? { shopInvoice: body.shopInvoice } : {}),
+                    ...(body.completionReport ? { completionReport: body.completionReport } : {}),
+                    ...(body.returnOtherDocs ? { returnOtherDocs: body.returnOtherDocs } : {}),
+                    ...(body.returnOtherDoc ? { returnOtherDoc: body.returnOtherDoc } : {}),
+                    ...(body.newConditionImages ? { newConditionImages: body.newConditionImages } : {}),
+                },
+            });
+            toast({
+                title: 'Draft saved',
+                description: data?.message || 'Return details saved.',
+            });
+            if (typeof onUpdated === 'function') onUpdated(data?.asset);
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not save the draft',
+                description: error.response?.data?.message || 'Try again.',
+            });
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -612,27 +632,17 @@ export default function VehicleBodyWorkReturnCard({
                             {serviceAwaitingResendStep(remark) === 'complete' ? (
                                 <VehicleServiceReturnNote remark={remark} />
                             ) : null}
-                        <div className="flex flex-wrap justify-end gap-3">
-                            <button type="button" disabled={saving} onClick={handleCancel} className={tireBtnSecondary}>
-                                Cancel
+                        <div className="flex justify-end gap-3">
+                            <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 disabled:opacity-60" disabled={saving || !canEditReturn} onClick={() => void handleSaveDraft()}>
+                                Save Draft
                             </button>
-                            <VehicleServiceRejectButton
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                rejectFrom="complete"
-                                onUpdated={onUpdated}
-                                disabled={saving || !canEditReturn}
-                                className="inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-normal text-red-600 hover:bg-red-50 disabled:opacity-50"
-                                icon={<CircleX size={16} />}
-                            />
                             <button
                                 type="button"
                                 disabled={!canSubmitComplete}
                                 onClick={() => void handleSubmit()}
-                                className={`${tireBtnPrimary} inline-flex items-center justify-center gap-1.5`}
+                                className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
                             >
-                                <Check size={16} />
-                                {saving ? 'Completing…' : serviceForwardLabel(remark, 'complete', 'Complete')}
+                                {saving ? 'Completing…' : 'Complete Service'}
                             </button>
                         </div>
                         </div>

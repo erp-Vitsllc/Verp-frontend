@@ -47,6 +47,11 @@ function rememberPublicIp(value) {
     return ip;
 }
 
+/** Last public IP already resolved for this tab. Empty until the first lookup finishes. */
+export function peekWebPublicIp() {
+    return publicIpCache.ip || '';
+}
+
 /** Public IP of this browser's network. Cached for one minute. */
 export function refreshWebPublicIp() {
     if (typeof window === 'undefined') return Promise.resolve('');

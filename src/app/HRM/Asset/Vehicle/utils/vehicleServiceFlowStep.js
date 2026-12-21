@@ -106,9 +106,26 @@ export function serviceStartLines(remark = {}, service) {
     if (approver) lines.push(`Approval by ${approver}`);
     return lines;
 }
-export function vehicleServiceInitiated(remark = {}) {
+/** A request sent back to the requester is the only case where Initiate is open again. */
+export function vehicleServiceReturnedToInitiate(remark = {}) {
+    return Boolean(remark?.awaitingResend) && text(remark.awaitingResendStep).toLowerCase() === 'initiate';
+}
+
+/**
+ * Creating the service completes Initiate.
+ * Draft, pending, and already-saved requests are past that card.
+ * The next open step is Vehicle Admin Review.
+ */
+export function vehicleServiceInitiated(remark = {}, service) {
+    if (vehicleServiceReturnedToInitiate(remark)) return false;
     const status = text(remark.requestStatus).toLowerCase();
-    return status === 'submitted' || has(remark.oilServiceInitiatedAt) || has(remark.assignmentSubmittedAt);
+    if (status === 'submitted' || status === 'pending' || status === 'draft' || status === 'cancelled' || status === 'canceled') {
+        return true;
+    }
+    if (has(remark.oilServiceInitiatedAt) || has(remark.assignmentSubmittedAt) || has(remark.initiatedAt)) {
+        return true;
+    }
+    return Boolean(service && (service._id || service.id || service.createdAt || service.serviceReqNo));
 }
 
 /**
@@ -128,7 +145,7 @@ export function resolveVehicleServiceFlowStep(asset, service) {
         requestStatus === 'cancelled' ||
         requestStatus === 'canceled' ||
         (stage === 'rejected' && !remark.awaitingResend);
-    const initiated = vehicleServiceInitiated(remark);
+    const initiated = vehicleServiceInitiated(remark, service);
     const workDone = vehicleServiceWorkFinished(remark);
     const scheduleDone = vehicleServiceScheduleDone(remark);
     const pack = (step, extra = {}) => ({
@@ -160,18 +177,42 @@ export function resolveVehicleServiceFlowStep(asset, service) {
     return pack(initiated ? 2 : 1);
 }
 
+/** Admin review stays editable only while the request is waiting on Vehicle Admin. */
+export function vehicleServiceAdminReviewOpen(asset, service) {
+    const remark = serviceRemarkObject(service);
+    const stage = serviceWorkflowStage(asset, service);
+    const status = text(remark.requestStatus).toLowerCase();
+    if (status === 'cancelled' || status === 'canceled') return false;
+    if (remark.recalledToAdmin) return true;
+    if (remark.awaitingResend) {
+        const step = text(remark.awaitingResendStep).toLowerCase();
+        return !step || step === 'admin' || step === 'pending_admin_officer';
+    }
+    if (['pending_hr', 'pending_accounts', 'scheduled_service', 'pending_admin_return', 'pending_billing', 'billed', 'complete', 'rejected'].includes(stage)) {
+        return false;
+    }
+    if (text(remark.adminOfficerAcceptedAt) && stage !== 'pending_admin_officer' && stage !== 'admin') return false;
+    return !stage || stage === 'pending_admin_officer' || stage === 'admin' || stage === 'pending' || stage === 'draft';
+}
+
 export function vehicleServiceFlowStatusLabel(resolved) {
     if (!resolved) return 'Not started';
     if (resolved.cancelled) return 'Cancelled';
     if (resolved.closed) return 'Completed';
     const remark = resolved.remark || {};
-    if (resolved.step === 2 && remark.awaitingResend) return 'Rejected by HR – Admin Review Required';
+    if (resolved.step === 2 && remark.awaitingResend) {
+        const rejectedFrom = text(remark.workflowRejectedFrom).toLowerCase();
+        if (rejectedFrom === 'accounts' || rejectedFrom === 'pending_accounts') {
+            return 'Rejected by Accounts – Admin Review Required';
+        }
+        return 'Rejected by HR – Admin Review Required';
+    }
     if (resolved.step === 1) return 'Draft';
     if (resolved.step === 2) return 'Pending Admin Review';
     if (resolved.step === 3) return 'Pending HR Approval';
     if (resolved.step === 4) return 'Pending Accounts Approval';
     if (resolved.step === 5) return 'Pending Service Schedule';
-    if (resolved.step === 6) return 'Service Completion Pending';
+    if (resolved.step === 6) return 'Service Scheduled';
     if (resolved.step === 7) return 'Service Completed – Payment Pending';
     return 'Completed';
 }

@@ -90,6 +90,8 @@ function buildServiceTabRowsForType(asset, serviceType) {
     return [];
 }
 
+
+
 function AttachmentCell({ srv, onOpen }) {
     const rows = fleetServiceAttachmentRows(srv);
     if (!rows.length) return <span className="text-slate-300">-</span>;
@@ -464,9 +466,3 @@ export default function VehicleDocumentTabServiceSections({
     );
 }
 
-export function documentTabHasServiceRows(asset, mode) {
-    return VEHICLE_SERVICE_TYPES.some((st) => {
-        const rows = buildServiceTabRowsForType(asset, st);
-        return mode === 'live' ? rows.length > 0 : rows.length > 1;
-    });
-}

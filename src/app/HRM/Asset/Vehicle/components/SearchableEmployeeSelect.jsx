@@ -91,6 +91,8 @@ export default function SearchableEmployeeSelect({
     disabled = false,
     placeholder = 'Select employee',
     className = '',
+    controlRadius = '0.5rem',
+    controlHeight = 36,
 }) {
     const options = useMemo(
         () =>
@@ -122,7 +124,15 @@ export default function SearchableEmployeeSelect({
                 isClearable
                 isSearchable
                 placeholder={placeholder}
-                styles={compactSelectStyles}
+                styles={{
+                    ...compactSelectStyles,
+                    control: (base, state) => ({
+                        ...compactSelectStyles.control(base, state),
+                        minHeight: controlHeight,
+                        height: controlHeight,
+                        borderRadius: controlRadius,
+                    }),
+                }}
                 menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                 menuPosition="fixed"
                 noOptionsMessage={() => 'No employees found'}

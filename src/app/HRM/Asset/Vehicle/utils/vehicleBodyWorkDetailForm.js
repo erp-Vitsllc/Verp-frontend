@@ -266,8 +266,10 @@ export function buildBodyWorkDetailFormState(service, asset, { flowchartRows = [
         serviceIssue: base.serviceIssue || remark.serviceIssue || '',
         vendorName: remark.vendorName || base.vendorName || '',
         quotation1Amount:
-            base.quotation1Amount ||
-            (base.value != null && base.value !== '' ? String(base.value) : ''),
+            remark.quotation1Amount != null && remark.quotation1Amount !== ''
+                ? String(remark.quotation1Amount)
+                : base.quotation1Amount ||
+                  (base.value != null && base.value !== '' ? String(base.value) : ''),
         quotation2Amount: remark.quotation2Amount != null ? String(remark.quotation2Amount) : base.quotation2Amount || '',
         quotation3Amount: remark.quotation3Amount != null ? String(remark.quotation3Amount) : base.quotation3Amount || '',
         value: base.value != null && base.value !== '' ? String(base.value) : '',
@@ -445,11 +447,6 @@ export function validateBodyWorkDetailForm(formData, asset = null) {
         e.paymentMethod = 'Payment method is required';
     }
 
-    const estimated = Number(formData.estimatedCost);
-    if (payable && (!Number.isFinite(estimated) || estimated <= 0)) {
-        e.estimatedCost = 'Estimated cost is required';
-    }
-
     Object.assign(
         e,
         validateInitiateServicePaySplit(formData, {
@@ -457,6 +454,33 @@ export function validateBodyWorkDetailForm(formData, asset = null) {
             requireCompanyParty: true,
         }),
     );
+    delete e.estimatedCost;
+    delete e.paySplit;
+    delete e.companyPayPercent;
+    delete e.employeePayPercent;
+    if (payable && (formData.paymentByMode === 'company' || formData.paymentByMode === 'split')) {
+        const partyId = String(formData.companyPayPartyId || '').trim();
+        const partyName = String(formData.companyPayPartyName || '').trim();
+        if (!partyId && !partyName) e.companyPayPartyId = 'Select company under Company payment';
+    }
+    if (payable && (formData.paymentByMode === 'person' || formData.paymentByMode === 'split')) {
+        const rows = Array.isArray(formData.employeeLiabilityRows) ? formData.employeeLiabilityRows : [];
+        if (!rows.length || rows.some((row) => !String(row?.employeeId || '').trim())) {
+            e.employeeLiabilityRows = 'Employee name is required';
+        } else {
+            delete e.employeeLiabilityRows;
+        }
+    } else {
+        delete e.employeeLiabilityRows;
+    }
+    [
+        ['attachmentName', 'existingAttachmentUrl', 'attachmentBase64', 'quotation1Amount', 'Quotation 1 amount is required'],
+        ['quotation2Name', 'existingQuotation2Url', 'quotation2Base64', 'quotation2Amount', 'Quotation 2 amount is required'],
+        ['quotation3Name', 'existingQuotation3Url', 'quotation3Base64', 'quotation3Amount', 'Quotation 3 amount is required'],
+    ].forEach(([nameKey, urlKey, base64Key, amountKey, message]) => {
+        const filled = formData[nameKey] || formData[urlKey] || formData[base64Key];
+        if (filled && !(Number(formData[amountKey]) > 0)) e[amountKey] = message;
+    });
 
     const hasQ1 =
         !!(formData.attachmentBase64 && formData.attachmentName) || !!formData.existingAttachmentUrl;
@@ -607,6 +631,7 @@ export function buildBodyWorkDetailSubmitBody(formData, { keepPending = true } =
     if (normalized.currentKm !== '' && normalized.currentKm != null) {
         remark.currentKm = Number(normalized.currentKm);
     }
+    if (normalized.quotation1Amount) remark.quotation1Amount = Number(normalized.quotation1Amount);
     if (normalized.quotation2Amount) remark.quotation2Amount = Number(normalized.quotation2Amount);
     if (normalized.quotation3Amount) remark.quotation3Amount = Number(normalized.quotation3Amount);
 

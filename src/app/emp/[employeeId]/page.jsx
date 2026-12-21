@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useCallback, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -52,33 +53,8 @@ import { getEmployeeProfilePictureSrc } from '@/utils/employeeProfileImage';
 import EmploymentSummary from './components/EmploymentSummary';
 import { HEADER_PAIR_CARD, HEADER_PAIR_GRID } from '@/utils/headerPairLayout';
 import TabNavigation from './components/TabNavigation';
-// Temporarily using regular imports to fix dynamic import issues
 import BasicTab from './components/tabs/BasicTab';
-import WorkDetailsTab from './components/tabs/WorkDetailsTab';
-import SalaryTab from './components/tabs/SalaryTab';
-import PersonalTab from './components/tabs/PersonalTab';
-import DocumentsTab from './components/tabs/DocumentsTab';
-import TrainingTab from './components/tabs/TrainingTab';
-import WorkDetailsModal from './components/modals/WorkDetailsModal';
-import BankDetailsModal from './components/modals/BankDetailsModal';
-import AddressModal from './components/modals/AddressModal';
-import ContactModal from './components/modals/ContactModal';
-import PersonalDetailsModal from './components/modals/PersonalDetailsModal';
-import EducationModal from './components/modals/EducationModal';
-import ExperienceModal from './components/modals/ExperienceModal';
-import SalaryModal from './components/modals/SalaryModal';
-import EmiratesIdModal from './components/modals/EmiratesIdModal';
-import LabourCardModal from './components/modals/LabourCardModal';
-import MedicalInsuranceModal from './components/modals/MedicalInsuranceModal';
-import DrivingLicenseModal from './components/modals/DrivingLicenseModal';
-import DocumentModal from './components/modals/DocumentModal';
-import TrainingModal from './components/modals/TrainingModal';
-import BasicDetailsModal from './components/modals/BasicDetailsModal';
-import ImageUploadModal from './components/modals/ImageUploadModal';
-import DocumentViewerModal from './components/modals/DocumentViewerModal';
 import { openAttachmentInNewTab, resolveAttachmentForViewer, extractStorageReference, isInlineDocumentData } from '@/utils/attachmentPreview';
-import CertificateModal from '@/components/modals/CertificateModal';
-import DeleteConfirmDialog from './components/modals/DeleteConfirmDialog';
 import { formatPhoneForInput, formatPhoneForSave, normalizeText, normalizeContactNumber, getCountryName, getStateName, getFullLocation, sanitizeContact, contactsAreSame, getInitials, formatDate, calculateDaysUntilExpiry, formatExpiryCountdownText, formatDurationParts, formatTenureDuration, calculateTenure, decomposeCalendarDurationUntil, resolveActiveVisaRecord, getAllCountriesOptions, getAllCountryNames } from './utils/helpers';
 import { resolveContractJoiningDate, resolveVitsTenureStartDate, employeeHasEmploymentVisaRecord } from '@/utils/employeeWorkDetailsValidation';
 import { buildWorkDetailsInitialForm } from '@/utils/buildWorkDetailsInitialForm';
@@ -200,6 +176,32 @@ import { checkWhatsAppNumberRegistered, WHATSAPP_NOT_REGISTERED_ERROR } from '@/
 import ActivationHoldReviewModal from './components/ActivationHoldReviewModal';
 import HeldPendingsReviewModal from './components/HeldPendingsReviewModal';
 import PermissionGuard from '@/components/PermissionGuard';
+
+const tabLoading = () => <div className="p-6 text-sm text-slate-500">Loading…</div>;
+const WorkDetailsTab = dynamic(() => import('./components/tabs/WorkDetailsTab'), { ssr: false, loading: tabLoading });
+const SalaryTab = dynamic(() => import('./components/tabs/SalaryTab'), { ssr: false, loading: tabLoading });
+const PersonalTab = dynamic(() => import('./components/tabs/PersonalTab'), { ssr: false, loading: tabLoading });
+const DocumentsTab = dynamic(() => import('./components/tabs/DocumentsTab'), { ssr: false, loading: tabLoading });
+const TrainingTab = dynamic(() => import('./components/tabs/TrainingTab'), { ssr: false, loading: tabLoading });
+const WorkDetailsModal = dynamic(() => import('./components/modals/WorkDetailsModal'), { ssr: false });
+const BankDetailsModal = dynamic(() => import('./components/modals/BankDetailsModal'), { ssr: false });
+const AddressModal = dynamic(() => import('./components/modals/AddressModal'), { ssr: false });
+const ContactModal = dynamic(() => import('./components/modals/ContactModal'), { ssr: false });
+const PersonalDetailsModal = dynamic(() => import('./components/modals/PersonalDetailsModal'), { ssr: false });
+const EducationModal = dynamic(() => import('./components/modals/EducationModal'), { ssr: false });
+const ExperienceModal = dynamic(() => import('./components/modals/ExperienceModal'), { ssr: false });
+const SalaryModal = dynamic(() => import('./components/modals/SalaryModal'), { ssr: false });
+const EmiratesIdModal = dynamic(() => import('./components/modals/EmiratesIdModal'), { ssr: false });
+const LabourCardModal = dynamic(() => import('./components/modals/LabourCardModal'), { ssr: false });
+const MedicalInsuranceModal = dynamic(() => import('./components/modals/MedicalInsuranceModal'), { ssr: false });
+const DrivingLicenseModal = dynamic(() => import('./components/modals/DrivingLicenseModal'), { ssr: false });
+const DocumentModal = dynamic(() => import('./components/modals/DocumentModal'), { ssr: false });
+const TrainingModal = dynamic(() => import('./components/modals/TrainingModal'), { ssr: false });
+const BasicDetailsModal = dynamic(() => import('./components/modals/BasicDetailsModal'), { ssr: false });
+const ImageUploadModal = dynamic(() => import('./components/modals/ImageUploadModal'), { ssr: false });
+const DocumentViewerModal = dynamic(() => import('./components/modals/DocumentViewerModal'), { ssr: false });
+const CertificateModal = dynamic(() => import('@/components/modals/CertificateModal'), { ssr: false });
+const DeleteConfirmDialog = dynamic(() => import('./components/modals/DeleteConfirmDialog'), { ssr: false });
 
 const getStringValue = (val) => {
     if (val === undefined || val === null) return '';

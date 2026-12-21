@@ -9,9 +9,9 @@ const __dirname = path.dirname(__filename);
 const lanDevHost = process.env.LAN_DEV_HOST || '192.168.100.200';
 
 const cpuCount = typeof os.availableParallelism === "function" ? os.availableParallelism() : os.cpus().length;
-// Default webpack parallelism (~100) blew the Windows heap on large ERP pages.
-// One worker compiled every screen in series. Leave two cores for Windows and the API.
-const devCompileWorkers = Math.max(2, Math.min(6, Math.max(2, (cpuCount || 2) - 2)));
+// One compile worker: this PC is already paging, and a second webpack worker
+// makes every employee/vehicle screen stall while Windows compresses memory.
+const devCompileWorkers = 1;
 const isDevServer = process.env.NODE_ENV !== "production";
 
 /** @type {import('next').NextConfig} */
@@ -32,10 +32,11 @@ const nextConfig = {
   reactStrictMode: !isDevServer,
   productionBrowserSourceMaps: false,
 
-  // A short buffer disposed screens during a test pass and forced another 20s compile.
+  // Keep a few recently opened screens warm. Holding 20 large ERP pages in RAM
+  // made localhost swap and lag on every click.
   onDemandEntries: {
-    maxInactiveAge: 30 * 60 * 1000,
-    pagesBufferLength: 20,
+    maxInactiveAge: 15 * 60 * 1000,
+    pagesBufferLength: 6,
   },
 
   // Image optimization
@@ -146,17 +147,12 @@ const nextConfig = {
   // Webpack optimizations
   webpack: (config, { isServer, dev }) => {
     // Production builds stay single-threaded so a full ERP compile does not exhaust the Windows heap.
-    // Dev uses a few workers so localhost is not stuck compiling one module at a time.
+    // Dev uses two workers so compiles stay responsive without exhausting RAM.
     config.parallelism = dev ? devCompileWorkers : 1;
 
     if (dev) {
-      // Next installs a full eval-source-map plugin. On this app that map pass
-      // is most of the 20–30s first compile. Cheap maps still show the file and line.
-      config.plugins = (config.plugins || []).filter((plugin) => {
-        const name = plugin?.constructor?.name || '';
-        return name !== 'EvalSourceMapDevToolPlugin';
-      });
-      config.devtool = 'eval-cheap-module-source-map';
+      // Leave Next's default webpack devtool in place. Overriding it made Next
+      // revert the setting and slowed every first compile.
 
       config.watchOptions = {
         ignored: ['**/node_modules/**', '**/.git/**', '**/.next/**'],
@@ -166,7 +162,9 @@ const nextConfig = {
         config.cache = {
           ...config.cache,
           compression: false,
-          maxMemoryGenerations: 2,
+          maxMemoryGenerations: 1,
+          // Drop stale packs so .next/dev/cache cannot grow into multi-GB disk lag.
+          maxAge: 1000 * 60 * 60 * 24 * 2,
         };
       }
     }

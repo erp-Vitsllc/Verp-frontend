@@ -7,7 +7,7 @@ import {
     redirectToNotFound,
     shouldApiErrorRedirectToNotFound,
 } from '@/utils/notFoundRedirect';
-import { getWebDeviceId, refreshWebPublicIp } from '@/utils/webLoginDevice';
+import { getWebDeviceId, peekWebPublicIp, refreshWebPublicIp } from '@/utils/webLoginDevice';
 
 const DEFAULT_API_URL = 'http://localhost:5000/api';
 const CONFIGURED_API_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
@@ -120,10 +120,12 @@ axiosInstance.interceptors.request.use(
             if (deviceId) {
                 config.headers['x-verp-device-id'] = deviceId;
             }
-            const publicIp = await refreshWebPublicIp();
+            // Do not hold the page request on the public-IP lookup. Login still waits for it.
+            const publicIp = peekWebPublicIp();
             if (publicIp) {
                 config.headers['x-verp-public-ip'] = publicIp;
             }
+            void refreshWebPublicIp();
         }
 
         // Preserve custom config flags (like skipToast) for response interceptor

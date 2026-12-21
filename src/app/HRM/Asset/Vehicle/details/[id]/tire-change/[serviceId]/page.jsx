@@ -14,7 +14,6 @@ import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleTireChangeDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailHeaderCards';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleTireChangePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangePreviousHistoryPanel';
 import VehicleTireChangeDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDriverHistoryPanel';
 import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
@@ -22,11 +21,11 @@ import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/V
 import {
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
+    isCurrentUserFlowchartAdminOfficer,
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
-import { resolveTireChangeWorkflowStage } from '@/app/HRM/Asset/Vehicle/utils/vehicleTireChangeWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import {
@@ -142,6 +141,10 @@ function VehicleTireChangeDetailPageContent() {
         () => canUserEditShopSchedule(currentUser, flowchartRows),
         [currentUser, flowchartRows],
     );
+    const canAdminReview = useMemo(
+        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
+        [currentUser, flowchartRows],
+    );
 
     const canCreateOrInitiate = useMemo(
         () => canUserCreateOrInitiateVehicleService(asset, currentUser),
@@ -183,11 +186,6 @@ function VehicleTireChangeDetailPageContent() {
         const myCode = norm(currentUser.employeeId || '');
         return !!(rowCode && myCode && rowCode === myCode);
     }, [currentUser, flowchartRows]);
-
-    const tireWorkflowStage = useMemo(
-        () => resolveTireChangeWorkflowStage(asset, serviceId, service),
-        [asset, service, serviceId],
-    );
 
     const inheritedService = useInheritedTaskAction(vehicleId, { serviceId });
     const canActAsHr = isFlowchartHr || inheritedService.canAct;
@@ -312,22 +310,10 @@ function VehicleTireChangeDetailPageContent() {
                                 serviceId={serviceId}
                                 serviceType="Tire Change"
                                 canAdmin={canAdminScheduleSteps}
+                                canAdminReview={canAdminReview}
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
-                            />
-                            <VehicleServiceAccountsZohoBillingCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={tireWorkflowStage}
-                                serviceTypeLabel="Tire Change"
-                                appearance="panel"
-                                onUpdated={refreshAfterMutation}
-                                className="w-full shrink-0"
                             />
                         </div>
 

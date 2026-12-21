@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Camera, ClipboardList, Download, Eye, Loader2, Plus, Upload } from 'lucide-react';
+import { AlertTriangle, Building2, ClipboardList, Download, Eye, Loader2, Plus, Upload, UserRound, Users, Wallet } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -17,11 +17,10 @@ import { DatePicker } from '@/components/ui/date-picker';
 import VehicleAccidentRepairFormFieldCell from './VehicleAccidentRepairFormFieldCell';
 import VehicleCarDrivenBySelect from './VehicleCarDrivenBySelect';
 import SearchableEmployeeSelect from './SearchableEmployeeSelect';
-import VehicleServicePaymentDetailsFields from './VehicleServicePaymentDetailsFields';
+import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
-import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
-import { formatDisplayDate } from './VehicleAccidentRepairForm';
+import { companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import {
@@ -38,16 +37,15 @@ import {
     applyAccidentOtherPartyAmountReset,
     accidentRepairPayPatchFromFines,
     accidentRepairPayPatchUnchanged,
-    sumEmployeeLiabilityRows,
     sumOtherFineRows,
 } from '../utils/vehicleAccidentRepairDetailForm';
-import { resolveShopServicePayAmounts, syncInitiateServicePayAmounts, resolveInitiateAbsolutePayAmounts } from '../utils/vehicleShopHrReviewPay';
+import { resolveShopServicePayAmounts } from '../utils/vehicleShopHrReviewPay';
 import {
     ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT,
     tireAccent,
 } from '../utils/vehicleAccidentRepairDetailUi';
 
-const fieldClass = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+const fieldClass = 'h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
 import { applyCarDrivenBySelection } from '../utils/vehicleCarDrivenBySelect';
 import {
     ERP_JPEG_ACCEPT,
@@ -89,15 +87,10 @@ const GARAGE_QUOTE_SLOTS = [
     },
 ];
 
-function countVisibleGarageQuotes(data = {}) {
-    let count = 0;
-    for (let i = 0; i < GARAGE_QUOTE_SLOTS.length; i += 1) {
-        const slot = GARAGE_QUOTE_SLOTS[i];
-        const hasFile = String(data[slot.name] || '').trim() || String(data[slot.existing] || '').trim();
-        const hasAmount = String(data[slot.amount] || '').trim() !== '';
-        if (hasFile || hasAmount) count = i + 1;
-    }
-    return count;
+function countAddedGarageQuotes(data = {}) {
+    return GARAGE_QUOTE_SLOTS.filter((slot) => (
+        String(data[slot.name] || '').trim() || String(data[slot.existing] || '').trim()
+    )).length;
 }
 
 const ASSET_CONTROLLER_VALUE = '__asset_controller__';
@@ -144,25 +137,27 @@ function directAccidentImageSrc(img) {
 
 function AccidentPartyToggle({ value, onChange, disabled }) {
     const options = [
-        { id: 'self', label: 'SELF' },
-        { id: 'thirdParty', label: 'OTHER PARTY DAMAGE' },
+        { id: 'self', label: 'Self', icon: UserRound },
+        { id: 'thirdParty', label: 'Other Party Damage', icon: AlertTriangle },
     ];
     return (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2">
             {options.map((opt) => {
                 const selected = value === opt.id;
+                const Icon = opt.icon;
                 return (
                     <button
                         key={opt.id}
                         type="button"
                         disabled={disabled}
                         onClick={() => onChange(opt.id)}
-                        className={`flex h-16 items-center justify-center rounded-xl border px-3 text-center text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`flex h-10 items-center justify-center gap-2 rounded-md border px-2 text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                             selected
-                                ? 'border-blue-500 bg-blue-50 text-slate-800'
-                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                ? 'border-blue-500 bg-blue-50 text-blue-600'
+                                : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'
                         }`}
                     >
+                        <Icon size={16} />
                         {opt.label}
                     </button>
                 );
@@ -213,13 +208,6 @@ export default function VehicleAccidentRepairDetailForm({
     const [formData, setFormData] = useState(() =>
         buildAccidentRepairDetailFormState(service, asset, { flowchartRows }),
     );
-    const [visibleQuoteCount, setVisibleQuoteCount] = useState(() =>
-        countVisibleGarageQuotes(
-            buildAccidentRepairDetailFormState(service, asset, { flowchartRows }),
-        ),
-    );
-    const [accidentPhotoAddOpen, setAccidentPhotoAddOpen] = useState(false);
-
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
     const assignmentPending = isOilServiceAssignmentPending(remark);
     // Any signed-in user may edit Initiate until the Zoho bill is accepted.
@@ -235,7 +223,6 @@ export default function VehicleAccidentRepairDetailForm({
     useEffect(() => {
         const next = buildAccidentRepairDetailFormState(service, asset, { flowchartRows });
         setFormData(next);
-        setVisibleQuoteCount(countVisibleGarageQuotes(next));
     }, [service?._id, service?.updatedAt, service?.remark, asset, flowchartRows]);
 
     useEffect(() => {
@@ -391,42 +378,6 @@ export default function VehicleAccidentRepairDetailForm({
         [totalFines],
     );
 
-    const applyPayAmountChange = useCallback(
-        (field, value) => {
-            setFormData((prev) => {
-                const mode = String(prev.paymentByMode || 'company').toLowerCase();
-                if (mode === 'company' || mode === 'person' || field === 'totalAmount') {
-                    return { ...prev, ...accidentRepairPayPatchFromFines(prev, totalFines) };
-                }
-                const absolutePay = resolveInitiateAbsolutePayAmounts({
-                    estimatedCost: totalFines,
-                    companyPayPercent: prev.companyPayPercent,
-                    employeePayPercent: prev.employeePayPercent,
-                    companyPayAmount: prev.companyPayAmount,
-                    employeePayAmount: prev.employeePayAmount,
-                });
-                const synced = syncInitiateServicePayAmounts({
-                    field,
-                    value,
-                    estimatedCost: totalFines,
-                    companyPayAmount: absolutePay.companyPayAmount,
-                    employeePayAmount: absolutePay.employeePayAmount,
-                    paymentByMode: mode,
-                    employeeLiabilityRows: prev.employeeLiabilityRows,
-                });
-                return {
-                    ...prev,
-                    estimatedCost: String(Math.round(totalFines) || 0),
-                    companyPayPercent: synced.companyPayPercent,
-                    employeePayPercent: synced.employeePayPercent,
-                    companyPayAmount: synced.companyPayAmount,
-                    employeePayAmount: synced.employeePayAmount,
-                };
-            });
-        },
-        [totalFines],
-    );
-
     useEffect(() => {
         const liveAmt = Number(liveHrReview?.approvedAmount);
         const otherParty = formData.accidentOwnerType === 'thirdParty';
@@ -548,44 +499,12 @@ export default function VehicleAccidentRepairDetailForm({
             }),
         [estimatedCost, companyPct, employeePct, formData.paymentByMode, remark, liveHrReview],
     );
-    const absolutePayAmounts = useMemo(
-        () =>
-            resolveInitiateAbsolutePayAmounts({
-                estimatedCost: formData.estimatedCost || estimatedCost,
-                companyPayPercent: formData.companyPayPercent,
-                employeePayPercent: formData.employeePayPercent,
-                companyPayAmount: formData.companyPayAmount,
-                employeePayAmount: formData.employeePayAmount,
-            }),
-        [
-            formData.estimatedCost,
-            formData.companyPayPercent,
-            formData.employeePayPercent,
-            formData.companyPayAmount,
-            formData.employeePayAmount,
-            estimatedCost,
-        ],
-    );
     const paymentByMode = formData.paymentByMode || resolvedPayAmounts.paymentByMode || '';
-    const companyPayAmount = absolutePayAmounts.companyPayAmount;
-    const employeePayAmount = absolutePayAmounts.employeePayAmount;
-    const showFineSplitAmounts = Boolean(paymentByMode);
     const showCompanyPay = paymentByMode && paymentByMode !== 'person';
-    const showEmployeePay = paymentByMode && paymentByMode !== 'company';
-    const isSplitPayment = paymentByMode === 'split';
-    const employeeLiabilitySum = sumEmployeeLiabilityRows(formData.employeeLiabilityRows);
-    const paySplitError =
-        isSplitPayment &&
-        estimatedCost > 0 &&
-        Math.abs(companyPayAmount + employeePayAmount - estimatedCost) > 0.01;
-    const employeeRowsError =
-        showEmployeePay && Math.abs(employeeLiabilitySum - employeePayAmount) > 0.01;
     const companyPartyError =
         showCompanyPay &&
-        companyPayAmount > 0 &&
         !String(formData.companyPayPartyId || '').trim() &&
         !String(formData.companyPayPartyName || '').trim();
-    const finesTotalError = Math.abs((totalFines || 0) - (estimatedCost || 0)) > 0.01;
 
     useEffect(() => {
         const c = asset?.assignedCompany;
@@ -605,24 +524,6 @@ export default function VehicleAccidentRepairDetailForm({
     const applyEmployeeRowsToPayTotals = useCallback((prev, rows) => {
         return { ...prev, employeeLiabilityRows: rows };
     }, []);
-
-    const setEmployeeRowPaidAmount = useCallback((index, value) => {
-        setFormData((prev) => {
-            const rows = [...(prev.employeeLiabilityRows || [])];
-            rows[index] = { ...rows[index], paidAmount: value };
-            return applyEmployeeRowsToPayTotals(prev, rows);
-        });
-    }, [applyEmployeeRowsToPayTotals]);
-
-    const finalizeEmployeeRowPaidAmount = useCallback((index) => {
-        setFormData((prev) => {
-            const rows = [...(prev.employeeLiabilityRows || [])];
-            const raw = rows[index]?.paidAmount ?? '';
-            if (String(raw).trim() !== '') return prev;
-            rows[index] = { ...rows[index], paidAmount: '0' };
-            return applyEmployeeRowsToPayTotals(prev, rows);
-        });
-    }, [applyEmployeeRowsToPayTotals]);
 
     const updateEmployeeRow = useCallback((index, key, value) => {
         setFormData((prev) => {
@@ -649,8 +550,6 @@ export default function VehicleAccidentRepairDetailForm({
             return applyEmployeeRowsToPayTotals(prev, rows);
         });
     }, [applyEmployeeRowsToPayTotals]);
-
-    const headerDateLabel = useMemo(() => formatDisplayDate(formData.date), [formData.date]);
 
     const handleFileChange = useCallback(
         (e, kind = 'attachment') => {
@@ -935,14 +834,18 @@ export default function VehicleAccidentRepairDetailForm({
     const UploadField = ({ label, kind, fileName, existingUrl }) => {
         const filled = !!(fileName || existingUrl);
         return (
-            <div className={`flex min-h-[108px] flex-col justify-center rounded-xl border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-blue-400 bg-blue-50/40'}`}>
-                <p className="break-words text-sm font-normal text-slate-800">{fileName || label}</p>
-                <div className="mt-2 flex items-center gap-2">
+            <div className={`flex min-h-[64px] items-center gap-3 rounded-md border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50'}`}>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-500">
+                    <Upload size={16} />
+                </span>
+                <div className="min-w-0 flex-1">
+                <p className="break-words text-sm font-medium text-slate-700">{fileName || label}</p>
+                <div className="mt-1 flex items-center gap-2">
                     {existingUrl ? (
                         <>
                             <button
                                 type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
                                 aria-label={`View ${label}`}
                                 onClick={() => void openAttachmentInNewTab(existingUrl, { name: fileName || label })}
                             >
@@ -950,7 +853,7 @@ export default function VehicleAccidentRepairDetailForm({
                             </button>
                             <button
                                 type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
                                 aria-label={`Download ${label}`}
                                 onClick={() => void downloadStoredFile(existingUrl, fileName || label)}
                             >
@@ -959,7 +862,7 @@ export default function VehicleAccidentRepairDetailForm({
                         </>
                     ) : null}
                     {!attachmentDisabled ? (
-                        <label className="ml-auto inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
+                        <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
                             <Upload size={14} />
                             {filled ? 'Change' : 'Upload'}
                             <input
@@ -975,6 +878,7 @@ export default function VehicleAccidentRepairDetailForm({
                         </label>
                     ) : null}
                 </div>
+                </div>
             </div>
         );
     };
@@ -982,17 +886,16 @@ export default function VehicleAccidentRepairDetailForm({
     const GarageQuoteUpload = ({ label, kind, fileName, existingUrl }) => {
         const hasQuote = !!(fileName || existingUrl);
         return (
-            <div className={`flex min-h-[108px] flex-col justify-center rounded-xl border px-3 py-3 ${hasQuote ? 'border-slate-200 bg-white' : 'border-blue-400 bg-blue-50/40'}`}>
-                <div className="flex items-center gap-2 text-slate-500">
-                    {hasQuote ? null : <Upload size={16} className="text-blue-500" />}
-                    <p className="break-words text-sm font-normal text-slate-800">{fileName || label}</p>
-                </div>
-                <div className="mt-2 flex items-center gap-2">
+            <div>
+                <p className="mb-1.5 text-sm font-normal text-slate-600">{label}</p>
+            <div className={`flex min-h-[72px] flex-col items-center justify-center rounded-md border px-3 py-3 text-center ${hasQuote ? 'border-slate-200 bg-white' : 'border-blue-200 bg-blue-50/40'}`}>
+                {hasQuote ? <p className="mb-1 break-words text-sm font-medium text-slate-700">{fileName || 'Quotation uploaded'}</p> : null}
+                <div className="flex items-center justify-center gap-2">
                     {existingUrl ? (
                         <>
                             <button
                                 type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
                                 aria-label={`View ${label}`}
                                 onClick={() => void openAttachmentInNewTab(existingUrl, { name: fileName || label })}
                             >
@@ -1000,7 +903,7 @@ export default function VehicleAccidentRepairDetailForm({
                             </button>
                             <button
                                 type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
                                 aria-label={`Download ${label}`}
                                 onClick={() => void downloadStoredFile(existingUrl, fileName || label)}
                             >
@@ -1009,7 +912,7 @@ export default function VehicleAccidentRepairDetailForm({
                         </>
                     ) : null}
                     {!attachmentDisabled ? (
-                        <label className="ml-auto inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
+                        <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
                             <Upload size={14} />
                             {hasQuote ? 'Change' : 'Upload'}
                             <input
@@ -1025,6 +928,7 @@ export default function VehicleAccidentRepairDetailForm({
                         </label>
                     ) : null}
                 </div>
+            </div>
             </div>
         );
     };
@@ -1066,19 +970,14 @@ export default function VehicleAccidentRepairDetailForm({
         }),
     ].filter(Boolean);
     const canAddAccidentPhoto = !attachmentDisabled && accidentPhotoItems.length < 10;
+    const quotesAdded = countAddedGarageQuotes(formData);
 
     return (
         <>
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
                     title="Vehicle Admin Review"
-                    subtitle={
-                        assignmentPending
-                            ? `Dated: ${headerDateLabel || '—'} · Complete all fields, then click Send`
-                            : canEditInitiateFields
-                              ? `Dated: ${headerDateLabel || '—'} · Payment and initiate details can be edited until the Zoho bill is accepted`
-                              : `Dated: ${headerDateLabel || '—'} · Submitted — view only after Zoho bill is accepted.`
-                    }
+                    subtitle="Accident Repair"
                     icon={ClipboardList}
                     iconBg="bg-blue-50"
                     iconColor="text-blue-600"
@@ -1094,6 +993,7 @@ export default function VehicleAccidentRepairDetailForm({
                         ) : null
                     }
                 >
+                    <div className={`flex flex-col ${gapClass}`}>
                     <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
                         <VehicleAccidentRepairFormFieldCell
                             label="Accident Date"
@@ -1103,7 +1003,7 @@ export default function VehicleAccidentRepairDetailForm({
                             <DatePicker
                                 value={formData.accidentDate}
                                 onChange={(v) => set('accidentDate', v || '')}
-                                placeholder="dd/mm/yyyy"
+                                placeholder="Select date"
                                 disabled={fieldsDisabled}
                                 className={fieldClass}
                             />
@@ -1139,7 +1039,9 @@ export default function VehicleAccidentRepairDetailForm({
                                 className={fieldClass}
                             />
                         </VehicleAccidentRepairFormFieldCell>
+                    </div>
 
+                    <div className={`grid grid-cols-1 sm:grid-cols-2 ${gapClass}`}>
                         <VehicleAccidentRepairFormFieldCell
                             label="Vehicle Driven By"
                             accentClass={accent(1)}
@@ -1177,7 +1079,9 @@ export default function VehicleAccidentRepairDetailForm({
                                 <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentOwnerType}</p>
                             ) : null}
                         </VehicleAccidentRepairFormFieldCell>
+                    </div>
 
+                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
                         <VehicleAccidentRepairFormFieldCell
                             label="Insurance Company"
                             accentClass={accent(0)}
@@ -1208,92 +1112,44 @@ export default function VehicleAccidentRepairDetailForm({
                             />
                         </VehicleAccidentRepairFormFieldCell>
                     </div>
-
-                    <div className={`mt-2.5 flex flex-wrap items-start ${gapClass}`}>
-                        {GARAGE_QUOTE_SLOTS.slice(0, visibleQuoteCount).map((slot, index) => (
-                            <div key={slot.key} className="w-full min-w-[200px] flex-1 basis-[220px] max-w-sm">
-                                <VehicleAccidentRepairFormFieldCell
-                                    label={`${slot.label} (optional)`}
-                                    accentClass={accent(index % 3)}
-                                    minHeightPx={fieldMinHeightPx}
-                                >
-                                    <div className="flex items-start gap-2">
-                                        <div className="min-w-0 flex-1">
-                                            <GarageQuoteUpload
-                                                label={slot.label}
-                                                kind={slot.kind}
-                                                fileName={formData[slot.name]}
-                                                existingUrl={formData[slot.existing]}
-                                            />
-                                        </div>
-                                        {!attachmentDisabled ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setFormData((prev) => {
-                                                        const kept = GARAGE_QUOTE_SLOTS.map((s) => ({
-                                                            name: prev[s.name] || '',
-                                                            existing: prev[s.existing] || '',
-                                                            amount: prev[s.amount] || '',
-                                                            base64: prev[s.base64] || '',
-                                                            mime: prev[s.mime] || '',
-                                                        })).filter((_, i) => i !== index);
-                                                        while (kept.length < GARAGE_QUOTE_SLOTS.length) {
-                                                            kept.push({
-                                                                name: '',
-                                                                existing: '',
-                                                                amount: '',
-                                                                base64: '',
-                                                                mime: '',
-                                                            });
-                                                        }
-                                                        const next = { ...prev };
-                                                        GARAGE_QUOTE_SLOTS.forEach((s, i) => {
-                                                            next[s.name] = kept[i].name;
-                                                            next[s.existing] = kept[i].existing;
-                                                            next[s.amount] = kept[i].amount;
-                                                            next[s.base64] = kept[i].base64;
-                                                            next[s.mime] = kept[i].mime;
-                                                        });
-                                                        return next;
-                                                    });
-                                                    setVisibleQuoteCount((prev) => Math.max(0, prev - 1));
-                                                }}
-                                                className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-500 hover:bg-red-50"
-                                                title={`Remove ${slot.label}`}
-                                            >
-                                                ×
-                                            </button>
-                                        ) : null}
-                                    </div>
-                                </VehicleAccidentRepairFormFieldCell>
-                            </div>
-                        ))}
-                        {!attachmentDisabled && visibleQuoteCount < GARAGE_QUOTE_SLOTS.length ? (
-                            <div className="flex items-center pt-6">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setVisibleQuoteCount((prev) =>
-                                            Math.min(GARAGE_QUOTE_SLOTS.length, prev + 1),
-                                        )
-                                    }
-                                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-normal text-blue-600 hover:bg-blue-100"
-                                    title="Add quote"
-                                >
-                                    <Plus size={16} />
-                                    Add Quote
-                                </button>
-                            </div>
-                        ) : null}
                     </div>
 
-                    <div className={`grid grid-cols-1 sm:grid-cols-3 ${gapClass} mt-2.5`}>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Police Report"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                    <div className="mt-6">
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <h5 className="text-sm font-semibold text-slate-900">Service Quotations</h5>
+                            <span className="text-xs font-normal text-slate-400">{quotesAdded} Added</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            {GARAGE_QUOTE_SLOTS.map((slot, index) => (
+                                <div key={slot.key}>
+                                    <GarageQuoteUpload
+                                        label={`Quotation ${index + 1}`}
+                                        kind={slot.kind}
+                                        fileName={formData[slot.name]}
+                                        existingUrl={formData[slot.existing]}
+                                    />
+                                    <label className="mt-2 block text-sm font-normal text-slate-600">
+                                        Amount (AED)
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            step="0.01"
+                                            value={formData[slot.amount] ?? ''}
+                                            onChange={(e) => set(slot.amount, e.target.value)}
+                                            disabled={amountDisabled}
+                                            placeholder="0.00"
+                                            className={`${fieldClass} mt-1.5`}
+                                            {...numberInputNoScrollProps}
+                                        />
+                                    </label>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <h5 className="mb-3 mt-6 text-sm font-semibold text-slate-900">Accident Documents</h5>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
                             <UploadField
                                 label="Police Report"
                                 kind="attachment"
@@ -1303,75 +1159,48 @@ export default function VehicleAccidentRepairDetailForm({
                             {errors.attachment ? (
                                 <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.attachment}</p>
                             ) : null}
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
+                        </div>
+                        <UploadField
                             label="Police Fine Document"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <UploadField
-                                label="Police Fine Document"
-                                kind="quotation3"
-                                fileName={formData.quotation3Name}
-                                existingUrl={formData.existingQuotation3Url}
-                            />
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
+                            kind="quotation3"
+                            fileName={formData.quotation3Name}
+                            existingUrl={formData.existingQuotation3Url}
+                        />
+                        <UploadField
                             label="Other Document"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <UploadField
-                                label="Other Document"
-                                kind="tireCondition"
-                                fileName={formData.tireConditionName}
-                                existingUrl={formData.existingTireConditionUrl}
-                            />
-                        </VehicleAccidentRepairFormFieldCell>
+                            kind="tireCondition"
+                            fileName={formData.tireConditionName}
+                            existingUrl={formData.existingTireConditionUrl}
+                        />
                     </div>
 
                     <div className="mt-6">
                         <div className="mb-3 flex items-center justify-between gap-3">
-                            <h5 className="text-sm font-bold text-slate-900">Accident Photos</h5>
+                            <h5 className="text-sm font-semibold text-slate-900">Accident Photos</h5>
+                            <span className="text-xs font-normal text-slate-400">{accidentPhotoItems.length}/10 Photos</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {accidentPhotoItems.map((photo) => (
+                                <button
+                                    key={photo.key}
+                                    type="button"
+                                    onClick={() => openPhotoViewer(photo.key)}
+                                    className="h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-white"
+                                >
+                                    <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                                </button>
+                            ))}
                             {canAddAccidentPhoto ? (
                                 <button
                                     type="button"
-                                    onClick={() => setAccidentPhotoAddOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-normal text-blue-600 hover:bg-blue-100"
+                                    onClick={() => photoInputRef.current?.click()}
+                                    className="flex h-16 w-16 items-center justify-center rounded-md border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
+                                    aria-label="Upload accident photo"
                                 >
-                                    <Plus size={16} />
-                                    Add
+                                    <Plus size={18} />
                                 </button>
-                            ) : (
-                                <span className="text-xs font-normal text-slate-400">{accidentPhotoItems.length}/10 Photos</span>
-                            )}
+                            ) : null}
                         </div>
-                        {accidentPhotoItems.length || (accidentPhotoAddOpen && canAddAccidentPhoto) ? (
-                            <div className="flex flex-wrap gap-2">
-                                {accidentPhotoItems.map((photo) => (
-                                    <button
-                                        key={photo.key}
-                                        type="button"
-                                        onClick={() => openPhotoViewer(photo.key)}
-                                        className="h-16 w-16 overflow-hidden rounded-lg border border-slate-200 bg-white"
-                                    >
-                                        <img src={photo.src} alt="" className="h-full w-full object-cover" />
-                                    </button>
-                                ))}
-                                {accidentPhotoAddOpen && canAddAccidentPhoto ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => photoInputRef.current?.click()}
-                                        className="flex h-16 w-16 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
-                                        aria-label="Upload accident photo"
-                                    >
-                                        <Camera size={18} />
-                                    </button>
-                                ) : null}
-                            </div>
-                        ) : null}
                         <input
                             ref={photoInputRef}
                             type="file"
@@ -1390,7 +1219,7 @@ export default function VehicleAccidentRepairDetailForm({
 
                     <div className="mt-4">
                         <VehicleAccidentRepairFormFieldCell
-                            label="Description (optional)"
+                            label="Description (Optional)"
                             accentClass={accent(0)}
                             minHeightPx={fieldMinHeightPx}
                         >
@@ -1399,260 +1228,170 @@ export default function VehicleAccidentRepairDetailForm({
                                 value={formData.serviceIssue || ''}
                                 onChange={(e) => set('serviceIssue', e.target.value)}
                                 disabled={fieldsDisabled}
-                                placeholder="Optional notes"
+                                placeholder="Enter accident description..."
                                 rows={3}
                             />
                         </VehicleAccidentRepairFormFieldCell>
                     </div>
 
-                    <div className="mt-4 border-t border-gray-100 pt-4 space-y-3">
-                        <span className="text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-gray-400">
-                            Payment Details
-                        </span>
-
-                        <div className={`grid grid-cols-1 sm:grid-cols-2 ${gapClass}`}>
-                            {isSelfParty ? (
-                                <div
-                                    className={`flex items-stretch overflow-hidden rounded-lg border ${accent(0)}`}
-                                    style={{ minHeight: `${fieldMinHeightPx}px` }}
-                                >
-                                    <div className="flex w-[42%] min-w-[110px] items-center border-r border-gray-200 bg-white px-3 text-sm font-normal text-slate-700">
-                                        Insurance Excess
-                                    </div>
-                                    <div className="relative flex min-w-0 flex-1 items-center p-2">
-                                        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-normal text-slate-400">
-                                            AED
-                                        </span>
-                                        <input
-                                            type="text"
-                                            readOnly
-                                            disabled
-                                            value={
-                                                formData.insuranceFineAmount !== '' &&
-                                                formData.insuranceFineAmount != null
-                                                    ? formData.insuranceFineAmount
-                                                    : ''
-                                            }
-                                            placeholder="0.00"
-                                            className={`${fieldClass} pl-11 bg-gray-50`}
-                                        />
-                                    </div>
-                                </div>
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <label className="block text-sm font-normal text-slate-600">
+                            Insurance Excess (AED)
+                            <input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                value={formData.insuranceFineAmount ?? ''}
+                                onChange={(e) => set('insuranceFineAmount', e.target.value)}
+                                disabled={amountDisabled || !isSelfParty}
+                                placeholder="0.00"
+                                className={`${fieldClass} mt-1.5`}
+                                {...numberInputNoScrollProps}
+                            />
+                        </label>
+                        <label className="block text-sm font-normal text-slate-600">
+                            Police Fine (AED)
+                            <input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                value={formData.policeFineAmount ?? ''}
+                                onChange={(e) => set('policeFineAmount', e.target.value)}
+                                disabled={amountDisabled || formData.accidentOwnerType !== 'self'}
+                                placeholder="0.00"
+                                className={`${fieldClass} mt-1.5`}
+                                {...numberInputNoScrollProps}
+                            />
+                            {errors.policeFineAmount ? (
+                                <p className="mt-1 text-xs font-semibold text-red-500">{errors.policeFineAmount}</p>
                             ) : null}
+                        </label>
+                        <label className="block text-sm font-normal text-slate-600">
+                            Total (AED)
+                            <input
+                                type="text"
+                                readOnly
+                                value={Number(totalFines || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                className={`${fieldClass} mt-1.5 bg-slate-50`}
+                            />
+                        </label>
+                    </div>
 
-                            <div
-                                className={`flex items-stretch overflow-hidden rounded-lg border ${accent(1)}`}
-                                style={{ minHeight: `${fieldMinHeightPx}px` }}
-                            >
-                                <div className="flex w-[42%] min-w-[110px] items-center border-r border-gray-200 bg-white px-3 text-sm font-normal text-slate-700">
-                                    Police Fine
-                                </div>
-                                <div className="flex min-w-0 flex-1 items-center gap-2 p-2">
-                                    <div className="relative min-w-0 flex-1">
-                                        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-normal text-slate-400">
-                                            AED
-                                        </span>
-                                        <input
-                                            type="number"
-                                            min={0}
-                                            step="0.01"
-                                            value={formData.policeFineAmount}
-                                            onChange={(e) => set('policeFineAmount', e.target.value)}
-                                            disabled={amountDisabled || formData.accidentOwnerType !== 'self'}
-                                            placeholder="0.00"
-                                            className={`${fieldClass} pl-11`}
-                                            {...numberInputNoScrollProps}
-                                        />
-                                    </div>
-                                    {!fieldsDisabled && formData.accidentOwnerType === 'self' ? (
+                    <div className="mt-4 space-y-4 rounded-md border border-slate-200 bg-white p-4">
+                        <h5 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                            <Wallet size={16} className="text-blue-500" />
+                            Payment Details
+                        </h5>
+                        <div>
+                            <p className="mb-2 text-sm font-normal text-slate-600">Payment By</p>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                {[
+                                    { id: 'person', label: 'Employee', icon: UserRound },
+                                    { id: 'company', label: 'Company', icon: Building2 },
+                                    { id: 'split', label: 'Employee & Company', icon: Users },
+                                ].map((opt) => {
+                                    const selected = paymentByMode === opt.id;
+                                    const Icon = opt.icon;
+                                    return (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            disabled={fieldsDisabled}
+                                            onClick={() => setPaymentByMode(opt.id)}
+                                            className={`flex h-10 items-center justify-center gap-2 rounded-md border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                                                selected
+                                                    ? 'border-blue-500 bg-blue-50 text-blue-600'
+                                                    : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300'
+                                            }`}
+                                        >
+                                            <Icon size={16} className={selected ? 'text-blue-600' : 'text-slate-400'} />
+                                            {opt.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                        {(() => {
+                            const employeeEnabled = paymentByMode === 'person' || paymentByMode === 'split';
+                            const companyEnabled = paymentByMode === 'company' || paymentByMode === 'split';
+                            const employeeRows = (formData.employeeLiabilityRows || []).length
+                                ? formData.employeeLiabilityRows
+                                : [{ employeeId: '', paidAmount: '' }];
+                            return (
+                                <div className="space-y-3">
+                                    {employeeRows.map((row, index) => (
+                                        <div key={`accident-pay-${index}`} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            {index === 0 ? (
+                                                <label className="block text-sm font-normal text-slate-600">
+                                                    Company Name {companyEnabled ? <span className="text-red-500">*</span> : null}
+                                                    <div className="mt-1.5">
+                                                        <VehicleCompanyPayPartySelect
+                                                            companies={companies}
+                                                            value={formData.companyPayPartyId || ''}
+                                                            disabled={fieldsDisabled || !companyEnabled}
+                                                            error={companyEnabled && companyPartyError}
+                                                            className={`${fieldClass} ${companyEnabled && companyPartyError ? 'border-amber-400 text-amber-700' : ''}`}
+                                                            onChange={({ companyPayPartyId, companyPayPartyName }) =>
+                                                                setFormData((prev) => ({
+                                                                    ...prev,
+                                                                    companyPayPartyId,
+                                                                    companyPayPartyName,
+                                                                }))
+                                                            }
+                                                        />
+                                                    </div>
+                                                </label>
+                                            ) : (
+                                                <div className="hidden sm:block" />
+                                            )}
+                                            <label className="block text-sm font-normal text-slate-600">
+                                                Employee Name {employeeEnabled ? <span className="text-red-500">*</span> : null}
+                                                <div className="mt-1.5 flex items-center gap-2">
+                                                    <SearchableEmployeeSelect
+                                                        employees={employees}
+                                                        value={row.employeeId || ''}
+                                                        onChange={(nextId) => updateEmployeeRow(index, 'employeeId', nextId)}
+                                                        disabled={fieldsDisabled || !employeeEnabled}
+                                                        placeholder="Select employee"
+                                                        controlRadius="0.375rem"
+                                                        controlHeight={40}
+                                                    />
+                                                    {employeeEnabled && !fieldsDisabled && employeeRows.length > 1 ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeEmployeeRow(index)}
+                                                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-lg text-red-500 hover:bg-red-50"
+                                                            title="Remove"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    ) : null}
+                                                </div>
+                                            </label>
+                                        </div>
+                                    ))}
+                                    {employeeEnabled && !fieldsDisabled ? (
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    otherFineRows: [
-                                                        ...(Array.isArray(prev.otherFineRows)
-                                                            ? prev.otherFineRows
-                                                            : []),
-                                                        { name: '', amount: '' },
-                                                    ],
-                                                }))
-                                            }
-                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
-                                            title="Add other fine"
+                                            onClick={addEmployeeRow}
+                                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-normal text-slate-700 hover:bg-slate-50"
                                         >
-                                            <Plus size={16} />
+                                            <Plus size={14} />
+                                            Add Employee
                                         </button>
                                     ) : null}
                                 </div>
-                            </div>
-                            {errors.policeFineAmount ? (
-                                <p className="sm:col-span-2 -mt-1 text-[calc(10px*var(--erp-ui))] font-bold text-red-500">
-                                    {errors.policeFineAmount}
-                                </p>
-                            ) : null}
-
-                            {(formData.otherFineRows || []).map((row, index) => (
-                                <div
-                                    key={`other-fine-${index}`}
-                                    className={`flex items-stretch overflow-hidden rounded-lg border ${accent(index % 3)}`}
-                                    style={{ minHeight: `${fieldMinHeightPx}px` }}
-                                >
-                                    <div className="flex w-[42%] min-w-[110px] items-center border-r border-gray-200 bg-white p-2">
-                                        <input
-                                            type="text"
-                                            value={row.name || ''}
-                                            onChange={(e) =>
-                                                setFormData((prev) => {
-                                                    const rows = [
-                                                        ...(Array.isArray(prev.otherFineRows)
-                                                            ? prev.otherFineRows
-                                                            : []),
-                                                    ];
-                                                    rows[index] = {
-                                                        ...rows[index],
-                                                        name: e.target.value,
-                                                    };
-                                                    return { ...prev, otherFineRows: rows };
-                                                })
-                                            }
-                                            disabled={fieldsDisabled}
-                                            placeholder="Fine name"
-                                            className={`${fieldClass} border-0 bg-transparent px-1 shadow-none focus:ring-0`}
-                                        />
-                                    </div>
-                                    <div className="flex min-w-0 flex-1 items-center gap-2 p-2">
-                                        <div className="relative min-w-0 flex-1">
-                                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-normal text-slate-400">
-                                                AED
-                                            </span>
-                                            <input
-                                                type="number"
-                                                min={0}
-                                                step="0.01"
-                                                value={row.amount || ''}
-                                                onChange={(e) =>
-                                                    setFormData((prev) => {
-                                                        const rows = [
-                                                            ...(Array.isArray(prev.otherFineRows)
-                                                                ? prev.otherFineRows
-                                                                : []),
-                                                        ];
-                                                        rows[index] = {
-                                                            ...rows[index],
-                                                            amount: e.target.value,
-                                                        };
-                                                        return { ...prev, otherFineRows: rows };
-                                                    })
-                                                }
-                                                disabled={amountDisabled}
-                                                placeholder="0.00"
-                                                className={`${fieldClass} pl-11`}
-                                                {...numberInputNoScrollProps}
-                                            />
-                                        </div>
-                                        {!fieldsDisabled ? (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setFormData((prev) => {
-                                                        const rows = [
-                                                            ...(Array.isArray(prev.otherFineRows)
-                                                                ? prev.otherFineRows
-                                                                : []),
-                                                        ];
-                                                        rows.splice(index, 1);
-                                                        return { ...prev, otherFineRows: rows };
-                                                    })
-                                                }
-                                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-red-500 hover:bg-red-50"
-                                                title="Remove fine"
-                                            >
-                                                ×
-                                            </button>
-                                        ) : null}
-                                    </div>
-                                </div>
-                            ))}
-
-                            <div
-                                className={`sm:col-span-2 flex items-stretch overflow-hidden rounded-lg border ${accent(1)}`}
-                                style={{ minHeight: `${fieldMinHeightPx}px` }}
-                            >
-                                <div className="flex w-[42%] min-w-[110px] max-w-[220px] items-center border-r border-gray-200 bg-white px-3 text-sm font-normal text-slate-700">
-                                    Total
-                                </div>
-                                <div className="relative flex min-w-0 flex-1 items-center p-2">
-                                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-normal text-slate-400">
-                                        AED
-                                    </span>
-                                    <input
-                                        type="text"
-                                        readOnly
-                                        value={String(totalFines)}
-                                        className={`${fieldClass} pl-11 bg-gray-50 font-semibold`}
-                                    />
-                                </div>
-                            </div>
+                            );
+                        })()}
+                        <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                            <span className="text-sm font-bold text-slate-900">Total Amount</span>
+                            <span className="text-base font-bold text-blue-600">
+                                AED {Number(totalFines || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </span>
                         </div>
-
-                        <VehicleServicePaymentDetailsFields
-                            showEstimatedCost={false}
-                            amountDisabled={amountDisabled}
-                            fieldsDisabled={fieldsDisabled}
-                            paymentByMode={paymentByMode || ''}
-                            onPaymentByChange={setPaymentByMode}
-                            showCompanyFields={Boolean(showCompanyPay)}
-                            showEmployeeFields={Boolean(showEmployeePay)}
-                            companies={companies}
-                            companyPayPartyId={formData.companyPayPartyId || ''}
-                            companyPartyError={companyPartyError}
-                            onCompanyChange={({ companyPayPartyId, companyPayPartyName }) =>
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    companyPayPartyId,
-                                    companyPayPartyName,
-                                }))
-                            }
-                            companyPayAmount={formData.companyPayAmount ?? ''}
-                            onCompanyAmountChange={(value) => applyPayAmountChange('companyPay', value)}
-                            employeeRows={formData.employeeLiabilityRows || []}
-                            renderEmployeeName={(row, index) => (
-                                <SearchableEmployeeSelect
-                                    employees={employees}
-                                    value={row.employeeId || ''}
-                                    onChange={(nextId) => updateEmployeeRow(index, 'employeeId', nextId)}
-                                    disabled={fieldsDisabled}
-                                    placeholder="Select employee"
-                                />
-                            )}
-                            onEmployeeAmountChange={setEmployeeRowPaidAmount}
-                            onEmployeeAmountBlur={finalizeEmployeeRowPaidAmount}
-                            onAddEmployee={addEmployeeRow}
-                            onRemoveEmployee={removeEmployeeRow}
-                            employeeShare={employeePayAmount}
-                            companyShare={companyPayAmount}
-                            totalAmount={totalFines}
-                            validationMessages={[
-                                finesTotalError
-                                    ? getInitiatePayValidationMessage(formData, {
-                                          requirePayable: true,
-                                          requireFinesTotalMatch: true,
-                                          finesTotal: totalFines,
-                                          allowZeroEstimated: formData.accidentOwnerType === 'thirdParty',
-                                      }) ||
-                                      `TOTAL and TOTAL AMOUNT must be equal (${totalFines.toLocaleString()} AED)`
-                                    : '',
-                                companyPartyError ? 'Select company under Company payment' : '',
-                                paySplitError
-                                    ? `Company pay + Employee pay must equal Total (${estimatedCost.toLocaleString()} AED)`
-                                    : '',
-                                employeeRowsError
-                                    ? `Employee amounts must total Employee pay (${employeePayAmount.toLocaleString()} AED)`
-                                    : '',
-                            ].filter(Boolean)}
-                        />
-
+                        {companyPartyError && (paymentByMode === 'company' || paymentByMode === 'split') ? (
+                            <p className="text-xs font-semibold text-amber-700">Select the company</p>
+                        ) : null}
                     </div>
 
                     {canEditInitiateFields && missingFields.length > 0 ? (

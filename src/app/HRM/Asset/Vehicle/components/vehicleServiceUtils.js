@@ -216,6 +216,24 @@ export const VEHICLE_SERVICE_TYPES = [
     'Car Wash',
 ];
 
+function buildServiceTabRowsForType(asset, serviceType) {
+    if (!asset) return [];
+    if (serviceType === 'Oil Service') return buildOilServiceRequestRowsFromAsset(asset);
+    if (serviceType === 'Car Wash') return buildCarWashRequestRowsFromAsset(asset);
+    if (VEHICLE_SERVICE_TAB_REQUEST_TYPES.includes(serviceType)) {
+        return buildVehicleServiceTabRequestRowsFromAsset(asset, serviceType);
+    }
+    return [];
+}
+
+/** True when the document tab has live or older service rows to show. */
+export function documentTabHasServiceRows(asset, mode) {
+    return VEHICLE_SERVICE_TYPES.some((st) => {
+        const rows = buildServiceTabRowsForType(asset, st);
+        return mode === 'live' ? rows.length > 0 : rows.length > 1;
+    });
+}
+
 /** Service tab types that use the same pending-request flow as Oil Service (not Car Wash). */
 export const VEHICLE_SERVICE_TAB_REQUEST_TYPES = [
     'Tire Change',
@@ -700,6 +718,8 @@ export function buildOilServiceScheduleRowFromAsset(asset, { id, service } = {})
     return {
         id: serviceId || id || `oil-pending-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         serviceId: serviceId || undefined,
+        vehicleId: normalizeMongoId(asset?._id) || undefined,
+        serviceType: 'Oil Service',
         serviceReqNo: String(service?.serviceReqNo || '').trim() || '—',
         vehicleAssetNo: asset?.assetId || '—',
         vehicleNo,
@@ -851,6 +871,8 @@ export function buildCarWashRequestRowFromAsset(asset, { service } = {}) {
     return {
         id: serviceId || `car-wash-${Date.now()}`,
         serviceId: serviceId || undefined,
+        vehicleId: normalizeMongoId(asset?._id) || undefined,
+        serviceType: 'Car Wash',
         serviceReqNo: String(service?.serviceReqNo || '').trim() || '—',
         vehicleAssetNo: asset?.assetId || '—',
         vehicleNo,
@@ -920,6 +942,8 @@ export function buildVehicleServiceTabRequestRowFromAsset(asset, serviceType, { 
     return {
         id: serviceId || `${serviceType}-pending-${Date.now()}`,
         serviceId: serviceId || undefined,
+        vehicleId: normalizeMongoId(asset?._id) || undefined,
+        serviceType: String(serviceType || '').trim() || undefined,
         serviceReqNo: String(service?.serviceReqNo || '').trim() || '—',
         vehicleAssetNo: asset?.assetId || '—',
         vehicleNo,

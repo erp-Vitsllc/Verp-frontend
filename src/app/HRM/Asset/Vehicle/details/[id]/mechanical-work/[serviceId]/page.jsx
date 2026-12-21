@@ -15,7 +15,6 @@ import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleMechanicalWorkDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDetailHeaderCards';
 import VehicleMechanicalWorkDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDetailForm';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
-import VehicleServiceAccountsZohoBillingCard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAccountsZohoBillingCard';
 import VehicleMechanicalWorkPreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkPreviousHistoryPanel';
 import VehicleMechanicalWorkDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkDriverHistoryPanel';
 import VehicleMechanicalWorkWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkWorkflowPanel';
@@ -23,9 +22,11 @@ import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/V
 import {
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
+    isCurrentUserFlowchartAdminOfficer,
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
+import { vehicleServiceAdminReviewOpen } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceFlowStep';
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
 import { resolveMechanicalWorkWorkflowStage } from '@/app/HRM/Asset/Vehicle/utils/vehicleMechanicalWorkWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
@@ -152,6 +153,10 @@ function VehicleMechanicalWorkDetailPageContent() {
     /** Schedule, complete, and the later workflow steps — Admin / Admin Officer / Asset Controller / super user. */
     const canAdminScheduleSteps = useMemo(
         () => canUserEditShopSchedule(currentUser, flowchartRows),
+        [currentUser, flowchartRows],
+    );
+    const isFlowchartAdminOfficer = useMemo(
+        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
         [currentUser, flowchartRows],
     );
 
@@ -333,6 +338,7 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 serviceId={serviceId}
                                 serviceType="Mechanical Work"
                                 canAdmin={canAdminScheduleSteps}
+                                canAdminReview={isFlowchartAdminOfficer}
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
@@ -343,8 +349,8 @@ function VehicleMechanicalWorkDetailPageContent() {
                                         service={service}
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
-                                        canEditAssignment={canEditAssignment}
-                                        canAdmin={canAdminScheduleSteps}
+                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service)}
+                                        canAdmin={isFlowchartAdminOfficer}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}
                                         workflowStage={mechanicalWorkflowStage}
@@ -355,19 +361,6 @@ function VehicleMechanicalWorkDetailPageContent() {
                                         className="w-full shrink-0"
                                     />
                                 )}
-                            />
-                            <VehicleServiceAccountsZohoBillingCard
-                                asset={asset}
-                                service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                canActAccounts={canActAsAccounts}
-                                canEditInvoiceValue={canActAsHr}
-                                workflowStage={mechanicalWorkflowStage}
-                                serviceTypeLabel="Mechanical Work"
-                                appearance="invoice"
-                                onUpdated={refreshAfterMutation}
-                                className="w-full shrink-0"
                             />
                         </div>
 

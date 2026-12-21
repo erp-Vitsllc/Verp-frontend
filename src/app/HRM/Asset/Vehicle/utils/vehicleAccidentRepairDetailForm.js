@@ -497,6 +497,15 @@ export function validateAccidentRepairDetailForm(formData, asset = null) {
     // Description is optional on Accident Repair details.
     delete e.serviceIssue;
 
+    [
+        ['garageQuote1Name', 'existingGarageQuote1Url', 'garageQuote1Base64', 'garageQuote1Amount', 'Quotation 1 amount is required'],
+        ['garageQuote2Name', 'existingGarageQuote2Url', 'garageQuote2Base64', 'garageQuote2Amount', 'Quotation 2 amount is required'],
+        ['garageQuote3Name', 'existingGarageQuote3Url', 'garageQuote3Base64', 'garageQuote3Amount', 'Quotation 3 amount is required'],
+    ].forEach(([nameKey, urlKey, base64Key, amountKey, message]) => {
+        const filled = formData[nameKey] || formData[urlKey] || formData[base64Key];
+        if (filled && !(Number(formData[amountKey]) > 0)) e[amountKey] = message;
+    });
+
     const amountMode = normalizeOilPaymentType(formData.amountMode) || 'amount';
     const payable = isOilPayablePaymentMode(amountMode);
     if (payable && !normalizeOilPaymentMethod(formData.paymentMethod)) {
@@ -515,6 +524,26 @@ export function validateAccidentRepairDetailForm(formData, asset = null) {
             allowZeroEstimated: isOtherParty,
         }),
     );
+
+    delete e.paySplit;
+    delete e.companyPayPercent;
+    delete e.employeePayPercent;
+    delete e.finesTotalMatch;
+    if (payable && !isOtherParty && (formData.paymentByMode === 'company' || formData.paymentByMode === 'split')) {
+        const partyId = String(formData.companyPayPartyId || '').trim();
+        const partyName = String(formData.companyPayPartyName || '').trim();
+        if (!partyId && !partyName) e.companyPayPartyId = 'Select the company';
+    }
+    if (payable && !isOtherParty && (formData.paymentByMode === 'person' || formData.paymentByMode === 'split')) {
+        const rows = Array.isArray(formData.employeeLiabilityRows) ? formData.employeeLiabilityRows : [];
+        if (!rows.length || rows.some((row) => !String(row?.employeeId || '').trim())) {
+            e.employeeLiabilityRows = 'Employee name is required';
+        } else {
+            delete e.employeeLiabilityRows;
+        }
+    } else if (!isOtherParty) {
+        delete e.employeeLiabilityRows;
+    }
 
     if (isOtherParty) {
         delete e.paymentByMode;

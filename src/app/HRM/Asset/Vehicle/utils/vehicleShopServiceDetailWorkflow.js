@@ -25,6 +25,7 @@ import {
     insertTimelineEventsAfterStep,
 } from './vehicleServiceEditTimeline';
 import { buildVehicleServiceHistoryEvents } from './vehicleServiceHistoryTrack';
+import { vehicleServiceInitiated } from './vehicleServiceFlowStep';
 
 /** Same labels as Oil cash — kept local to avoid circular import with oil workflow utils. */
 export const SHOP_SERVICE_CASH_WORKFLOW_STEPS = [
@@ -211,12 +212,7 @@ function isAccountsApproveDone(remark, stage, history = []) {
 }
 
 function isInitiateDone(remark, service) {
-    if (String(remark.requestStatus || '').toLowerCase() === 'submitted') return true;
-    if (String(remark.assignmentSubmittedAt || '').trim()) return true;
-    if (service?.createdAt && String(remark.requestStatus || '').toLowerCase() !== 'draft') {
-        return Boolean(remark.requestedByName);
-    }
-    return false;
+    return vehicleServiceInitiated(remark, service);
 }
 
 function rejectedStepDetail(history) {

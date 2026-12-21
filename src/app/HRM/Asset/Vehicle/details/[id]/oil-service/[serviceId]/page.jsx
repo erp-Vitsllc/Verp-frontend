@@ -21,6 +21,7 @@ import { parseStoredSessionUser } from '@/utils/permissions';
 import {
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
+    isCurrentUserFlowchartAdminOfficer,
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
@@ -146,6 +147,10 @@ function VehicleOilServiceDetailPageContent() {
     /** Schedule + Complete Service — Admin / Admin Officer / Asset Controller / super user. */
     const canAdminOilSteps = useMemo(
         () => canUserEditShopSchedule(currentUser, flowchartRows),
+        [currentUser, flowchartRows],
+    );
+    const canAdminReview = useMemo(
+        () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
         [currentUser, flowchartRows],
     );
 
@@ -296,6 +301,7 @@ function VehicleOilServiceDetailPageContent() {
                                 serviceId={serviceId}
                                 serviceType="Oil Service"
                                 canAdmin={canAdminOilSteps}
+                                canAdminReview={canAdminReview}
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}

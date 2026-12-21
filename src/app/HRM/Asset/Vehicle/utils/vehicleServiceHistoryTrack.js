@@ -6,7 +6,7 @@
  */
 
 import { normalizeMongoId, parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
-import { adminEnteredTheServiceDetails, serviceInitiatorName, serviceStartLines } from './vehicleServiceFlowStep';
+import { adminEnteredTheServiceDetails, serviceInitiatorName, serviceStartLines, vehicleServiceInitiated } from './vehicleServiceFlowStep';
 import { resolveShopServiceFlowchartActors } from './vehicleShopServiceWorkflowActors';
 
 export const SERVICE_HISTORY_PAYING_SUBTITLE =
@@ -48,12 +48,8 @@ function resolveWorkflow(asset, service) {
     return { stage, history, wf: wfMatch ? activeWf : {} };
 }
 
-function isInitiateDone(remark) {
-    const status = String(remark.requestStatus || '').toLowerCase();
-    if (status === 'submitted') return true;
-    if (hasText(remark.assignmentSubmittedAt)) return true;
-    if (hasText(remark.oilServiceInitiatedAt)) return true;
-    return false;
+function isInitiateDone(remark, service) {
+    return vehicleServiceInitiated(remark, service);
 }
 
 function isScheduleDone(remark, wf, serviceType) {
@@ -236,7 +232,7 @@ function historyDetail(row) {
     return row.note || '';
 }
 
-function pendingLine(stage, remark, scheduleDone, workFinished, oil) {
+function pendingLine(stage, remark, scheduleDone, workFinished, oil, service) {
     const resend = String(remark.awaitingResendStep || '').toLowerCase();
     const step = resend || String(stage || '').toLowerCase();
     const names = oil
@@ -258,7 +254,8 @@ function pendingLine(stage, remark, scheduleDone, workFinished, oil) {
             complete: 'Complete service',
             admin: 'Vehicle Admin Review',
         };
-    if (!isInitiateDone(remark) || step === 'initiate' || step === 'pending' || step === 'draft') {
+    // pending/draft after create means the request is waiting on Vehicle Admin Review, not Initiate.
+    if (!isInitiateDone(remark, service) || step === 'initiate') {
         return { label: names.initiate, detail: 'Add the service details, then send to Vehicle Admin Review' };
     }
     if (adminEnteredTheServiceDetails(remark) && (step === 'admin' || step === 'pending_admin_officer')) {
@@ -278,6 +275,10 @@ function pendingLine(stage, remark, scheduleDone, workFinished, oil) {
     }
     if (step === 'complete' || step === 'pending_admin_return' || (step === 'scheduled_service' && scheduleDone)) {
         return { label: names.complete, detail: 'Complete the service' };
+    }
+    const rejectedFrom = String(remark.workflowRejectedFrom || '').toLowerCase();
+    if (remark.awaitingResend && (rejectedFrom === 'accounts' || rejectedFrom === 'pending_accounts')) {
+        return { label: names.admin, detail: 'Correct the request and resubmit to Accounts' };
     }
     return { label: names.admin, detail: 'Send to HR approval' };
 }
@@ -353,7 +354,7 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
             hasText(remark.zohoBillId) ||
             hasText(remark.zohoExpenseId));
 
-    const started = isInitiateDone(remark);
+    const started = isInitiateDone(remark, service);
     const namedRemark = {
         ...remark,
         initiatedByName: requester,
@@ -470,7 +471,7 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
             });
         }
     } else if (!cancelled && !closed) {
-        const pending = pendingLine(stage, remark, scheduleDone, workFinished, oil);
+        const pending = pendingLine(stage, remark, scheduleDone, workFinished, oil, service);
         const previousAt = events.length ? events[events.length - 1].at : initiateAt || createdAt;
         events.push({
             kind: 'pending',
@@ -489,7 +490,11 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
             return;
         }
         if (!row.detail || /^By\s+/i.test(row.detail)) {
-            row.detail = completedNextAction(row.kind, oil);
+            if ((row.kind === 'admin' || row.kind === 'approve') && /accounts/i.test(row.note || '')) {
+                row.detail = 'Sent to Accounts approval';
+            } else {
+                row.detail = completedNextAction(row.kind, oil);
+            }
         }
     });
 
