@@ -1,149 +1,189 @@
-import { parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
+import { parseVehicleServiceRemark, vehicleServiceTypeKey } from '../components/vehicleServiceUtils';
 
-function quoteKeyLabel(key) {
-    if (key === 'q1') return 'Quote 1';
-    if (key === 'q2') return 'Quote 2';
-    if (key === 'q3') return 'Quote 3';
-    return 'Quote';
-}
+const ATTACHMENT_CATEGORIES = [
+    { id: 'initiate', title: 'Initiate Service' },
+    { id: 'admin', title: 'Vehicle Admin Review' },
+    { id: 'schedule', title: 'Vehicle Service Schedule' },
+    { id: 'complete', title: 'Complete Vehicle Service' },
+    { id: 'payment', title: 'Accounts & Payment' },
+];
 
 function asText(value) {
     return String(value || '').trim();
 }
 
-function resolveSelectedQuoteKey(remark = {}) {
-    return (
-        asText(remark.approvedQuotationChoice) ||
-        asText(remark.approvedQuoteKey) ||
-        asText(remark.tireQuoteReview?.approvedQuote) ||
-        asText(remark.quoteReview?.approvedQuote)
+function fileUrl(value) {
+    if (!value) return '';
+    if (typeof value === 'string') return value.trim();
+    return asText(value.url || value.publicId || value.key);
+}
+
+function fileName(value, fallback = '') {
+    if (!value || typeof value === 'string') return fallback;
+    return asText(value.name || value.fileName) || fallback;
+}
+
+function fileMime(value) {
+    if (!value || typeof value === 'string') return '';
+    return asText(value.mime || value.mimeType);
+}
+
+function isAccidentRepair(service, remark) {
+    const type = vehicleServiceTypeKey(service) || asText(remark.serviceType);
+    return type === 'Accident Repair';
+}
+
+function scheduleWasSaved(remark) {
+    return Boolean(
+        remark.garageSubmittedByName ||
+        remark.garageSubmittedAt ||
+        remark.serviceScheduleCompletedAt ||
+        remark.oilServiceScheduledAt,
     );
 }
 
-function collectQuoteSources(service, remark) {
-    const byKey = new Map();
-    const set = (key, patch) => {
-        if (!['q1', 'q2', 'q3'].includes(key)) return;
-        const prev = byKey.get(key) || { key, url: '', name: '' };
-        byKey.set(key, {
-            key,
-            url: asText(patch.url) || prev.url,
-            name: asText(patch.name) || prev.name,
-        });
-    };
-
-    set('q1', { url: service?.attachment, name: remark.attachmentName });
-    set('q2', { url: service?.quotation2, name: remark.quotation2Name });
-    set('q3', { url: service?.quotation3, name: remark.quotation3Name });
-
-    const garageQuotes = Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : [];
-    garageQuotes.forEach((row) => {
-        const key = asText(row?.key).toLowerCase();
-        set(key, { url: row?.url, name: row?.name });
-    });
-
-    const selectedKey = resolveSelectedQuoteKey(remark);
-    if (selectedKey) {
-        set(selectedKey, { url: remark.approvedQuoteUrl, name: remark.approvedQuoteName });
-    }
-
-    return [...byKey.values()].filter((row) => row.url || row.name);
-}
-
 /**
- * Documents attached to a vehicle service record (quotes, garage invoice, reports, etc.).
+ * Documents attached to a vehicle service, grouped by the workflow step that added them.
  */
-export function buildVehicleServiceAttachmentRows(service) {
+export function buildVehicleServiceAttachmentGroups(service) {
     if (!service) return [];
     const remark = parseVehicleServiceRemark(service) || {};
-    const rows = [];
+    const accident = isAccidentRepair(service, remark);
+    const buckets = Object.fromEntries(ATTACHMENT_CATEGORIES.map((category) => [category.id, []]));
     const seen = new Set();
 
-    const add = ({ id, label, url, name }) => {
+    const add = (categoryId, { id, url, name, mime }) => {
         const href = asText(url);
-        const fileName = asText(name);
-        if (!href && !fileName) return;
-        const dedupe = href || `${label}:${fileName}`;
+        const fileLabel = asText(name);
+        if (!href && !fileLabel) return;
+        const dedupe = href || `${categoryId}:${fileLabel}`;
         if (seen.has(dedupe)) return;
         seen.add(dedupe);
-        rows.push({
+        buckets[categoryId].push({
             id: id || dedupe,
-            label,
             url: href,
-            name: fileName,
+            name: fileLabel,
+            mime: asText(mime),
         });
     };
 
-    const selectedKey = resolveSelectedQuoteKey(remark);
-    collectQuoteSources(service, remark).forEach((quote) => {
-        const isSelected = selectedKey && quote.key === selectedKey;
-        add({
-            id: `quote-${quote.key}`,
-            label: isSelected ? 'Service quote selected' : quoteKeyLabel(quote.key),
-            url: quote.url,
-            name: quote.name || (isSelected ? `${quoteKeyLabel(quote.key)}.pdf` : ''),
+    const addList = (categoryId, list, prefix) => {
+        (Array.isArray(list) ? list : []).forEach((row, index) => {
+            add(categoryId, {
+                id: `${prefix}-${index}`,
+                url: fileUrl(row),
+                name: fileName(row),
+                mime: fileMime(row),
+            });
         });
-    });
+    };
 
-    add({
+    addList('initiate', remark.supportingFiles, 'initiate-file');
+    addList('initiate', remark.photos, 'initiate-photo');
+    addList('initiate', service.photos, 'service-photo');
+
+    if (accident) {
+        add('admin', {
+            id: 'police-report',
+            url: service.attachment,
+            name: remark.policeReportName || remark.attachmentName,
+        });
+        add('admin', {
+            id: 'accident-quote-2',
+            url: service.quotation2,
+            name: remark.quotation2Name || remark.claimReportName,
+        });
+        add('admin', {
+            id: 'police-fine',
+            url: service.quotation3,
+            name: remark.quotation3Name,
+        });
+        add('admin', {
+            id: 'accident-other',
+            url: remark.tireConditionUrl || service.tireCondition,
+            name: remark.tireConditionName,
+        });
+        addList('admin', remark.accidentImages, 'accident-photo');
+        addList('admin', remark.accidentGarageQuotes, 'garage-quote');
+    } else {
+        add('admin', {
+            id: 'quote-q1',
+            url: service.attachment,
+            name: remark.attachmentName || remark.quotation1Name,
+        });
+        add('admin', {
+            id: 'quote-q2',
+            url: service.quotation2,
+            name: remark.quotation2Name,
+        });
+        add('admin', {
+            id: 'quote-q3',
+            url: service.quotation3,
+            name: remark.quotation3Name,
+        });
+        addList('admin', remark.extraQuotations, 'extra-quote');
+        addList('admin', remark.bodyWorkImages, 'admin-photo');
+        add('admin', {
+            id: 'tire-condition',
+            url: remark.tireConditionUrl || service.tireCondition,
+            name: remark.tireConditionName,
+        });
+    }
+
+    const scheduleUrl = remark.garageAttachmentUrl || remark.garageBillAttachmentUrl;
+    const invoiceUrl =
+        service.shopInvoice ||
+        remark.garageInvoiceUrl ||
+        remark.shopInvoiceUrl;
+    if (scheduleUrl && scheduleWasSaved(remark)) {
+        add('schedule', {
+            id: 'schedule-document',
+            url: scheduleUrl,
+            name: remark.garageAttachmentName || remark.garageBillAttachmentName,
+        });
+    }
+
+    add('complete', {
         id: 'garage-invoice',
-        label: 'Garage invoice',
-        url:
-            service?.shopInvoice ||
-            remark.garageInvoiceUrl ||
-            remark.garageAttachmentUrl ||
-            remark.garageBillAttachmentUrl,
-        name:
-            remark.garageInvoiceName ||
-            remark.shopInvoiceName ||
-            remark.garageAttachmentName,
+        url: invoiceUrl || (!scheduleWasSaved(remark) ? scheduleUrl : ''),
+        name: remark.garageInvoiceName || remark.shopInvoiceName,
     });
-
-    add({
+    add('complete', {
         id: 'service-report',
-        label: 'Service report',
-        url: service?.serviceCompletionReport || remark.garageReportUrl,
+        url: service.serviceCompletionReport || remark.garageReportUrl,
         name: remark.garageReportName || remark.serviceReportName,
     });
-
-    add({
+    add('complete', {
         id: 'other-document',
-        label: 'Other document',
-        url: service?.invoice || remark.returnOtherDocUrl,
+        url: service.invoice || remark.returnOtherDocUrl,
         name: remark.returnOtherDocName,
     });
+    addList('complete', remark.returnOtherDocs, 'return-other');
+    addList('complete', remark.newConditionImages, 'condition-photo');
 
-    const payGarage = Array.isArray(remark.paymentToGarageAttachments)
-        ? remark.paymentToGarageAttachments
-        : [];
-    payGarage.forEach((row, index) => {
-        add({
-            id: `payment-to-garage-${index}`,
-            label: payGarage.length > 1 ? `Payment to garage ${index + 1}` : 'Payment to garage',
-            url: row?.url || row?.publicId,
-            name: row?.name,
-        });
-    });
-
-    const otherDocs = Array.isArray(remark.returnOtherDocs) ? remark.returnOtherDocs : [];
-    otherDocs.forEach((row, index) => {
-        add({
-            id: `other-doc-${row?.id || index}`,
-            label: asText(row?.docType || row?.type) || `Other document ${index + 1}`,
-            url: row?.url,
-            name: row?.name,
-        });
-    });
-
-    const zohoBills = Array.isArray(remark.zohoBills) ? remark.zohoBills : [];
-    zohoBills.forEach((row, index) => {
-        add({
+    addList('payment', remark.paymentToGarageAttachments, 'payment-to-garage');
+    (Array.isArray(remark.zohoBills) ? remark.zohoBills : []).forEach((row, index) => {
+        add('payment', {
             id: `zoho-bill-${row?.id || index}`,
-            label: zohoBills.length > 1 ? `Garage invoice ${index + 1}` : 'Garage invoice',
             url: row?.garageAttachmentUrl || row?.garageBillAttachmentUrl,
             name: row?.garageAttachmentName,
         });
     });
 
-    return rows;
+    return ATTACHMENT_CATEGORIES
+        .map((category) => ({
+            ...category,
+            items: buckets[category.id],
+        }))
+        .filter((category) => category.items.length);
+}
+
+/** Flat list kept for any caller that still reads every service attachment. */
+export function buildVehicleServiceAttachmentRows(service) {
+    return buildVehicleServiceAttachmentGroups(service).flatMap((group) =>
+        group.items.map((item) => ({
+            ...item,
+            label: group.title,
+        })),
+    );
 }

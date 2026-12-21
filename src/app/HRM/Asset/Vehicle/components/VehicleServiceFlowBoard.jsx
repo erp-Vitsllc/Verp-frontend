@@ -556,6 +556,27 @@ export default function VehicleServiceFlowBoard({
             employeeLiability: remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
                 ? remark.finalEmployeeLiability
                 : defaultShares.employee,
+            paymentEmployeeRows: (() => {
+                const saved = Array.isArray(remark.employeeLiabilityRows) && remark.employeeLiabilityRows.length
+                    ? remark.employeeLiabilityRows
+                    : accountsEmployeeRowsFromRemark(remark);
+                if (saved.length) {
+                    return saved.map((row) => ({
+                        employeeId: String(row.employeeId || '').trim(),
+                        employeeName: String(row.employeeName || row.name || '').trim(),
+                        paidAmount: row.paidAmount != null && row.paidAmount !== '' ? String(row.paidAmount) : '',
+                    }));
+                }
+                return [{
+                    employeeId: String(remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '').trim(),
+                    employeeName: String(remark.vehicleDrivenByName || '').trim(),
+                    paidAmount: String(
+                        remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
+                            ? remark.finalEmployeeLiability
+                            : defaultShares.employee,
+                    ),
+                }];
+            })(),
             thirdParty: remark.finalThirdParty != null && remark.finalThirdParty !== ''
                 ? remark.finalThirdParty
                 : 0,
@@ -593,7 +614,16 @@ export default function VehicleServiceFlowBoard({
             ) {
                 return prev;
             }
-            return { ...prev, companyLiability, employeeLiability, thirdParty };
+            return {
+                ...prev,
+                companyLiability,
+                employeeLiability,
+                thirdParty,
+                paymentEmployeeRows: splitAccountsEmployeeTotal(
+                    paymentRows(prev),
+                    Math.max(0, money(employeeLiability)),
+                ),
+            };
         });
     }, [
         form.amountMode,
@@ -785,6 +815,98 @@ export default function VehicleServiceFlowBoard({
                 };
             }
             return { ...prev, ...balanceAccountsShares(accountsApprovedAmount, prev.companyShare, rows) };
+        });
+    }
+
+    function paymentRows(prev) {
+        if (Array.isArray(prev.paymentEmployeeRows) && prev.paymentEmployeeRows.length) return prev.paymentEmployeeRows;
+        return accountsEmployeeBaseRows(prev.accountsEmployeeRows, prev.employeeLiability);
+    }
+
+    function applyPaymentEmployeeTotal(prev, employeeTotal) {
+        const rows = splitAccountsEmployeeTotal(paymentRows(prev), employeeTotal);
+        const employee = roundMoney2(sumAccountsEmployeeRows(rows));
+        return {
+            paymentEmployeeRows: rows,
+            employeeLiability: String(employee),
+        };
+    }
+
+    function paymentInvoiceTotal(prev, invoiceValue = prev.invoiceAmount) {
+        return Math.max(0, money(invoiceValue || prev.actualCost));
+    }
+
+    function setPaymentInvoiceAmount(value) {
+        setForm((prev) => {
+            const invoice = paymentInvoiceTotal(prev, value);
+            const third = Math.min(Math.max(0, money(prev.thirdParty)), invoice);
+            const company = Math.min(Math.max(0, money(prev.companyLiability)), Math.max(0, invoice - third));
+            const next = applyPaymentEmployeeTotal(prev, Math.max(0, invoice - company - third));
+            return {
+                ...prev,
+                invoiceAmount: value,
+                thirdParty: String(roundMoney2(third)),
+                companyLiability: String(roundMoney2(Math.max(0, invoice - third - money(next.employeeLiability)))),
+                ...next,
+            };
+        });
+    }
+
+    function setPaymentCompanyLiability(value) {
+        setForm((prev) => {
+            const invoice = paymentInvoiceTotal(prev);
+            const third = Math.min(Math.max(0, money(prev.thirdParty)), invoice);
+            const company = Math.min(Math.max(0, money(value)), Math.max(0, invoice - third));
+            const next = applyPaymentEmployeeTotal(prev, Math.max(0, invoice - company - third));
+            return {
+                ...prev,
+                thirdParty: String(roundMoney2(third)),
+                companyLiability: String(roundMoney2(Math.max(0, invoice - third - money(next.employeeLiability)))),
+                ...next,
+            };
+        });
+    }
+
+    function setPaymentThirdParty(value) {
+        setForm((prev) => {
+            const invoice = paymentInvoiceTotal(prev);
+            const third = Math.min(Math.max(0, money(value)), invoice);
+            const company = Math.min(Math.max(0, money(prev.companyLiability)), Math.max(0, invoice - third));
+            const next = applyPaymentEmployeeTotal(prev, Math.max(0, invoice - company - third));
+            return {
+                ...prev,
+                thirdParty: value === '' ? '' : String(roundMoney2(third)),
+                companyLiability: String(roundMoney2(Math.max(0, invoice - third - money(next.employeeLiability)))),
+                ...next,
+            };
+        });
+    }
+
+    function setPaymentEmployeeAmount(index, value, roundUp = false) {
+        setForm((prev) => {
+            const invoice = paymentInvoiceTotal(prev);
+            const third = Math.min(Math.max(0, money(prev.thirdParty)), invoice);
+            const rowsNow = paymentRows(prev);
+            if (rowsNow.length > 1) {
+                const employeeTotal = Math.max(0, invoice - money(prev.companyLiability) - third);
+                const rows = redistributeOtherEmployeeShares(rowsNow, index, value, employeeTotal, roundUp);
+                return {
+                    ...prev,
+                    paymentEmployeeRows: rows,
+                    employeeLiability: String(roundMoney2(sumAccountsEmployeeRows(rows))),
+                };
+            }
+            const amount = roundUp ? roundEmployeeUp(value) : money(value);
+            const employee = Math.min(Math.max(0, invoice - third), Math.max(0, amount));
+            return {
+                ...prev,
+                paymentEmployeeRows: [{
+                    ...rowsNow[0],
+                    paidAmount: roundUp || value === '' ? String(employee) : String(value),
+                }],
+                employeeLiability: roundUp || value === '' ? String(roundMoney2(employee)) : String(value),
+                companyLiability: String(roundMoney2(Math.max(0, invoice - third - employee))),
+            };
         });
     }
 
@@ -1383,7 +1505,7 @@ export default function VehicleServiceFlowBoard({
             employeeLiabilityRows:
                 employee > 0
                     ? (() => {
-                        const savedRows = accountsEmployeeRowsFromRemark(remark).map((row) => ({
+                        const savedRows = paymentRows(form).map((row) => ({
                             employeeId: row.employeeId,
                             employeeName: employeeRowName(row),
                             paidAmount: money(row.paidAmount),
@@ -2157,6 +2279,13 @@ export default function VehicleServiceFlowBoard({
                     actualInvoice={actualInvoice}
                     variance={variance}
                     approvedEmployee={approvedEmployee}
+                    employeeRows={Array.isArray(form.paymentEmployeeRows) ? form.paymentEmployeeRows : []}
+                    employeeName={employeeRowName}
+                    onInvoiceAmount={setPaymentInvoiceAmount}
+                    onCompanyLiability={setPaymentCompanyLiability}
+                    onEmployeeLiability={(value, roundUp) => setPaymentEmployeeAmount(0, value, roundUp)}
+                    onEmployeeAmount={setPaymentEmployeeAmount}
+                    onThirdParty={setPaymentThirdParty}
                     invoiceName={invoiceName}
                     invoiceUrl={invoiceUrl}
                     editable={editable(7, canAccounts)}
@@ -2498,7 +2627,7 @@ function PayLabel({ children }) {
     return <span className="mb-1.5 block text-sm font-medium text-slate-800">{children}</span>;
 }
 
-function AedAmountInput({ value, onChange, disabled, large = false }) {
+function AedAmountInput({ value, onChange, onBlur, disabled, large = false }) {
     const shown = value == null || String(value).trim() === '' ? '' : value;
     const width = Math.min(12, Math.max(String(shown === '' ? '0' : shown).length, 1));
     const size = large ? 'text-[32px]' : 'text-2xl';
@@ -2511,6 +2640,7 @@ function AedAmountInput({ value, onChange, disabled, large = false }) {
                 disabled={disabled}
                 value={shown}
                 onChange={onChange}
+                onBlur={onBlur}
                 style={{ width: `${width + 1}ch` }}
                 className={`bg-transparent p-0 text-right font-semibold leading-none text-slate-900 outline-none [appearance:textfield] disabled:cursor-default [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${size}`}
             />
@@ -2519,12 +2649,12 @@ function AedAmountInput({ value, onChange, disabled, large = false }) {
     );
 }
 
-function AllocationAmount({ label, value, onChange, disabled }) {
+function AllocationAmount({ label, value, onChange, onBlur, disabled }) {
     const shown = value == null || String(value).trim() === '' ? 0 : value;
     return (
         <div className="flex items-center justify-between gap-4 py-2.5">
             <span className="text-sm font-normal text-slate-700">{label}</span>
-            <AedAmountInput disabled={disabled} value={shown} onChange={onChange} />
+            <AedAmountInput disabled={disabled} value={shown} onChange={onChange} onBlur={onBlur} />
         </div>
     );
 }
@@ -2540,6 +2670,13 @@ function AccountsPaymentPanel({
     actualInvoice,
     variance,
     approvedEmployee,
+    employeeRows = [],
+    employeeName,
+    onInvoiceAmount,
+    onCompanyLiability,
+    onEmployeeLiability,
+    onEmployeeAmount,
+    onThirdParty,
     invoiceName,
     invoiceUrl,
     editable,
@@ -2554,7 +2691,10 @@ function AccountsPaymentPanel({
 }) {
     const below = variance >= 0;
     const fineIds = remark.serviceCompletionVehicleDamageFineIds || [];
-    const employeeName = remark.vehicleDrivenByName || form.drivenByName || '—';
+    const fineEmployeeName = remark.vehicleDrivenByName || form.drivenByName || '—';
+    const paymentRows = Array.isArray(employeeRows) && employeeRows.length
+        ? employeeRows
+        : [{ employeeId: '', employeeName: fineEmployeeName, paidAmount: form.employeeLiability || '' }];
     return (
         <div className="space-y-5 text-sm text-slate-800">
             <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -2624,7 +2764,7 @@ function AccountsPaymentPanel({
                     </label>
                     <label className="block">
                         <PayLabel>Invoice Amount *</PayLabel>
-                        <AedAmountInput large disabled={!editable} value={form.invoiceAmount} onChange={(event) => set('invoiceAmount', event.target.value)} />
+                        <AedAmountInput large disabled={!editable} value={form.invoiceAmount} onChange={(event) => onInvoiceAmount?.(event.target.value)} />
                     </label>
                     <label className="block">
                         <PayLabel>Payment Status *</PayLabel>
@@ -2657,9 +2797,37 @@ function AccountsPaymentPanel({
 
             <div className="border-t border-slate-200 pt-4">
                 <p className="text-sm font-semibold text-slate-900">Final Cost Allocation</p>
-                <AllocationAmount label="Company Liability" disabled={!editable} value={form.companyLiability} onChange={(event) => set('companyLiability', event.target.value)} />
-                <AllocationAmount label="Employee Liability" disabled={!editable} value={form.employeeLiability} onChange={(event) => set('employeeLiability', event.target.value)} />
-                <AllocationAmount label="Third-party contribution" disabled={!editable} value={form.thirdParty} onChange={(event) => set('thirdParty', event.target.value)} />
+                <AllocationAmount label="Company Liability" disabled={!editable} value={form.companyLiability} onChange={(event) => onCompanyLiability?.(event.target.value)} />
+                {paymentRows.length > 1 ? (
+                    <div className="py-2">
+                        <div className="flex items-center justify-between gap-4 py-1">
+                            <span className="text-sm font-normal text-slate-700">Employee Liability</span>
+                            <span className="text-sm font-semibold text-slate-900">{moneyText(form.employeeLiability)} AED</span>
+                        </div>
+                        <div className="mt-2 space-y-2">
+                            {paymentRows.map((row, index) => (
+                                <div key={`${row.employeeId || 'employee'}-${index}`} className="flex items-center justify-between gap-4">
+                                    <span className="min-w-0 truncate text-sm text-slate-600">{employeeName?.(row) || row.employeeName || 'Employee'}</span>
+                                    <AedAmountInput
+                                        disabled={!editable}
+                                        value={row.paidAmount}
+                                        onChange={(event) => onEmployeeAmount?.(index, event.target.value)}
+                                        onBlur={(event) => onEmployeeAmount?.(index, event.target.value, true)}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : (
+                    <AllocationAmount
+                        label="Employee Liability"
+                        disabled={!editable}
+                        value={form.employeeLiability}
+                        onChange={(event) => onEmployeeLiability?.(event.target.value)}
+                        onBlur={(event) => onEmployeeLiability?.(event.target.value, true)}
+                    />
+                )}
+                <AllocationAmount label="Third-party contribution" disabled={!editable} value={form.thirdParty} onChange={(event) => onThirdParty?.(event.target.value)} />
                 <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3">
                     <span className="text-sm font-semibold text-slate-900">Total Invoice Value</span>
                     <span className="text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</span>
@@ -2672,7 +2840,7 @@ function AccountsPaymentPanel({
                     Vehicle Damage Fine
                 </p>
                 <div className="mt-3 space-y-2 text-sm">
-                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Employee Name</span><span className="font-medium text-slate-900">{employeeName}</span></div>
+                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Employee Name</span><span className="font-medium text-slate-900">{fineEmployeeName}</span></div>
                     <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Amount</span><span className="font-medium text-slate-900">{moneyText(form.employeeLiability || approvedEmployee)} AED</span></div>
                     <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Type</span><span className="font-medium text-slate-900">Vehicle Damage</span></div>
                     <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Reference</span><span className="font-medium text-slate-900">{serviceNo || '—'}</span></div>
