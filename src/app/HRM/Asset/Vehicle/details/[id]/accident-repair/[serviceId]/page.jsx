@@ -376,6 +376,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
                                 afterInitiate
+                                workflowStage={accidentRepairflowStage}
                                 skipApproval={skipAccidentHrAccounts}
                                 skipPayment={hideAccidentZohoBill}
                                 externalComplete
@@ -385,7 +386,7 @@ function VehicleAccidentRepairDetailPageContent() {
                                         service={service}
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
-                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service)}
+                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service, accidentRepairflowStage)}
                                         canAdmin={isFlowchartAdminOfficer}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}

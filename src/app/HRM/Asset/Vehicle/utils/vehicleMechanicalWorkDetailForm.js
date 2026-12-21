@@ -21,7 +21,6 @@ import {
 import { resolveVehicleServiceAssignedOwnerId } from './vehicleServiceAssignedOwner';
 import { resolveInitiateAbsolutePayAmounts } from './vehicleShopHrReviewPay';
 import { validateInitiateServicePaySplit } from './vehicleInitiatePayValidation';
-import { extractStorageReference } from '@/utils/attachmentPreview';
 
 export { OIL_SERVICE_VENDOR_OPTIONS as MECHANICAL_WORK_VENDOR_OPTIONS, formatWarrantyExpiryFromAsset };
 
@@ -658,23 +657,8 @@ export function buildMechanicalWorkDetailSubmitBody(formData, { keepPending = tr
         };
     }
 
-    const extraQuotes = Array.isArray(normalized.extraQuotations) ? normalized.extraQuotations : [];
-    const freshQuotes = extraQuotes.filter((file) => file?.data && file?.name);
-    if (freshQuotes.length) {
-        body.extraQuotations = freshQuotes.map((file) => ({
-            name: file.name,
-            data: file.data,
-            mimeType: file.mimeType || 'application/pdf',
-        }));
-    }
-    body.extraQuotationKeep = extraQuotes
-        .filter((file) => file?.url && !file?.data)
-        .map((file) => {
-            const stored = extractStorageReference(file.url);
-            const key = String(stored?.key || '').trim();
-            return key ? { url: key, name: file.name || 'Quotation' } : null;
-        })
-        .filter(Boolean);
+    body.extraQuotations = [];
+    body.extraQuotationKeep = [];
 
     return body;
 }

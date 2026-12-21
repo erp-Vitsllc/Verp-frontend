@@ -9,6 +9,7 @@ import {
     buildNewConditionImagesPayload,
     validateNewConditionBodyPartMappings,
 } from './vehicleServiceNewConditionPhotos';
+import { serviceKmReadingError } from './vehicleServiceKmReading';
 
 function newOtherDocRow() {
     return {
@@ -73,6 +74,7 @@ export function buildAccidentRepairReturnFormState(service, asset) {
         handOverDate: remark.handOverDate || base.handOverDate || '',
         serviceEndDate: resolveShopServiceEndDate(service, asset),
         returnDescription: remark.returnDescription || base.returnDescription || '',
+        serviceKmReading: remark.serviceKmReading ?? remark.currentKm ?? '',
         existingNewConditionImages: Array.isArray(remark.newConditionImages)
             ? remark.newConditionImages
             : base.existingNewConditionImages || [],
@@ -80,7 +82,7 @@ export function buildAccidentRepairReturnFormState(service, asset) {
     };
 }
 
-export function validateAccidentRepairReturnForm(formData) {
+export function validateAccidentRepairReturnForm(formData, asset = null) {
     const errors = {};
 
     // Garage report, garage invoice, and other documents are optional on Complete.
@@ -112,11 +114,14 @@ export function validateAccidentRepairReturnForm(formData) {
 
     Object.assign(errors, validateNewConditionBodyPartMappings(formData));
 
+    const kmError = serviceKmReadingError(formData.serviceKmReading, asset);
+    if (kmError) errors.serviceKmReading = kmError;
+
     return errors;
 }
 
-export function isAccidentRepairReturnFormComplete(formData) {
-    return Object.keys(validateAccidentRepairReturnForm(formData)).length === 0;
+export function isAccidentRepairReturnFormComplete(formData, asset = null) {
+    return Object.keys(validateAccidentRepairReturnForm(formData, asset)).length === 0;
 }
 
 function buildUploadPayload(name, base64, mime) {
@@ -140,6 +145,8 @@ export function buildAccidentRepairReturnUpdateBody(formData) {
         returnDate: String(formData.returnDate || '').trim(),
         handOverDate: String(formData.handOverDate || '').trim(),
         returnDescription: String(formData.returnDescription || '').trim(),
+        serviceKmReading: String(formData.serviceKmReading ?? '').trim(),
+        currentKm: String(formData.serviceKmReading ?? '').trim(),
         garageReportName: formData.garageReportName || undefined,
         garageInvoiceName: formData.garageInvoiceName || undefined,
         returnOtherDocs: otherDocs.map((row) => ({

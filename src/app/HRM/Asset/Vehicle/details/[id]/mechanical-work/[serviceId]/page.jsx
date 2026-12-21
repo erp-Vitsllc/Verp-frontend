@@ -343,13 +343,14 @@ function VehicleMechanicalWorkDetailPageContent() {
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
                                 afterInitiate
+                                workflowStage={mechanicalWorkflowStage}
                                 reviewForm={(
                                     <VehicleMechanicalWorkDetailForm
                                         asset={asset}
                                         service={service}
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
-                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service)}
+                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service, mechanicalWorkflowStage)}
                                         canAdmin={isFlowchartAdminOfficer}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}

@@ -353,6 +353,7 @@ function VehicleBodyWorkDetailPageContent() {
                                     void load({ silent: true, deferServiceSigning: true });
                                 }}
                                 afterInitiate
+                                workflowStage={bodyWorkflowStage}
                                 externalComplete
                                 reviewForm={(
                                     <VehicleBodyWorkDetailForm
@@ -360,7 +361,7 @@ function VehicleBodyWorkDetailPageContent() {
                                         service={service}
                                         vehicleId={vehicleId}
                                         serviceId={serviceId}
-                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service)}
+                                        canEditAssignment={isFlowchartAdminOfficer && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service, bodyWorkflowStage)}
                                         canAdmin={isFlowchartAdminOfficer}
                                         isFlowchartHr={canActAsHr}
                                         isFlowchartAccounts={canActAsAccounts}

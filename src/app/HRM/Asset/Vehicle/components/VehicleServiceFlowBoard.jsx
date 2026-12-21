@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, Building2, Calendar, Check, ChevronDown, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Plus, Trash2, Upload, UserRound, X } from 'lucide-react';
+import { AlertTriangle, Building2, Calendar, Check, ChevronDown, ClipboardCheck, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Plus, Trash2, Upload, UserRound, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ import { vehicleHasActiveWarranty } from '../utils/vehicleOilServiceWarranty';
 import { normalizeOilPaymentMethod, normalizeOilPaymentType, OIL_PAYMENT_METHOD_OPTIONS } from '../utils/vehicleOilServiceDetailForm';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import GarageLocationField, { googleMapsHref } from './GarageLocationField';
+import { DatePicker } from '@/components/ui/date-picker';
 
 const STEPS = [
     { n: 1, title: 'Initiate Service' },
@@ -466,9 +467,13 @@ export default function VehicleServiceFlowBoard({
     skipPayment = false,
     externalComplete = false,
     reviewForm = null,
+    workflowStage = '',
 }) {
     const { toast } = useToast();
-    const resolved = useMemo(() => resolveVehicleServiceFlowStep(asset, service), [asset, service]);
+    const resolved = useMemo(
+        () => resolveVehicleServiceFlowStep(asset, service, workflowStage),
+        [asset, service, workflowStage],
+    );
     const remark = resolved.remark || serviceRemarkObject(service);
     const rawFocus = resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step;
     const focusStep = skipApproval && rawFocus >= 3 && rawFocus <= 4 ? 5 : rawFocus;
@@ -560,7 +565,7 @@ export default function VehicleServiceFlowBoard({
             actualCost: remark.actualServiceCost ?? remark.totalServiceCharge ?? remark.garageBillAmount ?? '',
             nextOilDate: String(remark.nextServiceDate || '').slice(0, 10),
             nextOilKm: remark.nextChangeKm ?? '',
-            serviceKmReading: remark.serviceKmReading ?? '',
+            serviceKmReading: remark.serviceKmReading ?? remark.currentKm ?? '',
             completionRemarks: remark.returnDescription || remark.completionRemarks || '',
             vendorName: remark.vendorName || remark.garageName || '',
             billNumber: remark.billNumber || '',
@@ -1410,16 +1415,14 @@ export default function VehicleServiceFlowBoard({
             toast({ variant: 'destructive', title: 'Next oil service is required', description: 'Enter the next oil change date and kilometres.' });
             return;
         }
-        if (!tireSections) {
-            const reading = Number(form.serviceKmReading);
-            if (!Number.isFinite(reading) || String(form.serviceKmReading).trim() === '') {
-                toast({ variant: 'destructive', title: 'KM reading during service is required', description: 'Enter the KM reading during service.' });
-                return;
-            }
-            if (serviceKmAheadOfVehicle(reading, asset)) {
-                toast({ variant: 'destructive', title: 'KM reading is higher than the vehicle', description: SERVICE_KM_GPS_MESSAGE });
-                return;
-            }
+        const reading = Number(form.serviceKmReading);
+        if (!Number.isFinite(reading) || String(form.serviceKmReading).trim() === '') {
+            toast({ variant: 'destructive', title: 'KM reading during service is required', description: 'Enter the KM reading during service.' });
+            return;
+        }
+        if (serviceKmAheadOfVehicle(reading, asset)) {
+            toast({ variant: 'destructive', title: 'KM reading is higher than the vehicle', description: SERVICE_KM_GPS_MESSAGE });
+            return;
         }
         if (!invoiceFile && !service?.shopInvoice && !remark.shopInvoiceUrl && !remark.garageInvoiceUrl) {
             toast({ variant: 'destructive', title: 'Garage invoice is required', description: 'Upload the garage invoice before completing the service.' });
@@ -2193,52 +2196,48 @@ export default function VehicleServiceFlowBoard({
                 state={cardState(6)}
                 open={openStep === 6}
                 onToggle={() => setOpenStep(openStep === 6 ? 0 : 6)}
-                icon={<Check size={18} strokeWidth={2.75} />}
+                icon={<ClipboardCheck size={18} strokeWidth={2.25} />}
                 iconClass="bg-emerald-50 text-emerald-600"
                 hideNumber
             >
-                <p className="mb-4 text-sm font-normal text-slate-500">{serviceNo} | {vehicleName} | {serviceType}</p>
+                <p className="mb-4 text-sm font-normal text-slate-500">
+                    {[serviceNo, vehicleName, serviceType === 'Tire Change' ? 'Tyre Change' : serviceType].filter(Boolean).join(' | ')}
+                </p>
                 <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-700">Actual Service Completion Date *</span>
+                        <CompleteServiceDatePicker min={today} disabled={!editable(6, canAdmin)} value={form.completionDate || ''} onChange={(value) => set('completionDate', value)} />
+                    </div>
+                    <div className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-700">Vehicle Return Date *</span>
+                        <CompleteServiceDatePicker min={today} disabled={!editable(6, canAdmin)} value={form.returnDate || ''} onChange={(value) => set('returnDate', value)} />
+                    </div>
+                    <div className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-700">Vehicle Handover Date *</span>
+                        <CompleteServiceDatePicker min={today} disabled={!editable(6, canAdmin)} value={form.handoverDate || ''} onChange={(value) => set('handoverDate', value)} />
+                    </div>
                     <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-800">Actual Service Completion Date *</span>
-                        <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.completionDate || ''} onChange={(event) => set('completionDate', event.target.value)} />
-                    </label>
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-800">Vehicle Return Date *</span>
-                        <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.returnDate || ''} onChange={(event) => set('returnDate', event.target.value)} />
-                    </label>
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-800">Vehicle Handover Date *</span>
-                        <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.handoverDate || ''} onChange={(event) => set('handoverDate', event.target.value)} />
-                    </label>
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-800">Handed Over To *</span>
-                        <select className={inputClass} disabled={!editable(6, canAdmin)} value={form.handedToId || ''} onChange={(event) => set('handedToId', event.target.value)}>
+                        <span className="mb-1.5 block font-medium text-slate-700">Handed Over To *</span>
+                        <select className={`${inputClass} h-11`} disabled={!editable(6, canAdmin)} value={form.handedToId || ''} onChange={(event) => set('handedToId', event.target.value)}>
                             <option value="">Select employee with driving license</option>
                             {driverOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
                         </select>
                     </label>
+                </div>
+                <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(148px,1fr)_minmax(148px,1fr)]">
                     <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-800">Actual Service Cost (AED) *</span>
+                        <span className="mb-1.5 block font-medium text-slate-700">Actual Service Cost (AED) *</span>
                         <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
                     </label>
-                    {tireSections ? null : (
-                        <label className="block text-sm">
-                            <span className="mb-1.5 block font-medium text-slate-800">KM reading during service *</span>
-                            <TextInput
-                                type="number"
-                                min="0"
-                                step="0.1"
-                                placeholder="Enter KM"
-                                disabled={!editable(6, canAdmin)}
-                                value={form.serviceKmReading}
-                                onChange={(event) => set('serviceKmReading', event.target.value)}
-                            />
-                            {serviceKmAheadOfVehicle(form.serviceKmReading, asset) ? (
-                                <span className="mt-1 block text-xs text-red-600">{SERVICE_KM_GPS_MESSAGE}</span>
-                            ) : null}
-                        </label>
-                    )}
+                    <CompleteDocPick
+                        title="Garage Report"
+                        hint="Optional document"
+                        disabled={!editable(6, canAdmin)}
+                        onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }}
+                        picked={reportFile}
+                        savedName={reportName}
+                        savedUrl={reportUrl}
+                    />
                     <CompleteDocPick
                         title="Garage Invoice"
                         hint="Mandatory document"
@@ -2249,16 +2248,22 @@ export default function VehicleServiceFlowBoard({
                         savedName={invoiceName}
                         savedUrl={invoiceUrl}
                     />
-                    <CompleteDocPick
-                        title="Garage Report"
-                        hint="Optional document"
-                        disabled={!editable(6, canAdmin)}
-                        onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }}
-                        picked={reportFile}
-                        savedName={reportName}
-                        savedUrl={reportUrl}
-                    />
                 </div>
+                <label className="mt-4 block text-sm sm:max-w-md">
+                    <span className="mb-1.5 block font-medium text-slate-700">KM reading during service *</span>
+                    <TextInput
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        placeholder="Enter KM"
+                        disabled={!editable(6, canAdmin)}
+                        value={form.serviceKmReading}
+                        onChange={(event) => set('serviceKmReading', event.target.value)}
+                    />
+                    {serviceKmAheadOfVehicle(form.serviceKmReading, asset) ? (
+                        <span className="mt-1 block text-xs text-red-600">{SERVICE_KM_GPS_MESSAGE}</span>
+                    ) : null}
+                </label>
                 {serviceType === 'Oil Service' ? (
                     <div className="mt-4 rounded-xl border border-slate-200 px-4 py-4">
                         <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -2266,10 +2271,10 @@ export default function VehicleServiceFlowBoard({
                             Oil Service – Next Service Details
                         </p>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <label className="block text-sm">
+                            <div className="block text-sm">
                                 <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change Date *</span>
-                                <CompleteDateInput min={today} disabled={!editable(6, canAdmin)} value={form.nextOilDate || ''} onChange={(event) => set('nextOilDate', event.target.value)} />
-                            </label>
+                                <CompleteServiceDatePicker min={today} disabled={!editable(6, canAdmin)} value={form.nextOilDate || ''} onChange={(value) => set('nextOilDate', value)} />
+                            </div>
                             <label className="block text-sm">
                                 <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change KM *</span>
                                 <TextInput type="number" min="0" placeholder="Enter KM" disabled={!editable(6, canAdmin)} value={form.nextOilKm} onChange={(event) => set('nextOilKm', event.target.value)} />
@@ -2278,17 +2283,17 @@ export default function VehicleServiceFlowBoard({
                     </div>
                 ) : null}
                 <label className="mt-4 block text-sm">
-                    <span className="mb-1.5 block font-medium text-slate-800">Service Completion Remarks / Short Note</span>
+                    <span className="mb-1.5 block font-medium text-slate-700">Service Completion Remarks / Short Note</span>
                     <textarea
                         className={`${inputClass} min-h-24`}
                         disabled={!editable(6, canAdmin)}
-                        placeholder="Enter the completed service details and additional remarks..."
+                        placeholder="Enter completed service details and additional remarks..."
                         value={form.completionRemarks || ''}
                         onChange={(event) => set('completionRemarks', event.target.value)}
                     />
                 </label>
                 {editable(6, canAdmin) ? (
-                    <div className="mt-4 flex justify-end gap-3">
+                    <div className="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-4">
                         <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800" disabled={busy} onClick={saveCompletionDraft}>Save Draft</button>
                         <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={completeService}>{busy ? <Loader2 className="animate-spin" size={16} /> : 'Complete Service'}</button>
                     </div>
@@ -2570,18 +2575,64 @@ function CompleteDateInput({ value, disabled, onChange, min }) {
     );
 }
 
-function CompleteDocPick({ title, hint, tone, disabled, onChange, picked, savedName, savedUrl }) {
+function CompleteServiceDatePicker({ value, disabled, onChange, min }) {
     return (
-        <div>
-            <label className="flex min-h-[118px] cursor-pointer flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-6 text-center hover:bg-slate-50">
-                <FileText size={22} className={tone === 'blue' ? 'text-blue-500' : 'text-slate-400'} />
-                <span className="mt-2 text-sm font-semibold text-slate-900">{title}</span>
-                <span className="mt-1 text-xs font-normal text-slate-500">{picked?.name || hint}</span>
+        <DatePicker
+            value={value || ''}
+            onChange={(next) => onChange(next || '')}
+            placeholder="Select date"
+            disabled={disabled}
+            displayFormat="MM/dd/yy"
+            showChevron
+            className="h-11 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800"
+            disabledDays={min ? { before: new Date(`${min}T00:00:00`) } : undefined}
+        />
+    );
+}
+
+function CompleteDocPick({ title, hint, tone, disabled, onChange, picked, savedName, savedUrl }) {
+    const fileName = picked?.name || (savedUrl ? savedName : '');
+    const fileUrl = picked?.data || savedUrl || '';
+    const invoiceTone = tone === 'blue';
+    return (
+        <div className="block text-sm">
+            <span className="mb-1.5 block font-medium text-slate-700">{title}</span>
+            <label className={`flex min-h-[88px] cursor-pointer flex-col items-center justify-center rounded-xl border bg-white px-3 py-3 text-center ${invoiceTone ? 'border-blue-300' : 'border-slate-200'} ${disabled ? 'cursor-default' : 'hover:bg-slate-50'}`}>
+                <FileText size={20} className="text-blue-500" />
+                <span className="mt-1.5 max-w-full truncate text-xs font-medium text-slate-800">{fileName || (disabled ? hint : 'Upload')}</span>
+                {fileUrl ? <CompleteDocView name={fileName} url={fileUrl} /> : null}
                 <input className="sr-only" type="file" accept="application/pdf,image/*" disabled={disabled} onChange={onChange} />
             </label>
-            {picked ? <FileView name={picked.name} url={picked.data} /> : null}
-            {!picked && savedUrl ? <FileView name={savedName} url={savedUrl} /> : null}
         </div>
+    );
+}
+
+function CompleteDocView({ name, url }) {
+    const { toast } = useToast();
+    const [viewing, setViewing] = useState(false);
+
+    async function view(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!url || viewing) return;
+        setViewing(true);
+        try {
+            const result = await openAttachmentInNewTab(url, { name: name || 'Document' });
+            if (result && result.ok === false) {
+                toast({ variant: 'destructive', title: 'Cannot open file', description: result.error || 'The file is unavailable.' });
+            }
+        } catch {
+            toast({ variant: 'destructive', title: 'Cannot open file', description: 'The file is unavailable.' });
+        } finally {
+            setViewing(false);
+        }
+    }
+
+    return (
+        <button type="button" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-600" onClick={view}>
+            <Eye size={13} />
+            {viewing ? 'Opening…' : 'View'}
+        </button>
     );
 }
 

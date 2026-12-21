@@ -15,6 +15,9 @@ function shopActivityLog(remark = {}) {
     if (Array.isArray(remark.bodyWorkActivityLog) && remark.bodyWorkActivityLog.length) {
         return remark.bodyWorkActivityLog;
     }
+    if (Array.isArray(remark.accidentActivityLog) && remark.accidentActivityLog.length) {
+        return remark.accidentActivityLog;
+    }
     return [];
 }
 
@@ -84,9 +87,19 @@ function inferStageFromRemarkActivity(remark, asset, stages, service = null) {
     }
 
     if (has('request_submitted') || String(remark.requestStatus || '').toLowerCase() === 'submitted') {
-        return stages.HR;
+        return submittedShopStage(remark, stages);
     }
     return '';
+}
+
+function submittedShopStage(remark = {}, stages) {
+    const adminOfficer = stages.ADMIN_OFFICER || 'pending_admin_officer';
+    if (remark.awaitingResend || remark.recalledToAdmin) return adminOfficer;
+    if (String(remark.adminOfficerAcceptedAt || '').trim()) return stages.HR;
+    if (remark.detailsEnteredByIsAdminOfficer === true || remark.submittedByIsAdminOfficer === true) {
+        return stages.HR;
+    }
+    return adminOfficer;
 }
 
 function normalizeShopServiceDisplayStage(rawStage, asset, service, stages) {
@@ -170,18 +183,18 @@ function resolveRawShopServiceStage(asset, serviceId, service, stages) {
         return String(wf.stage).toLowerCase();
     }
 
-    if (snap?.stage) {
-        return String(snap.stage).toLowerCase();
-    }
-
     if (remark.workflowStage) {
         return String(remark.workflowStage).toLowerCase();
+    }
+
+    if (snap?.stage) {
+        return String(snap.stage).toLowerCase();
     }
 
     if (inferred) return inferred;
 
     if (String(remark.requestStatus || '').toLowerCase() === 'submitted') {
-        return stages.HR;
+        return submittedShopStage(remark, stages);
     }
 
     return '';

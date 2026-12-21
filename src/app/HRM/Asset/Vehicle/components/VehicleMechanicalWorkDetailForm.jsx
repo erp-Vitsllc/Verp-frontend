@@ -462,39 +462,34 @@ export default function VehicleMechanicalWorkDetailForm({
         ).then((loaded) => {
             setFormData((prev) => {
                 let next = { ...prev };
-                const extras = [...(next.extraQuotations || [])];
+                let added = 0;
                 for (const { file, base64 } of loaded) {
                     const slot = QUOTE_SLOTS.find((s) => !isQuoteSlotFilled(next, s));
-                    if (slot) {
-                        next = {
-                            ...next,
-                            [slot.nameKey]: file.name,
-                            [slot.base64Key]: base64,
-                            [slot.mimeKey]: file.type || 'application/pdf',
-                            [slot.urlKey]: '',
-                        };
-                        if (slot.kind === 'attachment') {
-                            next.estimatedCost =
-                                next.estimatedCost || String(next.quotation1Amount || '');
-                        }
-                    } else {
-                        extras.push({
-                            name: file.name,
-                            data: base64,
-                            mimeType: file.type || 'application/pdf',
-                        });
+                    if (!slot) break;
+                    next = {
+                        ...next,
+                        [slot.nameKey]: file.name,
+                        [slot.base64Key]: base64,
+                        [slot.mimeKey]: file.type || 'application/pdf',
+                        [slot.urlKey]: '',
+                    };
+                    if (slot.kind === 'attachment') {
+                        next.estimatedCost =
+                            next.estimatedCost || String(next.quotation1Amount || '');
                     }
+                    added += 1;
                 }
-                return { ...next, extraQuotations: extras };
+                if (added < loaded.length) {
+                    queueMicrotask(() =>
+                        toast({
+                            title: 'Quote limit',
+                            description: 'You can add up to 3 quotes.',
+                        }),
+                    );
+                }
+                return { ...next, extraQuotations: [] };
             });
         });
-    };
-
-    const clearExtraQuote = (index) => {
-        setFormData((prev) => ({
-            ...prev,
-            extraQuotations: (prev.extraQuotations || []).filter((_, itemIndex) => itemIndex !== index),
-        }));
     };
 
     const clearQuoteSlot = (kind) => {
@@ -678,17 +673,8 @@ export default function VehicleMechanicalWorkDetailForm({
         onDraftStateChange({ canRequest, requesting: saving });
     }, [canRequest, onDraftStateChange, saving]);
 
-    const filledQuotes = [
-        ...quoteItems.map((item) => ({ ...item, isExtra: false })),
-        ...(formData.extraQuotations || []).map((file, index) => ({
-            kind: `extra-${index}`,
-            extraIndex: index,
-            fileName: file.name || 'Quotation',
-            existingUrl: file.url || (file.data ? `data:${file.mimeType || 'application/pdf'};base64,${file.data}` : ''),
-            isExtra: true,
-        })),
-    ];
-    const quoteCardCount = Math.max(3, filledQuotes.length + (attachmentDisabled ? 0 : 1));
+    const filledQuotes = quoteItems;
+    const quoteCardCount = QUOTE_SLOTS.length;
 
     async function downloadQuote(url, name) {
         try {
@@ -861,7 +847,7 @@ export default function VehicleMechanicalWorkDetailForm({
                                                 <button
                                                     type="button"
                                                     className="ml-auto text-xs font-normal text-red-500 hover:text-red-600"
-                                                    onClick={() => (item.isExtra ? clearExtraQuote(item.extraIndex) : clearQuoteSlot(item.kind))}
+                                                    onClick={() => clearQuoteSlot(item.kind)}
                                                 >
                                                     Remove
                                                 </button>

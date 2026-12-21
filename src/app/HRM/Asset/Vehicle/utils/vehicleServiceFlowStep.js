@@ -51,17 +51,33 @@ export function serviceRemarkObject(service) {
     }
 }
 
+function mongoId(value) {
+    if (value == null || value === '') return '';
+    if (typeof value === 'object') {
+        if (typeof value.$oid === 'string') return value.$oid;
+        if (value._id != null) return mongoId(value._id);
+    }
+    return String(value).trim();
+}
+
 export function serviceWorkflowStage(asset, service) {
     const remark = serviceRemarkObject(service);
     const wf = asset?.activeServiceWorkflow;
-    const serviceId = String(service?._id || service?.id || '');
-    const activeId = String(wf?.serviceRecordId || '');
+    const serviceId = mongoId(service?._id || service?.id);
+    const activeId = mongoId(wf?.serviceRecordId);
     const active = wf && serviceId && activeId === serviceId ? text(wf.stage) : '';
-    return (
+    const stored = (
         active ||
-        text(service?.workflowSnapshot?.stage) ||
-        text(remark.workflowStage)
+        text(remark.workflowStage) ||
+        text(service?.workflowSnapshot?.stage)
     ).toLowerCase();
+    if (stored) return stored;
+    if (text(remark.requestStatus).toLowerCase() === 'submitted') {
+        if (remark.awaitingResend || remark.recalledToAdmin) return 'pending_admin_officer';
+        if (text(remark.adminOfficerAcceptedAt) || adminEnteredTheServiceDetails(remark)) return 'pending_hr';
+        return 'pending_admin_officer';
+    }
+    return '';
 }
 
 export function vehicleServiceWorkFinished(remark = {}) {
@@ -132,9 +148,9 @@ export function vehicleServiceInitiated(remark = {}, service) {
  * 1 initiation, 2 admin review, 3 HR, 4 accounts approval,
  * 5 schedule, 6 complete, 7 accounts payment, 8 closed.
  */
-export function resolveVehicleServiceFlowStep(asset, service) {
+export function resolveVehicleServiceFlowStep(asset, service, stageOverride = '') {
     const remark = serviceRemarkObject(service);
-    const stage = serviceWorkflowStage(asset, service);
+    const stage = text(stageOverride).toLowerCase() || serviceWorkflowStage(asset, service);
     const requestStatus = text(remark.requestStatus).toLowerCase();
     const closed =
         !remark.awaitingResend &&
@@ -164,7 +180,11 @@ export function resolveVehicleServiceFlowStep(asset, service) {
     if (stage === 'pending_hr') return pack(3);
     if (stage === 'pending_accounts') return pack(4);
     if (stage === 'pending_admin_officer' || stage === 'admin') {
-        if (adminEnteredTheServiceDetails(remark)) return pack(3);
+        if (adminEnteredTheServiceDetails(remark) || text(remark.adminOfficerAcceptedAt)) return pack(3);
+        return pack(2);
+    }
+    if (!stage && requestStatus === 'submitted') {
+        if (adminEnteredTheServiceDetails(remark) || text(remark.adminOfficerAcceptedAt)) return pack(3);
         return pack(2);
     }
     if (scheduleDone && !workDone) return pack(6);
@@ -178,9 +198,9 @@ export function resolveVehicleServiceFlowStep(asset, service) {
 }
 
 /** Admin review stays editable only while the request is waiting on Vehicle Admin. */
-export function vehicleServiceAdminReviewOpen(asset, service) {
+export function vehicleServiceAdminReviewOpen(asset, service, stageOverride = '') {
     const remark = serviceRemarkObject(service);
-    const stage = serviceWorkflowStage(asset, service);
+    const stage = text(stageOverride).toLowerCase() || serviceWorkflowStage(asset, service);
     const status = text(remark.requestStatus).toLowerCase();
     if (status === 'cancelled' || status === 'canceled') return false;
     if (remark.recalledToAdmin) return true;

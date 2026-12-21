@@ -51,7 +51,6 @@ import {
     ERP_JPEG_ACCEPT,
     ERP_PDF_ACCEPT,
     filterErpUploadFiles,
-    validateErpJpegFile,
     validateErpPdfFile,
 } from '@/utils/uploadFileTypes';
 const GARAGE_QUOTE_SLOTS = [
@@ -94,8 +93,7 @@ function countAddedGarageQuotes(data = {}) {
 }
 
 const ASSET_CONTROLLER_VALUE = '__asset_controller__';
-const PDF_ATTACHMENT_KINDS = new Set(['attachment', 'quotation2', 'quotation3']);
-const JPEG_ATTACHMENT_KINDS = new Set(['tireCondition']);
+const PDF_ATTACHMENT_KINDS = new Set(['attachment', 'quotation2', 'quotation3', 'tireCondition']);
 const GARAGE_QUOTE_KIND_FIELDS = {
     garageQuote1: {
         name: 'garageQuote1Name',
@@ -567,17 +565,6 @@ export default function VehicleAccidentRepairDetailForm({
                     if (e.target) e.target.value = '';
                     return;
                 }
-            } else if (JPEG_ATTACHMENT_KINDS.has(kind)) {
-                const check = validateErpJpegFile(file);
-                if (!check.ok) {
-                    toast({
-                        variant: 'destructive',
-                        title: 'Invalid file',
-                        description: check.message,
-                    });
-                    if (e.target) e.target.value = '';
-                    return;
-                }
             }
 
             const reader = new FileReader();
@@ -834,12 +821,12 @@ export default function VehicleAccidentRepairDetailForm({
     const UploadField = ({ label, kind, fileName, existingUrl }) => {
         const filled = !!(fileName || existingUrl);
         return (
-            <div className={`flex min-h-[64px] items-center gap-3 rounded-md border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50'}`}>
+            <div className={`flex h-full min-h-[72px] items-center gap-3 rounded-md border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50'}`}>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-500">
                     <Upload size={16} />
                 </span>
                 <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-medium text-slate-700">{fileName || label}</p>
+                <p className="truncate text-sm font-medium text-slate-700" title={fileName || label}>{fileName || label}</p>
                 <div className="mt-1 flex items-center gap-2">
                     {existingUrl ? (
                         <>
@@ -868,7 +855,7 @@ export default function VehicleAccidentRepairDetailForm({
                             <input
                                 type="file"
                                 className="sr-only"
-                                accept={kind === 'tireCondition' ? ERP_JPEG_ACCEPT : ERP_PDF_ACCEPT}
+                                accept={ERP_PDF_ACCEPT}
                                 disabled={attachmentDisabled}
                                 onChange={(e) => {
                                     handleFileChange(e, kind);
@@ -1148,8 +1135,8 @@ export default function VehicleAccidentRepairDetailForm({
                     </div>
 
                     <h5 className="mb-3 mt-6 text-sm font-semibold text-slate-900">Accident Documents</h5>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div>
+                    <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">
+                        <div className="h-full">
                             <UploadField
                                 label="Police Report"
                                 kind="attachment"
@@ -1160,18 +1147,22 @@ export default function VehicleAccidentRepairDetailForm({
                                 <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.attachment}</p>
                             ) : null}
                         </div>
-                        <UploadField
-                            label="Police Fine Document"
-                            kind="quotation3"
-                            fileName={formData.quotation3Name}
-                            existingUrl={formData.existingQuotation3Url}
-                        />
-                        <UploadField
-                            label="Other Document"
-                            kind="tireCondition"
-                            fileName={formData.tireConditionName}
-                            existingUrl={formData.existingTireConditionUrl}
-                        />
+                        <div className="h-full">
+                            <UploadField
+                                label="Police Fine Document"
+                                kind="quotation3"
+                                fileName={formData.quotation3Name}
+                                existingUrl={formData.existingQuotation3Url}
+                            />
+                        </div>
+                        <div className="h-full">
+                            <UploadField
+                                label="Other Document"
+                                kind="tireCondition"
+                                fileName={formData.tireConditionName}
+                                existingUrl={formData.existingTireConditionUrl}
+                            />
+                        </div>
                     </div>
 
                     <div className="mt-6">

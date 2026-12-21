@@ -705,7 +705,8 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
         const file = e.target.files?.[0];
         if (!file) return;
 
-        if (PDF_ATTACHMENT_KINDS.has(kind)) {
+        const accidentRepairPdf = kind === 'tireCondition' && formData.serviceType === 'Accident Repair';
+        if (PDF_ATTACHMENT_KINDS.has(kind) || accidentRepairPdf) {
             const check = validateErpPdfFile(file);
             if (!check.ok) {
                 toast({
@@ -753,7 +754,7 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                     ...prev,
                     tireConditionName: file.name,
                     tireConditionBase64: base64,
-                    tireConditionMime: file.type || 'image/jpeg',
+                    tireConditionMime: file.type || (formData.serviceType === 'Accident Repair' ? 'application/pdf' : 'image/jpeg'),
                     existingTireConditionUrl: '',
                 }));
             } else if (kind === 'garageReport') {

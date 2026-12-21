@@ -10,7 +10,6 @@ import { extractStorageReference, loadStorageFileBlob } from '@/utils/attachment
 import {
     ERP_JPEG_ACCEPT,
     ERP_PDF_ACCEPT,
-    validateErpJpegFile,
     validateErpPdfFile,
 } from '@/utils/uploadFileTypes';
 
@@ -510,8 +509,6 @@ export default function VehicleAccidentRepairForm({
                         fileName={formData.tireConditionName}
                         existingUrl={formData.existingTireConditionUrl}
                         onChange={(e) => handleFileChange(e, 'tireCondition')}
-                        accept={ERP_JPEG_ACCEPT}
-                        validateFile={validateErpJpegFile}
                     />
                 </div>
 
