@@ -269,6 +269,9 @@ export function resolveVehicleListServiceStatusLabel(vehicle) {
     const hasCompletedCount = Number.isFinite(completedCount);
     if (hasPendingCount && pendingCount > 0) return 'Pending';
     if (hasCompletedCount && completedCount > 0) return 'Completed';
+    // Counts already describe the service records. A leftover on-service flag
+    // must not turn a vehicle with no open service into Pending.
+    if (hasPendingCount || hasCompletedCount) return '';
 
     const wf = vehicle.activeServiceWorkflow || {};
     const stage = String(wf.stage || '')
@@ -323,7 +326,7 @@ export function resolveVehicleListServiceStatusLabel(vehicle) {
 /** Total pending services for this vehicle (list badge count). */
 export function resolveVehicleListPendingServiceCount(vehicle) {
     const n = Number(vehicle?.pendingServiceCount);
-    if (Number.isFinite(n) && n > 0) return n;
+    if (Number.isFinite(n)) return Math.max(0, n);
     return resolveVehicleListServiceStatusLabel(vehicle) === 'Pending' ? 1 : 0;
 }
 

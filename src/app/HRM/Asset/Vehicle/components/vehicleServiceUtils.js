@@ -602,12 +602,18 @@ export function vehicleServiceListRowClassName(tone) {
  * Service `remark` is stored as JSON on the asset (Oil / Tire / Car Wash schedule, mechanical meta, etc.).
  */
 export function parseVehicleServiceRemark(srv) {
-    if (!srv?.remark || typeof srv.remark !== 'string') return null;
+    if (!srv?.remark) return null;
+    if (typeof srv.remark === 'object') return srv.remark;
+    if (typeof srv.remark !== 'string') return null;
     try {
         return JSON.parse(srv.remark);
     } catch {
         return null;
     }
+}
+
+function serviceRemarkHasWorkflow(remark) {
+    return Boolean(String(remark?.workflowStage || remark?.stage || '').trim());
 }
 
 function completedOilServicesForAsset(asset) {
@@ -640,7 +646,7 @@ function isOilServiceRequestTableRow(service, asset) {
     if (requestStatus === 'draft' || requestStatus === 'pending' || requestStatus === 'submitted') return true;
 
     const serviceId = normalizeMongoId(service._id);
-    if (service?.workflowSnapshot?.stage) return true;
+    if (service?.workflowSnapshot?.stage || serviceRemarkHasWorkflow(remark)) return true;
 
     const activeWf = asset?.activeServiceWorkflow;
     if (activeWf && serviceId && normalizeMongoId(activeWf.serviceRecordId) === serviceId) {
@@ -815,7 +821,7 @@ function isCarWashRequestTableRow(service, asset) {
     const paymentStatus = String(remark.carWashPaymentStatus || '').toLowerCase();
     if (requestStatus === 'draft' || requestStatus === 'submitted') return true;
     if (paymentStatus === 'pending' || paymentStatus === 'not_paid') return true;
-    if (service?.workflowSnapshot?.stage) return true;
+    if (service?.workflowSnapshot?.stage || serviceRemarkHasWorkflow(remark)) return true;
     const serviceId = normalizeMongoId(service._id);
     const activeWf = asset?.activeServiceWorkflow;
     if (
@@ -913,7 +919,7 @@ function isVehicleServiceTabRequestTableRow(service, asset) {
     if (requestStatus === 'draft' || requestStatus === 'pending' || requestStatus === 'submitted') return true;
 
     const serviceId = normalizeMongoId(service._id);
-    if (service?.workflowSnapshot?.stage) return true;
+    if (service?.workflowSnapshot?.stage || serviceRemarkHasWorkflow(remark)) return true;
 
     const activeWf = asset?.activeServiceWorkflow;
     if (activeWf && serviceId && normalizeMongoId(activeWf.serviceRecordId) === serviceId) {

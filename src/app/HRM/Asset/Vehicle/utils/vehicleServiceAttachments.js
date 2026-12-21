@@ -15,7 +15,7 @@ function asText(value) {
 function fileUrl(value) {
     if (!value) return '';
     if (typeof value === 'string') return value.trim();
-    return asText(value.url || value.publicId || value.key);
+    return asText(value.url || value.publicId || value.key || value.fileUrl || value.href);
 }
 
 function fileName(value, fallback = '') {
@@ -78,7 +78,7 @@ export function buildVehicleServiceAttachmentGroups(service) {
         });
     };
 
-    addList('initiate', remark.supportingFiles, 'initiate-file');
+    addList('initiate', remark.supportingFiles || service.supportingFiles, 'initiate-file');
     addList('initiate', remark.photos, 'initiate-photo');
     addList('initiate', service.photos, 'service-photo');
 

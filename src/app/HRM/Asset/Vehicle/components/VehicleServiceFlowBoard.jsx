@@ -16,6 +16,7 @@ import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
 import { vehicleHasActiveWarranty } from '../utils/vehicleOilServiceWarranty';
 import { normalizeOilPaymentMethod, normalizeOilPaymentType, OIL_PAYMENT_METHOD_OPTIONS } from '../utils/vehicleOilServiceDetailForm';
+import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import GarageLocationField, { googleMapsHref } from './GarageLocationField';
 
 const STEPS = [
@@ -201,20 +202,47 @@ function apiMessage(error, fallback) {
 }
 
 function SupportingFileLinks({ files }) {
-    const list = Array.isArray(files) ? files.filter((file) => file?.url) : [];
+    const { toast } = useToast();
+    const list = Array.isArray(files)
+        ? files.filter((file) => file?.url || file?.publicId || typeof file === 'string')
+        : [];
     if (!list.length) return null;
+
+    const openFile = async (file) => {
+        const url = typeof file === 'string' ? file : file.url || file.publicId;
+        try {
+            const result = await openAttachmentInNewTab(url, {
+                name: (typeof file === 'object' && file?.name) || 'Attachment',
+                mimeType: typeof file === 'object' ? file?.mime || file?.mimeType : undefined,
+            });
+            if (!result?.ok) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Cannot open file',
+                    description: result?.error || 'Attachment is unavailable.',
+                });
+            }
+        } catch {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot open file',
+                description: 'Attachment is unavailable.',
+            });
+        }
+    };
+
     return (
         <div className="mt-2 flex flex-wrap gap-2">
             {list.map((file, index) => (
-                <a
-                    key={`${file.url}-${index}`}
-                    href={file.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-semibold text-blue-600 underline"
+                <button
+                    key={`${typeof file === 'string' ? file : file.url || file.publicId}-${index}`}
+                    type="button"
+                    title="Open attachment"
+                    onClick={() => void openFile(file)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50"
                 >
-                    {file.name || `File ${index + 1}`}
-                </a>
+                    <Download size={16} />
+                </button>
             ))}
         </div>
     );
@@ -1754,6 +1782,7 @@ export default function VehicleServiceFlowBoard({
     const quotationsBlock = (
         <div className="mt-4">
             <QuietLabel>Service Quotations (Optional)</QuietLabel>
+            <p className="mb-2 text-xs font-normal text-slate-500">PDF only, max 5 MB</p>
             <div className="grid gap-3 sm:grid-cols-3">
                 {quoteSlots.map((slot) => {
                     const amountKey = slot.key === 'q1' ? 'quotation1Amount' : slot.key === 'q2' ? 'quotation2Amount' : 'quotation3Amount';
@@ -1762,16 +1791,25 @@ export default function VehicleServiceFlowBoard({
                             <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center">
                                 <Upload size={18} className="text-slate-300" />
                                 <span className="mt-2 text-sm font-normal text-slate-700">{slot.label}</span>
-                                <span className="mt-0.5 max-w-full truncate text-xs font-normal text-slate-400">{slot.name || 'Upload'}</span>
+                                <span className="mt-0.5 max-w-full truncate text-xs font-normal text-slate-400">{slot.name || 'Upload PDF'}</span>
                                 <input
                                     type="file"
-                                    accept="application/pdf,image/*"
+                                    accept={ERP_PDF_ACCEPT}
                                     className="hidden"
                                     disabled={!adminEditable}
                                     onChange={async (event) => {
                                         const file = event.target.files?.[0];
                                         event.target.value = '';
                                         if (!file || !adminEditable) return;
+                                        const check = validateErpPdfFile(file);
+                                        if (!check.ok) {
+                                            toast({
+                                                variant: 'destructive',
+                                                title: 'Invalid quotation',
+                                                description: check.message,
+                                            });
+                                            return;
+                                        }
                                         const read = await readFile(file);
                                         setQuotes((current) => ({ ...current, [slot.key]: read }));
                                     }}

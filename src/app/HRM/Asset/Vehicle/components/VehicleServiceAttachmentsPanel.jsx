@@ -73,10 +73,9 @@ export default function VehicleServiceAttachmentsPanel({ service, className = ''
                                             title={label}
                                             disabled={!row.url || !!viewingId}
                                             onClick={() => void handleOpen(row, label)}
-                                            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-emerald-200 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-45"
+                                            className="flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-emerald-700 transition-colors hover:border-emerald-200 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-45"
                                         >
-                                            <Download size={14} className="text-emerald-700" />
-                                            <span>{viewingId === row.id ? '…' : label}</span>
+                                            <Download size={16} />
                                         </button>
                                     );
                                 })}

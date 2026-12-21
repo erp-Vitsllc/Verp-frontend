@@ -4998,7 +4998,7 @@ function VehicleDetailsPageContent() {
                                 };
                                 return (
                                     <div id="asset-focus-vehicleService" className="w-full max-w-none space-y-5">
-                                        {asset?.onServiceActive ? (
+                                        {asset?.onServiceActive && Array.isArray(asset?.services) && pendingServiceTotal > 0 ? (
                                             <div className="rounded-xl border border-amber-100 bg-amber-50/70 px-4 py-3 text-sm text-amber-950 w-full">
                                                 <span className="font-bold">On service</span>
                                                 <span className="text-amber-800/80">
@@ -5083,7 +5083,9 @@ function VehicleDetailsPageContent() {
                                             <div className="px-5 py-4 border-b border-slate-100">
                                                 <h3 className="text-base font-bold text-slate-800">{serviceInnerTab}</h3>
                                                 <p className="text-xs text-slate-500 mt-0.5">
-                                                    {isOilServiceTab
+                                                    {!Array.isArray(asset?.services) || asset?._fromListCache
+                                                        ? 'Loading service records…'
+                                                        : isOilServiceTab
                                                         ? oilServiceRequestRows.length
                                                             ? `${oilServiceRequestRows.length} request${oilServiceRequestRows.length === 1 ? '' : 's'}`
                                                             : 'No records for this service type yet'
@@ -5099,7 +5101,9 @@ function VehicleDetailsPageContent() {
                                                 </p>
                                             </div>
 
-                                            {isOilServiceTab ? (
+                                            {!Array.isArray(asset?.services) || asset?._fromListCache ? (
+                                                <p className="px-5 py-10 text-center text-sm text-slate-500">Loading service records…</p>
+                                            ) : isOilServiceTab ? (
                                                 <VehicleOilServiceRequestTable
                                                     rows={oilServiceRequestRows}
                                                     emptyHint={`Use Request ${serviceInnerTab} to add the first entry.`}
