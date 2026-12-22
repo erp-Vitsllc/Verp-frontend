@@ -34,6 +34,63 @@ function hasAccountsApprovalEvidence(remark = {}, asset = null, service = null, 
     return accountsApprovalRecorded(asset, service, accountsStage);
 }
 
+function workflowHistoryForService(asset, service) {
+    const snapHistory = Array.isArray(service?.workflowSnapshot?.history) ? service.workflowSnapshot.history : [];
+    const wf = asset?.activeServiceWorkflow || {};
+    const sameService = normalizeMongoId(wf?.serviceRecordId) === normalizeMongoId(service?._id || service?.id);
+    const wfHistory = sameService && Array.isArray(wf.history) ? wf.history : [];
+    return [...wfHistory, ...snapHistory];
+}
+
+function thisServiceHasLaterProgress(remark = {}, service = null, asset = null) {
+    const log = shopActivityLog(remark);
+    const laterTypes = new Set([
+        'hr_approved',
+        'quotation_review_approved',
+        'accounts_approved',
+        'schedule_submitted',
+        'schedule_resubmitted',
+        'service_completed',
+        'zoho_bill_created',
+    ]);
+    if (log.some((entry) => laterTypes.has(entry?.type))) return true;
+    if (
+        String(remark.hrReviewApprovedAt || '').trim() ||
+        String(remark.hrApprovedAt || '').trim() ||
+        String(remark.hrScheduleApprovedAt || '').trim() ||
+        String(remark.accountsApprovedAt || '').trim() ||
+        String(remark.accountsQuoteApprovedAt || '').trim() ||
+        String(remark.accountsGarageApprovedAt || '').trim() ||
+        String(remark.garageSubmittedByName || '').trim() ||
+        String(remark.garageSubmittedAt || '').trim() ||
+        String(remark.vehicleServiceCompletedAt || '').trim() ||
+        String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live' ||
+        String(remark.billingStatus || '').toLowerCase() === 'billed' ||
+        String(remark.zohoBillId || '').trim()
+    ) {
+        return true;
+    }
+    return workflowHistoryForService(asset, service).some((entry) => {
+        const action = String(entry?.action || '').toLowerCase();
+        const stage = String(entry?.stage || '').toLowerCase();
+        return action === 'approve' && ['pending_hr', 'hr', 'pending_accounts', 'accounts'].includes(stage);
+    });
+}
+
+/** True while this request is still waiting on Vehicle Admin Review. */
+export function shopServiceAdminReviewStillOpen(remark = {}, service = null, asset = null) {
+    if (remark.recalledToAdmin) return true;
+    if (remark.awaitingResend) {
+        const step = String(remark.awaitingResendStep || '').toLowerCase();
+        return !step || step === 'admin' || step === 'pending_admin_officer';
+    }
+    if (String(remark.adminOfficerAcceptedAt || '').trim()) return false;
+    if (remark.detailsEnteredByIsAdminOfficer === true || remark.submittedByIsAdminOfficer === true) return false;
+    if (thisServiceHasLaterProgress(remark, service, asset)) return false;
+    const status = String(remark.requestStatus || '').toLowerCase();
+    return !status || status === 'pending' || status === 'draft' || status === 'submitted';
+}
+
 function accountsApprovalRecorded(asset, service, accountsStage) {
     if (!service) return false;
     const remark = parseVehicleServiceRemark(service) || {};
@@ -41,12 +98,7 @@ function accountsApprovalRecorded(asset, service, accountsStage) {
     if (log.some((entry) => entry.type === 'accounts_approved')) return true;
     if (remark.accountsApprovedAt) return true;
 
-    const wf = asset?.activeServiceWorkflow || {};
-    const wfHistory = Array.isArray(wf.history) ? wf.history : [];
-    const snapHistory = Array.isArray(service?.workflowSnapshot?.history) ? service.workflowSnapshot.history : [];
-    const combined = [...wfHistory, ...snapHistory];
-
-    return combined.some(
+    return workflowHistoryForService(asset, service).some(
         (entry) =>
             String(entry?.action || '').toLowerCase() === 'approve' &&
             String(entry?.stage || '').toLowerCase() === accountsStage,
@@ -155,6 +207,12 @@ function resolveRawShopServiceStage(asset, serviceId, service, stages) {
     }
     if (wfStage === 'billed' || remarkStage === 'billed' || billingStatus === 'billed') {
         return 'billed';
+    }
+
+    // A new Mechanical / Body / Accident request must stay on Admin Review.
+    // Another service on the same vehicle must not push this one to HR, Schedule, or Completed.
+    if (shopServiceAdminReviewStillOpen(remark, serviceRow, asset)) {
+        return stages.ADMIN_OFFICER || 'pending_admin_officer';
     }
 
     const inferred = inferStageFromRemarkActivity(remark, asset, stages, serviceRow);

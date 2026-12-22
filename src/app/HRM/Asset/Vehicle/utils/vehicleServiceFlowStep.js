@@ -148,15 +148,41 @@ export function vehicleServiceInitiated(remark = {}, service) {
  * 1 initiation, 2 admin review, 3 HR, 4 accounts approval,
  * 5 schedule, 6 complete, 7 accounts payment, 8 closed.
  */
+function thisServiceHasLeftAdminReview(remark = {}) {
+    if (remark.recalledToAdmin || remark.awaitingResend) return false;
+    if (text(remark.adminOfficerAcceptedAt) || adminEnteredTheServiceDetails(remark)) return true;
+    return (
+        has(remark.hrReviewApprovedAt) ||
+        has(remark.hrApprovedAt) ||
+        has(remark.hrScheduleApprovedAt) ||
+        has(remark.accountsApprovedAt) ||
+        has(remark.accountsQuoteApprovedAt) ||
+        has(remark.accountsGarageApprovedAt) ||
+        has(remark.garageSubmittedByName) ||
+        has(remark.garageSubmittedAt) ||
+        vehicleServiceWorkFinished(remark) ||
+        text(remark.billingStatus).toLowerCase() === 'billed' ||
+        has(remark.zohoBillId)
+    );
+}
+
+function thisServiceIsClosed(remark = {}, stage = '') {
+    if (remark.awaitingResend) return false;
+    if (text(remark.carWashPaymentStatus).toLowerCase() === 'paid') return true;
+    const stored = text(remark.workflowStage).toLowerCase();
+    const effective = stage || stored;
+    if (effective === 'pending_billing') return false;
+    if (stored === 'billed' || stored === 'complete' || text(remark.billingStatus).toLowerCase() === 'billed') return true;
+    return effective === 'billed' || effective === 'complete'
+        ? vehicleServiceWorkFinished(remark)
+        : false;
+}
+
 export function resolveVehicleServiceFlowStep(asset, service, stageOverride = '') {
     const remark = serviceRemarkObject(service);
     const stage = text(stageOverride).toLowerCase() || serviceWorkflowStage(asset, service);
     const requestStatus = text(remark.requestStatus).toLowerCase();
-    const closed =
-        !remark.awaitingResend &&
-        (stage === 'billed' ||
-            stage === 'complete' ||
-            text(remark.carWashPaymentStatus).toLowerCase() === 'paid');
+    const closed = thisServiceIsClosed(remark, stage);
     const cancelled =
         requestStatus === 'cancelled' ||
         requestStatus === 'canceled' ||
@@ -176,6 +202,13 @@ export function resolveVehicleServiceFlowStep(asset, service, stageOverride = ''
     if (cancelled) return pack(2, { cancelled: true });
     if (!initiated && !closed) return pack(1);
     if (closed) return pack(8, { closed: true });
+    if (
+        initiated &&
+        !thisServiceHasLeftAdminReview(remark) &&
+        (requestStatus === 'submitted' || requestStatus === 'pending' || requestStatus === 'draft' || !requestStatus)
+    ) {
+        return pack(2);
+    }
     if (stage === 'pending_billing' || (workDone && stage === 'pending_accounts')) return pack(7);
     if (stage === 'pending_hr') return pack(3);
     if (stage === 'pending_accounts') return pack(4);
@@ -207,6 +240,12 @@ export function vehicleServiceAdminReviewOpen(asset, service, stageOverride = ''
     if (remark.awaitingResend) {
         const step = text(remark.awaitingResendStep).toLowerCase();
         return !step || step === 'admin' || step === 'pending_admin_officer';
+    }
+    if (
+        !thisServiceHasLeftAdminReview(remark) &&
+        (status === 'submitted' || status === 'pending' || status === 'draft' || !status)
+    ) {
+        return true;
     }
     if (['pending_hr', 'pending_accounts', 'scheduled_service', 'pending_admin_return', 'pending_billing', 'billed', 'complete', 'rejected'].includes(stage)) {
         return false;
