@@ -1019,7 +1019,7 @@ export default function EmployeeAttendanceProfileView({ employeeMongoId }) {
     const searchParams = useSearchParams();
     const monthFromUrl = String(searchParams.get('month') || '').trim();
     const yearFromMonth = /^(\d{4})-\d{2}$/.exec(monthFromUrl)?.[1];
-    const [year, setYear] = useState(() => Number(yearFromMonth) || currentDubaiYear);
+    const [year, setYear] = useState(() => Number(yearFromMonth) || currentDubaiYear());
 
     useEffect(() => {
         const nextYear = Number(yearFromMonth);

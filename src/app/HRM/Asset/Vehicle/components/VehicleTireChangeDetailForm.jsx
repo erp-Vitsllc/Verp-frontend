@@ -16,6 +16,7 @@ import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import VehicleTireChangeFormFieldCell from './VehicleTireChangeFormFieldCell';
+import SearchableSelect from './SearchableSelect';
 import VehicleServicePaymentDetailsFields, {
     vehicleServicePaymentSelectClass,
 } from './VehicleServicePaymentDetailsFields';
@@ -368,11 +369,10 @@ export default function VehicleTireChangeDetailForm({
         [photoGalleryItems],
     );
 
-    const employeeOptions = employees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
+    const employeeOptions = employees.map((emp) => ({
+        value: String(emp._id),
+        label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee',
+    }));
 
     const employeeOptionsForRow = (rowIndex) => {
         const selectedElsewhere = new Set(
@@ -389,13 +389,12 @@ export default function VehicleTireChangeDetailForm({
                 if (selectedElsewhere.has(id)) return false;
                 return true;
             })
-            .map((emp) => (
-                <option key={emp._id} value={String(emp._id)}>
-                    {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() ||
-                        emp.employeeId ||
-                        'Employee'}
-                </option>
-            ));
+            .map((emp) => ({
+                value: String(emp._id),
+                label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() ||
+                    emp.employeeId ||
+                    'Employee',
+            }));
     };
 
     const adminOfficerRef = resolveFlowchartAdminEmployeeRef(flowchartRows);
@@ -408,11 +407,10 @@ export default function VehicleTireChangeDetailForm({
             ),
     );
 
-    const drivenByEmployeeOptions = licensedEmployees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
+    const drivenByEmployeeOptions = licensedEmployees.map((emp) => ({
+        value: String(emp._id),
+        label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee',
+    }));
 
     const QUOTE_SLOTS = useMemo(
         () => [
@@ -819,33 +817,31 @@ export default function VehicleTireChangeDetailForm({
                             accentClass={accent(0)}
                             minHeightPx={fieldMinHeightPx}
                         >
-                            <select
-                                className={tireFieldSelect}
+                            <SearchableSelect
                                 value={formData.vehicleOwnerEmployeeId || ''}
-                                onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
+                                onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
                                 disabled={fieldsDisabled}
-                            >
-                                <option value="">Select employee</option>
-                                {adminOfficerRef.id && !adminOfficerInEmployees ? (
-                                    <option value={adminOfficerRef.id}>{adminOfficerRef.label}</option>
-                                ) : null}
-                                {employeeOptions}
-                            </select>
+                                placeholder="Select employee"
+                                options={[
+                                    ...(adminOfficerRef.id && !adminOfficerInEmployees
+                                        ? [{ value: adminOfficerRef.id, label: adminOfficerRef.label }]
+                                        : []),
+                                    ...employeeOptions,
+                                ]}
+                            />
                         </VehicleTireChangeFormFieldCell>
                         <VehicleTireChangeFormFieldCell
                             label="Vehicle Driven By"
                             accentClass={accent(1)}
                             minHeightPx={fieldMinHeightPx}
                         >
-                            <select
-                                className={tireFieldSelect}
+                            <SearchableSelect
                                 value={formData.carDrivenByEmployeeId || ''}
-                                onChange={(e) => set('carDrivenByEmployeeId', e.target.value)}
+                                onChange={(nextId) => set('carDrivenByEmployeeId', nextId)}
                                 disabled={fieldsDisabled}
-                            >
-                                <option value="">Select employee with driving license</option>
-                                {drivenByEmployeeOptions}
-                            </select>
+                                placeholder="Select employee with driving license"
+                                options={drivenByEmployeeOptions}
+                            />
                         </VehicleTireChangeFormFieldCell>
                         <VehicleTireChangeFormFieldCell
                             label="VSR No"
@@ -925,15 +921,13 @@ export default function VehicleTireChangeDetailForm({
                         onCompanyAmountChange={(value) => applyPayAmountChange('companyPay', value)}
                         employeeRows={formData.employeeLiabilityRows || []}
                         renderEmployeeName={(row, index) => (
-                            <select
-                                className={vehicleServicePaymentSelectClass}
+                            <SearchableSelect
                                 value={row.employeeId || ''}
-                                onChange={(e) => updateEmployeeRow(index, 'employeeId', e.target.value)}
+                                onChange={(nextId) => updateEmployeeRow(index, 'employeeId', nextId)}
                                 disabled={fieldsDisabled}
-                            >
-                                <option value="">Select employee</option>
-                                {employeeOptionsForRow(index)}
-                            </select>
+                                placeholder="Select employee"
+                                options={employeeOptionsForRow(index)}
+                            />
                         )}
                         onEmployeeAmountChange={setEmployeeRowPaidAmount}
                         onEmployeeAmountBlur={finalizeEmployeeRowPaidAmount}

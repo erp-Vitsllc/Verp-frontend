@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Lock, Paperclip, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
+import SearchableSelect from './SearchableSelect';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
 import {
     buildFleetListServicePendingRequestBody,
@@ -220,18 +221,18 @@ export default function VehicleInitiateServiceModal({
                     ) : (
                         <label className="block">
                             <span className="text-sm text-slate-600">Vehicle Name <span className="text-red-500">*</span></span>
-                            <select
-                                value={activeVehicleId}
-                                onChange={(event) => setVehicleId(event.target.value)}
-                                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800"
-                            >
-                                <option value="">Select vehicle</option>
-                                {fleet.map((item) => (
-                                    <option key={item._id} value={item._id}>
-                                        {vehicleLabel(item)}
-                                    </option>
-                                ))}
-                            </select>
+                            <div className="mt-1">
+                                <SearchableSelect
+                                    value={activeVehicleId}
+                                    onChange={setVehicleId}
+                                    placeholder="Select vehicle"
+                                    controlHeight={42}
+                                    options={fleet.map((item) => ({
+                                        value: String(item._id || ''),
+                                        label: vehicleLabel(item),
+                                    }))}
+                                />
+                            </div>
                         </label>
                     )}
                     <LockedField label="Vehicle Plate Number" value={plateText(vehicle)} placeholder="Auto populated" />
@@ -248,18 +249,18 @@ export default function VehicleInitiateServiceModal({
                     ) : (
                         <label className="block">
                             <span className="text-sm text-slate-600">Service Type <span className="text-red-500">*</span></span>
-                            <select
-                                value={activeServiceType}
-                                onChange={(event) => setServiceType(event.target.value)}
-                                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800"
-                            >
-                                <option value="">Select service type</option>
-                                {SERVICE_TYPES.map((type) => (
-                                    <option key={type} value={type}>
-                                        {type === 'Tire Change' ? 'Tyre Change' : type}
-                                    </option>
-                                ))}
-                            </select>
+                            <div className="mt-1">
+                                <SearchableSelect
+                                    value={activeServiceType}
+                                    onChange={setServiceType}
+                                    placeholder="Select service type"
+                                    controlHeight={42}
+                                    options={SERVICE_TYPES.map((type) => ({
+                                        value: type,
+                                        label: type === 'Tire Change' ? 'Tyre Change' : type,
+                                    }))}
+                                />
+                            </div>
                         </label>
                     )}
                     <LockedField label="Current KM" value={kmText(vehicle)} placeholder="From GPS" />

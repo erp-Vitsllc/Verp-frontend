@@ -15,6 +15,7 @@ import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
 import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
+import SearchableSelect from './SearchableSelect';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 import { companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
@@ -308,20 +309,18 @@ export default function VehicleMechanicalWorkDetailForm({
                 if (selectedElsewhere.has(id)) return false;
                 return true;
             })
-            .map((emp) => (
-                <option key={emp._id} value={String(emp._id)}>
-                    {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() ||
-                        emp.employeeId ||
-                        'Employee'}
-                </option>
-            ));
+            .map((emp) => ({
+                value: String(emp._id),
+                label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() ||
+                    emp.employeeId ||
+                    'Employee',
+            }));
     };
 
-    const assignedEmployeeOptions = employees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
+    const assignedEmployeeOptions = employees.map((emp) => ({
+        value: String(emp._id),
+        label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee',
+    }));
     const adminOfficerRef = resolveFlowchartAdminEmployeeRef(flowchartRows);
     const adminOfficerInEmployees = Boolean(
         adminOfficerRef.id &&
@@ -720,18 +719,20 @@ export default function VehicleMechanicalWorkDetailForm({
                     ) : null}
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <span className="shrink-0 text-sm font-normal text-slate-600">Vehicle Assigned</span>
-                        <select
-                            className={`${fieldClass} sm:max-w-md`}
-                            value={assignedEmployeeId}
-                            onChange={(e) => setAssignedEmployee(e.target.value)}
-                            disabled={fieldsDisabled}
-                        >
-                            <option value="">Select employee</option>
-                            {adminOfficerRef.id && !adminOfficerInEmployees ? (
-                                <option value={adminOfficerRef.id}>{adminOfficerRef.label}</option>
-                            ) : null}
-                            {assignedEmployeeOptions}
-                        </select>
+                        <div className="sm:max-w-md w-full">
+                            <SearchableSelect
+                                value={assignedEmployeeId}
+                                onChange={setAssignedEmployee}
+                                disabled={fieldsDisabled}
+                                placeholder="Select employee"
+                                options={[
+                                    ...(adminOfficerRef.id && !adminOfficerInEmployees
+                                        ? [{ value: adminOfficerRef.id, label: adminOfficerRef.label }]
+                                        : []),
+                                    ...assignedEmployeeOptions,
+                                ]}
+                            />
+                        </div>
                     </div>
 
                     <div className="mt-5">
@@ -953,15 +954,13 @@ export default function VehicleMechanicalWorkDetailForm({
                                             <label key={`emp-pay-${index}`} className="block text-sm font-normal text-slate-600">
                                                 Employee Name <span className="text-red-500">*</span>
                                                 <div className="mt-1.5 flex items-center gap-2">
-                                                    <select
-                                                        className={fieldClass}
+                                                    <SearchableSelect
                                                         value={row.employeeId || ''}
-                                                        onChange={(e) => updateEmployeeRow(index, 'employeeId', e.target.value)}
+                                                        onChange={(nextId) => updateEmployeeRow(index, 'employeeId', nextId)}
                                                         disabled={fieldsDisabled}
-                                                    >
-                                                        <option value="">Select employee</option>
-                                                        {employeeOptionsForRow(index)}
-                                                    </select>
+                                                        placeholder="Select employee"
+                                                        options={employeeOptionsForRow(index)}
+                                                    />
                                                     {!fieldsDisabled && employeeRows.length > 1 ? (
                                                         <button
                                                             type="button"

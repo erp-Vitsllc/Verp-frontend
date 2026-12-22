@@ -3470,6 +3470,7 @@ export default function EmployeeInformationDashboard({
     const [taskPage, setTaskPage] = useState(1);
     const [leavePage, setLeavePage] = useState(1);
     const [slipPay, setSlipPay] = useState(null);
+    const [slipPayLoading, setSlipPayLoading] = useState(true);
     const groupMenuRef = useRef(null);
 
     useEffect(() => {
@@ -3583,14 +3584,16 @@ export default function EmployeeInformationDashboard({
         const code = String(employee.employeeId || '').trim();
         if (!code || !/^\d{4}-\d{2}$/.test(monthKey)) {
             setSlipPay(null);
+            setSlipPayLoading(false);
             return undefined;
         }
         let cancelled = false;
         setSlipPay(null);
+        setSlipPayLoading(true);
         async function loadSlipPay() {
             try {
                 const response = await axiosInstance.get(
-                    `/Employee/salary-enroll/${encodeURIComponent(code)}/historical/salary-slip-pay`,
+                    `/Leave/employees/${encodeURIComponent(employeeMongoId)}/month-pay`,
                     { params: { month: monthKey }, skipToast: true },
                 );
                 if (cancelled) return;
@@ -3598,6 +3601,8 @@ export default function EmployeeInformationDashboard({
                 setSlipPay(figures && figures.monthKey === monthKey ? figures : null);
             } catch {
                 if (!cancelled) setSlipPay(null);
+            } finally {
+                if (!cancelled) setSlipPayLoading(false);
             }
         }
         loadSlipPay();
@@ -3606,7 +3611,7 @@ export default function EmployeeInformationDashboard({
             cancelled = true;
             window.removeEventListener('focus', loadSlipPay);
         };
-    }, [employee.employeeId, monthKey]);
+    }, [employee.employeeId, employeeMongoId, monthKey]);
 
     useEffect(() => {
         if (monthKey === currentMonth) return undefined;
@@ -4468,16 +4473,27 @@ export default function EmployeeInformationDashboard({
         ? Number(slipPay.monthlySalary)
         : monthlySalary;
     const slipElapsedShare = salaryBasis.calendarDays > 0 ? elapsedMonthDays / salaryBasis.calendarDays : 0;
-    const accumulated = slipMonthly > 0
-        ? usingSlipPay
-            ? Math.max(0, money2(
-                slipMonthClosed
-                    ? Number(slipPay.netSalary)
-                    : slipMonthly * slipElapsedShare + (Number(slipPay.extra) || 0) - (Number(slipPay.deduction) || 0),
-            ))
-            : Math.max(0, money2(earnedBeforeDeduction - monthDeduction))
+    const backendAccumulated = slipPay && slipPay.monthKey === monthKey && Number.isFinite(Number(slipPay.accumulated))
+        ? money2(slipPay.accumulated)
+        : null;
+    const accumulated = slipPayLoading
+        ? 0
+        : slipMonthly > 0
+            ? backendAccumulated != null
+                ? Math.max(0, backendAccumulated)
+                : usingSlipPay
+                    ? Math.max(0, money2(
+                        slipMonthClosed
+                            ? Number(slipPay.netSalary)
+                            : slipMonthly * slipElapsedShare + (Number(slipPay.extra) || 0) - (Number(slipPay.deduction) || 0),
+                    ))
+                    : Math.max(0, money2(earnedBeforeDeduction - monthDeduction))
+            : 0;
+    const accumulatedPct = slipMonthly > 0
+        ? (slipPay && slipPay.monthKey === monthKey && Number.isFinite(Number(slipPay.accumulatedPct))
+            ? money2(slipPay.accumulatedPct)
+            : Math.round((accumulated / slipMonthly) * 10000) / 100)
         : 0;
-    const accumulatedPct = slipMonthly > 0 ? Math.round((accumulated / slipMonthly) * 10000) / 100 : 0;
     const showSlipMoney = (value, digits = 2) => (usingSlipPay ? formatAed(value, digits) : payMoney(value, digits));
 
     const pendingRows = Array.isArray(profile?.requests?.pending) ? profile.requests.pending : [];
@@ -5107,13 +5123,15 @@ export default function EmployeeInformationDashboard({
                                     </div>
                                     <div className="mt-1 flex items-baseline justify-between gap-2">
                                         <p className="truncate text-[calc(12px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
-                                            {slipMonthly > 0 ? `${showSlipMoney(accumulated, 2)} / ${showSlipMoney(slipMonthly, 0)}` : '—'}
+                                            {slipPayLoading ? '—' : slipMonthly > 0 ? `${showSlipMoney(accumulated, 2)} / ${showSlipMoney(slipMonthly, 0)}` : '—'}
                                         </p>
                                         <p className="shrink-0 text-[calc(12px*var(--erp-ui))] font-medium tabular-nums text-[#64748B]">
-                                            {slipMonthly > 0 ? `${accumulatedPct.toFixed(2)}%` : '—'}
+                                            {slipPayLoading ? '—' : slipMonthly > 0 ? `${accumulatedPct.toFixed(2)}%` : '—'}
                                         </p>
                                     </div>
-                                    {slipMonthly > 0 ? (
+                                    {slipPayLoading ? (
+                                        <p className="mt-1 text-[calc(10px*var(--erp-ui))] leading-snug text-[#64748B]">Loading salary figures...</p>
+                                    ) : slipMonthly > 0 ? (
                                         <p className="mt-1 text-[calc(10px*var(--erp-ui))] leading-snug text-[#64748B]">
                                             {usingSlipPay
                                                 ? `Same as the salary slip${slipMonthClosed ? '' : ', counted through yesterday'}. Salary ${formatAed(slipMonthly, 2)} + additions ${formatAed(slipPay.extra, 2)} (overtime ${formatAed(slipPay.ot, 2)}) − deductions ${formatAed(slipPay.deduction, 2)}. Deductions remove attendance loss, fine ${formatAed(slipPay.fine, 2)}, loan ${formatAed(slipPay.loan, 2)}, salary advance ${formatAed(slipPay.salaryAdvance, 2)}, and utility excess ${formatAed(slipPay.utilityExcess, 2)}. Editing or clearing any of these on the salary slip changes this amount.`

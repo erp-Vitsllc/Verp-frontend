@@ -5,6 +5,7 @@ import { Upload, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { DatePicker } from '@/components/ui/date-picker';
 import VehicleCarDrivenBySelect from './VehicleCarDrivenBySelect';
+import SearchableSelect from './SearchableSelect';
 import { applyCarDrivenBySelection } from '../utils/vehicleCarDrivenBySelect';
 import { extractStorageReference, loadStorageFileBlob } from '@/utils/attachmentPreview';
 import {
@@ -263,12 +264,13 @@ export default function VehicleAccidentRepairForm({
     const totalFines = insuranceExcess + policeFine + otherFine;
     const carDrivenByEmployees = drivenByEmployees || employees;
 
-    const employeeOptions = (employees || []).map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-            {emp.employeeId ? ` (${emp.employeeId})` : ''}
-        </option>
-    ));
+    const employeeOptions = (employees || []).map((emp) => {
+        const name = `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee';
+        return {
+            value: String(emp._id),
+            label: emp.employeeId ? `${name} (${emp.employeeId})` : name,
+        };
+    });
 
     const fieldDisabled = readOnlyAccident;
 
@@ -355,18 +357,20 @@ export default function VehicleAccidentRepairForm({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                     <div>
                         <span className={fieldLabel}>Vehicle assigned</span>
-                        <select
+                        <SearchableSelect
                             value={formData.vehicleOwnerEmployeeId || ''}
-                            onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
+                            onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
                             disabled={fieldDisabled}
-                            className={fieldInput}
-                        >
-                            {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                            ) : null}
-                            <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                            {employeeOptions}
-                        </select>
+                            isClearable={false}
+                            placeholder="Select employee"
+                            options={[
+                                ...(resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees
+                                    ? [{ value: resolvedAssetControllerEmployeeId, label: assetControllerName }]
+                                    : []),
+                                { value: ASSET_CONTROLLER_VALUE, label: assetControllerName },
+                                ...employeeOptions,
+                            ]}
+                        />
                     </div>
                     <div>
                         <span className={fieldLabel}>Vehicle Driven By</span>

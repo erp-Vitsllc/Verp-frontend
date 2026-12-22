@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, Loader2, ChevronDown, Paperclip, Sparkles, History, Calendar, CheckCircle2, Eye } from 'lucide-react';
+import { X, Loader2, Paperclip, Sparkles, History, Calendar, CheckCircle2, Eye } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicleServiceResend';
 import { VehicleServiceDeleteButton, VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
@@ -26,6 +26,7 @@ import {
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
+import SearchableSelect from './SearchableSelect';
 import { resolveCarWashTableStatusLabel } from '../utils/vehicleCarWashAccess';
 
 const ASSET_CONTROLLER_VALUE = '__asset_controller__';
@@ -110,23 +111,18 @@ function FormField({ label, error, children }) {
     );
 }
 
-function SelectField({ label, value, onChange, error, disabled = false, children }) {
+function SelectField({ label, value, onChange, error, disabled = false, options = [], placeholder = 'Select' }) {
     return (
         <FormField label={label} error={error}>
-            <div className="relative">
-                <select
-                    value={value}
-                    onChange={onChange}
-                    disabled={disabled}
-                    className={`${fieldSelect} ${error ? 'border-red-300' : ''} ${disabled ? 'opacity-70 cursor-not-allowed bg-slate-50' : ''}`}
-                >
-                    {children}
-                </select>
-                <ChevronDown
-                    size={16}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-            </div>
+            <SearchableSelect
+                value={value}
+                onChange={onChange}
+                disabled={disabled}
+                options={options}
+                placeholder={placeholder}
+                controlHeight={44}
+                controlRadius="0.75rem"
+            />
         </FormField>
     );
 }
@@ -1034,33 +1030,25 @@ export default function VehicleCarWashRequestModal({
                             <SelectField
                                 label="Vehicle Assigned"
                                 value={formData.vehicleOwnerEmployeeId}
-                                onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
+                                onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
                                 disabled={formReadOnly || accountsFieldLocked}
-                            >
-                                <option value="">Select assignee</option>
-                                {employeeOptions.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                                {!formData.vehicleOwnerEmployeeId ? (
-                                    <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                ) : null}
-                            </SelectField>
+                                placeholder="Select assignee"
+                                options={[
+                                    ...employeeOptions,
+                                    ...(!formData.vehicleOwnerEmployeeId
+                                        ? [{ value: ASSET_CONTROLLER_VALUE, label: assetControllerName }]
+                                        : []),
+                                ]}
+                            />
 
                             <SelectField
                                 label="Vehicle Driven By"
                                 value={formData.carDrivenByEmployeeId}
-                                onChange={(e) => set('carDrivenByEmployeeId', e.target.value)}
+                                onChange={(nextId) => set('carDrivenByEmployeeId', nextId)}
                                 disabled={formReadOnly || accountsFieldLocked}
-                            >
-                                <option value="">Select driver with driving license</option>
-                                {drivenByEmployeeOptions.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </SelectField>
+                                placeholder="Select driver with driving license"
+                                options={drivenByEmployeeOptions}
+                            />
 
                             <FormField label="Car Wash Month" error={errors.carWashMonth}>
                                 <MonthYearPicker
@@ -1092,17 +1080,12 @@ export default function VehicleCarWashRequestModal({
                             <SelectField
                                 label="Car Wash Type"
                                 value={formData.carWashType}
-                                onChange={(e) => set('carWashType', e.target.value)}
+                                onChange={(nextType) => set('carWashType', nextType)}
                                 error={errors.carWashType}
                                 disabled={formReadOnly || accountsFieldLocked}
-                            >
-                                <option value="">Select wash type</option>
-                                {carWashTypeOptions.map((typeName) => (
-                                    <option key={typeName} value={typeName}>
-                                        {typeName}
-                                    </option>
-                                ))}
-                            </SelectField>
+                                placeholder="Select wash type"
+                                options={carWashTypeOptions.map((typeName) => ({ value: typeName, label: typeName }))}
+                            />
 
                             <InvoiceField
                                 label="Invoice"

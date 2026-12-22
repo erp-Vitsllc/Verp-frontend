@@ -1,9 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Car, CircleDot, Droplets, ShieldAlert, Wrench } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Car, ChevronDown, CircleDot, Droplets, ShieldAlert, Wrench } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
-import { buildVehicleAccessServiceRowsFromAsset } from './vehicleServiceUtils';
+import {
+    buildVehicleAccessServiceRowsFromAsset,
+    parseVehicleServiceRemark,
+    vehicleServiceTypeKey,
+} from './vehicleServiceUtils';
 
 const CATEGORIES = [
     { type: 'Oil Service', label: 'Oil Service', icon: Droplets, bar: 'bg-blue-600', iconClass: 'text-blue-600' },
@@ -11,6 +15,13 @@ const CATEGORIES = [
     { type: 'Mechanical Work', label: 'Mechanical Work', icon: Wrench, bar: 'bg-purple-600', iconClass: 'text-purple-600' },
     { type: 'Body Work', label: 'Body Work', icon: Car, bar: 'bg-amber-600', iconClass: 'text-amber-600' },
     { type: 'Accident Repair', label: 'Accident Repair', icon: ShieldAlert, bar: 'bg-red-500', iconClass: 'text-red-500' },
+];
+
+const OIL_FILTERS = [
+    { key: 'all', label: 'All vehicles' },
+    { key: 'due_soon', label: 'Due soon' },
+    { key: 'overdue', label: 'Overdue' },
+    { key: 'no_schedule', label: 'No schedule' },
 ];
 
 function padCount(value) {
@@ -70,26 +81,240 @@ function StatCard({ label, value, hint, color, className = '' }) {
     );
 }
 
-export default function VehicleServiceAccessSummary({ rows = [], reloadToken = 0 }) {
+function AccordionSection({ title, open, onToggle, extra = null, children }) {
+    return (
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="flex items-center gap-3 px-4 py-3">
+                <button
+                    type="button"
+                    onClick={onToggle}
+                    className="flex min-w-0 flex-1 items-center text-left"
+                    aria-expanded={open}
+                >
+                    <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
+                </button>
+                {extra}
+                <button
+                    type="button"
+                    onClick={onToggle}
+                    className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                    aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
+                    aria-expanded={open}
+                >
+                    <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                </button>
+            </div>
+            {open ? <div className="border-t border-slate-100 px-4 py-4">{children}</div> : null}
+        </section>
+    );
+}
+
+function toKmNumber(value) {
+    if (value == null || value === '') return null;
+    const n = Number(String(value).replace(/,/g, '').trim());
+    return Number.isFinite(n) ? n : null;
+}
+
+function formatKm(value) {
+    const n = toKmNumber(value);
+    if (n == null) return '—';
+    return `${n.toLocaleString('en-US')} km`;
+}
+
+function formatKmPlain(value) {
+    const n = toKmNumber(value);
+    if (n == null) return '—';
+    return n.toLocaleString('en-US');
+}
+
+function vehiclePlateLabel(vehicle) {
+    const emirate = String(vehicle?.plateEmirate || '').trim();
+    const number = String(vehicle?.plateNumber || '').trim();
+    if (emirate && number) return `${emirate} ${number}`;
+    return emirate || number || vehicle?.assetId || '—';
+}
+
+function isSoldOrTotalLoss(vehicle) {
+    const status = String(vehicle?.vehicleDispositionStatus || '').trim().toLowerCase();
+    return status === 'sold' || status === 'total loss';
+}
+
+function oilServiceSortTime(service) {
+    const remark = parseVehicleServiceRemark(service) || {};
+    const raw =
+        service?.date ||
+        remark.serviceEndDate ||
+        remark.oilServiceEndedAt ||
+        remark.actualCompletionDate ||
+        remark.serviceStartDate ||
+        service?.updatedAt ||
+        service?.createdAt ||
+        0;
+    const time = new Date(raw).getTime();
+    return Number.isFinite(time) ? time : 0;
+}
+
+function isCompletedOilService(service) {
+    const remark = parseVehicleServiceRemark(service) || {};
+    const requestStatus = String(remark.requestStatus || '').toLowerCase();
+    if (requestStatus === 'draft' || requestStatus === 'pending') return false;
+    if (String(remark.vehicleServiceCompleted || '').toLowerCase() === 'live') return true;
+    const stage = String(service?.workflowSnapshot?.stage || remark.workflowStage || '')
+        .toLowerCase()
+        .trim();
+    return stage === 'complete' || stage === 'billed' || stage === 'pending_billing' || stage === 'pending_accounts';
+}
+
+function latestCompletedOilService(vehicle) {
+    const services = Array.isArray(vehicle?.services) ? vehicle.services : [];
+    return (
+        services
+            .filter((service) => vehicleServiceTypeKey(service) === 'Oil Service')
+            .filter((service) => isCompletedOilService(service))
+            .sort((a, b) => oilServiceSortTime(b) - oilServiceSortTime(a))[0] || null
+    );
+}
+
+function buildOilIntervalRow(vehicle) {
+    const latest = latestCompletedOilService(vehicle);
+    const remark = latest ? parseVehicleServiceRemark(latest) || {} : {};
+    const prevKm = toKmNumber(remark.currentKm ?? latest?.currentKm ?? remark.previousChangeKm ?? remark.lastChangeKm);
+    const nextKmRaw = toKmNumber(remark.nextChangeKm);
+    const nextKm = nextKmRaw != null && nextKmRaw > 0 ? nextKmRaw : null;
+    const currentKm = toKmNumber(vehicle?.currentKilometer);
+    const hasPrev = prevKm != null;
+    const hasSchedule = hasPrev && nextKm != null && nextKm >= prevKm;
+    const intervalKm = hasSchedule ? Math.max(0, nextKm - prevKm) : null;
+    const travelledKm =
+        hasPrev && currentKm != null ? Math.max(0, currentKm - prevKm) : hasPrev ? 0 : null;
+    const remainingKm = nextKm != null && currentKm != null ? nextKm - currentKm : null;
+    const progress =
+        hasSchedule && intervalKm > 0 && travelledKm != null
+            ? Math.min(100, Math.max(0, (travelledKm / intervalKm) * 100))
+            : hasSchedule && remainingKm != null && remainingKm <= 0
+              ? 100
+              : 0;
+    const overdue = remainingKm != null && remainingKm <= 0;
+    const dueSoon = remainingKm != null && remainingKm > 0 && remainingKm <= 1000;
+
+    return {
+        id: String(vehicle?._id || vehicle?.assetId || vehiclePlateLabel(vehicle)),
+        plate: vehiclePlateLabel(vehicle),
+        assetId: String(vehicle?.assetId || '').trim() || '—',
+        name: String(vehicle?.name || '').trim(),
+        prevKm,
+        nextKm,
+        currentKm,
+        intervalKm,
+        travelledKm,
+        remainingKm,
+        progress,
+        overdue,
+        dueSoon,
+        hasPrev,
+        hasSchedule,
+    };
+}
+
+function oilFilterMatch(row, filterKey) {
+    if (filterKey === 'overdue') return row.overdue;
+    if (filterKey === 'due_soon') return row.dueSoon;
+    if (filterKey === 'no_schedule') return !row.hasSchedule;
+    return true;
+}
+
+function OilIntervalRow({ row }) {
+    const barClass = row.overdue ? 'bg-red-500' : row.dueSoon ? 'bg-amber-500' : 'bg-blue-600';
+    return (
+        <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{row.plate}</p>
+                    <p className="truncate text-xs text-slate-500">
+                        {row.assetId}
+                        {row.name ? ` · ${row.name}` : ''}
+                    </p>
+                </div>
+                <div className="text-right text-xs text-slate-500">
+                    <p>
+                        Prev oil service <span className="font-medium text-slate-800">{formatKm(row.prevKm)}</span>
+                    </p>
+                    <p>
+                        Next change <span className="font-medium text-slate-800">{formatKm(row.nextKm)}</span>
+                    </p>
+                </div>
+            </div>
+            {row.hasSchedule ? (
+                <div className="mt-3">
+                    <div className="flex items-center justify-between gap-3 text-sm text-slate-700">
+                        <span>Distance travelled since service</span>
+                        <span className="tabular-nums font-medium text-slate-900">
+                            {row.intervalKm > 0
+                                ? `${formatKmPlain(row.travelledKm)} / ${formatKmPlain(row.intervalKm)} km`
+                                : formatKm(row.nextKm)}
+                        </span>
+                    </div>
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                        <div className={`h-full rounded-full ${barClass}`} style={{ width: `${row.progress}%` }} />
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-3 text-sm text-slate-700">
+                        <span>Remaining distance</span>
+                        <span className={`tabular-nums font-medium ${row.overdue ? 'text-red-600' : 'text-slate-900'}`}>
+                            {row.overdue ? 'Overdue' : formatKm(row.remainingKm)}
+                        </span>
+                    </div>
+                </div>
+            ) : row.hasPrev ? (
+                <p className="mt-3 text-sm text-slate-500">
+                    Current km {formatKm(row.currentKm)}. Next change km is not set yet.
+                </p>
+            ) : (
+                <p className="mt-3 text-sm text-slate-400">No previous oil service to next change km yet.</p>
+            )}
+        </div>
+    );
+}
+
+export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], reloadToken = 0 }) {
     const [loadedRows, setLoadedRows] = useState([]);
+    const [oilVehicles, setOilVehicles] = useState([]);
+    const [oilLoading, setOilLoading] = useState(true);
+    const [summaryOpen, setSummaryOpen] = useState(true);
+    const [categoriesOpen, setCategoriesOpen] = useState(true);
+    const [oilOpen, setOilOpen] = useState(true);
+    const [oilFilter, setOilFilter] = useState('all');
 
     useEffect(() => {
         let cancel = false;
+        setOilLoading(true);
         (async () => {
             try {
-                const results = await Promise.all(
+                const summaryResults = await Promise.all(
                     SUMMARY_TYPES.map(async (type) => {
                         const res = await axiosInstance.get('/AssetItem/vehicle-access-services', {
                             params: { type },
                             skipToast: true,
                         });
                         const items = Array.isArray(res.data?.items) ? res.data.items : [];
-                        return items.flatMap((asset) => buildVehicleAccessServiceRowsFromAsset(asset, type));
+                        return {
+                            type,
+                            items,
+                            rows: items.flatMap((asset) => buildVehicleAccessServiceRowsFromAsset(asset, type)),
+                        };
                     }),
                 );
-                if (!cancel) setLoadedRows(results.flat());
+                if (!cancel) {
+                    setLoadedRows(summaryResults.flatMap((result) => result.rows));
+                    const oilResult = summaryResults.find((result) => result.type === 'Oil Service');
+                    setOilVehicles(Array.isArray(oilResult?.items) ? oilResult.items : []);
+                }
             } catch {
-                if (!cancel) setLoadedRows([]);
+                if (!cancel) {
+                    setLoadedRows([]);
+                    setOilVehicles([]);
+                }
+            } finally {
+                if (!cancel) setOilLoading(false);
             }
         })();
         return () => {
@@ -107,19 +332,58 @@ export default function VehicleServiceAccessSummary({ rows = [], reloadToken = 0
     });
     const maxCategory = Math.max(1, ...Object.values(byType));
 
+    const oilRows = useMemo(() => {
+        const oilById = new Map(
+            (Array.isArray(oilVehicles) ? oilVehicles : []).map((vehicle) => [String(vehicle?._id || ''), vehicle]),
+        );
+        const fleet = (Array.isArray(vehicles) ? vehicles : []).filter((vehicle) => !isSoldOrTotalLoss(vehicle));
+        const fleetHasServices = fleet.some((vehicle) => Array.isArray(vehicle?.services) && vehicle.services.length);
+        const source = fleetHasServices || !oilVehicles.length ? (fleet.length ? fleet : oilVehicles) : oilVehicles;
+        return source
+            .map((vehicle) => {
+                const oilVehicle = oilById.get(String(vehicle?._id || ''));
+                return buildOilIntervalRow(
+                    oilVehicle
+                        ? {
+                              ...vehicle,
+                              ...oilVehicle,
+                              currentKilometer: vehicle.currentKilometer ?? oilVehicle.currentKilometer,
+                              services: oilVehicle.services || vehicle.services,
+                          }
+                        : vehicle,
+                );
+            })
+            .sort((a, b) => {
+                if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+                if (a.hasSchedule !== b.hasSchedule) return a.hasSchedule ? -1 : 1;
+                const remainA = a.remainingKm == null ? Number.POSITIVE_INFINITY : a.remainingKm;
+                const remainB = b.remainingKm == null ? Number.POSITIVE_INFINITY : b.remainingKm;
+                if (remainA !== remainB) return remainA - remainB;
+                return String(a.plate).localeCompare(String(b.plate));
+            });
+    }, [vehicles, oilVehicles]);
+
+    const visibleOilRows = oilRows.filter((row) => oilFilterMatch(row, oilFilter));
+
     return (
-        <div className="mb-4 grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,1fr)]">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
-                <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
-                <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
-                <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
-                <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
-                <StatCard label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
-            </div>
-            <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white px-5 py-4">
-                <h2 className="text-base font-semibold text-slate-900">Service categories</h2>
-                <div className="mt-4 flex flex-1 flex-col justify-between gap-3">
+        <div className="mb-4 space-y-3">
+            <AccordionSection title="Service summary" open={summaryOpen} onToggle={() => setSummaryOpen((value) => !value)}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
+                    <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
+                    <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
+                    <StatCard label="Under Service" value={buckets.under} hint="Vehicles in garage" color="text-purple-600" />
+                    <StatCard label="Completed" value={buckets.completed} hint="Service completed" color="text-green-600" />
+                    <StatCard label="Payment Pending" value={buckets.payment} hint="Accounts action required" color="text-red-500" />
+                </div>
+            </AccordionSection>
+
+            <AccordionSection
+                title="Service categories"
+                open={categoriesOpen}
+                onToggle={() => setCategoriesOpen((value) => !value)}
+            >
+                <div className="flex flex-col gap-3">
                     {CATEGORIES.map((item) => {
                         const count = byType[item.type] || 0;
                         const width = `${Math.round((count / maxCategory) * 100)}%`;
@@ -138,7 +402,38 @@ export default function VehicleServiceAccessSummary({ rows = [], reloadToken = 0
                         );
                     })}
                 </div>
-            </div>
+            </AccordionSection>
+
+            <AccordionSection
+                title="Oil change interval"
+                open={oilOpen}
+                onToggle={() => setOilOpen((value) => !value)}
+                extra={
+                    <select
+                        value={oilFilter}
+                        onClick={(event) => event.stopPropagation()}
+                        onChange={(event) => setOilFilter(event.target.value)}
+                        className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                        aria-label="Filter oil change interval list"
+                    >
+                        {OIL_FILTERS.map((item) => (
+                            <option key={item.key} value={item.key}>
+                                {item.label}
+                            </option>
+                        ))}
+                    </select>
+                }
+            >
+                <div className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+                    {oilLoading && !oilRows.some((row) => row.hasPrev || row.hasSchedule) ? (
+                        <p className="py-6 text-center text-sm text-slate-400">Loading vehicle oil intervals…</p>
+                    ) : visibleOilRows.length ? (
+                        visibleOilRows.map((row) => <OilIntervalRow key={row.id} row={row} />)
+                    ) : (
+                        <p className="py-6 text-center text-sm text-slate-400">No vehicles match this filter.</p>
+                    )}
+                </div>
+            </AccordionSection>
         </div>
     );
 }

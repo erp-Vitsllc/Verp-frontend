@@ -1173,6 +1173,7 @@ function VehicleAssetPageContent() {
                         {accessServiceOpen ? (
                             <VehicleServiceAccessSummary
                                 rows={serviceAccessRows}
+                                vehicles={vehicles}
                                 reloadToken={serviceListReload}
                             />
                         ) : (

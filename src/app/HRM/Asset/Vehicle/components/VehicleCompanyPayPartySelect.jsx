@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+import SearchableSelect from './SearchableSelect';
 import { companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 
 /** Same borderless select look as employee liability rows. */
@@ -19,37 +21,37 @@ export default function VehicleCompanyPayPartySelect({
     placeholder = 'Select company',
     error = false,
 }) {
+    const options = useMemo(
+        () =>
+            (Array.isArray(companies) ? companies : [])
+                .map((comp) => {
+                    const id = String(comp?._id || comp?.id || '').trim();
+                    if (!id) return null;
+                    const label = companyPayPartyLabel(comp);
+                    if (!label) return null;
+                    return { value: id, label };
+                })
+                .filter(Boolean),
+        [companies],
+    );
+
     return (
-        <select
-            className={
-                className ||
-                `${companyPayPartySelectClassName} ${error ? 'text-amber-700' : ''}`
-            }
+        <SearchableSelect
+            className={error ? 'rounded-md ring-1 ring-amber-400' : ''}
+            options={options}
             value={value || ''}
             disabled={disabled}
-            onChange={(event) => {
-                const id = String(event.target.value || '').trim();
+            placeholder={placeholder}
+            onChange={(id) => {
+                const nextId = String(id || '').trim();
                 const match = (Array.isArray(companies) ? companies : []).find(
-                    (row) => String(row?._id || row?.id || '').trim() === id,
+                    (row) => String(row?._id || row?.id || '').trim() === nextId,
                 );
                 onChange?.({
-                    companyPayPartyId: id,
+                    companyPayPartyId: nextId,
                     companyPayPartyName: companyPayPartyLabel(match),
                 });
             }}
-        >
-            <option value="">{placeholder}</option>
-            {(Array.isArray(companies) ? companies : []).map((comp) => {
-                const id = String(comp?._id || comp?.id || '').trim();
-                if (!id) return null;
-                const label = companyPayPartyLabel(comp);
-                if (!label) return null;
-                return (
-                    <option key={id} value={id}>
-                        {label}
-                    </option>
-                );
-            })}
-        </select>
+        />
     );
 }

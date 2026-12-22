@@ -170,7 +170,7 @@ export default function VehicleServiceAdminReviewActions({
                     service: submitted.data?.service || live.service,
                     stage: serviceWorkflowStage(submitted.data?.asset || live.asset, submitted.data?.service || live.service),
                 };
-                if (!live.stage) live = await loadLive();
+                live = await loadLive();
             }
             const current = String(live.stage || '').toLowerCase();
             const liveResubmitToAccounts = serviceResubmitsToAccounts(serviceRemarkObject(live.service));
@@ -186,10 +186,12 @@ export default function VehicleServiceAdminReviewActions({
                 return;
             }
             if (current === 'pending_accounts' || current === 'accounts') {
+                live = await loadLive();
                 finish({ asset: live.asset, message: 'Accounts was emailed and will see this in the vehicle inbox.' }, 'Sent to Accounts');
                 return;
             }
             if (current === 'pending_hr') {
+                live = await loadLive();
                 finish({ asset: live.asset, message: 'HR was emailed and will see this in the vehicle inbox.' }, 'Sent to HR');
                 return;
             }

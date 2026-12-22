@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+import SearchableSelect from './SearchableSelect';
 import {
     CAR_DRIVEN_BY_COMPANY_PREFIX,
     CAR_DRIVEN_BY_EMPLOYEE_PREFIX,
@@ -19,41 +21,44 @@ export default function VehicleCarDrivenBySelect({
     placeholder = 'Select',
 }) {
     const value = encodeCarDrivenByValue(formData);
+    const options = useMemo(() => {
+        const groups = [];
+        const employeeOptions = (employees || [])
+            .map((emp) => {
+                const id = String(emp?._id || emp?.id || '');
+                if (!id) return null;
+                return {
+                    value: `${CAR_DRIVEN_BY_EMPLOYEE_PREFIX}${id}`,
+                    label: employeeLabel(emp),
+                };
+            })
+            .filter(Boolean);
+        const companyOptions = (companies || [])
+            .map((comp) => {
+                const id = String(comp?._id || comp?.id || '');
+                if (!id) return null;
+                return {
+                    value: `${CAR_DRIVEN_BY_COMPANY_PREFIX}${id}`,
+                    label: companyLabel(comp),
+                };
+            })
+            .filter(Boolean);
+        if (employeeOptions.length) {
+            groups.push({ label: 'Employees with driving license', options: employeeOptions });
+        }
+        if (companyOptions.length) {
+            groups.push({ label: 'Companies', options: companyOptions });
+        }
+        return groups;
+    }, [employees, companies]);
 
     return (
-        <select
-            className={className}
+        <SearchableSelect
             value={value}
             disabled={disabled}
-            onChange={(event) => onChange(decodeCarDrivenByValue(event.target.value))}
-        >
-            <option value="">{placeholder}</option>
-            {employees.length > 0 ? (
-                <optgroup label="Employees with driving license">
-                    {employees.map((emp) => {
-                        const id = String(emp?._id || emp?.id || '');
-                        if (!id) return null;
-                        return (
-                            <option key={`emp-${id}`} value={`${CAR_DRIVEN_BY_EMPLOYEE_PREFIX}${id}`}>
-                                {employeeLabel(emp)}
-                            </option>
-                        );
-                    })}
-                </optgroup>
-            ) : null}
-            {companies.length > 0 ? (
-                <optgroup label="Companies">
-                    {companies.map((comp) => {
-                        const id = String(comp?._id || comp?.id || '');
-                        if (!id) return null;
-                        return (
-                            <option key={`co-${id}`} value={`${CAR_DRIVEN_BY_COMPANY_PREFIX}${id}`}>
-                                {companyLabel(comp)}
-                            </option>
-                        );
-                    })}
-                </optgroup>
-            ) : null}
-        </select>
+            placeholder={placeholder}
+            options={options}
+            onChange={(nextValue) => onChange(decodeCarDrivenByValue(nextValue))}
+        />
     );
 }

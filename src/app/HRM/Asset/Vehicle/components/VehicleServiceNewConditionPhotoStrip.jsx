@@ -18,6 +18,7 @@ import {
     HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS,
 } from '../utils/vehicleHandoverReceiverAssessment';
 import VehicleHandoverPhotoCompareViewer from './VehicleHandoverPhotoCompareViewer';
+import SearchableSelect from './SearchableSelect';
 
 const COMPLETE_CONDITION_GRID_CLASS = 'grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7';
 const COMPLETE_CONDITION_PHOTO_BOX_CLASS =
@@ -516,20 +517,13 @@ export default function VehicleServiceNewConditionPhotoStrip({
             {!disabled ? (
                 <div className="flex flex-wrap items-end gap-2">
                     <div className="min-w-[180px] flex-1">
-                        <select
-                            className={tireFieldSelect}
+                        <SearchableSelect
                             value={pendingBodyPartKey}
-                            onChange={(e) => setPendingBodyPartKey(e.target.value)}
+                            onChange={setPendingBodyPartKey}
                             disabled={disabled || !availableParts.length}
-                            aria-label="Body part"
-                        >
-                            <option value="">Select body part</option>
-                            {availableParts.map((opt) => (
-                                <option key={opt.key} value={opt.key}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
+                            placeholder="Select body part"
+                            options={availableParts.map((opt) => ({ value: opt.key, label: opt.label }))}
+                        />
                     </div>
                     <label
                         className={`${tireUploadBtn} ${!canUpload ? 'pointer-events-none opacity-50' : ''}`}

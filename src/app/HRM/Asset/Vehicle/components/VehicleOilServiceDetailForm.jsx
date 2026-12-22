@@ -51,6 +51,7 @@ import {
     validateServiceScheduleDates,
 } from '../utils/vehicleServiceScheduleDates';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
+import SearchableSelect from './SearchableSelect';
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import { buildGarageHistoryOptions } from '../utils/buildGarageHistoryOptions';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
@@ -177,6 +178,10 @@ function OilTypeSuperUserDropdown({ value, options, disabled, onChange, onAddTyp
     const [showAddInput, setShowAddInput] = useState(false);
     const [newTypeName, setNewTypeName] = useState('');
     const [adding, setAdding] = useState(false);
+    const [query, setQuery] = useState('');
+    const filteredOptions = (options || []).filter((typeName) =>
+        String(typeName || '').toLowerCase().includes(query.trim().toLowerCase()),
+    );
 
     useEffect(() => {
         if (!open) return undefined;
@@ -185,6 +190,7 @@ function OilTypeSuperUserDropdown({ value, options, disabled, onChange, onAddTyp
                 setOpen(false);
                 setShowAddInput(false);
                 setNewTypeName('');
+                setQuery('');
             }
         };
         document.addEventListener('mousedown', onDocClick);
@@ -201,6 +207,7 @@ function OilTypeSuperUserDropdown({ value, options, disabled, onChange, onAddTyp
         setOpen(false);
         setShowAddInput(false);
         setNewTypeName('');
+        setQuery('');
     };
 
     const handleSelect = (typeName) => {
@@ -238,6 +245,7 @@ function OilTypeSuperUserDropdown({ value, options, disabled, onChange, onAddTyp
                     if (open) {
                         setShowAddInput(false);
                         setNewTypeName('');
+                        setQuery('');
                     }
                 }}
                 className={`${fieldSelect} flex w-full items-center justify-between gap-2 text-left ${
@@ -253,9 +261,18 @@ function OilTypeSuperUserDropdown({ value, options, disabled, onChange, onAddTyp
 
             {open && !disabled ? (
                 <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
+                    <div className="border-b border-gray-100 p-2">
+                        <input
+                            type="text"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search oil type"
+                            className={`${fieldInput} text-sm`}
+                        />
+                    </div>
                     <ul className="max-h-48 overflow-y-auto py-1">
-                        {options.length ? (
-                            options.map((typeName) => (
+                        {filteredOptions.length ? (
+                            filteredOptions.map((typeName) => (
                                 <li key={typeName}>
                                     <button
                                         type="button"
@@ -269,7 +286,7 @@ function OilTypeSuperUserDropdown({ value, options, disabled, onChange, onAddTyp
                                 </li>
                             ))
                         ) : (
-                            <li className="px-3 py-2 text-sm text-gray-400">No types yet</li>
+                            <li className="px-3 py-2 text-sm text-gray-400">{options.length ? 'No matches found' : 'No types yet'}</li>
                         )}
                     </ul>
 
@@ -674,11 +691,10 @@ export default function VehicleOilServiceDetailForm({
         onDraftStateChange({ canRequest, requesting: saving });
     }, [canRequest, onDraftStateChange, saving]);
 
-    const employeeOptions = licensedEmployees.map((emp) => (
-        <option key={emp._id} value={String(emp._id)}>
-            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-        </option>
-    ));
+    const employeeOptions = licensedEmployees.map((emp) => ({
+        value: String(emp._id),
+        label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee',
+    }));
 
     return (
         <div className={`flex w-full ${className}`.trim()}>
@@ -755,19 +771,14 @@ export default function VehicleOilServiceDetailForm({
                                 onAddType={handleAddOilType}
                             />
                         ) : (
-                            <select
-                                className={fieldSelect}
+                            <SearchableSelect
                                 value={formData.oilServiceTypeText || ''}
-                                onChange={(e) => set('oilServiceTypeText', e.target.value)}
+                                onChange={(nextType) => set('oilServiceTypeText', nextType)}
                                 disabled={fieldsDisabled}
-                            >
-                                <option value="">Select oil type</option>
-                                {oilTypeOptions.map((typeName) => (
-                                    <option key={typeName} value={typeName}>
-                                        {typeName}
-                                    </option>
-                                ))}
-                            </select>
+                                placeholder="Select oil type"
+                                controlHeight={40}
+                                options={oilTypeOptions.map((typeName) => ({ value: typeName, label: typeName }))}
+                            />
                         )}
                     </FormFieldCell>
                     <FormFieldCell label="Current KM" accentClass={accent(1)} minHeightPx={fieldMinHeightPx}>
@@ -803,15 +814,14 @@ export default function VehicleOilServiceDetailForm({
                         />
                     </FormFieldCell>
                     <FormFieldCell label="Vehicle Driven By (optional)" accentClass={accent(1)} minHeightPx={fieldMinHeightPx}>
-                        <select
-                            className={fieldSelect}
+                        <SearchableSelect
                             value={formData.carDrivenByEmployeeId || ''}
-                            onChange={(e) => set('carDrivenByEmployeeId', e.target.value)}
+                            onChange={(nextId) => set('carDrivenByEmployeeId', nextId)}
                             disabled={fieldsDisabled}
-                        >
-                            <option value="">Select employee with driving license</option>
-                            {employeeOptions}
-                        </select>
+                            placeholder="Select employee with driving license"
+                            controlHeight={40}
+                            options={employeeOptions}
+                        />
                     </FormFieldCell>
                     <FormFieldCell label="VSR No" accentClass={accent(2)} minHeightPx={fieldMinHeightPx}>
                         <input className={fieldInput} type="text" readOnly value={serviceReqNo} disabled />

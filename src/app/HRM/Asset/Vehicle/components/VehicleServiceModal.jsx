@@ -17,6 +17,7 @@ import {
 import { normalizeMongoId } from '@/app/HRM/Asset/Vehicle/components/vehicleServiceUtils';
 import VehicleServiceModalAccidentSection from '@/app/HRM/Asset/Vehicle/components/VehicleServiceModalAccidentSection';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
+import SearchableSelect from '@/app/HRM/Asset/Vehicle/components/SearchableSelect';
 import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import {
     ERP_JPEG_ACCEPT,
@@ -483,6 +484,29 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
         if (!target) return false;
         return (employees || []).some((emp) => String(emp?._id || emp?.id || '') === target);
     }, [employees, resolvedAssetControllerEmployeeId]);
+    const vehicleOwnerSelectOptions = useMemo(() => {
+        const options = [];
+        if (resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees) {
+            options.push({ value: resolvedAssetControllerEmployeeId, label: assetControllerName });
+        }
+        options.push({ value: ASSET_CONTROLLER_VALUE, label: assetControllerName });
+        (employees || []).forEach((emp) => {
+            const id = String(emp?._id || '').trim();
+            if (!id) return;
+            const name = `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee';
+            options.push({
+                value: id,
+                label: emp.employeeId ? `${name} (${emp.employeeId})` : name,
+            });
+        });
+        return options;
+    }, [
+        ASSET_CONTROLLER_VALUE,
+        assetControllerName,
+        employees,
+        hasResolvedControllerInEmployees,
+        resolvedAssetControllerEmployeeId,
+    ]);
     const requiresKmSchedule = isOilService || isTireChange || isCarWash;
     const requiresCurrentKmOnly = isMechanicalWork || isBodyWork;
     /** Tire / Mechanical / Body — quote 1 mandatory. Oil — quotes optional. */
@@ -1192,22 +1216,15 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 {isOilService ? (
                                     <div className="space-y-1.5">
                                         <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
-                                        <select
+                                        <SearchableSelect
                                             value={formData.vehicleOwnerEmployeeId || ''}
-                                            onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                            className={input(false)}
-                                        >
-                                            {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                                <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                                            ) : null}
-                                            <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                            {employees.map((emp) => (
-                                                <option key={emp._id} value={String(emp._id)}>
-                                                    {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-                                                    {emp.employeeId ? ` (${emp.employeeId})` : ''}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
+                                            options={vehicleOwnerSelectOptions}
+                                            placeholder="Select vehicle owner"
+                                            isClearable={false}
+                                            controlHeight={44}
+                                            controlRadius="0.75rem"
+                                        />
                                     </div>
                                 ) : isTireChange ? (
                                     <div className="space-y-1.5">
@@ -1239,22 +1256,15 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
-                                    <select
+                                    <SearchableSelect
                                         value={formData.vehicleOwnerEmployeeId || ''}
-                                        onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                        className={input(false)}
-                                    >
-                                        {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                            <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                                        ) : null}
-                                        <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                        {employees.map((emp) => (
-                                            <option key={emp._id} value={String(emp._id)}>
-                                                {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-                                                {emp.employeeId ? ` (${emp.employeeId})` : ''}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
+                                        options={vehicleOwnerSelectOptions}
+                                        placeholder="Select vehicle owner"
+                                        isClearable={false}
+                                        controlHeight={44}
+                                        controlRadius="0.75rem"
+                                    />
                                 </div>
                             </div>
                         ) : null}
@@ -1263,22 +1273,15 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
                                     <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
-                                    <select
+                                    <SearchableSelect
                                         value={formData.vehicleOwnerEmployeeId || ''}
-                                        onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                        className={input(false)}
-                                    >
-                                        {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                            <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                                        ) : null}
-                                        <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                        {employees.map((emp) => (
-                                            <option key={emp._id} value={String(emp._id)}>
-                                                {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-                                                {emp.employeeId ? ` (${emp.employeeId})` : ''}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
+                                        options={vehicleOwnerSelectOptions}
+                                        placeholder="Select vehicle owner"
+                                        isClearable={false}
+                                        controlHeight={44}
+                                        controlRadius="0.75rem"
+                                    />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Current KM</label>
@@ -1414,22 +1417,15 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
-                                    <select
+                                    <SearchableSelect
                                         value={formData.vehicleOwnerEmployeeId || ''}
-                                        onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                        className={input(false)}
-                                    >
-                                        {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                            <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                                        ) : null}
-                                        <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                        {employees.map((emp) => (
-                                            <option key={emp._id} value={String(emp._id)}>
-                                                {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-                                                {emp.employeeId ? ` (${emp.employeeId})` : ''}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
+                                        options={vehicleOwnerSelectOptions}
+                                        placeholder="Select vehicle owner"
+                                        isClearable={false}
+                                        controlHeight={44}
+                                        controlRadius="0.75rem"
+                                    />
                                 </div>
                             </div>
                         ) : null}
@@ -1586,22 +1582,15 @@ const VehicleServiceModal = forwardRef(function VehicleServiceModal(
                             </div>
                             <div className="space-y-1.5">
                                 <label className="text-[calc(10px*var(--erp-ui))] font-black text-gray-400 uppercase tracking-widest">Vehicle owner</label>
-                                <select
+                                <SearchableSelect
                                     value={formData.vehicleOwnerEmployeeId || ''}
-                                    onChange={(e) => set('vehicleOwnerEmployeeId', e.target.value)}
-                                    className={input(false)}
-                                >
-                                    {resolvedAssetControllerEmployeeId && !hasResolvedControllerInEmployees ? (
-                                        <option value={resolvedAssetControllerEmployeeId}>{assetControllerName}</option>
-                                    ) : null}
-                                    <option value={ASSET_CONTROLLER_VALUE}>{assetControllerName}</option>
-                                    {employees.map((emp) => (
-                                        <option key={emp._id} value={String(emp._id)}>
-                                            {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee'}
-                                            {emp.employeeId ? ` (${emp.employeeId})` : ''}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
+                                    options={vehicleOwnerSelectOptions}
+                                    placeholder="Select vehicle owner"
+                                    isClearable={false}
+                                    controlHeight={44}
+                                    controlRadius="0.75rem"
+                                />
                             </div>
                         </div>
 

@@ -7,6 +7,7 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { navigateFromList } from '@/utils/listReturnNavigation';
 import VehicleAccessServiceListTable from '@/app/HRM/Asset/Vehicle/components/VehicleAccessServiceListTable';
+import SearchableSelect from '@/app/HRM/Asset/Vehicle/components/SearchableSelect';
 import {
     buildVehicleAccessNotYetRowsFromAssets,
     buildVehicleAccessServiceRowsFromAsset,
@@ -520,54 +521,43 @@ export default function VehicleAccessServicePanel({
                         <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                             Vehicle
                         </span>
-                        <select
+                        <SearchableSelect
                             value={vehicleFilter}
-                            onChange={(event) => setVehicleFilter(event.target.value)}
-                            aria-label="Filter by vehicle"
-                            className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
-                        >
-                            <option value={ALL_FILTER}>All</option>
-                            {vehicleOptions.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setVehicleFilter}
+                            isClearable={false}
+                            placeholder="All"
+                            options={[
+                                { value: ALL_FILTER, label: 'All' },
+                                ...vehicleOptions.map((option) => ({ value: option.id, label: option.label })),
+                            ]}
+                        />
                     </label>
                     <label className="block min-w-[11rem] flex-1 sm:flex-none sm:w-56">
                         <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                             Service
                         </span>
-                        <select
+                        <SearchableSelect
                             value={serviceFilter}
-                            onChange={(event) => setServiceFilter(event.target.value)}
-                            aria-label="Filter by service"
-                            className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
-                        >
-                            <option value={ALL_FILTER}>All</option>
-                            {serviceOptions.map((type) => (
-                                <option key={type} value={type}>
-                                    {type}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setServiceFilter}
+                            isClearable={false}
+                            placeholder="All"
+                            options={[
+                                { value: ALL_FILTER, label: 'All' },
+                                ...serviceOptions.map((type) => ({ value: type, label: type })),
+                            ]}
+                        />
                     </label>
                     <label className="block min-w-[11rem] flex-1 sm:flex-none sm:w-48">
                         <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                             Date
                         </span>
-                        <select
+                        <SearchableSelect
                             value={dateRange}
-                            onChange={(event) => setDateRange(event.target.value)}
-                            aria-label="Filter by date range"
-                            className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
-                        >
-                            {DATE_RANGE_OPTIONS.map((option) => (
-                                <option key={option.key} value={option.key}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setDateRange}
+                            isClearable={false}
+                            placeholder="Date range"
+                            options={DATE_RANGE_OPTIONS.map((option) => ({ value: option.key, label: option.label }))}
+                        />
                     </label>
                     {dateRange === 'custom' ? (
                         <>

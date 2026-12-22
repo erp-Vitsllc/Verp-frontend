@@ -18,7 +18,7 @@ export function otCellLabel(mark) {
     const required = Number(mark?.flexibleRequiredHours) || 0;
     const nextDay = String(mark?.flexibleOtNextDayDate || '').trim();
     if (otWasAdded(mark)) {
-        if (nextDay || (!required && approved > 10)) return 'Next day';
+        if (nextDay) return 'Next day';
         return `OT: ${wholeHourCount(approved)} hr`;
     }
     if (status === 'pending') return 'Pending';

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Loader2, Wrench, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
+import SearchableSelect from './SearchableSelect';
 import {
     VEHICLE_SERVICE_TYPES,
     buildFleetListServicePendingRequestBody,
@@ -163,39 +164,35 @@ export default function VehicleCreateServiceModal({
                         <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                             Service type <span className="text-red-500">*</span>
                         </label>
-                        <select
-                            value={serviceType}
-                            onChange={(e) => setServiceType(e.target.value)}
-                            className="mt-2 w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-400/40"
-                        >
-                            <option value="">Select service type</option>
-                            {VEHICLE_SERVICE_TYPES.map((type) => (
-                                <option key={type} value={type}>
-                                    {type}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="mt-2">
+                            <SearchableSelect
+                                value={serviceType}
+                                onChange={setServiceType}
+                                placeholder="Select service type"
+                                controlHeight={42}
+                                controlRadius="0.75rem"
+                                options={VEHICLE_SERVICE_TYPES.map((type) => ({ value: type, label: type }))}
+                            />
+                        </div>
                     </div>
 
                     <div>
                         <label className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500">
                             Vehicle <span className="text-red-500">*</span>
                         </label>
-                        <select
-                            value={vehicleId}
-                            onChange={(e) => setVehicleId(e.target.value)}
-                            className="mt-2 w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-400/40"
-                        >
-                            <option value="">Select vehicle</option>
-                            {vehicleOptions.map((vehicle) => {
-                                const id = normalizeMongoId(vehicle._id);
-                                return (
-                                    <option key={id} value={id}>
-                                        {vehicleOptionLabel(vehicle)}
-                                    </option>
-                                );
-                            })}
-                        </select>
+                        <div className="mt-2">
+                            <SearchableSelect
+                                value={vehicleId}
+                                onChange={setVehicleId}
+                                placeholder="Select vehicle"
+                                controlHeight={42}
+                                controlRadius="0.75rem"
+                                options={vehicleOptions.map((vehicle) => ({
+                                    value: normalizeMongoId(vehicle._id),
+                                    label: vehicleOptionLabel(vehicle),
+                                }))}
+                            />
+                        </div>
                         {vehicleOptions.length === 0 ? (
                             <p className="mt-2 text-[calc(11px*var(--erp-ui))] text-amber-700 font-medium">
                                 No eligible vehicles in the current list. Refresh the list or activate a vehicle profile.

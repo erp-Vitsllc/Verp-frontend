@@ -73,6 +73,39 @@ const selectStyles = {
     }),
 };
 
+const compactSelectStyles = {
+    ...selectStyles,
+    control: (base, state) => ({
+        ...base,
+        minHeight: 36,
+        height: 36,
+        borderRadius: '0.5rem',
+        borderColor: state.isFocused ? '#93c5fd' : '#e2e8f0',
+        boxShadow: state.isFocused ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : 'none',
+        backgroundColor: state.isDisabled ? '#f8fafc' : '#fff',
+        cursor: state.isDisabled ? 'not-allowed' : 'pointer',
+        fontSize: '0.875rem',
+        '&:hover': {
+            borderColor: state.isDisabled ? '#e2e8f0' : '#93c5fd',
+        },
+    }),
+    valueContainer: (base) => ({
+        ...base,
+        padding: '0 8px',
+        height: 34,
+    }),
+    indicatorsContainer: (base) => ({
+        ...base,
+        height: 34,
+    }),
+    singleValue: (base) => ({
+        ...base,
+        fontSize: '0.875rem',
+        fontWeight: 400,
+        color: '#1e293b',
+    }),
+};
+
 function filterVendorOption(option, inputValue) {
     const query = String(inputValue || '').trim().toLowerCase();
     if (!query) return true;
@@ -92,6 +125,7 @@ export default function ZohoVendorSelect({
     showConnectHint = true,
     enabled = true,
     extraOptions = [],
+    compact = false,
 }) {
     const { vendors, loading, error, needsConnect, reload, connectZoho } = useZohoVendors({ enabled });
 
@@ -151,7 +185,7 @@ export default function ZohoVendorSelect({
                 isSearchable
                 placeholder={loading ? 'Loading vendors...' : placeholder}
                 noOptionsMessage={() => (loading ? 'Loading vendors...' : emptyLabel)}
-                styles={selectStyles}
+                styles={compact ? compactSelectStyles : selectStyles}
                 menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                 menuPosition="fixed"
                 filterOption={filterVendorOption}

@@ -31,6 +31,25 @@ const selectStyles = {
     indicatorSeparator: () => ({ display: 'none' }),
 };
 
+const compactSelectStyles = {
+    ...selectStyles,
+    control: (base, state) => ({
+        ...base,
+        minHeight: 36,
+        height: 36,
+        borderRadius: '0.5rem',
+        borderColor: state.isFocused ? '#93c5fd' : '#e2e8f0',
+        boxShadow: state.isFocused ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : 'none',
+        backgroundColor: state.isDisabled ? '#f8fafc' : '#fff',
+        cursor: state.isDisabled ? 'not-allowed' : 'pointer',
+        fontSize: '0.875rem',
+        '&:hover': {
+            borderColor: state.isDisabled ? '#e2e8f0' : '#93c5fd',
+        },
+    }),
+    singleValue: (base) => ({ ...base, fontSize: '0.875rem', fontWeight: 400, color: '#1e293b' }),
+};
+
 /**
  * Zoho Chart of Accounts dropdown (same source as Bills → Account column).
  */
@@ -42,6 +61,7 @@ export default function ZohoPayAccountSelect({
     className = '',
     placeholder = 'Select pay account',
     organizationId = '',
+    compact = false,
 }) {
     const [accounts, setAccounts] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -126,7 +146,7 @@ export default function ZohoPayAccountSelect({
     return (
         <div className={className}>
             <Select
-                styles={selectStyles}
+                styles={compact ? compactSelectStyles : selectStyles}
                 isDisabled={disabled || loading}
                 isClearable
                 isSearchable

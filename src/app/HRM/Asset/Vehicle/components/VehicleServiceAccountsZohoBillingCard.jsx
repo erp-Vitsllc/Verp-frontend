@@ -12,6 +12,7 @@ import { serviceAwaitingResendStep, serviceForwardLabel } from '../utils/vehicle
 import { VehicleServiceRejectButton, VehicleServiceReturnNote } from './VehicleServiceRejectButton';
 import VehicleGarageZohoBillRetry from './VehicleGarageZohoBillRetry';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
+import SearchableSelect from './SearchableSelect';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import {
     SHOP_SERVICE_CARD,
@@ -919,26 +920,25 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <label className="block text-sm font-normal text-slate-600">
                                         Company / Employee
-                                        <select
-                                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 disabled:bg-slate-50"
-                                            disabled={!canEdit || busy}
-                                            value={selected}
-                                            onChange={(event) => {
-                                                const next = choices.find((item) => item.value === event.target.value);
-                                                if (!next) return;
-                                                onChangeLine(index, {
-                                                    partyType: next.partyType,
-                                                    partyName: next.partyName,
-                                                    description: next.partyName,
-                                                    employeeId: next.employeeId || undefined,
-                                                });
-                                            }}
-                                        >
-                                            <option value="">Select company / employee</option>
-                                            {choices.map((item) => (
-                                                <option key={item.value} value={item.value}>{item.partyName}</option>
-                                            ))}
-                                        </select>
+                                        <div className="mt-1.5">
+                                            <SearchableSelect
+                                                disabled={!canEdit || busy}
+                                                value={selected}
+                                                placeholder="Select company / employee"
+                                                controlHeight={44}
+                                                options={choices.map((item) => ({ value: item.value, label: item.partyName }))}
+                                                onChange={(nextValue) => {
+                                                    const next = choices.find((item) => item.value === nextValue);
+                                                    if (!next) return;
+                                                    onChangeLine(index, {
+                                                        partyType: next.partyType,
+                                                        partyName: next.partyName,
+                                                        description: next.partyName,
+                                                        employeeId: next.employeeId || undefined,
+                                                    });
+                                                }}
+                                            />
+                                        </div>
                                     </label>
                                     <label className="block text-sm font-normal text-slate-600">
                                         Amount (AED)
@@ -1024,13 +1024,14 @@ export default function VehicleServiceAccountsZohoBillingCard({
                             <label className="block text-sm font-medium text-slate-700">
                                 Company / Employee
                                 <span className="relative mt-1.5 block">
-                                    <Building2 size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-blue-500" />
-                                    <select
-                                        className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm font-medium text-slate-900 disabled:bg-slate-50"
+                                    <SearchableSelect
                                         disabled={!canEdit || busy}
                                         value={selected}
-                                        onChange={(event) => {
-                                            const next = choices.find((item) => item.value === event.target.value);
+                                        placeholder="Select company or employee"
+                                        controlHeight={44}
+                                        options={choices.map((item) => ({ value: item.value, label: item.partyName }))}
+                                        onChange={(nextValue) => {
+                                            const next = choices.find((item) => item.value === nextValue);
                                             if (!next) return;
                                             onChangeLine(index, {
                                                 partyType: next.partyType,
@@ -1039,12 +1040,7 @@ export default function VehicleServiceAccountsZohoBillingCard({
                                                 employeeId: next.employeeId || undefined,
                                             });
                                         }}
-                                    >
-                                        <option value="">Select company or employee</option>
-                                        {choices.map((item) => (
-                                            <option key={item.value} value={item.value}>{item.partyName}</option>
-                                        ))}
-                                    </select>
+                                    />
                                 </span>
                             </label>
                             <label className="block text-sm font-medium text-slate-700">

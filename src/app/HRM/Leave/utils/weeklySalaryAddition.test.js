@@ -577,6 +577,45 @@ describe('weekly salary addition counts', () => {
         assert.equal(result.compOff.approved, 0);
     });
 
+    it('pays approved holiday and weekend overtime hours, and keeps a comp off day as comp off', () => {
+        const records = [
+            {
+                date: '2026-10-04',
+                statusKey: 'on_office',
+                timeIn: '08:00',
+                timeOut: '20:00',
+                flexibleRequiredHours: 0,
+                flexibleOtStatus: 'approved',
+                flexibleOtApprovedHours: 12,
+            },
+            {
+                date: '2026-10-11',
+                statusKey: 'on_office',
+                timeIn: '09:00',
+                timeOut: '18:00',
+                flexibleRequiredHours: 0,
+                flexibleOtStatus: 'approved',
+                flexibleOtApprovedHours: 9,
+                flexibleOtNextDayDate: '2026-10-12',
+            },
+            {
+                date: '2026-10-12',
+                statusKey: 'on_office',
+                timeIn: 'OT',
+                timeOut: 'OT',
+                flexibleFromOtDate: '2026-10-11',
+            },
+        ];
+        const sundayWeek = report(weeks[1], records, { holidays: ['2026-10-11'] });
+        const holidayWeek = report(weeks[2], records, { holidays: ['2026-10-11'] });
+        assert.equal(sundayWeek.overtime.balance, 12);
+        assert.equal(sundayWeek.balancePay.otRows.some((row) => row.date === '2026-10-04' && row.hours === 12), true);
+        assert.equal(sundayWeek.compOff.approved, 0);
+        assert.equal(holidayWeek.overtime.balance, 0);
+        assert.equal(holidayWeek.balancePay.otRows.some((row) => row.date === '2026-10-11'), false);
+        assert.equal(holidayWeek.compOff.approved, 1);
+    });
+
     it('keeps approved overtime on a weekly off as the overtime payment', () => {
         const records = [
             {
