@@ -43,7 +43,7 @@ export default function VehicleOilServicePreviousHistoryPanel({
                 </p>
             ) : (
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-[420px] border-collapse text-sm">
+                    <table className="w-full min-w-0 border-collapse text-sm">
                         <thead className="border-b border-slate-200 bg-slate-50">
                             <tr className="text-left text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-slate-500">
                                 <th className="whitespace-nowrap px-3 py-2.5">Oil type</th>

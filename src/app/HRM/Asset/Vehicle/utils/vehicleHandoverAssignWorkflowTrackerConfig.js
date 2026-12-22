@@ -70,4 +70,15 @@ export const VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG = {
         columnClassName: 'w-full min-w-0 self-start lg:col-span-2 h-fit',
         panelClassName: 'w-full h-fit',
     },
+
+    /** Service pages — large form column, narrower history column. */
+    servicePage: {
+        rowClassName:
+            'grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(240px,3fr)]',
+        mainColumnClassName: 'flex w-full min-w-0 flex-col gap-4',
+        sideColumnClassName:
+            'flex w-full min-w-0 flex-col gap-4 lg:sticky lg:top-6 h-fit self-start',
+        columnClassName: 'w-full min-w-0 self-start h-fit',
+        panelClassName: 'w-full h-fit',
+    },
 };

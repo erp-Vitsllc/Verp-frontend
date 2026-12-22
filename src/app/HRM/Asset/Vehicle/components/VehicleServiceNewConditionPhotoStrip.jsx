@@ -19,6 +19,10 @@ import {
 } from '../utils/vehicleHandoverReceiverAssessment';
 import VehicleHandoverPhotoCompareViewer from './VehicleHandoverPhotoCompareViewer';
 
+const COMPLETE_CONDITION_GRID_CLASS = 'grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7';
+const COMPLETE_CONDITION_PHOTO_BOX_CLASS =
+    'h-[88px] min-h-[88px] max-h-[88px] w-full shrink-0 overflow-hidden rounded-lg';
+
 function directDataUrl(img) {
     if (!img?.data) return '';
     const mime = img.mimeType || 'image/jpeg';
@@ -69,7 +73,7 @@ function AddedPhotoThumb({ id, label, src, photo, onPreview, onRemove, disabled 
     );
 }
 
-function HandoverViewPhoto({ label, src, photo }) {
+function HandoverViewPhoto({ label, src, photo, greyed = false }) {
     const isInlineUrl = isInlinePhotoSrc(src);
     const proxyTarget = isInlineUrl ? null : photo || src || null;
     const resolved = useAssessmentMediaUrl(proxyTarget);
@@ -84,7 +88,13 @@ function HandoverViewPhoto({ label, src, photo }) {
     }
 
     if (displaySrc) {
-        return <img src={displaySrc} alt={label} className="h-full w-full object-cover object-center" />;
+        return (
+            <img
+                src={displaySrc}
+                alt={label}
+                className={`h-full w-full object-cover object-center ${greyed ? 'grayscale' : ''}`}
+            />
+        );
     }
 
     return (
@@ -101,17 +111,20 @@ function HandoverViewCell({
     previewId,
     disabled,
     replaced,
+    fresh,
     canCompare,
+    photoBoxClass,
     onPreview,
     onCompare,
     onUpload,
     onClear,
 }) {
     const hasPhoto = Boolean(src || photo);
+    const borderClass = fresh ? 'border-emerald-300' : 'border-slate-200';
 
     return (
         <div className="min-w-0">
-            <div className={`relative ${HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS} border border-slate-200 bg-slate-50`}>
+            <div className={`relative ${photoBoxClass} border ${borderClass} bg-slate-50`}>
                 <button
                     type="button"
                     onClick={() => {
@@ -129,7 +142,7 @@ function HandoverViewCell({
                     aria-label={hasPhoto ? (canCompare ? `Compare ${part.label}` : `View ${part.label}`) : `Upload ${part.label}`}
                     title={part.label}
                 >
-                    <HandoverViewPhoto label={part.label} src={src} photo={photo} />
+                    <HandoverViewPhoto label={part.label} src={src} photo={photo} greyed={hasPhoto && !fresh} />
                 </button>
                 <button
                     type="button"
@@ -154,7 +167,7 @@ function HandoverViewCell({
                 ) : null}
             </div>
             <p
-                className="mt-1.5 truncate text-center text-[calc(11px*var(--erp-ui))] font-semibold text-slate-700"
+                className="mt-1.5 truncate text-center text-[calc(11px*var(--erp-ui))] font-normal text-slate-600"
                 title={part.label}
             >
                 {part.label}
@@ -209,9 +222,13 @@ function resolveCompleteViewMedia({
             src: directDataUrl(uploaded),
             previewId: `view-${bodyPartKey}`,
             replaced: true,
+            fresh: true,
         };
     }
 
+    const savedOnThisService = (existingImages || []).some(
+        (img) => String(img?.bodyPartKey || '').trim() === bodyPartKey,
+    );
     const previous = resolvePreviousViewMedia({
         bodyPartKey,
         existingImages,
@@ -223,6 +240,8 @@ function resolveCompleteViewMedia({
         src: previous.src,
         previewId: `view-${bodyPartKey}`,
         replaced: false,
+        // Saved complete-service photos are already the new condition for this visit.
+        fresh: savedOnThisService,
     };
 }
 
@@ -252,7 +271,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
     const fileInputRef = useRef(null);
     const squareUploadKeyRef = useRef('');
     const [pendingBodyPartKey, setPendingBodyPartKey] = useState('');
-    const [photosOpen, setPhotosOpen] = useState(!collapsible);
+    const [photosOpen, setPhotosOpen] = useState(true);
     const [compareView, setCompareView] = useState(null);
 
     const usedKeys = useMemo(() => {
@@ -369,6 +388,9 @@ export default function VehicleServiceNewConditionPhotoStrip({
         const mappedKeys = new Set(SERVICE_BODY_PART_OPTIONS.map((part) => part.key));
         const extraRows = addedRows.filter((row) => !row.bodyPartKey || !mappedKeys.has(row.bodyPartKey));
         const showPhotos = !collapsible || photosOpen;
+        const completeLook = appearance === 'handover';
+        const gridClass = completeLook ? COMPLETE_CONDITION_GRID_CLASS : HANDOVER_BODY_CONDITION_GRID_CLASS;
+        const photoBoxClass = completeLook ? COMPLETE_CONDITION_PHOTO_BOX_CLASS : HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS;
 
         const openCompareForPart = (bodyPartKey) => {
             const uploaded = findNewConditionImageForBodyPart(newImages, bodyPartKey);
@@ -396,7 +418,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
                         onClick={() => setPhotosOpen((prev) => !prev)}
                         aria-expanded={photosOpen}
                     >
-                        <span className="min-w-0 flex-1 text-sm font-normal text-slate-700">New Condition Photos</span>
+                        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">New Condition Photos</span>
                         <span className="shrink-0 text-xs font-normal text-slate-400">
                             {photoCount}/{photoSlots} Photos
                         </span>
@@ -408,7 +430,7 @@ export default function VehicleServiceNewConditionPhotoStrip({
                 ) : null}
                 {showPhotos ? (
                     <>
-                        <div className={`${HANDOVER_BODY_CONDITION_GRID_CLASS}${collapsible ? ' mt-3' : ''}`}>
+                        <div className={`${gridClass}${collapsible ? ' mt-3' : ''}`}>
                             {SERVICE_BODY_PART_OPTIONS.map((part) => {
                                 const media = resolveCompleteViewMedia({
                                     bodyPartKey: part.key,
@@ -432,7 +454,9 @@ export default function VehicleServiceNewConditionPhotoStrip({
                                         previewId={media.previewId}
                                         disabled={disabled}
                                         replaced={media.replaced}
+                                        fresh={media.fresh}
                                         canCompare={media.replaced && hasPreviousViewMedia(previous)}
+                                        photoBoxClass={photoBoxClass}
                                         onPreview={onPreview}
                                         onCompare={openCompareForPart}
                                         onUpload={openViewUpload}

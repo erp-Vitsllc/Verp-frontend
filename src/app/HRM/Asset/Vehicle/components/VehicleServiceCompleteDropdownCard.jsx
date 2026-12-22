@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown } from 'lucide-react';
 
 export default function VehicleServiceCompleteDropdownCard({
@@ -9,8 +9,16 @@ export default function VehicleServiceCompleteDropdownCard({
     children,
     className = '',
 }) {
-    const [open, setOpen] = useState(true);
+    const pending = !locked && !isComplete;
+    const [open, setOpen] = useState(pending);
+    const pendingRef = useRef(pending);
     const status = isComplete ? 'Completed' : locked ? 'Locked' : 'Pending';
+
+    useEffect(() => {
+        if (pendingRef.current === pending) return;
+        pendingRef.current = pending;
+        setOpen(pending);
+    }, [pending]);
 
     return (
         <section className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-white ${className}`.trim()}>

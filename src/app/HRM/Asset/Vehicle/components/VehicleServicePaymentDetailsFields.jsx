@@ -5,7 +5,7 @@ import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
 
 const fieldClass =
-    'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500';
+    'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500';
 
 function money(value) {
     return Number(value || 0).toLocaleString('en-US', {
@@ -31,7 +31,7 @@ function PaymentByToggle({ value, onChange, disabled }) {
                         type="button"
                         disabled={disabled}
                         onClick={() => onChange(opt.id)}
-                        className={`flex h-12 flex-row items-center justify-center gap-2 rounded-xl border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`flex h-10 flex-row items-center justify-center gap-2 rounded-xl border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                             selected
                                 ? 'border-blue-500 bg-blue-50 text-blue-600'
                                 : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300'
@@ -190,7 +190,7 @@ export default function VehicleServicePaymentDetailsFields({
                                             <button
                                                 type="button"
                                                 onClick={() => onRemoveEmployee?.(index)}
-                                                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg text-red-500 hover:bg-red-50"
+                                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg text-red-500 hover:bg-red-50"
                                                 title="Remove"
                                             >
                                                 ×
@@ -260,4 +260,4 @@ export default function VehicleServicePaymentDetailsFields({
 }
 
 export const vehicleServicePaymentSelectClass =
-    'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500';
+    'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500';

@@ -7,7 +7,7 @@ export const ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT = OIL_SERVICE_DETAIL_GRID_LAYOUT
 export const ACCIDENT_REPAIR_DETAIL_GRID_ACCENTS = OIL_SERVICE_DETAIL_GRID_ACCENTS;
 
 export const tireFieldInput =
-    'w-full min-h-[40px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:text-gray-600 disabled:cursor-not-allowed';
+    'w-full min-h-[36px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:text-gray-600 disabled:cursor-not-allowed';
 
 export const tireFieldSelect = `${tireFieldInput} appearance-none`;
 export const tireDatePickerClass = `${tireFieldInput} h-auto justify-start font-normal`;

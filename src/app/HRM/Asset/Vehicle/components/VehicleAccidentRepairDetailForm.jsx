@@ -14,7 +14,6 @@ import {
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { DatePicker } from '@/components/ui/date-picker';
-import VehicleAccidentRepairFormFieldCell from './VehicleAccidentRepairFormFieldCell';
 import VehicleCarDrivenBySelect from './VehicleCarDrivenBySelect';
 import SearchableEmployeeSelect from './SearchableEmployeeSelect';
 import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
@@ -40,12 +39,9 @@ import {
     sumOtherFineRows,
 } from '../utils/vehicleAccidentRepairDetailForm';
 import { resolveShopServicePayAmounts } from '../utils/vehicleShopHrReviewPay';
-import {
-    ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT,
-    tireAccent,
-} from '../utils/vehicleAccidentRepairDetailUi';
 
-const fieldClass = 'h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+const fieldClass = 'h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+const labelClass = 'mb-1.5 block text-sm font-normal text-slate-600';
 import { applyCarDrivenBySelection } from '../utils/vehicleCarDrivenBySelect';
 import {
     ERP_JPEG_ACCEPT,
@@ -149,7 +145,7 @@ function AccidentPartyToggle({ value, onChange, disabled }) {
                         type="button"
                         disabled={disabled}
                         onClick={() => onChange(opt.id)}
-                        className={`flex h-10 items-center justify-center gap-2 rounded-md border px-2 text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`flex h-9 items-center justify-center gap-2 rounded-md border px-2 text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                             selected
                                 ? 'border-blue-500 bg-blue-50 text-blue-600'
                                 : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'
@@ -193,6 +189,7 @@ export default function VehicleAccidentRepairDetailForm({
     flowchartRows = [],
     liveHrReview = null,
     className = '',
+    embedded = false,
 }) {
     const { toast } = useToast();
     const sendRef = useRef(null);
@@ -818,104 +815,55 @@ export default function VehicleAccidentRepairDetailForm({
         onDraftStateChange({ canRequest, requesting: saving });
     }, [canRequest, onDraftStateChange, saving]);
 
-    const UploadField = ({ label, kind, fileName, existingUrl }) => {
+    const CompactUploadBar = ({
+        label,
+        fileName,
+        existingUrl,
+        disabled,
+        emptyShowsLabel = true,
+        onPick,
+    }) => {
         const filled = !!(fileName || existingUrl);
         return (
-            <div className={`flex h-full min-h-[72px] items-center gap-3 rounded-md border px-3 py-3 ${filled ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50'}`}>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-500">
-                    <Upload size={16} />
-                </span>
-                <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-700" title={fileName || label}>{fileName || label}</p>
-                <div className="mt-1 flex items-center gap-2">
-                    {existingUrl ? (
-                        <>
-                            <button
-                                type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
-                                aria-label={`View ${label}`}
-                                onClick={() => void openAttachmentInNewTab(existingUrl, { name: fileName || label })}
-                            >
-                                <Eye size={16} />
-                            </button>
-                            <button
-                                type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
-                                aria-label={`Download ${label}`}
-                                onClick={() => void downloadStoredFile(existingUrl, fileName || label)}
-                            >
-                                <Download size={16} />
-                            </button>
-                        </>
+            <div className={`flex h-9 items-center gap-1.5 rounded-md border border-slate-200 px-3 ${disabled ? 'bg-slate-50' : 'bg-white'}`}>
+                <label className={`flex min-w-0 flex-1 items-center gap-2 ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                    <Upload size={14} className="shrink-0 text-blue-500" />
+                    <span className={`min-w-0 truncate text-sm ${filled ? 'text-slate-800' : 'text-slate-400'}`}>
+                        {filled ? (fileName || label) : (emptyShowsLabel ? label : '')}
+                    </span>
+                    {!disabled ? (
+                        <input
+                            type="file"
+                            className="sr-only"
+                            accept={ERP_PDF_ACCEPT}
+                            disabled={disabled}
+                            onChange={(e) => {
+                                onPick?.(e.target.files?.[0]);
+                                e.target.value = '';
+                            }}
+                        />
                     ) : null}
-                    {!attachmentDisabled ? (
-                        <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
-                            <Upload size={14} />
-                            {filled ? 'Change' : 'Upload'}
-                            <input
-                                type="file"
-                                className="sr-only"
-                                accept={ERP_PDF_ACCEPT}
-                                disabled={attachmentDisabled}
-                                onChange={(e) => {
-                                    handleFileChange(e, kind);
-                                    e.target.value = '';
-                                }}
-                            />
-                        </label>
-                    ) : null}
-                </div>
-                </div>
-            </div>
-        );
-    };
-
-    const GarageQuoteUpload = ({ label, kind, fileName, existingUrl }) => {
-        const hasQuote = !!(fileName || existingUrl);
-        return (
-            <div>
-                <p className="mb-1.5 text-sm font-normal text-slate-600">{label}</p>
-            <div className={`flex min-h-[72px] flex-col items-center justify-center rounded-md border px-3 py-3 text-center ${hasQuote ? 'border-slate-200 bg-white' : 'border-blue-200 bg-blue-50/40'}`}>
-                {hasQuote ? <p className="mb-1 break-words text-sm font-medium text-slate-700">{fileName || 'Quotation uploaded'}</p> : null}
-                <div className="flex items-center justify-center gap-2">
-                    {existingUrl ? (
-                        <>
-                            <button
-                                type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
-                                aria-label={`View ${label}`}
-                                onClick={() => void openAttachmentInNewTab(existingUrl, { name: fileName || label })}
-                            >
-                                <Eye size={16} />
-                            </button>
-                            <button
-                                type="button"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-slate-800"
-                                aria-label={`Download ${label}`}
-                                onClick={() => void downloadStoredFile(existingUrl, fileName || label)}
-                            >
-                                <Download size={16} />
-                            </button>
-                        </>
-                    ) : null}
-                    {!attachmentDisabled ? (
-                        <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-normal text-blue-600 hover:text-blue-700">
-                            <Upload size={14} />
-                            {hasQuote ? 'Change' : 'Upload'}
-                            <input
-                                type="file"
-                                className="sr-only"
-                                accept={ERP_PDF_ACCEPT}
-                                disabled={attachmentDisabled}
-                                onChange={(e) => {
-                                    handleGarageQuoteFile(kind, e.target.files?.[0]);
-                                    e.target.value = '';
-                                }}
-                            />
-                        </label>
-                    ) : null}
-                </div>
-            </div>
+                </label>
+                {existingUrl ? (
+                    <>
+                        <button
+                            type="button"
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                            aria-label={`View ${label}`}
+                            onClick={() => void openAttachmentInNewTab(existingUrl, { name: fileName || label })}
+                        >
+                            <Eye size={14} />
+                        </button>
+                        <button
+                            type="button"
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                            aria-label={`Download ${label}`}
+                            onClick={() => void downloadStoredFile(existingUrl, fileName || label)}
+                        >
+                            <Download size={14} />
+                        </button>
+                    </>
+                ) : null}
             </div>
         );
     };
@@ -944,8 +892,6 @@ export default function VehicleAccidentRepairDetailForm({
         }
     }
 
-    const { fieldMinHeightPx, gapClass } = ACCIDENT_REPAIR_DETAIL_GRID_LAYOUT;
-    const accent = tireAccent;
     const accidentPhotoItems = [
         ...(formData.existingAccidentImages || []).map((img, index) => {
             const src = resolvedExistingPhotoSrc[`existing-${index}`] || directAccidentImageSrc(img);
@@ -963,11 +909,13 @@ export default function VehicleAccidentRepairDetailForm({
         <>
             <div className={`flex w-full ${className}`.trim()}>
                 <FineFormCard
+                    bare={embedded}
                     title="Vehicle Admin Review"
                     subtitle="Accident Repair"
                     icon={ClipboardList}
                     iconBg="bg-blue-50"
                     iconColor="text-blue-600"
+                    compact
                     className={`w-full ${canEditInitiateFields ? '' : 'opacity-[0.97]'}`}
                     headerAction={
                         vehicleId ? (
@@ -980,13 +928,31 @@ export default function VehicleAccidentRepairDetailForm({
                         ) : null
                     }
                 >
-                    <div className={`flex flex-col ${gapClass}`}>
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Accident Date"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                    {embedded ? (
+                        <div className="mb-4 flex items-start justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <ClipboardList size={18} />
+                                </span>
+                                <div className="min-w-0">
+                                    <h4 className="text-base font-bold text-slate-900">Vehicle Admin Review</h4>
+                                    <p className="text-xs font-normal text-slate-500">Accident Repair</p>
+                                </div>
+                            </div>
+                            {vehicleId ? (
+                                <Link
+                                    href={buildVehicleDetailPath(vehicleId, { tab: 'service' })}
+                                    className="shrink-0 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                                >
+                                    Service List
+                                </Link>
+                            ) : null}
+                        </div>
+                    ) : null}
+
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Accident Date</span>
                             <DatePicker
                                 value={formData.accidentDate}
                                 onChange={(v) => set('accidentDate', v || '')}
@@ -995,15 +961,11 @@ export default function VehicleAccidentRepairDetailForm({
                                 className={fieldClass}
                             />
                             {errors.accidentDate ? (
-                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentDate}</p>
+                                <p className="mt-1 text-xs font-semibold text-red-500">{errors.accidentDate}</p>
                             ) : null}
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Accident Time"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </label>
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Accident Time</span>
                             <input
                                 type="time"
                                 value={formData.accidentTime || ''}
@@ -1011,13 +973,9 @@ export default function VehicleAccidentRepairDetailForm({
                                 disabled={fieldsDisabled}
                                 className={fieldClass}
                             />
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Accident Location"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </label>
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Accident Location</span>
                             <input
                                 type="text"
                                 value={formData.accidentLocation || ''}
@@ -1025,15 +983,9 @@ export default function VehicleAccidentRepairDetailForm({
                                 disabled={fieldsDisabled}
                                 className={fieldClass}
                             />
-                        </VehicleAccidentRepairFormFieldCell>
-                    </div>
-
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 ${gapClass}`}>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Vehicle Driven By"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </label>
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Vehicle Driven By</span>
                             <VehicleCarDrivenBySelect
                                 formData={formData}
                                 employees={licensedEmployees}
@@ -1048,48 +1000,22 @@ export default function VehicleAccidentRepairDetailForm({
                                 }}
                             />
                             {errors.carDrivenByEmployeeId ? (
-                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.carDrivenByEmployeeId}</p>
+                                <p className="mt-1 text-xs font-semibold text-red-500">{errors.carDrivenByEmployeeId}</p>
                             ) : null}
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Accident Party"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <AccidentPartyToggle
-                                value={formData.accidentOwnerType || 'self'}
-                                onChange={setAccidentOwnerType}
-                                disabled={fieldsDisabled}
-                            />
-                            {errors.accidentOwnerType ? (
-                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentOwnerType}</p>
-                            ) : null}
-                        </VehicleAccidentRepairFormFieldCell>
+                        </label>
                     </div>
 
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Insurance Company"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                    <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Insurance Company</span>
                             <AutoFillField value={formData.insuranceCompany} />
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Policy Number"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </label>
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Policy Number</span>
                             <AutoFillField value={formData.policyNumber} />
-                        </VehicleAccidentRepairFormFieldCell>
-
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Insurance Expiry Date"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </label>
+                        <label className="block min-w-0">
+                            <span className={labelClass}>Insurance Expiry Date</span>
                             <AutoFillField
                                 value={
                                     formData.insuranceExpiryDate
@@ -1097,26 +1023,41 @@ export default function VehicleAccidentRepairDetailForm({
                                         : ''
                                 }
                             />
-                        </VehicleAccidentRepairFormFieldCell>
-                    </div>
+                        </label>
+                        <div className="min-w-0">
+                            <span className={labelClass}>Accident Party</span>
+                            <AccidentPartyToggle
+                                value={formData.accidentOwnerType || 'self'}
+                                onChange={setAccidentOwnerType}
+                                disabled={fieldsDisabled}
+                            />
+                            {errors.accidentOwnerType ? (
+                                <p className="mt-1 text-xs font-semibold text-red-500">{errors.accidentOwnerType}</p>
+                            ) : null}
+                        </div>
                     </div>
 
-                    <div className="mt-6">
-                        <div className="mb-3 flex items-center justify-between gap-3">
+                    <div className="mt-5">
+                        <div className="mb-2 flex items-center justify-between gap-3">
                             <h5 className="text-sm font-semibold text-slate-900">Service Quotations</h5>
                             <span className="text-xs font-normal text-slate-400">{quotesAdded} Added</span>
                         </div>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                             {GARAGE_QUOTE_SLOTS.map((slot, index) => (
-                                <div key={slot.key}>
-                                    <GarageQuoteUpload
-                                        label={`Quotation ${index + 1}`}
-                                        kind={slot.kind}
-                                        fileName={formData[slot.name]}
-                                        existingUrl={formData[slot.existing]}
-                                    />
-                                    <label className="mt-2 block text-sm font-normal text-slate-600">
-                                        Amount (AED)
+                                <div key={slot.key} className="grid grid-cols-[minmax(0,1fr)_108px] gap-2">
+                                    <div className="min-w-0">
+                                        <span className={labelClass}>{`Quotation ${index + 1}`}</span>
+                                        <CompactUploadBar
+                                            label={`Quotation ${index + 1}`}
+                                            fileName={formData[slot.name]}
+                                            existingUrl={formData[slot.existing]}
+                                            disabled={attachmentDisabled}
+                                            emptyShowsLabel={false}
+                                            onPick={(file) => handleGarageQuoteFile(slot.kind, file)}
+                                        />
+                                    </div>
+                                    <label className="block min-w-0">
+                                        <span className={labelClass}>Amount (AED)</span>
                                         <input
                                             type="number"
                                             min={0}
@@ -1125,7 +1066,7 @@ export default function VehicleAccidentRepairDetailForm({
                                             onChange={(e) => set(slot.amount, e.target.value)}
                                             disabled={amountDisabled}
                                             placeholder="0.00"
-                                            className={`${fieldClass} mt-1.5`}
+                                            className={fieldClass}
                                             {...numberInputNoScrollProps}
                                         />
                                     </label>
@@ -1134,63 +1075,75 @@ export default function VehicleAccidentRepairDetailForm({
                         </div>
                     </div>
 
-                    <h5 className="mb-3 mt-6 text-sm font-semibold text-slate-900">Accident Documents</h5>
-                    <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">
-                        <div className="h-full">
-                            <UploadField
+                    <h5 className="mb-2 mt-5 text-sm font-semibold text-slate-900">Accident Documents</h5>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
+                            <CompactUploadBar
                                 label="Police Report"
-                                kind="attachment"
                                 fileName={formData.attachmentName || formData.remarkAttachmentName}
                                 existingUrl={formData.existingAttachmentUrl}
+                                disabled={attachmentDisabled}
+                                onPick={(file) => handleFileChange({ target: { files: file ? [file] : [], value: '' } }, 'attachment')}
                             />
                             {errors.attachment ? (
-                                <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.attachment}</p>
+                                <p className="mt-1 text-xs font-semibold text-red-500">{errors.attachment}</p>
                             ) : null}
                         </div>
-                        <div className="h-full">
-                            <UploadField
-                                label="Police Fine Document"
-                                kind="quotation3"
-                                fileName={formData.quotation3Name}
-                                existingUrl={formData.existingQuotation3Url}
-                            />
-                        </div>
-                        <div className="h-full">
-                            <UploadField
-                                label="Other Document"
-                                kind="tireCondition"
-                                fileName={formData.tireConditionName}
-                                existingUrl={formData.existingTireConditionUrl}
-                            />
-                        </div>
+                        <CompactUploadBar
+                            label="Police Fine Document"
+                            fileName={formData.quotation3Name}
+                            existingUrl={formData.existingQuotation3Url}
+                            disabled={attachmentDisabled}
+                            onPick={(file) => handleFileChange({ target: { files: file ? [file] : [], value: '' } }, 'quotation3')}
+                        />
+                        <CompactUploadBar
+                            label="Other Document"
+                            fileName={formData.tireConditionName}
+                            existingUrl={formData.existingTireConditionUrl}
+                            disabled={attachmentDisabled}
+                            onPick={(file) => handleFileChange({ target: { files: file ? [file] : [], value: '' } }, 'tireCondition')}
+                        />
                     </div>
 
-                    <div className="mt-6">
-                        <div className="mb-3 flex items-center justify-between gap-3">
+                    <div className="mt-5">
+                        <div className="mb-2 flex items-center justify-between gap-3">
                             <h5 className="text-sm font-semibold text-slate-900">Accident Photos</h5>
                             <span className="text-xs font-normal text-slate-400">{accidentPhotoItems.length}/10 Photos</span>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            {accidentPhotoItems.map((photo) => (
-                                <button
-                                    key={photo.key}
-                                    type="button"
-                                    onClick={() => openPhotoViewer(photo.key)}
-                                    className="h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-white"
-                                >
-                                    <img src={photo.src} alt="" className="h-full w-full object-cover" />
-                                </button>
-                            ))}
-                            {canAddAccidentPhoto ? (
-                                <button
-                                    type="button"
-                                    onClick={() => photoInputRef.current?.click()}
-                                    className="flex h-16 w-16 items-center justify-center rounded-md border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
-                                    aria-label="Upload accident photo"
-                                >
-                                    <Plus size={18} />
-                                </button>
-                            ) : null}
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pt-[26px]">
+                                {canAddAccidentPhoto ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => photoInputRef.current?.click()}
+                                        className="inline-flex h-9 items-center gap-1 rounded-md border border-blue-200 bg-white px-3 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                                    >
+                                        <Plus size={14} />
+                                        Upload
+                                    </button>
+                                ) : null}
+                                {accidentPhotoItems.map((photo) => (
+                                    <button
+                                        key={photo.key}
+                                        type="button"
+                                        onClick={() => openPhotoViewer(photo.key)}
+                                        className="h-9 w-9 overflow-hidden rounded-md border border-slate-200 bg-white"
+                                    >
+                                        <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                                    </button>
+                                ))}
+                            </div>
+                            <label className="block min-w-0 flex-1">
+                                <span className={labelClass}>Description (Optional)</span>
+                                <textarea
+                                    className={`${fieldClass} min-h-[72px] w-full resize-y py-2`}
+                                    value={formData.serviceIssue || ''}
+                                    onChange={(e) => set('serviceIssue', e.target.value)}
+                                    disabled={fieldsDisabled}
+                                    placeholder="Enter accident description..."
+                                    rows={2}
+                                />
+                            </label>
                         </div>
                         <input
                             ref={photoInputRef}
@@ -1204,30 +1157,13 @@ export default function VehicleAccidentRepairDetailForm({
                             }}
                         />
                         {errors.accidentImages ? (
-                            <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-bold mt-1">{errors.accidentImages}</p>
+                            <p className="mt-1 text-xs font-semibold text-red-500">{errors.accidentImages}</p>
                         ) : null}
-                    </div>
-
-                    <div className="mt-4">
-                        <VehicleAccidentRepairFormFieldCell
-                            label="Description (Optional)"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <textarea
-                                className={`${fieldClass} min-h-[88px] w-full resize-y`}
-                                value={formData.serviceIssue || ''}
-                                onChange={(e) => set('serviceIssue', e.target.value)}
-                                disabled={fieldsDisabled}
-                                placeholder="Enter accident description..."
-                                rows={3}
-                            />
-                        </VehicleAccidentRepairFormFieldCell>
                     </div>
 
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <label className="block text-sm font-normal text-slate-600">
-                            Insurance Excess (AED)
+                            <span className={labelClass}>Insurance Excess (AED)</span>
                             <input
                                 type="number"
                                 min={0}
@@ -1236,12 +1172,12 @@ export default function VehicleAccidentRepairDetailForm({
                                 onChange={(e) => set('insuranceFineAmount', e.target.value)}
                                 disabled={amountDisabled || !isSelfParty}
                                 placeholder="0.00"
-                                className={`${fieldClass} mt-1.5`}
+                                className={fieldClass}
                                 {...numberInputNoScrollProps}
                             />
                         </label>
                         <label className="block text-sm font-normal text-slate-600">
-                            Police Fine (AED)
+                            <span className={labelClass}>Police Fine (AED)</span>
                             <input
                                 type="number"
                                 min={0}
@@ -1250,7 +1186,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 onChange={(e) => set('policeFineAmount', e.target.value)}
                                 disabled={amountDisabled || formData.accidentOwnerType !== 'self'}
                                 placeholder="0.00"
-                                className={`${fieldClass} mt-1.5`}
+                                className={fieldClass}
                                 {...numberInputNoScrollProps}
                             />
                             {errors.policeFineAmount ? (
@@ -1258,17 +1194,17 @@ export default function VehicleAccidentRepairDetailForm({
                             ) : null}
                         </label>
                         <label className="block text-sm font-normal text-slate-600">
-                            Total (AED)
+                            <span className={labelClass}>Total (AED)</span>
                             <input
                                 type="text"
                                 readOnly
                                 value={Number(totalFines || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                className={`${fieldClass} mt-1.5 bg-slate-50`}
+                                className={`${fieldClass} bg-slate-50`}
                             />
                         </label>
                     </div>
 
-                    <div className="mt-4 space-y-4 rounded-md border border-slate-200 bg-white p-4">
+                    <div className="mt-5 space-y-3">
                         <h5 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                             <Wallet size={16} className="text-blue-500" />
                             Payment Details
@@ -1289,10 +1225,10 @@ export default function VehicleAccidentRepairDetailForm({
                                             type="button"
                                             disabled={fieldsDisabled}
                                             onClick={() => setPaymentByMode(opt.id)}
-                                            className={`flex h-10 items-center justify-center gap-2 rounded-md border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                                            className={`flex h-9 items-center justify-center gap-2 rounded-md border text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                                                 selected
                                                     ? 'border-blue-500 bg-blue-50 text-blue-600'
-                                                    : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300'
+                                                    : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'
                                             }`}
                                         >
                                             <Icon size={16} className={selected ? 'text-blue-600' : 'text-slate-400'} />
@@ -1314,30 +1250,32 @@ export default function VehicleAccidentRepairDetailForm({
                                         <div key={`accident-pay-${index}`} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                             {index === 0 ? (
                                                 <label className="block text-sm font-normal text-slate-600">
-                                                    Company Name {companyEnabled ? <span className="text-red-500">*</span> : null}
-                                                    <div className="mt-1.5">
-                                                        <VehicleCompanyPayPartySelect
-                                                            companies={companies}
-                                                            value={formData.companyPayPartyId || ''}
-                                                            disabled={fieldsDisabled || !companyEnabled}
-                                                            error={companyEnabled && companyPartyError}
-                                                            className={`${fieldClass} ${companyEnabled && companyPartyError ? 'border-amber-400 text-amber-700' : ''}`}
-                                                            onChange={({ companyPayPartyId, companyPayPartyName }) =>
-                                                                setFormData((prev) => ({
-                                                                    ...prev,
-                                                                    companyPayPartyId,
-                                                                    companyPayPartyName,
-                                                                }))
-                                                            }
-                                                        />
-                                                    </div>
+                                                    <span className={labelClass}>
+                                                        Company Name {companyEnabled ? <span className="text-red-500">*</span> : null}
+                                                    </span>
+                                                    <VehicleCompanyPayPartySelect
+                                                        companies={companies}
+                                                        value={formData.companyPayPartyId || ''}
+                                                        disabled={fieldsDisabled || !companyEnabled}
+                                                        error={companyEnabled && companyPartyError}
+                                                        className={`${fieldClass} ${companyEnabled && companyPartyError ? 'border-amber-400 text-amber-700' : ''}`}
+                                                        onChange={({ companyPayPartyId, companyPayPartyName }) =>
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                companyPayPartyId,
+                                                                companyPayPartyName,
+                                                            }))
+                                                        }
+                                                    />
                                                 </label>
                                             ) : (
                                                 <div className="hidden sm:block" />
                                             )}
                                             <label className="block text-sm font-normal text-slate-600">
-                                                Employee Name {employeeEnabled ? <span className="text-red-500">*</span> : null}
-                                                <div className="mt-1.5 flex items-center gap-2">
+                                                <span className={labelClass}>
+                                                    Employee Name {employeeEnabled ? <span className="text-red-500">*</span> : null}
+                                                </span>
+                                                <div className="flex items-center gap-2">
                                                     <SearchableEmployeeSelect
                                                         employees={employees}
                                                         value={row.employeeId || ''}
@@ -1345,13 +1283,13 @@ export default function VehicleAccidentRepairDetailForm({
                                                         disabled={fieldsDisabled || !employeeEnabled}
                                                         placeholder="Select employee"
                                                         controlRadius="0.375rem"
-                                                        controlHeight={40}
+                                                        controlHeight={36}
                                                     />
                                                     {employeeEnabled && !fieldsDisabled && employeeRows.length > 1 ? (
                                                         <button
                                                             type="button"
                                                             onClick={() => removeEmployeeRow(index)}
-                                                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-lg text-red-500 hover:bg-red-50"
+                                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-lg text-red-500 hover:bg-red-50"
                                                             title="Remove"
                                                         >
                                                             ×
@@ -1374,7 +1312,7 @@ export default function VehicleAccidentRepairDetailForm({
                                 </div>
                             );
                         })()}
-                        <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                        <div className="flex items-center justify-between pt-1">
                             <span className="text-sm font-bold text-slate-900">Total Amount</span>
                             <span className="text-base font-bold text-blue-600">
                                 AED {Number(totalFines || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

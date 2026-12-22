@@ -23,3 +23,21 @@ export function serviceKmReadingError(reading, asset) {
     }
     return '';
 }
+
+function serviceCompleteSaved(remark = {}) {
+    return (
+        String(remark?.vehicleServiceCompleted || '').toLowerCase() === 'live' ||
+        Boolean(String(remark?.vehicleServiceCompletedAt || '').trim()) ||
+        Boolean(String(remark?.oilServiceEndedAt || '').trim())
+    );
+}
+
+/** Complete Service starts blank. A saved reading is shown only after it was entered, or on a finished record. */
+export function completeServiceKmReading(remark = {}) {
+    const saved = remark?.serviceKmReading;
+    if (saved != null && String(saved).trim() !== '') return String(saved);
+    if (!serviceCompleteSaved(remark)) return '';
+    const fallback = remark?.currentKm;
+    if (fallback != null && String(fallback).trim() !== '') return String(fallback);
+    return '';
+}

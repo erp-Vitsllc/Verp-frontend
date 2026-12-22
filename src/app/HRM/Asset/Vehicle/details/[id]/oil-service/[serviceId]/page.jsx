@@ -19,6 +19,7 @@ import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/V
 import VehicleOilServicePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServicePreviousHistoryPanel';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import {
+    canUserActAsVehicleServiceHr,
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
     isCurrentUserFlowchartAdminOfficer,
@@ -43,7 +44,7 @@ import {
 const PAGE_SECTION_ANIMATION =
     'animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both';
 
-const { page: oilServicePageLayout } = VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
+const { servicePage: oilServicePageLayout } = VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
 
 function VehicleOilServiceDetailPageContent() {
     const params = useParams();
@@ -196,7 +197,7 @@ function VehicleOilServiceDetailPageContent() {
     }, [currentUser, flowchartRows]);
 
     const inheritedService = useInheritedTaskAction(vehicleId, { serviceId });
-    const canActAsHr = isFlowchartHr || inheritedService.canAct;
+    const canActAsHr = canUserActAsVehicleServiceHr(currentUser, isFlowchartHr, inheritedService.canAct);
     const canActAsAccounts = isFlowchartAccounts || inheritedService.canAct;
 
     useNotificationFocusScroll({

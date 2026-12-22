@@ -131,7 +131,7 @@ export function buildOilServiceDetailGridFields(asset, service, scheduleRow, emp
 
 export const OIL_SERVICE_DETAIL_GRID_LAYOUT = {
     columns: 3,
-    fieldMinHeightPx: 56,
+    fieldMinHeightPx: 48,
     gapClass: 'gap-2.5',
 };
 

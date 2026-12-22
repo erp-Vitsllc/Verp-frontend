@@ -20,6 +20,7 @@ import VehicleMechanicalWorkDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/com
 import VehicleMechanicalWorkWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleMechanicalWorkWorkflowPanel';
 import VehicleServiceAttachmentsPanel from '@/app/HRM/Asset/Vehicle/components/VehicleServiceAttachmentsPanel';
 import {
+    canUserActAsVehicleServiceHr,
     canUserCreateOrInitiateVehicleService,
     canUserEditShopSchedule,
     isCurrentUserFlowchartAdminOfficer,
@@ -45,7 +46,7 @@ import { fetchFlowchartRows } from '@/utils/flowchartRowsCache';
 const PAGE_SECTION_ANIMATION =
     'animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both';
 
-const { page: mechanicalWorkPageLayout } = VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
+const { servicePage: mechanicalWorkPageLayout } = VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
 
 function readWarmShopServiceAsset(vehicleId, serviceId) {
     const warm = readWarmVehicleDetail(vehicleId);
@@ -202,7 +203,7 @@ function VehicleMechanicalWorkDetailPageContent() {
     }, [currentUser, flowchartRows]);
 
     const inheritedService = useInheritedTaskAction(vehicleId, { serviceId });
-    const canActAsHr = isFlowchartHr || inheritedService.canAct;
+    const canActAsHr = canUserActAsVehicleServiceHr(currentUser, isFlowchartHr, inheritedService.canAct);
     const canActAsAccounts = isFlowchartAccounts || inheritedService.canAct;
 
     const mechanicalWorkflowStage = useMemo(
@@ -360,6 +361,7 @@ function VehicleMechanicalWorkDetailPageContent() {
                                         onDraftStateChange={handleDraftStateChange}
                                         flowchartRows={flowchartRows}
                                         className="w-full shrink-0"
+                                        embedded
                                     />
                                 )}
                             />

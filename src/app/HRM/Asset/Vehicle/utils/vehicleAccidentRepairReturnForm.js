@@ -9,7 +9,7 @@ import {
     buildNewConditionImagesPayload,
     validateNewConditionBodyPartMappings,
 } from './vehicleServiceNewConditionPhotos';
-import { serviceKmReadingError } from './vehicleServiceKmReading';
+import { completeServiceKmReading, serviceKmReadingError } from './vehicleServiceKmReading';
 
 function newOtherDocRow() {
     return {
@@ -74,7 +74,7 @@ export function buildAccidentRepairReturnFormState(service, asset) {
         handOverDate: remark.handOverDate || base.handOverDate || '',
         serviceEndDate: resolveShopServiceEndDate(service, asset),
         returnDescription: remark.returnDescription || base.returnDescription || '',
-        serviceKmReading: remark.serviceKmReading ?? remark.currentKm ?? '',
+        serviceKmReading: completeServiceKmReading(remark),
         existingNewConditionImages: Array.isArray(remark.newConditionImages)
             ? remark.newConditionImages
             : base.existingNewConditionImages || [],

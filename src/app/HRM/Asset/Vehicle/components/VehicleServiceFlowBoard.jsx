@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, Building2, Calendar, Check, ChevronDown, ClipboardCheck, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Plus, Trash2, Upload, UserRound, X } from 'lucide-react';
+import { AlertTriangle, Building2, Calendar, Check, ChevronDown, CircleCheck, CircleX, ClipboardCheck, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Plus, Trash2, Upload, UserRound, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
@@ -10,7 +10,7 @@ import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
 import ZohoPayAccountSelect from './ZohoPayAccountSelect';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import ZohoExpenseSupportSelects from './ZohoExpenseSupportSelects';
-import { resolveVehicleServiceFlowStep, serviceRemarkObject, serviceInitiatorName } from '../utils/vehicleServiceFlowStep';
+import { resolveVehicleServiceFlowStep, serviceRemarkObject, serviceInitiatorName, vehicleServiceWorkFinished } from '../utils/vehicleServiceFlowStep';
 import { adminForwardButtonLabel, serviceResubmitsToAccounts } from '../utils/vehicleServiceResend';
 import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
 import { getVehicleBrandLabel } from '../lib/vehicleProfileCompletion';
@@ -19,6 +19,7 @@ import { normalizeOilPaymentMethod, normalizeOilPaymentType, OIL_PAYMENT_METHOD_
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import GarageLocationField, { googleMapsHref } from './GarageLocationField';
 import { DatePicker } from '@/components/ui/date-picker';
+import { completeServiceKmReading } from '../utils/vehicleServiceKmReading';
 
 const STEPS = [
     { n: 1, title: 'Initiate Service' },
@@ -52,6 +53,12 @@ function money(value) {
 
 function moneyText(value) {
     return money(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function aedPlain(value) {
+    const amount = money(value);
+    const text = Number.isInteger(amount) ? String(amount) : moneyText(amount);
+    return `${text} AED`;
 }
 
 function firstFilled(...values) {
@@ -328,7 +335,7 @@ function Field({ label, children }) {
 }
 
 const inputClass =
-    'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-teal-500 disabled:bg-slate-50 disabled:text-slate-500';
+    'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 outline-none focus:border-teal-500 disabled:bg-slate-50 disabled:text-slate-500';
 
 function TextInput(props) {
     return <input {...props} className={inputClass} />;
@@ -344,6 +351,7 @@ function CardShell({ step, title, open, onToggle, state, children, badge, icon, 
                 type="button"
                 className="flex h-14 w-full items-center gap-3 px-4 text-left"
                 onClick={onToggle}
+                aria-expanded={expanded}
             >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center">
                     {icon ? (
@@ -476,7 +484,9 @@ export default function VehicleServiceFlowBoard({
         [asset, service, workflowStage],
     );
     const remark = resolved.remark || serviceRemarkObject(service);
-    const rawFocus = resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step;
+    const workFinished = vehicleServiceWorkFinished(remark);
+    const pendingStep = resolved.closed ? 8 : resolved.step;
+    const rawFocus = pendingStep === 7 && !workFinished ? 6 : pendingStep;
     const focusStep = skipApproval && rawFocus >= 3 && rawFocus <= 4 ? 5 : rawFocus;
     const [openStep, setOpenStep] = useState(focusStep);
     useEffect(() => {
@@ -502,9 +512,9 @@ export default function VehicleServiceFlowBoard({
     const garageVendorRequest = useRef(0);
 
     useEffect(() => {
-        setOpenStep(resolved.closed ? 8 : resolved.step <= 2 ? 2 : resolved.step);
+        setOpenStep(focusStep);
         setScheduleEditing(false);
-    }, [resolved.closed, resolved.step, serviceId]);
+    }, [focusStep, serviceId]);
 
     useEffect(() => {
         const payableAmount =
@@ -537,11 +547,17 @@ export default function VehicleServiceFlowBoard({
             employeeShare: remark.employeeShare ?? remark.hrReviewEmployeePay ?? '',
             accountsEmployeeRows: (() => {
                 const rows = accountsEmployeeRowsFromRemark(remark);
-                if (rows.length) return rows;
+                if (rows.length) {
+                    return rows.map((row) => ({
+                        ...row,
+                        paidAmount: String(row.paidAmount ?? '').trim() === '' ? '0' : row.paidAmount,
+                    }));
+                }
+                const employeeAmount = remark.employeeShare ?? remark.hrReviewEmployeePay;
                 return [{
                     employeeId: String(remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '').trim(),
                     employeeName: String(remark.vehicleDrivenByName || '').trim(),
-                    paidAmount: String(remark.employeeShare ?? remark.hrReviewEmployeePay ?? ''),
+                    paidAmount: employeeAmount == null || String(employeeAmount).trim() === '' ? '0' : String(employeeAmount),
                 }];
             })(),
             hrRemarks: remark.hrRemarks || '',
@@ -566,7 +582,7 @@ export default function VehicleServiceFlowBoard({
             actualCost: remark.actualServiceCost ?? remark.totalServiceCharge ?? remark.garageBillAmount ?? '',
             nextOilDate: String(remark.nextServiceDate || '').slice(0, 10),
             nextOilKm: remark.nextChangeKm ?? '',
-            serviceKmReading: remark.serviceKmReading ?? remark.currentKm ?? '',
+            serviceKmReading: completeServiceKmReading(remark),
             completionRemarks: remark.returnDescription || remark.completionRemarks || '',
             vendorName: remark.vendorName || remark.garageName || '',
             billNumber: remark.billNumber || '',
@@ -582,7 +598,7 @@ export default function VehicleServiceFlowBoard({
                 remark.estimatedCost,
                 service?.value,
             ),
-            paymentStatus: remark.paymentStatus || '',
+            paymentStatus: remark.paymentStatus || 'Pending',
             paymentReference: remark.paymentReference || '',
             companyLiability: remark.finalCompanyLiability != null && remark.finalCompanyLiability !== ''
                 ? remark.finalCompanyLiability
@@ -749,14 +765,50 @@ export default function VehicleServiceFlowBoard({
     ].map(money).find((value) => value > 0) || 0;
     const selectedHrQuoteKey = form.approvedQuotationChoice || (quotesView.length === 1 ? quotesView[0].key : '');
     const selectedHrQuoteAmount = money(quotesView.find((row) => row.key === selectedHrQuoteKey)?.amount);
-    const accountsApprovedAmount = money(
-        remark.hrReviewApprovedAmount ??
-        (selectedHrQuoteAmount > 0 ? selectedHrQuoteAmount : '') ??
-        remark.estimatedServiceCost ??
-        remark.estimatedCost ??
+    const accountsApprovedAmount = [
+        remark.hrReviewApprovedAmount,
+        selectedHrQuoteAmount,
+        remark.estimatedServiceCost,
+        remark.estimatedCost,
+        form.estimatedCost,
         service?.value,
-    );
+    ].map(money).find((value) => value > 0) || 0;
+    const hrSelectedAmount = [
+        selectedHrQuoteAmount,
+        remark.hrReviewApprovedAmount,
+        remark.estimatedServiceCost,
+        remark.estimatedCost,
+        form.estimatedCost,
+        service?.value,
+    ].map(money).find((value) => value > 0) || 0;
+    const shareApprovedAmount = resolved.step === 3 && hrSelectedAmount > 0
+        ? hrSelectedAmount
+        : (accountsApprovedAmount > 0 ? accountsApprovedAmount : hrSelectedAmount);
     const accountsEmployeeRows = Array.isArray(form.accountsEmployeeRows) ? form.accountsEmployeeRows : [];
+
+    useEffect(() => {
+        if (resolved.step !== 3 || !(hrSelectedAmount > 0)) return;
+        setForm((prev) => {
+            const blank = (value) => value == null || String(value).trim() === '';
+            const rows = accountsEmployeeBaseRows(prev.accountsEmployeeRows, prev.employeeShare).map((row) => ({
+                ...row,
+                paidAmount: blank(row.paidAmount) ? '0' : row.paidAmount,
+            }));
+            if (!blank(prev.companyShare) || !blank(prev.employeeShare)) {
+                return {
+                    ...prev,
+                    employeeShare: blank(prev.employeeShare) ? '0' : prev.employeeShare,
+                    accountsEmployeeRows: rows,
+                };
+            }
+            return {
+                ...prev,
+                companyShare: String(hrSelectedAmount),
+                employeeShare: '0',
+                accountsEmployeeRows: rows,
+            };
+        });
+    }, [resolved.step, hrSelectedAmount]);
 
     function employeeRowName(row) {
         const listed = employees.find((item) => String(item._id || item.id) === String(row?.employeeId || ''));
@@ -767,7 +819,7 @@ export default function VehicleServiceFlowBoard({
         setForm((prev) => {
             const current = accountsEmployeeBaseRows(prev.accountsEmployeeRows, prev.employeeShare);
             if (current.length > 1) {
-                const employeeTotal = Math.max(0, accountsApprovedAmount - money(prev.companyShare));
+                const employeeTotal = Math.max(0, shareApprovedAmount - money(prev.companyShare));
                 const rows = redistributeOtherEmployeeShares(current, index, value, employeeTotal, roundUp);
                 return {
                     ...prev,
@@ -777,7 +829,7 @@ export default function VehicleServiceFlowBoard({
                 };
             }
             const amount = roundUp ? roundEmployeeUp(value) : money(value);
-            const employee = Math.min(accountsApprovedAmount, Math.max(0, amount));
+            const employee = Math.min(shareApprovedAmount, Math.max(0, amount));
             const rows = [{
                 ...current[0],
                 paidAmount: roundUp || value === '' ? String(employee) : String(value),
@@ -786,7 +838,7 @@ export default function VehicleServiceFlowBoard({
                 ...prev,
                 accountsEmployeeRows: rows,
                 employeeShare: String(roundMoney2(employee)),
-                companyShare: String(roundMoney2(Math.max(0, accountsApprovedAmount - employee))),
+                companyShare: String(roundMoney2(Math.max(0, shareApprovedAmount - employee))),
             };
         });
     }
@@ -797,12 +849,12 @@ export default function VehicleServiceFlowBoard({
 
     function setAccountsCompanyShare(value) {
         setForm((prev) => {
-            const company = Math.min(Math.max(0, money(value)), accountsApprovedAmount);
-            const employeeTotal = Math.max(0, accountsApprovedAmount - company);
+            const company = Math.min(Math.max(0, money(value)), shareApprovedAmount);
+            const employeeTotal = Math.max(0, shareApprovedAmount - company);
             const rows = splitAccountsEmployeeTotal(prev.accountsEmployeeRows, employeeTotal);
             return {
                 ...prev,
-                ...balanceAccountsShares(accountsApprovedAmount, company, rows),
+                ...balanceAccountsShares(shareApprovedAmount, company, rows),
             };
         });
     }
@@ -828,10 +880,10 @@ export default function VehicleServiceFlowBoard({
                 ...accountsEmployeeBaseRows(prev.accountsEmployeeRows, prev.employeeShare),
                 { employeeId: '', employeeName: '', paidAmount: '' },
             ];
-            const employeeTotal = Math.max(0, accountsApprovedAmount - money(prev.companyShare));
+            const employeeTotal = Math.max(0, shareApprovedAmount - money(prev.companyShare));
             return {
                 ...prev,
-                ...balanceAccountsShares(accountsApprovedAmount, prev.companyShare, splitAccountsEmployeeTotal(rows, employeeTotal)),
+                ...balanceAccountsShares(shareApprovedAmount, prev.companyShare, splitAccountsEmployeeTotal(rows, employeeTotal)),
             };
         });
     }
@@ -845,10 +897,10 @@ export default function VehicleServiceFlowBoard({
                     ...prev,
                     accountsEmployeeRows: [{ employeeId: '', employeeName: '', paidAmount: '0' }],
                     employeeShare: '0',
-                    companyShare: String(roundMoney2(accountsApprovedAmount)),
+                    companyShare: String(roundMoney2(shareApprovedAmount)),
                 };
             }
-            return { ...prev, ...balanceAccountsShares(accountsApprovedAmount, prev.companyShare, rows) };
+            return { ...prev, ...balanceAccountsShares(shareApprovedAmount, prev.companyShare, rows) };
         });
     }
 
@@ -940,6 +992,28 @@ export default function VehicleServiceFlowBoard({
                 }],
                 employeeLiability: roundUp || value === '' ? String(roundMoney2(employee)) : String(value),
                 companyLiability: String(roundMoney2(Math.max(0, invoice - third - employee))),
+            };
+        });
+    }
+
+    function selectHrQuotation(quote) {
+        const amount = money(quote?.amount);
+        setForm((prev) => {
+            if (!(amount > 0)) {
+                return { ...prev, approvedQuotationChoice: quote.key };
+            }
+            const blank = (value) => value == null || String(value).trim() === '';
+            const hasShares = !blank(prev.companyShare) || !blank(prev.employeeShare);
+            const company = hasShares ? Math.min(Math.max(0, money(prev.companyShare)), amount) : amount;
+            const employeeTotal = Math.max(0, amount - company);
+            const rows = hasShares
+                ? splitAccountsEmployeeTotal(prev.accountsEmployeeRows, employeeTotal)
+                : accountsEmployeeBaseRows(prev.accountsEmployeeRows, 0).map((row) => ({ ...row, paidAmount: '0' }));
+            return {
+                ...prev,
+                approvedQuotationChoice: quote.key,
+                estimatedCost: String(amount),
+                ...balanceAccountsShares(amount, company, rows),
             };
         });
     }
@@ -1160,6 +1234,7 @@ export default function VehicleServiceFlowBoard({
         try {
             if (kind === 'hr') {
                 if (quotesView.length > 1 && !form.approvedQuotationChoice) {
+                    setBusy(false);
                     toast({
                         variant: 'destructive',
                         title: 'Select a quotation',
@@ -1172,6 +1247,7 @@ export default function VehicleServiceFlowBoard({
                 const chosenAmount = money(chosenQuote?.amount);
                 const warrantyChoice = String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty';
                 if (quotesView.length && !warrantyChoice && !(chosenAmount > 0)) {
+                    setBusy(false);
                     toast({
                         variant: 'destructive',
                         title: 'Quote amount is missing',
@@ -1179,20 +1255,68 @@ export default function VehicleServiceFlowBoard({
                     });
                     return;
                 }
-                const amountPatch = chosenAmount > 0
+                const approvedTotal = chosenAmount > 0 ? chosenAmount : selectedHrQuoteAmount;
+                const balanced = balanceAccountsShares(approvedTotal, form.companyShare, accountsEmployeeRows);
+                const employeeRows = balanced.accountsEmployeeRows
+                    .filter((row) => String(row.employeeId || '').trim() || String(row.employeeName || '').trim() || money(row.paidAmount) > 0)
+                    .map((row) => ({
+                        employeeId: row.employeeId,
+                        employeeName: employeeRowName(row),
+                        paidAmount: money(row.paidAmount),
+                    }));
+                const employeeAmount = employeeRows.length
+                    ? sumAccountsEmployeeRows(employeeRows)
+                    : money(balanced.employeeShare);
+                const approvedShares = resolveCostShares(
+                    approvedTotal,
+                    balanced.companyShare,
+                    employeeAmount,
+                    warrantyChoice,
+                );
+                if (!warrantyChoice && approvedTotal > 0 && Math.abs(approvedShares.company + approvedShares.employee - approvedTotal) > 0.02) {
+                    setBusy(false);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Shares do not match the selected amount',
+                        description: `Company share + employee share must equal AED ${moneyText(approvedTotal)}.`,
+                    });
+                    return;
+                }
+                if (!warrantyChoice && approvedShares.employee > 0 && employeeRows.some((row) => money(row.paidAmount) > 0 && !String(row.employeeId || '').trim())) {
+                    setBusy(false);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Employee is required',
+                        description: 'Choose the employee for each employee share.',
+                    });
+                    return;
+                }
+                const amountPatch = approvedTotal > 0
                     ? {
-                        estimatedCost: chosenAmount,
-                        estimatedServiceCost: chosenAmount,
-                        companyShare: chosenAmount,
-                        employeeShare: 0,
-                        hrReviewApprovedAmount: chosenAmount,
+                        estimatedCost: approvedTotal,
+                        estimatedServiceCost: approvedTotal,
+                        companyShare: approvedShares.company,
+                        employeeShare: approvedShares.employee,
+                        companyPayAmount: approvedShares.company,
+                        employeePayAmount: approvedShares.employee,
+                        hrReviewApprovedAmount: approvedTotal,
+                        hrReviewCompanyPay: approvedShares.company,
+                        hrReviewEmployeePay: approvedShares.employee,
+                        hrReviewEmployeeRows: employeeRows,
+                        employeeLiabilityRows: employeeRows,
+                        employeeLiabilityTotal: approvedShares.employee,
+                        paymentByMode: approvedShares.employee > 0 && approvedShares.company > 0
+                            ? 'split'
+                            : approvedShares.employee > 0
+                                ? 'person'
+                                : 'company',
                     }
                     : {};
                 await saveWorkflow({
                     hrRemarks: form.hrRemarks,
                     approvedQuotationChoice,
                     ...amountPatch,
-                }, {}, chosenAmount > 0 ? chosenAmount : undefined);
+                }, {}, approvedTotal > 0 ? approvedTotal : undefined);
                 const { data } = await axiosInstance.post(`/AssetItem/${vehicleId}/service-workflow/respond`, {
                     action: 'approve',
                     serviceRecordId: serviceId,
@@ -1204,7 +1328,7 @@ export default function VehicleServiceFlowBoard({
                             approvedQuotationChoice,
                             ...amountPatch,
                         }),
-                        ...(chosenAmount > 0 ? { value: chosenAmount } : {}),
+                        ...(approvedTotal > 0 ? { value: approvedTotal } : {}),
                     },
                 });
                 finish(data, 'Sent to Accounts');
@@ -1523,7 +1647,7 @@ export default function VehicleServiceFlowBoard({
             invoiceAmount: money(form.invoiceAmount),
             garageBillAmount: money(form.invoiceAmount),
             billingTotalAmount: money(form.invoiceAmount),
-            paymentStatus: form.paymentStatus,
+            paymentStatus: form.paymentStatus || 'Pending',
             paymentReference: form.paymentReference,
             finalCompanyLiability: company,
             finalEmployeeLiability: employee,
@@ -1571,8 +1695,8 @@ export default function VehicleServiceFlowBoard({
         if (serviceType === 'Car Wash') {
             if (!form.expenseAccountId || !form.paidThroughAccountId) return 'Choose the expense account and the paid-through account.';
             if (form.expenseAccountId === form.paidThroughAccountId) return 'The expense account and paid-through account must be different.';
-        } else if (!form.vendorName || !form.companyId || !form.billNumber || !form.billDate || !form.payAccountId || !form.paymentStatus) {
-            return 'Vendor, company, bill number, bill date, chart of accounts, and payment status are required.';
+        } else if (!form.vendorName || !form.companyId || !form.billNumber || !form.billDate || !form.payAccountId) {
+            return 'Vendor, company, bill number, bill date, and chart of accounts are required.';
         }
         return '';
     }
@@ -1686,7 +1810,7 @@ export default function VehicleServiceFlowBoard({
         { key: 'q2', label: 'Quotation 2', url: service?.quotation2, name: quotes.q2?.name || remark.quotation2Name },
         { key: 'q3', label: 'Quotation 3', url: service?.quotation3, name: quotes.q3?.name || remark.quotation3Name },
     ];
-    const fieldClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50';
+    const fieldClass = 'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50';
     const editable = (step, permission) => !resolved.cancelled && !resolved.closed && resolved.step === step && permission;
     const cardState = (step) => {
         if (resolved.closed) return 'done';
@@ -1792,7 +1916,7 @@ export default function VehicleServiceFlowBoard({
                     const amountKey = slot.key === 'q1' ? 'quotation1Amount' : slot.key === 'q2' ? 'quotation2Amount' : 'quotation3Amount';
                     return (
                         <div key={slot.key}>
-                            <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center">
+                            <label className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-3 py-3 text-center">
                                 <Upload size={18} className="text-slate-300" />
                                 <span className="mt-2 text-sm font-normal text-slate-700">{slot.label}</span>
                                 <span className="mt-0.5 max-w-full truncate text-xs font-normal text-slate-400">{slot.name || 'Upload PDF'}</span>
@@ -1851,7 +1975,17 @@ export default function VehicleServiceFlowBoard({
                 />
             </CardShell>
 
-            {reviewForm}
+            {reviewForm ? (
+                <CardShell
+                    step={2}
+                    title={stepTitle(1)}
+                    state={cardState(2)}
+                    open={openStep === 2}
+                    onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}
+                >
+                    {reviewForm}
+                </CardShell>
+            ) : null}
 
             {afterInitiate || reviewForm ? null : <>
             <CardShell step={2} title={stepTitle(1)} state={cardState(2)} open={openStep === 2} onToggle={() => setOpenStep(openStep === 2 ? 0 : 2)}>
@@ -1862,7 +1996,7 @@ export default function VehicleServiceFlowBoard({
                 ) : null}
                 {serviceType === 'Tire Change' ? (
                     <>
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-3 sm:grid-cols-2">
                             {drivenByField}
                             {paymentMethodField}
                         </div>
@@ -1872,7 +2006,7 @@ export default function VehicleServiceFlowBoard({
                     </>
                 ) : (
                     <>
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-3 sm:grid-cols-2">
                             {drivenByField}
                             {serviceType === 'Oil Service' ? (
                                 <label className="block">
@@ -1884,7 +2018,7 @@ export default function VehicleServiceFlowBoard({
                                 </label>
                             ) : null}
                         </div>
-                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
                             {serviceType === 'Oil Service' ? (
                                 <div>
                                     <QuietLabel required>Payment Type</QuietLabel>
@@ -1932,67 +2066,32 @@ export default function VehicleServiceFlowBoard({
 
             {skipApproval ? null : <>
             <CardShell step={3} title={stepTitle(2)} state={cardState(3)} open={openStep === 3} onToggle={() => setOpenStep(openStep === 3 ? 0 : 3)}>
-                {quotesView.length ? (
-                    <div>
-                        <QuietLabel>Select one quotation</QuietLabel>
-                        <div className="space-y-2">
-                            {quotesView.map((quote) => (
-                                <label key={quote.key} className="block rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700">
-                                    <span className="flex items-center justify-between gap-3">
-                                        <span className="flex min-w-0 items-center gap-2">
-                                            <input
-                                                type="radio"
-                                                name="hr-quotation"
-                                                disabled={!editable(3, canHr)}
-                                                checked={selectedHrQuoteKey === quote.key}
-                                                onChange={() => {
-                                                    const amount = money(quote.amount);
-                                                    setForm((prev) => ({
-                                                        ...prev,
-                                                        approvedQuotationChoice: quote.key,
-                                                        ...(amount > 0
-                                                            ? {
-                                                                estimatedCost: String(amount),
-                                                                companyShare: String(amount),
-                                                                employeeShare: '0',
-                                                            }
-                                                            : {}),
-                                                    }));
-                                                }}
-                                            />
-                                            <span className="truncate">{quote.name || quote.label}</span>
-                                        </span>
-                                        {quote.url ? (
-                                            <a href={quote.url} target="_blank" rel="noreferrer" className="text-slate-400" aria-label={`Open ${quote.label}`}>
-                                                <Eye size={16} />
-                                            </a>
-                                        ) : null}
-                                    </span>
-                                    <span className="mt-2 block text-slate-600">Amount: AED {moneyText(quote.amount)}</span>
-                                </label>
-                            ))}
-                        </div>
-                        {selectedHrQuoteAmount > 0 ? (
-                            <p className="mt-3 text-sm font-normal text-slate-700">Amount: AED {moneyText(selectedHrQuoteAmount)}</p>
-                        ) : null}
-                    </div>
-                ) : null}
-                <label className="mt-4 block">
-                    <QuietLabel>HR remarks</QuietLabel>
-                    <textarea
-                        className="min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400 disabled:bg-slate-50"
-                        disabled={!editable(3, canHr)}
-                        placeholder="Enter HR remarks"
-                        value={form.hrRemarks || ''}
-                        onChange={(event) => set('hrRemarks', event.target.value)}
-                    />
-                </label>
-                {editable(3, canHr) ? (
-                    <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
-                        <button type="button" className="text-sm font-normal text-red-500" disabled={busy} onClick={() => { setReason(''); setCancelOpen(false); setRejectOpen('hr'); }}>Reject</button>
-                        <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-normal text-white disabled:opacity-60" disabled={busy} onClick={() => approveRole('hr')}>Approve and Send to Accounts</button>
-                    </div>
-                ) : null}
+                <HrServiceApprovalPanel
+                    quotes={quotesView}
+                    selectedKey={selectedHrQuoteKey}
+                    selectedAmount={hrSelectedAmount}
+                    companyShare={form.companyShare}
+                    employeeShare={form.employeeShare}
+                    employeeRows={accountsEmployeeRows}
+                    employees={employees}
+                    employeeName={employeeRowName}
+                    companyName={companyName(form.companyId) || remark.companyPayPartyName || remark.companyName || ''}
+                    warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
+                    remarks={form.hrRemarks || ''}
+                    editable={editable(3, canHr)}
+                    busy={busy}
+                    onSelectQuote={selectHrQuotation}
+                    onCompanyShare={setAccountsCompanyShare}
+                    onEmployeeShare={setAccountsEmployeeShare}
+                    onEmployeeAmount={setAccountsEmployeeAmount}
+                    onEmployeeAmountBlur={(index, value) => setAccountsEmployeeAmount(index, value, true)}
+                    onEmployeeChange={setAccountsEmployee}
+                    onAddEmployee={addAccountsEmployee}
+                    onRemoveEmployee={removeAccountsEmployee}
+                    onRemarks={(value) => set('hrRemarks', value)}
+                    onReject={() => { setReason(''); setCancelOpen(false); setRejectOpen('hr'); }}
+                    onApprove={() => approveRole('hr')}
+                />
             </CardShell>
 
             <CardShell
@@ -2005,34 +2104,56 @@ export default function VehicleServiceFlowBoard({
                 subtitle="Financial Review & Approval"
                 badge={cardState(4) === 'current' ? 'Pending Approval' : ''}
             >
-                <AccountsApprovalPanel
-                    amount={accountsApprovedAmount}
-                    companyShare={form.companyShare}
-                    employeeShare={form.employeeShare}
-                    employeeRows={accountsEmployeeRows}
-                    employees={employees}
-                    employeeName={employeeRowName}
-                    onCompanyShare={setAccountsCompanyShare}
-                    onEmployeeShare={setAccountsEmployeeShare}
-                    onEmployeeAmount={setAccountsEmployeeAmount}
-                    onEmployeeAmountBlur={(index, value) => setAccountsEmployeeAmount(index, value, true)}
-                    onEmployeeChange={setAccountsEmployee}
-                    onAddEmployee={addAccountsEmployee}
-                    onRemoveEmployee={removeAccountsEmployee}
-                    companyName={remark.companyPayPartyName || remark.companyName || companyName(form.companyId)}
-                    paymentMethod={form.paymentMethod || ''}
-                    warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
-                    editable={editable(4, canAccounts)}
-                    quotes={quotesView}
-                    chosenKey={remark.approvedQuotationChoice || form.approvedQuotationChoice}
-                    remarks={form.accountsRemarks || ''}
-                    hrRemarks={remark.hrRemarks || ''}
-                    busy={busy}
-                    onMethod={(value) => set('paymentMethod', value)}
-                    onRemarks={(value) => set('accountsRemarks', value)}
-                    onReject={() => { setReason(''); setCancelOpen(false); setRejectOpen('accounts'); }}
-                    onApprove={() => approveRole('accounts')}
-                />
+                {serviceType === 'Car Wash' ? (
+                    <AccountsApprovalPanel
+                        amount={accountsApprovedAmount}
+                        companyShare={form.companyShare}
+                        employeeShare={form.employeeShare}
+                        employeeRows={accountsEmployeeRows}
+                        employees={employees}
+                        employeeName={employeeRowName}
+                        onCompanyShare={setAccountsCompanyShare}
+                        onEmployeeShare={setAccountsEmployeeShare}
+                        onEmployeeAmount={setAccountsEmployeeAmount}
+                        onEmployeeAmountBlur={(index, value) => setAccountsEmployeeAmount(index, value, true)}
+                        onEmployeeChange={setAccountsEmployee}
+                        onAddEmployee={addAccountsEmployee}
+                        onRemoveEmployee={removeAccountsEmployee}
+                        companyName={remark.companyPayPartyName || remark.companyName || companyName(form.companyId)}
+                        paymentMethod={form.paymentMethod || ''}
+                        warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
+                        editable={editable(4, canAccounts)}
+                        quotes={quotesView}
+                        chosenKey={remark.approvedQuotationChoice || form.approvedQuotationChoice}
+                        remarks={form.accountsRemarks || ''}
+                        hrRemarks={remark.hrRemarks || ''}
+                        busy={busy}
+                        onMethod={(value) => set('paymentMethod', value)}
+                        onRemarks={(value) => set('accountsRemarks', value)}
+                        onReject={() => { setReason(''); setCancelOpen(false); setRejectOpen('accounts'); }}
+                        onApprove={() => approveRole('accounts')}
+                    />
+                ) : (
+                    <AccountsApprovalSummaryPanel
+                        amount={accountsApprovedAmount}
+                        companyShare={form.companyShare}
+                        employeeShare={form.employeeShare}
+                        employeeRows={accountsEmployeeRows}
+                        employeeName={employeeRowName}
+                        companyName={remark.companyPayPartyName || remark.companyName || companyName(form.companyId)}
+                        paymentMethod={form.paymentMethod || ''}
+                        warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
+                        editable={editable(4, canAccounts)}
+                        quotes={quotesView}
+                        chosenKey={remark.approvedQuotationChoice || form.approvedQuotationChoice}
+                        remarks={form.accountsRemarks || ''}
+                        busy={busy}
+                        onMethod={(value) => set('paymentMethod', value)}
+                        onRemarks={(value) => set('accountsRemarks', value)}
+                        onReject={() => { setReason(''); setCancelOpen(false); setRejectOpen('accounts'); }}
+                        onApprove={() => approveRole('accounts')}
+                    />
+                )}
             </CardShell>
             </>}
 
@@ -2219,17 +2340,13 @@ export default function VehicleServiceFlowBoard({
                     </div>
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-700">Handed Over To *</span>
-                        <select className={`${inputClass} h-11`} disabled={!editable(6, canAdmin)} value={form.handedToId || ''} onChange={(event) => set('handedToId', event.target.value)}>
+                        <select className={inputClass} disabled={!editable(6, canAdmin)} value={form.handedToId || ''} onChange={(event) => set('handedToId', event.target.value)}>
                             <option value="">Select employee with driving license</option>
                             {driverOptions().map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
                         </select>
                     </label>
                 </div>
-                <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(148px,1fr)_minmax(148px,1fr)]">
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-slate-700">Actual Service Cost (AED) *</span>
-                        <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
-                    </label>
+                <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
                     <CompleteDocPick
                         title="Garage Report"
                         hint="Optional document"
@@ -2250,21 +2367,27 @@ export default function VehicleServiceFlowBoard({
                         savedUrl={invoiceUrl}
                     />
                 </div>
-                <label className="mt-4 block text-sm sm:max-w-md">
-                    <span className="mb-1.5 block font-medium text-slate-700">KM reading during service *</span>
-                    <TextInput
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        placeholder="Enter KM"
-                        disabled={!editable(6, canAdmin)}
-                        value={form.serviceKmReading}
-                        onChange={(event) => set('serviceKmReading', event.target.value)}
-                    />
-                    {serviceKmAheadOfVehicle(form.serviceKmReading, asset) ? (
-                        <span className="mt-1 block text-xs text-red-600">{SERVICE_KM_GPS_MESSAGE}</span>
-                    ) : null}
-                </label>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-700">Actual Service Cost (AED) *</span>
+                        <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
+                    </label>
+                    <label className="block text-sm">
+                        <span className="mb-1.5 block font-medium text-slate-700">KM reading during service *</span>
+                        <TextInput
+                            type="number"
+                            min="0"
+                            step="0.1"
+                            placeholder="Enter KM"
+                            disabled={!editable(6, canAdmin)}
+                            value={form.serviceKmReading}
+                            onChange={(event) => set('serviceKmReading', event.target.value)}
+                        />
+                        {serviceKmAheadOfVehicle(form.serviceKmReading, asset) ? (
+                            <span className="mt-1 block text-xs text-red-600">{SERVICE_KM_GPS_MESSAGE}</span>
+                        ) : null}
+                    </label>
+                </div>
                 {serviceType === 'Oil Service' ? (
                     <div className="mt-4 rounded-xl border border-slate-200 px-4 py-4">
                         <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -2316,8 +2439,8 @@ export default function VehicleServiceFlowBoard({
                     form={form}
                     set={set}
                     remark={remark}
-                    serviceNo={serviceNo}
                     serviceType={serviceType}
+                    serviceNo={formatVehicleServiceReqNo(service, asset)}
                     companies={companies}
                     estimate={estimate}
                     actualInvoice={actualInvoice}
@@ -2488,7 +2611,7 @@ function ChoiceButton({ selected, disabled, onClick, children }) {
             type="button"
             disabled={disabled}
             onClick={onClick}
-            className={`rounded-lg border px-3 py-2.5 text-left text-sm font-normal disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`h-9 rounded-lg border px-3 py-1.5 text-left text-sm font-normal disabled:cursor-not-allowed disabled:opacity-50 ${
                 selected ? 'border-blue-500 bg-blue-50 text-slate-800' : 'border-slate-200 bg-white text-slate-600'
             }`}
         >
@@ -2513,7 +2636,7 @@ function GrowingText({ value, disabled, onChange, placeholder }) {
             value={value}
             placeholder={placeholder}
             onChange={onChange}
-            className="w-full resize-none overflow-hidden rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50"
+            className="w-full resize-none overflow-hidden rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50"
         />
     );
 }
@@ -2585,7 +2708,7 @@ function CompleteServiceDatePicker({ value, disabled, onChange, min }) {
             disabled={disabled}
             displayFormat="MM/dd/yy"
             showChevron
-            className="h-11 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800"
+            className="h-9 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800"
             disabledDays={min ? { before: new Date(`${min}T00:00:00`) } : undefined}
         />
     );
@@ -2695,9 +2818,9 @@ function AccountsPayFile({ name, detail, url }) {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500">
                 <FileText size={18} />
             </span>
-            <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-slate-900">{name || 'Document'}</span>
-                {detail ? <span className="block truncate text-xs text-slate-500">{detail}</span> : null}
+            <span className="min-w-0 flex-1 truncate text-sm text-slate-900">
+                <span className="font-semibold">{name || 'Document'}</span>
+                {detail ? <span className="font-normal text-slate-500"> | {detail}</span> : null}
             </span>
             {url ? (
                 <span className="flex shrink-0 items-center gap-2 text-slate-400">
@@ -2749,12 +2872,37 @@ function AllocationAmount({ label, value, onChange, onBlur, disabled }) {
     );
 }
 
+function paymentStatusLabel(value) {
+    const status = String(value || '').trim().toLowerCase();
+    if (status === 'paid') return 'Paid';
+    if (status === 'partially paid') return 'Partially Paid';
+    return 'Payment Pending';
+}
+
+function PaymentSummaryCard({ label, children }) {
+    return (
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+            <p className="text-sm font-normal text-slate-500">{label}</p>
+            <div className="mt-1">{children}</div>
+        </div>
+    );
+}
+
+function FineDetailRow({ label, value }) {
+    return (
+        <div className="flex items-center justify-between gap-4 py-1.5">
+            <span className="text-sm font-normal text-slate-500">{label}</span>
+            <span className="text-sm font-medium text-slate-900">{value || '—'}</span>
+        </div>
+    );
+}
+
 function AccountsPaymentPanel({
     form,
     set,
     remark,
-    serviceNo,
     serviceType,
+    serviceNo,
     companies,
     estimate,
     actualInvoice,
@@ -2780,32 +2928,36 @@ function AccountsPaymentPanel({
     onPayAccountChange,
 }) {
     const below = variance >= 0;
-    const fineIds = remark.serviceCompletionVehicleDamageFineIds || [];
     const fineEmployeeName = remark.vehicleDrivenByName || form.drivenByName || '—';
+    const hasEmployeeShare = money(form.employeeLiability) > 0 || approvedEmployee > 0;
     const paymentRows = Array.isArray(employeeRows) && employeeRows.length
         ? employeeRows
         : [{ employeeId: '', employeeName: fineEmployeeName, paidAmount: form.employeeLiability || '' }];
+    const fineIds = Array.isArray(remark.serviceCompletionVehicleDamageFineIds)
+        ? remark.serviceCompletionVehicleDamageFineIds.filter(Boolean)
+        : [];
+    const fineEmployeeLabel = paymentRows
+        .map((row) => employeeName?.(row) || row.employeeName)
+        .filter(Boolean)
+        .join(', ') || (hasEmployeeShare ? fineEmployeeName : '—');
+    const uploadedBy = remark.serviceCompletedByName || remark.garageSubmittedByName || 'Vehicle Admin';
     return (
         <div className="space-y-5 text-sm text-slate-800">
-            <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                <div>
-                    <p className="text-sm font-normal text-slate-500">Approved Estimated Cost</p>
-                    <p className="mt-1 text-2xl font-semibold leading-none text-slate-900">{moneyText(estimate)} AED</p>
-                </div>
-                <div>
-                    <p className="text-sm font-normal text-slate-500">Actual Invoice Amount</p>
-                    <p className="mt-1 text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</p>
-                </div>
-                <div>
-                    <p className="text-sm font-normal text-slate-500">Cost Variance</p>
-                    <p className={`mt-1 text-sm font-medium ${below ? 'text-emerald-600' : 'text-red-600'}`}>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <PaymentSummaryCard label="Approved Estimated Cost">
+                    <p className="text-2xl font-semibold leading-none text-slate-900">{moneyText(estimate)} AED</p>
+                </PaymentSummaryCard>
+                <PaymentSummaryCard label="Actual Invoice Amount">
+                    <p className="text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</p>
+                </PaymentSummaryCard>
+                <PaymentSummaryCard label="Cost Variance">
+                    <p className={`text-sm font-medium ${below ? 'text-emerald-600' : 'text-red-600'}`}>
                         {moneyText(Math.abs(variance))} AED {below ? 'below estimate' : 'above estimate'}
                     </p>
-                </div>
-                <div>
-                    <p className="text-sm font-normal text-slate-500">Service Number</p>
-                    <p className="mt-1 text-sm font-medium text-slate-900">{serviceNo || '—'}</p>
-                </div>
+                </PaymentSummaryCard>
+                <PaymentSummaryCard label="Payment Status">
+                    <p className="text-lg font-semibold leading-none text-slate-900">{paymentStatusLabel(form.paymentStatus || remark.paymentStatus)}</p>
+                </PaymentSummaryCard>
             </div>
 
             {serviceType === 'Car Wash' ? (
@@ -2817,67 +2969,74 @@ function AccountsPaymentPanel({
                     onPaidThroughChange={onPaidThroughChange}
                 />
             ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                        <PayLabel>Vendor Name *</PayLabel>
-                        <ZohoVendorSelect
-                            className="w-full"
-                            value={form.vendorName || ''}
-                            disabled={!editable}
-                            placeholder="Select vendor"
-                            onChange={(nextValue) => set('vendorName', nextValue || '')}
-                        />
-                    </label>
-                    <label className="block">
-                        <PayLabel>Company *</PayLabel>
-                        <select className={inputClass} disabled={!editable} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
-                            <option value="">Select company</option>
-                            {companies.map((row) => <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>)}
-                        </select>
-                    </label>
-                    <label className="block">
-                        <PayLabel>Bill Number *</PayLabel>
-                        <TextInput placeholder="Enter invoice number" disabled={!editable} value={form.billNumber || ''} onChange={(event) => set('billNumber', event.target.value)} />
-                    </label>
-                    <label className="block">
-                        <PayLabel>Bill Date *</PayLabel>
-                        <CompleteDateInput min={todayInputValue()} disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
-                    </label>
-                    <label className="block">
-                        <PayLabel>Chart of Accounts *</PayLabel>
-                        <ZohoPayAccountSelect
-                            disabled={!editable}
-                            value={form.payAccountId}
-                            name={form.payAccountName}
-                            onChange={onPayAccountChange}
-                        />
-                    </label>
-                    <label className="block">
-                        <PayLabel>Invoice Amount *</PayLabel>
-                        <AedAmountInput large disabled={!editable} value={form.invoiceAmount} onChange={(event) => onInvoiceAmount?.(event.target.value)} />
-                    </label>
-                    <label className="block">
-                        <PayLabel>Payment Status *</PayLabel>
-                        <select className={inputClass} disabled={!editable} value={form.paymentStatus || ''} onChange={(event) => set('paymentStatus', event.target.value)}>
-                            <option value="">Select status</option>
-                            <option>Pending</option>
-                            <option>Paid</option>
-                            <option>Partially Paid</option>
-                        </select>
-                    </label>
-                    <label className="block">
-                        <PayLabel>Payment Reference</PayLabel>
-                        <TextInput placeholder="Enter payment reference" disabled={!editable} value={form.paymentReference || ''} onChange={(event) => set('paymentReference', event.target.value)} />
-                    </label>
-                </div>
+                <>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <label className="block">
+                            <PayLabel>Vendor Name *</PayLabel>
+                            <ZohoVendorSelect
+                                className="w-full"
+                                value={form.vendorName || ''}
+                                disabled={!editable}
+                                placeholder="Select vendor"
+                                onChange={(nextValue) => set('vendorName', nextValue || '')}
+                            />
+                        </label>
+                        <label className="block">
+                            <PayLabel>Company *</PayLabel>
+                            <select className={inputClass} disabled={!editable} value={form.companyId || ''} onChange={(event) => set('companyId', event.target.value)}>
+                                <option value="">Select company</option>
+                                {companies.map((row) => <option key={row._id || row.id} value={row._id || row.id}>{row.nickName || row.companyName || row.name}</option>)}
+                            </select>
+                        </label>
+                        <label className="block">
+                            <PayLabel>Bill Number *</PayLabel>
+                            <TextInput placeholder="Enter invoice number" disabled={!editable} value={form.billNumber || ''} onChange={(event) => set('billNumber', event.target.value)} />
+                        </label>
+                        <label className="block">
+                            <PayLabel>Bill Date *</PayLabel>
+                            <CompleteDateInput min={todayInputValue()} disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
+                        </label>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <label className="block">
+                            <PayLabel>Chart of Accounts *</PayLabel>
+                            <ZohoPayAccountSelect
+                                disabled={!editable}
+                                value={form.payAccountId}
+                                name={form.payAccountName}
+                                onChange={onPayAccountChange}
+                            />
+                        </label>
+                        <label className="block">
+                            <PayLabel>Invoice Amount *</PayLabel>
+                            <div className="relative">
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="0.00"
+                                    disabled={!editable}
+                                    value={form.invoiceAmount ?? ''}
+                                    onChange={(event) => onInvoiceAmount?.(event.target.value)}
+                                    className={`${inputClass} pr-12`}
+                                />
+                                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">AED</span>
+                            </div>
+                        </label>
+                        <label className="block">
+                            <PayLabel>Payment Reference</PayLabel>
+                            <TextInput placeholder="Enter payment reference" disabled={!editable} value={form.paymentReference || ''} onChange={(event) => set('paymentReference', event.target.value)} />
+                        </label>
+                    </div>
+                </>
             )}
 
             <div>
-                <p className="mb-2 text-sm font-normal text-slate-600">Garage Invoice – Automatically linked from service completion</p>
+                <p className="mb-2 text-sm font-normal text-slate-600">Garage Invoice - Automatically linked from service completion</p>
                 {invoiceUrl || invoiceName ? (
                     <AccountsPayFile
                         name={invoiceName || 'Garage invoice'}
-                        detail={`Uploaded by ${remark.serviceCompletedByName || 'Vehicle Admin'}`}
+                        detail={`Uploaded by ${uploadedBy}`}
                         url={invoiceUrl}
                     />
                 ) : (
@@ -2885,64 +3044,65 @@ function AccountsPaymentPanel({
                 )}
             </div>
 
-            <div className="border-t border-slate-200 pt-4">
-                <p className="text-sm font-semibold text-slate-900">Final Cost Allocation</p>
-                <AllocationAmount label="Company Liability" disabled={!editable} value={form.companyLiability} onChange={(event) => onCompanyLiability?.(event.target.value)} />
-                {paymentRows.length > 1 ? (
-                    <div className="py-2">
-                        <div className="flex items-center justify-between gap-4 py-1">
-                            <span className="text-sm font-normal text-slate-700">Employee Liability</span>
-                            <span className="text-sm font-semibold text-slate-900">{moneyText(form.employeeLiability)} AED</span>
+            <div className="grid items-start gap-6 border-t border-slate-200 pt-4 lg:grid-cols-2">
+                <div>
+                    <p className="text-sm font-semibold text-slate-900">Final Cost Allocation</p>
+                    <AllocationAmount label="Company Liability" disabled={!editable} value={form.companyLiability} onChange={(event) => onCompanyLiability?.(event.target.value)} />
+                    {paymentRows.length > 1 ? (
+                        <div className="py-2">
+                            <div className="flex items-center justify-between gap-4 py-1">
+                                <span className="text-sm font-normal text-slate-700">Employee Liability</span>
+                                <span className="text-sm font-semibold text-slate-900">{moneyText(form.employeeLiability)} AED</span>
+                            </div>
+                            <div className="mt-1 space-y-1">
+                                {paymentRows.map((row, index) => (
+                                    <div key={`${row.employeeId || 'employee'}-${index}`} className="flex items-center justify-between gap-4 pl-3">
+                                        <span className="min-w-0 truncate text-sm text-slate-600">{employeeName?.(row) || row.employeeName || 'Employee'}</span>
+                                        <AedAmountInput
+                                            disabled={!editable}
+                                            value={row.paidAmount}
+                                            onChange={(event) => onEmployeeAmount?.(index, event.target.value)}
+                                            onBlur={(event) => onEmployeeAmount?.(index, event.target.value, true)}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
-                        <div className="mt-2 space-y-2">
-                            {paymentRows.map((row, index) => (
-                                <div key={`${row.employeeId || 'employee'}-${index}`} className="flex items-center justify-between gap-4">
-                                    <span className="min-w-0 truncate text-sm text-slate-600">{employeeName?.(row) || row.employeeName || 'Employee'}</span>
-                                    <AedAmountInput
-                                        disabled={!editable}
-                                        value={row.paidAmount}
-                                        onChange={(event) => onEmployeeAmount?.(index, event.target.value)}
-                                        onBlur={(event) => onEmployeeAmount?.(index, event.target.value, true)}
-                                    />
-                                </div>
-                            ))}
-                        </div>
+                    ) : (
+                        <AllocationAmount
+                            label="Employee Liability"
+                            disabled={!editable}
+                            value={form.employeeLiability}
+                            onChange={(event) => onEmployeeLiability?.(event.target.value)}
+                            onBlur={(event) => onEmployeeLiability?.(event.target.value, true)}
+                        />
+                    )}
+                    <AllocationAmount label="Third-party contribution" disabled={!editable} value={form.thirdParty} onChange={(event) => onThirdParty?.(event.target.value)} />
+                    <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3">
+                        <span className="text-sm font-semibold text-slate-900">Total Invoice Value</span>
+                        <span className="text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</span>
                     </div>
-                ) : (
-                    <AllocationAmount
-                        label="Employee Liability"
-                        disabled={!editable}
-                        value={form.employeeLiability}
-                        onChange={(event) => onEmployeeLiability?.(event.target.value)}
-                        onBlur={(event) => onEmployeeLiability?.(event.target.value, true)}
-                    />
-                )}
-                <AllocationAmount label="Third-party contribution" disabled={!editable} value={form.thirdParty} onChange={(event) => onThirdParty?.(event.target.value)} />
-                <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3">
-                    <span className="text-sm font-semibold text-slate-900">Total Invoice Value</span>
-                    <span className="text-2xl font-semibold leading-none text-slate-900">{moneyText(actualInvoice)} AED</span>
                 </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 px-4 py-4">
-                <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <FileText size={16} className="text-orange-500" />
-                    Vehicle Damage Fine
-                </p>
-                <div className="mt-3 space-y-2 text-sm">
-                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Employee Name</span><span className="font-medium text-slate-900">{fineEmployeeName}</span></div>
-                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Amount</span><span className="font-medium text-slate-900">{moneyText(form.employeeLiability || approvedEmployee)} AED</span></div>
-                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Fine Type</span><span className="font-medium text-slate-900">Vehicle Damage</span></div>
-                    <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Reference</span><span className="font-medium text-slate-900">{serviceNo || '—'}</span></div>
-                    {fineIds.length ? (
-                        <div className="flex items-center justify-between gap-4"><span className="text-slate-500">Linked Fine</span><span className="font-medium text-slate-900">{fineIds.join(', ')}</span></div>
+                <div className={`rounded-xl border border-slate-200 px-4 py-3 ${hasEmployeeShare ? 'bg-white' : 'bg-slate-50 opacity-60'}`}>
+                    <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">
+                        <FileText size={16} className="text-orange-500" />
+                        Vehicle Damage Fine
+                    </p>
+                    <FineDetailRow label="Employee Name" value={hasEmployeeShare ? fineEmployeeLabel : '—'} />
+                    <FineDetailRow label="Fine Amount" value={hasEmployeeShare ? `${moneyText(form.employeeLiability || approvedEmployee)} AED` : '—'} />
+                    <FineDetailRow label="Fine Type" value={hasEmployeeShare ? 'Vehicle Damage' : '—'} />
+                    <FineDetailRow label="Reference" value={fineIds[0] || serviceNo || '—'} />
+                    {editable && hasEmployeeShare ? (
+                        <button
+                            type="button"
+                            className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                            disabled={busy}
+                            onClick={onLinkFine}
+                        >
+                            Vehicle Damage Fine
+                        </button>
                     ) : null}
                 </div>
-                {editable ? (
-                    <button type="button" className="mt-4 w-full rounded-lg border border-slate-200 py-2.5 text-sm font-medium text-blue-600 disabled:opacity-60" disabled={busy} onClick={onLinkFine}>
-                        Create / Update Linked Fine
-                    </button>
-                ) : null}
             </div>
 
             <label className="block">
@@ -2961,6 +3121,386 @@ function AccountsPaymentPanel({
                     <button type="button" className="mr-auto text-sm font-medium text-amber-700" disabled={busy} onClick={onReturn}>Return for Correction</button>
                     <button type="button" className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800" disabled={busy} onClick={onSaveDraft}>Save Draft</button>
                     <button type="button" className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={onFinalize}>Finalize & Close Service</button>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function HrServiceApprovalPanel({
+    quotes = [],
+    selectedKey,
+    selectedAmount,
+    companyShare,
+    employeeShare,
+    employeeRows = [],
+    employees = [],
+    employeeName,
+    companyName = '',
+    warranty,
+    remarks,
+    editable,
+    busy,
+    onSelectQuote,
+    onCompanyShare,
+    onEmployeeShare,
+    onEmployeeAmount,
+    onEmployeeAmountBlur,
+    onEmployeeChange,
+    onAddEmployee,
+    onRemoveEmployee,
+    onRemarks,
+    onReject,
+    onApprove,
+}) {
+    const rows = Array.isArray(employeeRows) && employeeRows.length
+        ? employeeRows
+        : [{ employeeId: '', employeeName: '', paidAmount: employeeShare || '' }];
+    const employeeTotal = Array.isArray(employeeRows) && employeeRows.length
+        ? sumAccountsEmployeeRows(employeeRows)
+        : money(employeeShare);
+    const shares = resolveCostShares(selectedAmount, companyShare, employeeTotal, warranty);
+    const allocated = money(shares.company) + money(shares.employee);
+    const allocatedMatches = selectedAmount > 0 && Math.abs(allocated - money(selectedAmount)) <= 0.02;
+    const base = allocated;
+    const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
+    const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
+    const fieldClass = 'h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 disabled:bg-slate-50 disabled:text-slate-500';
+    return (
+        <div className="space-y-4 text-sm text-slate-800">
+            {quotes.length ? (
+                <div>
+                    <p className="mb-2 text-sm font-normal text-slate-700">Select one quotation</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {quotes.map((quote) => {
+                            const selected = selectedKey === quote.key;
+                            return (
+                                <label
+                                    key={quote.key}
+                                    className={`block cursor-pointer rounded-lg border px-3 py-2.5 ${selected ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white'}`}
+                                >
+                                    <span className="flex items-center justify-between gap-2">
+                                        <span className="flex min-w-0 items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                name="hr-quotation"
+                                                disabled={!editable}
+                                                checked={selected}
+                                                onChange={() => onSelectQuote?.(quote)}
+                                            />
+                                            <span className="truncate text-sm font-normal text-slate-800">{quote.name || quote.label}</span>
+                                        </span>
+                                        {quote.url ? (
+                                            <a
+                                                href={quote.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="shrink-0 text-slate-400"
+                                                aria-label={`Open ${quote.label}`}
+                                                onClick={(event) => event.stopPropagation()}
+                                            >
+                                                <Eye size={16} />
+                                            </a>
+                                        ) : null}
+                                    </span>
+                                    <span className="mt-2 block text-sm font-normal text-slate-600">Amount: AED {moneyText(quote.amount)}</span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </div>
+            ) : null}
+
+            {selectedAmount > 0 ? (
+                <p className="text-sm font-normal text-slate-800">
+                    Selected Amount: <span className="font-semibold text-blue-600">AED {moneyText(selectedAmount)}</span>
+                </p>
+            ) : null}
+
+            {selectedAmount > 0 ? (
+                <>
+                    <div className="grid gap-3 lg:grid-cols-2">
+                        <div className="rounded-xl border border-slate-200 bg-white px-4 py-4">
+                            <div className="mb-3 flex items-center justify-between gap-3">
+                                <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                    <Building2 size={16} className="text-blue-500" />
+                                    Company Share
+                                </p>
+                                <span className="text-sm font-semibold text-blue-600">AED {moneyText(shares.company)}</span>
+                            </div>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <label className="block text-sm font-normal text-slate-600">
+                                    Company Name
+                                    <input className={`${fieldClass} mt-1.5`} value={companyName || ''} readOnly disabled />
+                                </label>
+                                <label className="block text-sm font-normal text-slate-600">
+                                    Company Amount (AED)
+                                    <input
+                                        className={`${fieldClass} mt-1.5`}
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        disabled={!editable || warranty}
+                                        value={shares.company}
+                                        onChange={(event) => onCompanyShare?.(event.target.value)}
+                                    />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-200 bg-white px-4 py-4">
+                            <div className="mb-3 flex items-center justify-between gap-3">
+                                <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                    <UserRound size={16} className="text-orange-500" />
+                                    Employee Share
+                                </p>
+                                <span className="text-sm font-semibold text-orange-500">AED {moneyText(shares.employee)}</span>
+                            </div>
+                            <div className="mb-2 hidden gap-3 text-sm font-normal text-slate-600 sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_auto]">
+                                <span>Employee Name</span>
+                                <span>Share Amount (AED)</span>
+                                <span />
+                            </div>
+                            <div className="space-y-2">
+                                {rows.map((row, index) => (
+                                    <div key={`${row.employeeId || 'employee'}-${index}`} className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-center gap-3">
+                                        <select
+                                            className={fieldClass}
+                                            disabled={!editable || warranty}
+                                            value={row.employeeId || ''}
+                                            onChange={(event) => onEmployeeChange?.(index, event.target.value)}
+                                        >
+                                            <option value="">{employeeName?.(row) || row.employeeName || 'Select employee'}</option>
+                                            {employees.map((emp) => {
+                                                const id = String(emp._id || emp.id || '');
+                                                const label = personName(emp) || emp.employeeId || 'Employee';
+                                                return <option key={id} value={id}>{label}</option>;
+                                            })}
+                                        </select>
+                                        <input
+                                            className={fieldClass}
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            disabled={!editable || warranty}
+                                            value={row.paidAmount === '' || row.paidAmount == null ? '0' : row.paidAmount}
+                                            onChange={(event) => {
+                                                if (Array.isArray(employeeRows) && employeeRows.length) onEmployeeAmount?.(index, event.target.value);
+                                                else onEmployeeShare?.(event.target.value);
+                                            }}
+                                            onBlur={(event) => onEmployeeAmountBlur?.(index, event.target.value)}
+                                        />
+                                        {editable && !warranty ? (
+                                            <button
+                                                type="button"
+                                                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-red-200 text-red-500 hover:bg-red-50"
+                                                onClick={() => onRemoveEmployee?.(index)}
+                                                aria-label="Remove employee"
+                                            >
+                                                <Trash2 size={15} />
+                                            </button>
+                                        ) : <span className="h-9 w-9" />}
+                                    </div>
+                                ))}
+                            </div>
+                            {editable && !warranty ? (
+                                <div className="mt-3 flex justify-end">
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-normal text-slate-700 hover:bg-slate-50"
+                                        onClick={() => onAddEmployee?.()}
+                                    >
+                                        <Plus size={14} />
+                                        Add Employee
+                                    </button>
+                                </div>
+                            ) : null}
+                            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
+                                <span className="text-slate-600">Total Employee Share ({rows.length} Employee{rows.length === 1 ? '' : 's'})</span>
+                                <span className="font-semibold text-orange-500">AED {moneyText(shares.employee)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                            <div className="bg-blue-600" style={{ width: `${companyPct}%` }} />
+                            <div className="bg-orange-500" style={{ width: `${employeePct}%` }} />
+                        </div>
+                        <div className="mt-2 flex justify-between text-xs font-normal text-slate-500">
+                            <span>Company: {companyPct.toFixed(2)}%</span>
+                            <span>Employees: {employeePct.toFixed(2)}%</span>
+                        </div>
+                    </div>
+
+                    <div className={`flex items-center justify-between rounded-lg px-3 py-2.5 ${allocatedMatches ? 'bg-emerald-50' : 'bg-slate-50'}`}>
+                        <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-800">
+                            {allocatedMatches ? <Check size={16} className="text-emerald-600" /> : null}
+                            Total Allocated Amount
+                        </span>
+                        <span className={`text-sm font-semibold ${allocatedMatches ? 'text-emerald-700' : 'text-slate-900'}`}>
+                            AED {moneyText(allocated)}
+                        </span>
+                    </div>
+                </>
+            ) : null}
+
+            <label className="block">
+                <span className="mb-1.5 block text-sm font-normal text-slate-700">HR remarks</span>
+                <textarea
+                    className="min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400 disabled:bg-slate-50"
+                    disabled={!editable}
+                    placeholder="Enter HR remarks"
+                    value={remarks}
+                    onChange={(event) => onRemarks?.(event.target.value)}
+                />
+            </label>
+            {editable ? (
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                    <button type="button" className="text-sm font-normal text-red-500" disabled={busy} onClick={onReject}>Reject</button>
+                    <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-normal text-white disabled:opacity-60" disabled={busy} onClick={onApprove}>Approve and Send to Accounts</button>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function AccountsApprovalSummaryPanel({
+    amount,
+    companyShare,
+    employeeShare,
+    employeeRows = [],
+    employeeName,
+    companyName = '',
+    paymentMethod,
+    warranty,
+    editable,
+    quotes = [],
+    chosenKey,
+    remarks,
+    busy,
+    onMethod,
+    onRemarks,
+    onReject,
+    onApprove,
+}) {
+    const rows = Array.isArray(employeeRows) && employeeRows.length
+        ? employeeRows
+        : [{ employeeId: '', employeeName: '', paidAmount: employeeShare || '' }];
+    const employeeTotal = Array.isArray(employeeRows) && employeeRows.length
+        ? sumAccountsEmployeeRows(employeeRows)
+        : money(employeeShare);
+    const shares = resolveCostShares(amount, companyShare, employeeTotal, warranty);
+    const base = money(shares.company) + money(shares.employee);
+    const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
+    const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
+    const approved = quotes.find((row) => row.key && row.key === chosenKey) || quotes.find((row) => row.url || row.name);
+    const namedRows = rows.filter((row) => String(row.employeeId || '').trim() || String(row.employeeName || '').trim() || money(row.paidAmount) > 0);
+    const showEmployeeBreakdown = namedRows.length > 1;
+    return (
+        <div className="space-y-5 text-sm text-slate-800">
+            <div className="px-4 py-2 text-center">
+                <p className="text-sm font-normal text-slate-500">Approved Amount</p>
+                <p className="mt-2 text-[32px] font-semibold leading-none text-slate-900">{aedPlain(amount)}</p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-4">
+                    <p className="flex items-center gap-2 text-sm font-normal text-slate-500">
+                        <Building2 size={16} className="text-slate-400" />
+                        Company Share
+                    </p>
+                    <p className="mt-3 text-2xl font-semibold leading-none text-slate-900">{aedPlain(shares.company)}</p>
+                    {companyName ? <p className="mt-2 text-sm font-normal text-slate-500">{companyName}</p> : null}
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-4">
+                    <p className="flex items-center gap-2 text-sm font-normal text-slate-500">
+                        <UserRound size={16} className="text-slate-400" />
+                        Employee Share
+                    </p>
+                    <p className="mt-3 text-2xl font-semibold leading-none text-slate-900">{aedPlain(shares.employee)}</p>
+                    {showEmployeeBreakdown ? (
+                        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                            {namedRows.map((row, index) => (
+                                <div key={`${row.employeeId || 'employee'}-${index}`} className="flex items-center justify-between gap-3 text-sm">
+                                    <span className="min-w-0 truncate font-normal text-slate-700">{employeeName?.(row) || row.employeeName || 'Employee'}</span>
+                                    <span className="shrink-0 font-medium text-slate-900">{aedPlain(row.paidAmount)}</span>
+                                </div>
+                            ))}
+                        </div>
+                    ) : null}
+                </div>
+            </div>
+
+            <div>
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div className="bg-blue-600" style={{ width: `${companyPct}%` }} />
+                    <div className="bg-orange-500" style={{ width: `${employeePct}%` }} />
+                </div>
+                <div className="mt-2 flex justify-between text-xs font-normal text-slate-500">
+                    <span>Company: {companyPct.toFixed(2)}%</span>
+                    <span>Employee: {employeePct.toFixed(2)}%</span>
+                </div>
+            </div>
+
+            <div>
+                <p className="mb-3 text-sm font-medium text-slate-900">Payment Method {warranty ? '' : <span className="text-red-500">*</span>}</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    {OIL_PAYMENT_METHOD_OPTIONS.map((option) => {
+                        const selected = !warranty && paymentMethod === option.id;
+                        return (
+                            <label key={option.id} className={`inline-flex items-center gap-2 text-sm font-normal text-slate-800 ${editable && !warranty ? 'cursor-pointer' : ''}`}>
+                                <input
+                                    type="radio"
+                                    name="accounts-approval-method"
+                                    className="sr-only"
+                                    disabled={!editable || warranty}
+                                    checked={selected}
+                                    onChange={() => onMethod(option.id)}
+                                />
+                                <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${selected ? 'border-slate-900' : 'border-slate-300'}`}>
+                                    {selected ? <span className="h-2 w-2 rounded-full bg-slate-900" /> : null}
+                                </span>
+                                {option.label}
+                            </label>
+                        );
+                    })}
+                </div>
+                {warranty ? <p className="mt-1 text-xs text-slate-500">Warranty — no payment method</p> : null}
+            </div>
+
+            {approved ? (
+                <div>
+                    <p className="mb-2 text-sm font-medium text-slate-900">Approved Quotation</p>
+                    <AccountsPayFile
+                        name={approved.name || approved.label}
+                        detail={`Approved quotation · AED ${moneyText(amount)}`}
+                        url={approved.url}
+                    />
+                </div>
+            ) : null}
+
+            <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-slate-800">Accounts remarks</span>
+                <textarea
+                    className="min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none placeholder:text-slate-400 disabled:bg-slate-50"
+                    disabled={!editable}
+                    value={remarks}
+                    onChange={(event) => onRemarks(event.target.value)}
+                    placeholder="Enter accounts remarks"
+                />
+            </label>
+
+            {editable ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <button type="button" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-red-400 bg-white text-sm font-medium text-red-500 disabled:opacity-60" disabled={busy} onClick={onReject}>
+                        <CircleX size={18} />
+                        Reject
+                    </button>
+                    <button type="button" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-black text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={onApprove}>
+                        <CircleCheck size={18} />
+                        Approve
+                    </button>
                 </div>
             ) : null}
         </div>
@@ -3008,7 +3548,7 @@ function AccountsApprovalPanel({
     const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
     const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
     const approved = quotes.find((row) => row.key && row.key === chosenKey) || quotes.find((row) => row.url || row.name);
-    const fieldClass = 'h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 disabled:bg-slate-50 disabled:text-slate-500';
+    const fieldClass = 'h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 disabled:bg-slate-50 disabled:text-slate-500';
     return (
         <div className="space-y-4 text-sm text-slate-800">
             <div className="px-4 py-4 text-center">

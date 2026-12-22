@@ -37,19 +37,19 @@ export function fineTypeFinancialSectionTitle(fine) {
     return `${subject} & Financial Details`;
 }
 
-export function FineFormCard({ icon: Icon, iconBg, iconColor, title, subtitle, children, className = '', headerAction = null, bare = false }) {
+export function FineFormCard({ icon: Icon, iconBg, iconColor, title, subtitle, children, className = '', headerAction = null, bare = false, compact = false }) {
     if (bare) {
         return <div className={`flex w-full flex-col ${className}`}>{children}</div>;
     }
     return (
-        <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col w-full overflow-hidden ${className}`}>
-            <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-4 mb-4">
+        <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm ${compact ? 'p-4' : 'p-6'} flex flex-col w-full overflow-hidden ${className}`}>
+            <div className={`flex items-start justify-between gap-3 border-b border-gray-100 ${compact ? 'pb-3 mb-3' : 'pb-4 mb-4'}`}>
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className={`p-2.5 rounded-xl shrink-0 ${iconBg} ${iconColor}`}>
-                        <Icon size={24} />
+                    <div className={`${compact ? 'p-2' : 'p-2.5'} rounded-xl shrink-0 ${iconBg} ${iconColor}`}>
+                        <Icon size={compact ? 20 : 24} />
                     </div>
                     <div className="min-w-0">
-                        <h4 className="text-lg font-bold text-gray-800">{title}</h4>
+                        <h4 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-gray-800`}>{title}</h4>
                         {subtitle ? <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p> : null}
                     </div>
                 </div>

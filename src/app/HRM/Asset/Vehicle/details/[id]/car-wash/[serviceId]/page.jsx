@@ -12,14 +12,18 @@ import { Loader2 } from 'lucide-react';
 import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskAction';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleOilServiceWorkflowPanel from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceWorkflowPanel';
+import VehicleOilServiceDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleOilServiceDetailHeaderCards';
 import { normalizeMongoId } from '@/app/HRM/Asset/Vehicle/components/vehicleServiceUtils';
-import { canUserEditShopSchedule, isCurrentUserFlowchartAdminOfficer } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
+import { canUserActAsVehicleServiceHr, canUserEditShopSchedule, isCurrentUserFlowchartAdminOfficer } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
+import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import { fetchFlowchartRows } from '@/utils/flowchartRowsCache';
 import {
     pickFlowchartAccountsRow,
     pickFlowchartHrRow,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
+
+const { servicePage: carWashPageLayout } = VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG;
 
 function sameEmployee(row, user) {
     if (!row || !user) return false;
@@ -84,7 +88,11 @@ function CarWashServicePage() {
         () => isCurrentUserFlowchartAdminOfficer(currentUser, flowchartRows),
         [currentUser, flowchartRows],
     );
-    const canHr = sameEmployee(pickFlowchartHrRow(flowchartRows), currentUser) || inherited.canAct;
+    const canHr = canUserActAsVehicleServiceHr(
+        currentUser,
+        sameEmployee(pickFlowchartHrRow(flowchartRows), currentUser),
+        inherited.canAct,
+    );
     const canAccounts = sameEmployee(pickFlowchartAccountsRow(flowchartRows), currentUser) || inherited.canAct;
 
     return (
@@ -92,8 +100,10 @@ function CarWashServicePage() {
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col">
                 <Navbar />
-                <div className="flex-1 px-4 py-6 md:px-8">
-                    <ListReturnBackButton onNavigate={() => router.push(`/HRM/Asset/Vehicle/details/${vehicleId}?tab=service`)} />
+                <div className="flex-1 flex flex-col items-stretch justify-start py-8 relative overflow-y-auto w-full px-6 md:px-8">
+                    <div className="w-full flex items-center justify-between mb-2 print:hidden">
+                        <ListReturnBackButton onNavigate={() => router.push(`/HRM/Asset/Vehicle/details/${vehicleId}?tab=service`)} />
+                    </div>
                     {loading ? (
                         <div className="flex justify-center py-16">
                             <Loader2 className="animate-spin text-slate-400" size={28} />
@@ -101,30 +111,41 @@ function CarWashServicePage() {
                     ) : !service ? (
                         <p className="mt-6 text-sm text-slate-600">This car wash request could not be found.</p>
                     ) : (
-                        <div className="mt-4">
-                            <VehicleServiceFlowBoard
-                                asset={asset}
+                        <>
+                            <VehicleOilServiceDetailHeaderCards
+                                vehicle={asset}
                                 service={service}
-                                vehicleId={vehicleId}
-                                serviceId={serviceId}
-                                serviceType="Car Wash"
-                                canAdmin={canAdmin}
-                                canAdminReview={canAdminReview}
-                                canHr={canHr}
-                                canAccounts={canAccounts}
-                                onUpdated={(updated) => {
-                                    if (updated?._id) setAsset(updated);
-                                    else load();
-                                }}
+                                isDraft={false}
+                                canEditAssignment={false}
                             />
-                            <div className="mt-4">
-                                <VehicleOilServiceWorkflowPanel
-                                    asset={asset}
-                                    service={service}
-                                    flowchartRows={flowchartRows}
-                                />
+                            <div className={carWashPageLayout.rowClassName}>
+                                <div className={carWashPageLayout.mainColumnClassName}>
+                                    <VehicleServiceFlowBoard
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        serviceType="Car Wash"
+                                        canAdmin={canAdmin}
+                                        canAdminReview={canAdminReview}
+                                        canHr={canHr}
+                                        canAccounts={canAccounts}
+                                        onUpdated={(updated) => {
+                                            if (updated?._id) setAsset(updated);
+                                            else load();
+                                        }}
+                                    />
+                                </div>
+                                <div className={carWashPageLayout.sideColumnClassName}>
+                                    <VehicleOilServiceWorkflowPanel
+                                        asset={asset}
+                                        service={service}
+                                        flowchartRows={flowchartRows}
+                                        className="min-h-[320px] flex-1"
+                                    />
+                                </div>
                             </div>
-                        </div>
+                        </>
                     )}
                 </div>
             </div>

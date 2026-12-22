@@ -597,6 +597,12 @@ function isSessionSystemSuperUser(currentUser) {
     return isPortalSuperUser(currentUser);
 }
 
+/** HR approval, including Super User, who can already approve this step. */
+export function canUserActAsVehicleServiceHr(currentUser, isFlowchartHr = false, inheritedCanAct = false) {
+    if (isFlowchartHr || inheritedCanAct) return true;
+    return isSessionSystemSuperUser(currentUser);
+}
+
 /**
  * Who may edit Schedule / Reschedule on shop + oil services:
  * Super User, flowchart Admin / Admin Officer / Administrator, or Asset Controller.
