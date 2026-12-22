@@ -69,10 +69,6 @@ function ProfileHeader({
     canReviewProfileActivation = false,
     viewerIsDesignatedFlowchartHr = false,
     onViewRequestedChange,
-    canReviewProbationRequest = false,
-    probationActionLabel = 'Make Permanent',
-    probationActionLoading = false,
-    onReviewProbation,
     onReturnUser,
     returnUserLoading = false,
     canTogglePortal = false, // Default to false
@@ -520,7 +516,7 @@ function ProfileHeader({
 
     const displayWorkStatus = useMemo(
         () => getProbationAwareDisplayStatus(employee),
-        [employee?.status, employee?.probationPeriod, employee?.contractJoiningDate, employee?.visaDetails, employee?.pendingReactivationChanges],
+        [employee?.status, employee?.probationPeriod, employee?.contractJoiningDate, employee?.dateOfJoining],
     );
 
     // Remaining probation — only when backend status is Probation
@@ -538,7 +534,7 @@ function ProfileHeader({
             days: info.days,
             expired: info.isOver,
         };
-    }, [employee?.status, employee?.probationPeriod, employee?.contractJoiningDate, employee?.visaDetails, employee?.pendingReactivationChanges]);
+    }, [employee?.status, employee?.probationPeriod, employee?.contractJoiningDate, employee?.dateOfJoining]);
 
     // Group pending fields by section for the modal
     const groupedPendingFields = useMemo(() => {
@@ -802,19 +798,6 @@ function ProfileHeader({
                                         className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-sm bg-amber-100 text-amber-800 hover:bg-amber-200 disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
                                     >
                                         {returnUserLoading ? 'Processing...' : 'Return User'}
-                                    </button>
-                                ) : null}
-                                {canReviewProbationRequest ? (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            if (onReviewProbation) onReviewProbation();
-                                        }}
-                                        disabled={probationActionLoading}
-                                        className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-sm bg-blue-100 text-blue-700 hover:bg-blue-200 disabled:opacity-60 disabled:cursor-not-allowed"
-                                    >
-                                        {probationActionLoading ? 'Processing...' : probationActionLabel}
                                     </button>
                                 ) : null}
                                 {showSubmitActivationButton &&

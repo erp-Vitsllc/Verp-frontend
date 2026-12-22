@@ -274,13 +274,11 @@ export function resolveContractJoiningDate(employee = {}) {
     return resolveFirstContractVisaIssueDate(employee) || '';
 }
 
-/** Probation window anchor — first employment visa when present, else contract joining date. */
+/** Probation / Permanent window anchor — contract joining date, then date of joining. */
 export function resolveProbationStartDate(employee = {}) {
-    if (employeeHasEmploymentVisaRecord(employee)) {
-        const firstEmployment = resolveFirstEmploymentVisaIssueDate(employee);
-        if (firstEmployment) return firstEmployment;
-    }
-    return resolveContractJoiningDate(employee);
+    return toIsoDateString(employee?.contractJoiningDate)
+        || toIsoDateString(employee?.dateOfJoining)
+        || '';
 }
 
 function calculateAgeOnDate(birthIso, onIso) {

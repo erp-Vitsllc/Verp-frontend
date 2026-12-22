@@ -895,7 +895,6 @@ function EmployeeProfilePageContent() {
     /** `${employeeId}:${unapprovedRowId}` — survives closing the HOD held-pendings modal until hold rows or employee change. */
     const [heldPendingsCheckByKey, setHeldPendingsCheckByKey] = useState({});
 
-    const [probationActionLoading, setProbationActionLoading] = useState(false);
     const [returnUserLoading, setReturnUserLoading] = useState(false);
     const [activatingProfile, setActivatingProfile] = useState(false);
     const [educationDetails, setEducationDetails] = useState([]);
@@ -7437,7 +7436,6 @@ function EmployeeProfilePageContent() {
             });
             let data = response.data?.employee || response.data;
 
-            // Probation status changes are handled by dedicated workflow approvals.
             // Keep a default probation period for display consistency when empty.
             if (!skipProbationCheck && data?.status === 'Probation' && (data.probationPeriod === undefined || data.probationPeriod === null)) {
                 data = { ...data, probationPeriod: 6 };
@@ -8896,69 +8894,6 @@ function EmployeeProfilePageContent() {
         handleSubmitForApproval(snap);
     }, [employee, fetchEmployee, handleSubmitForApproval]);
 
-    const probationWorkflowAction = useMemo(() => {
-        if (!employee || !isPrimaryReportee) return { canAct: false, action: null, label: '' };
-        if (String(employee?.status || '').trim() !== 'Probation') return { canAct: false, action: null, label: '' };
-
-        const reqStatus = String(employee?.probationChangeRequest?.status || 'none').trim().toLowerCase();
-        const startRef = resolveContractJoiningDate(employee);
-        const months = Number(employee?.probationPeriod || 6);
-        let probationExpired = false;
-        if (startRef && Number.isFinite(months) && months > 0) {
-            const end = new Date(startRef);
-            end.setMonth(end.getMonth() + months);
-            end.setHours(0, 0, 0, 0);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            probationExpired = today >= end;
-        }
-
-        if (reqStatus === 'pending_hod') {
-            return { canAct: true, action: 'confirm_hod', label: 'Make Permanent' };
-        }
-        if (probationExpired && ['none', 'rejected', ''].includes(reqStatus)) {
-            return { canAct: true, action: 'create_request', label: 'Start Permanent Request' };
-        }
-        return { canAct: false, action: null, label: '' };
-    }, [
-        employee,
-        employee?.status,
-        employee?.probationPeriod,
-        employee?.contractJoiningDate,
-        employee?.dateOfJoining,
-        employee?.probationChangeRequest?.status,
-        isPrimaryReportee,
-    ]);
-
-    const handleProbationWorkflowAction = useCallback(async () => {
-        if (!employeeId || !probationWorkflowAction?.canAct || !probationWorkflowAction?.action) return;
-        try {
-            setProbationActionLoading(true);
-            if (probationWorkflowAction.action === 'confirm_hod') {
-                const { data } = await axiosInstance.post(`/Employee/${employeeId}/probation/hod-confirm`);
-                toast({
-                    title: 'Probation confirmed',
-                    description: data?.message || 'Sent to next step for HR review.',
-                });
-            } else {
-                const { data } = await axiosInstance.post(`/Employee/${employeeId}/probation/request`);
-                toast({
-                    title: 'Probation request created',
-                    description: data?.message || 'Dashboard task and notifications are now available for the primary reportee.',
-                });
-            }
-            await fetchEmployee(true);
-        } catch (err) {
-            toast({
-                variant: 'destructive',
-                title: 'Action failed',
-                description: err?.response?.data?.message || err?.message || 'Could not process probation action.',
-            });
-        } finally {
-            setProbationActionLoading(false);
-        }
-    }, [employeeId, probationWorkflowAction, fetchEmployee]);
-
     const handleReturnUser = useCallback(async () => {
         if (!employeeId || !employee || !isAdmin()) return;
 
@@ -9570,10 +9505,6 @@ function EmployeeProfilePageContent() {
                                         activatingProfile={activatingProfile}
                                         profileApproved={profileApproved}
                                         isPrimaryReportee={isPrimaryReportee}
-                                        canReviewProbationRequest={probationWorkflowAction.canAct}
-                                        probationActionLabel={probationWorkflowAction.label}
-                                        probationActionLoading={probationActionLoading}
-                                        onReviewProbation={handleProbationWorkflowAction}
                                         onReturnUser={handleReturnUser}
                                         returnUserLoading={returnUserLoading}
                                         canReviewProfileActivation={canReviewProfileActivation}
