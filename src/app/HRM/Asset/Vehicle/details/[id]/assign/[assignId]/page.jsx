@@ -8,7 +8,7 @@ import Navbar from '@/components/Navbar';
 import ListReturnBackButton from '@/components/ListReturnBackButton';
 import { useListReturnBack } from '@/hooks/useListReturnBack';
 import axiosInstance from '@/utils/axios';
-import { Loader2, FileText } from 'lucide-react';
+import { Car, Loader2, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VehicleHandoverAssignGrid from '../../../../components/VehicleHandoverAssignGrid';
 import VehicleHandoverAssignWorkflowPanel from '../../../../components/VehicleHandoverAssignWorkflowPanel';
@@ -25,6 +25,7 @@ import {
 } from '../../../../utils/vehicleHandoverAssignActions';
 import {
     buildLiveHandoverEntry,
+    getHandoverDisplayStatus,
     isVehicleInspectionHandoverEntry,
     resolveHandoverDeleteHistoryId,
 } from '../../../../utils/vehicleHandoverHistory';
@@ -890,6 +891,30 @@ function VehicleHandoverAssignPageContent() {
                                     title="Return to vehicle list"
                                     onNavigate={() => router.push('/HRM/Asset/Vehicle')}
                                 />
+                                <div className="ml-1 flex items-center gap-2">
+                                    <Car size={18} className="text-slate-600" />
+                                    <h1 className="text-lg font-bold text-slate-900">
+                                        {isInspectionHandover ? 'Vehicle Inspection' : 'Vehicle Handover'}
+                                    </h1>
+                                    {(() => {
+                                        const status = getHandoverDisplayStatus(historyEntry, vehicle, {
+                                            assetHistory,
+                                        });
+                                        const badgeClass =
+                                            status.key === 'approved' || status.key === 'accepted'
+                                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                : status.key === 'rejected'
+                                                  ? 'border-slate-200 bg-slate-50 text-slate-600'
+                                                  : 'border-amber-200 bg-amber-50 text-amber-800';
+                                        return (
+                                            <span
+                                                className={`rounded-full border px-2.5 py-0.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide ${badgeClass}`}
+                                            >
+                                                {status.label}
+                                            </span>
+                                        );
+                                    })()}
+                                </div>
                             </div>
                         </div>
 
@@ -1001,36 +1026,6 @@ function VehicleHandoverAssignPageContent() {
                                         vehicle={vehicle}
                                         assetHistory={handoverAssetHistory}
                                     />
-
-                                    <div
-                                        ref={assessmentSectionRef}
-                                        className="w-full min-w-0 scroll-mt-6"
-                                    >
-                                        <VehicleHandoverReceiverAssessmentCard
-                                            historyEntry={historyEntry}
-                                            vehicle={vehicle}
-                                            assetHistory={handoverAssetHistory}
-                                            onSaved={handleHistorySaved}
-                                            onDone={handleAssessmentDone}
-                                            onVehicleUpdated={handleVehicleUpdated}
-                                            inspectionHandover={isInspectionHandover}
-                                            mirrorLiveAccessories={
-                                                !isInspectionHandover &&
-                                                !accessoriesReadOnly &&
-                                                !isReceiverAssessmentMarkedDone(historyEntry)
-                                            }
-                                            readOnly={accessoriesReadOnly}
-                                            forceEditable={canForceEditPhotos}
-                                            handoverItemFines={handoverItemFineIndexForUi}
-                                            handoverFines={handoverFinesForUi}
-                                            handoverItemFineWaivers={handoverItemFineWaiversForUi}
-                                            handoverItemFineInclusions={handoverItemFineInclusionsForUi}
-                                            canManageItemFines={canManageItemFines}
-                                            isHrApprovalStage={isHrReviewStage}
-                                            onOpenItemFine={openHandoverItemFine}
-                                            onRemoveItemFine={removeHandoverItemFine}
-                                        />
-                                    </div>
                                 </div>
 
                                 <div className={`${assignPageLayout.sideColumnClassName}`}>
@@ -1052,11 +1047,40 @@ function VehicleHandoverAssignPageContent() {
                                         onVehicleUpdated={handleVehicleUpdated}
                                         onHistoryUpdated={setHistoryEntry}
                                         onResponded={handleHandoverResponded}
-                                        accessoriesSidePanel
                                         flowchartRows={permissionsLoading ? undefined : flowchartRows}
                                         hrActiveHolder={permissionsLoading ? undefined : hrActiveHolder}
                                     />
                                 </div>
+                            </div>
+
+                            <div
+                                ref={assessmentSectionRef}
+                                className={`mt-6 w-full min-w-0 scroll-mt-6 ${PAGE_SECTION_ANIMATION} delay-200`}
+                            >
+                                <VehicleHandoverReceiverAssessmentCard
+                                    historyEntry={historyEntry}
+                                    vehicle={vehicle}
+                                    assetHistory={handoverAssetHistory}
+                                    onSaved={handleHistorySaved}
+                                    onDone={handleAssessmentDone}
+                                    onVehicleUpdated={handleVehicleUpdated}
+                                    inspectionHandover={isInspectionHandover}
+                                    mirrorLiveAccessories={
+                                        !isInspectionHandover &&
+                                        !accessoriesReadOnly &&
+                                        !isReceiverAssessmentMarkedDone(historyEntry)
+                                    }
+                                    readOnly={accessoriesReadOnly}
+                                    forceEditable={canForceEditPhotos}
+                                    handoverItemFines={handoverItemFineIndexForUi}
+                                    handoverFines={handoverFinesForUi}
+                                    handoverItemFineWaivers={handoverItemFineWaiversForUi}
+                                    handoverItemFineInclusions={handoverItemFineInclusionsForUi}
+                                    canManageItemFines={canManageItemFines}
+                                    isHrApprovalStage={isHrReviewStage}
+                                    onOpenItemFine={openHandoverItemFine}
+                                    onRemoveItemFine={removeHandoverItemFine}
+                                />
                             </div>
 
                             <div className={`mt-6 w-full min-w-0 ${PAGE_SECTION_ANIMATION} delay-300`}>

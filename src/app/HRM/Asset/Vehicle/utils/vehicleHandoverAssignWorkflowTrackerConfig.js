@@ -61,13 +61,14 @@ export const VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG = {
         widthClass: 'w-1',
     },
 
-    /** Detail pages — service cards on the left, a wider history column on the right. */
+    /** Assign detail pages — details on the left, workflow history on the right. */
     page: {
-        rowClassName: 'grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-5',
-        mainColumnClassName: 'flex w-full min-w-0 flex-col gap-6 lg:col-span-3',
+        rowClassName:
+            'grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,1fr)]',
+        mainColumnClassName: 'flex w-full min-w-0 flex-col gap-6',
         sideColumnClassName:
-            'flex w-full min-w-0 flex-col gap-6 lg:col-span-2 lg:sticky lg:top-6 h-fit self-start',
-        columnClassName: 'w-full min-w-0 self-start lg:col-span-2 h-fit',
+            'flex w-full min-w-0 flex-col gap-6 lg:sticky lg:top-6 h-fit self-start',
+        columnClassName: 'w-full min-w-0 self-start h-fit',
         panelClassName: 'w-full h-fit',
     },
 

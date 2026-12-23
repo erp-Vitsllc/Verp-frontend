@@ -31,6 +31,8 @@ import {
     buildSyncedAssetAccessories,
     cloneAssessmentForm,
     HANDOVER_ASSESSMENT_GRID_CLASS,
+    HANDOVER_ASSIGN_ACCESSORIES_GRID_CLASS,
+    HANDOVER_ASSIGN_ACCESSORIES_PHOTO_BOX_CLASS,
     hasAssessmentPhoto,
     hasAssessmentDraftSelections,
     isAssessmentFormComplete,
@@ -264,9 +266,12 @@ const AssessmentItemCard = memo(function AssessmentItemCard({
                         onUpload={onPhotoUpload}
                         onPreview={photoUrl || hasAssessmentPhoto(displayPhoto) ? onPhotoPreview : undefined}
                         inputIdPrefix="assessment-upload"
+                        boxClassName={HANDOVER_ASSIGN_ACCESSORIES_PHOTO_BOX_CLASS}
                     />
                 ) : (
-                    <VehicleHandoverLandscapePhotoPlaceholder>
+                    <VehicleHandoverLandscapePhotoPlaceholder
+                        boxClassName={HANDOVER_ASSIGN_ACCESSORIES_PHOTO_BOX_CLASS}
+                    >
                         {!mirrorLiveList && !mirrorLiveAccessories && !listHasImage
                             ? 'No image on accessories list'
                             : present === false
@@ -335,7 +340,6 @@ export default function VehicleHandoverReceiverAssessmentCard({
     isHrApprovalStage = false,
     onOpenItemFine,
     onRemoveItemFine,
-    sidePanel = null,
 }) {
     const { toast } = useToast();
     const [localEntry, setLocalEntry] = useState(null);
@@ -1063,56 +1067,64 @@ export default function VehicleHandoverReceiverAssessmentCard({
             ? 'Mirrors Live Accessories — types with a list image show Yes + photo; others default No. Red = changed. Updates apply to Accessories List after HR approval.'
             : 'By Receiver · Green = matches accessories list · Red = changed · Yellow = in fine';
 
-    const accessoriesReferenceHeaderAction = showAccessoriesReferenceButton ? (
-        <button
-            type="button"
-            onClick={() => setPreviousSectionOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-blue-800 transition-colors hover:bg-blue-100"
-        >
-            <ClipboardCheck size={14} />
-            {showLiveReferenceButton ? 'Live accessories' : 'Previous'}
-        </button>
+    const accessoriesCompleteBadge = assessmentCompleted ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-emerald-700">
+            <Check size={13} />
+            Vehicle accessories complete
+        </span>
     ) : null;
 
+    const accessoriesReferenceHeaderAction =
+        accessoriesCompleteBadge || showAccessoriesReferenceButton ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                {accessoriesCompleteBadge}
+                {showAccessoriesReferenceButton ? (
+                    <button
+                        type="button"
+                        onClick={() => setPreviousSectionOpen(true)}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-blue-800 transition-colors hover:bg-blue-100"
+                    >
+                        <ClipboardCheck size={14} />
+                        {showLiveReferenceButton ? 'Live accessories' : 'Previous'}
+                    </button>
+                ) : null}
+            </div>
+        ) : null;
+
     const actionButtonsColumn = !readOnly ? (
-        <div className="flex shrink-0 flex-col items-stretch gap-2 rounded-xl border border-dashed border-gray-200 bg-gray-50/80 p-3">
+        <div className="mt-4 flex flex-col gap-2 rounded-xl border border-dashed border-gray-200 bg-gray-50/80 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            {!assessmentComplete && assessmentIncompleteHint ? (
+                <p className="w-full text-[calc(10px*var(--erp-ui))] leading-snug text-amber-700 sm:mr-auto sm:w-auto">
+                    {assessmentIncompleteHint}
+                </p>
+            ) : null}
             <button
                 type="button"
-                onClick={handleProcessNext}
-                disabled={actionBusy || !assessmentComplete}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleCancel}
+                disabled={actionBusy || !canCancel}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-red-700 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
-                {completing ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-                Process Next
+                <RotateCcw size={15} />
+                Cancel
             </button>
-            {!assessmentComplete && assessmentIncompleteHint ? (
-                <p className="text-[calc(10px*var(--erp-ui))] leading-snug text-amber-700">{assessmentIncompleteHint}</p>
-            ) : null}
             <button
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={actionBusy || !hasDraftSelections || !canSaveDraft}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {savingDraft ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                 Save Draft
             </button>
             <button
                 type="button"
-                onClick={handleCancel}
-                disabled={actionBusy || !canCancel}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-red-700 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={handleProcessNext}
+                disabled={actionBusy || !assessmentComplete}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-                <RotateCcw size={15} />
-                Cancel
+                {completing ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                Process Next
             </button>
-        </div>
-    ) : assessmentCompleted ? (
-        <div className="flex shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/80 p-3">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-700">
-                <Check size={15} />
-                Vehicle accessories complete
-            </span>
         </div>
     ) : null;
 
@@ -1136,7 +1148,7 @@ export default function VehicleHandoverReceiverAssessmentCard({
     );
 
     const accessoryCardsOnly = (
-        <div className={HANDOVER_ASSESSMENT_GRID_CLASS}>
+        <div className={HANDOVER_ASSIGN_ACCESSORIES_GRID_CLASS}>
             {RECEIVER_ASSESSMENT_ITEMS.map((item) => {
                         const listRow = accessoryCardSourceForm[item.key] || {};
                         const row = inspectionHandover
@@ -1368,22 +1380,11 @@ export default function VehicleHandoverReceiverAssessmentCard({
         </div>
     );
 
-    const accessoryCardsLayout = sidePanel ? (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
-            <div className="w-full min-w-0 lg:w-3/4">{accessoryCardsOnly}</div>
-            <div className="flex w-full min-w-0 flex-col lg:w-1/4 lg:self-stretch">
-                <div className="flex min-h-0 flex-1 flex-col">{sidePanel}</div>
-            </div>
-        </div>
-    ) : (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-            <div className="w-full min-w-0 lg:w-3/4">{accessoryCardsOnly}</div>
-            {actionButtonsColumn ? (
-                <div className="flex w-full min-w-0 shrink-0 flex-col lg:w-1/4 lg:sticky lg:top-6">
-                    {actionButtonsColumn}
-                </div>
-            ) : null}
-        </div>
+    const accessoryCardsLayout = (
+        <>
+            {accessoryCardsOnly}
+            {actionButtonsColumn}
+        </>
     );
 
     return (

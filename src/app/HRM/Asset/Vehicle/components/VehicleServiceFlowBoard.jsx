@@ -789,12 +789,16 @@ export default function VehicleServiceFlowBoard({
             return [{ employeeId: '', employeeName: '', paidAmount: '' }];
         })();
         const hrStillOpen = !remark.hrApprovedAt && !remark.hrReviewApprovedAt;
-        const hrQuoteCount = [
-            service?.attachment || remark.attachmentName || remark.quotation1Name,
-            service?.quotation2 || remark.quotation2Name,
-            service?.quotation3 || remark.quotation3Name,
-            ...(Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : []),
-        ].filter(Boolean).length;
+        const accidentGarageQuoteFiles = (Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : [])
+            .filter((row) => row?.url || row?.name);
+        const hrQuoteCount = String(serviceType || '').trim() === 'Accident Repair'
+            ? accidentGarageQuoteFiles.length
+            : [
+                service?.attachment || remark.attachmentName || remark.quotation1Name,
+                service?.quotation2 || remark.quotation2Name,
+                service?.quotation3 || remark.quotation3Name,
+                ...(Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : []),
+            ].filter(Boolean).length;
         const chosenHrQuoteKey = String(remark.approvedQuotationChoice || '').trim();
         const chosenHrQuoteAmount = money(
             remark.quotationAmounts?.[chosenHrQuoteKey] ??
@@ -1012,27 +1016,36 @@ export default function VehicleServiceFlowBoard({
         (Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : []).find(
             (row) => String(row?.key || '').toLowerCase() === key,
         );
+    const accidentRepairQuotes = String(serviceType || '').trim() === 'Accident Repair';
     const quotesView = [
         {
             key: 'q1',
             label: 'Quotation 1',
-            url: service?.attachment || accidentQuote('q1')?.url,
-            name: remark.attachmentName || remark.quotation1Name || accidentQuote('q1')?.name,
-            amount: remark.quotation1Amount ?? remark.quotationAmounts?.q1 ?? accidentQuote('q1')?.amount,
+            url: accidentRepairQuotes ? accidentQuote('q1')?.url : (service?.attachment || accidentQuote('q1')?.url),
+            name: accidentRepairQuotes
+                ? accidentQuote('q1')?.name
+                : (remark.attachmentName || remark.quotation1Name || accidentQuote('q1')?.name),
+            amount: accidentRepairQuotes
+                ? (accidentQuote('q1')?.amount ?? remark.quotation1Amount ?? remark.quotationAmounts?.q1)
+                : (remark.quotation1Amount ?? remark.quotationAmounts?.q1 ?? accidentQuote('q1')?.amount),
         },
         {
             key: 'q2',
             label: 'Quotation 2',
-            url: service?.quotation2 || accidentQuote('q2')?.url,
-            name: remark.quotation2Name || accidentQuote('q2')?.name,
-            amount: remark.quotation2Amount ?? remark.quotationAmounts?.q2 ?? accidentQuote('q2')?.amount,
+            url: accidentRepairQuotes ? accidentQuote('q2')?.url : (service?.quotation2 || accidentQuote('q2')?.url),
+            name: accidentRepairQuotes ? accidentQuote('q2')?.name : (remark.quotation2Name || accidentQuote('q2')?.name),
+            amount: accidentRepairQuotes
+                ? (accidentQuote('q2')?.amount ?? remark.quotation2Amount ?? remark.quotationAmounts?.q2)
+                : (remark.quotation2Amount ?? remark.quotationAmounts?.q2 ?? accidentQuote('q2')?.amount),
         },
         {
             key: 'q3',
             label: 'Quotation 3',
-            url: service?.quotation3 || accidentQuote('q3')?.url,
-            name: remark.quotation3Name || accidentQuote('q3')?.name,
-            amount: remark.quotation3Amount ?? remark.quotationAmounts?.q3 ?? accidentQuote('q3')?.amount,
+            url: accidentRepairQuotes ? accidentQuote('q3')?.url : (service?.quotation3 || accidentQuote('q3')?.url),
+            name: accidentRepairQuotes ? accidentQuote('q3')?.name : (remark.quotation3Name || accidentQuote('q3')?.name),
+            amount: accidentRepairQuotes
+                ? (accidentQuote('q3')?.amount ?? remark.quotation3Amount ?? remark.quotationAmounts?.q3)
+                : (remark.quotation3Amount ?? remark.quotationAmounts?.q3 ?? accidentQuote('q3')?.amount),
         },
     ].filter((row) => row.url || row.name);
     const chosenQuoteAmount = money(

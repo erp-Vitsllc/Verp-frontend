@@ -64,15 +64,31 @@ export const RECEIVER_ASSESSMENT_ITEMS = [
 export const HANDOVER_LANDSCAPE_PHOTO_BOX_CLASS =
     'h-[115px] min-h-[115px] max-h-[115px] w-full shrink-0 overflow-hidden rounded-lg';
 
+/** Assign page accessory photos — a little taller so tools images read clearly. */
+export const HANDOVER_ASSIGN_ACCESSORIES_PHOTO_BOX_CLASS =
+    'h-[150px] min-h-[150px] max-h-[150px] w-full shrink-0 overflow-hidden rounded-lg';
+
 /** Slightly taller landscape photo slot for Body Condition Report (4-col cards). */
 export const HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS =
     'h-[145px] min-h-[145px] max-h-[145px] w-full shrink-0 overflow-hidden rounded-lg';
 
+/** Assign page body condition photos — a little shorter on the 7-column layout. */
+export const HANDOVER_ASSIGN_BODY_CONDITION_PHOTO_BOX_CLASS =
+    'h-[120px] min-h-[120px] max-h-[120px] w-full shrink-0 overflow-hidden rounded-lg';
+
 /** Vehicle Assessment Report — 3 cards per row */
 export const HANDOVER_ASSESSMENT_GRID_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-3';
 
+/** Assign page accessories — 5 cards in one row on wide screens */
+export const HANDOVER_ASSIGN_ACCESSORIES_GRID_CLASS =
+    'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5';
+
 /** Body Condition Report — 4 cards per row on sm+ screens */
 export const HANDOVER_BODY_CONDITION_GRID_CLASS = 'grid grid-cols-2 gap-2 sm:grid-cols-4';
+
+/** Assign page body condition — 7 cards per row on wide screens */
+export const HANDOVER_ASSIGN_BODY_CONDITION_GRID_CLASS =
+    'grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7';
 
 /** @deprecated */
 export const HANDOVER_ASSESSMENT_CARD_MIN_HEIGHT_CLASS = '';

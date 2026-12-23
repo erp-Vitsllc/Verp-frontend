@@ -17,6 +17,7 @@ export default function VehicleHandoverBodyConditionPhotoCell({
     missing = false,
     onPreview,
     onOpenPicker,
+    boxClassName = HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS,
 }) {
     const resolved = useAssessmentMediaUrl(photo || photoUrlProp);
     const fallback = useAssessmentMediaUrl(resolved.failed ? fallbackPhoto : null);
@@ -25,7 +26,7 @@ export default function VehicleHandoverBodyConditionPhotoCell({
         || (typeof photoUrlProp === 'string' && photoUrlProp.startsWith('data:') ? photoUrlProp : null);
     const photoFailed = resolved.failed && !fallback.url && (fallback.failed || !fallbackPhoto);
     const hasPhoto = hasAssessmentPhoto(photo) || Boolean(photoUrl);
-    const boxClass = `${HANDOVER_BODY_CONDITION_PHOTO_BOX_CLASS} border bg-gray-100 ${
+    const boxClass = `${boxClassName} border bg-gray-100 ${
         missing ? 'border-amber-300' : 'border-gray-200'
     }`;
 

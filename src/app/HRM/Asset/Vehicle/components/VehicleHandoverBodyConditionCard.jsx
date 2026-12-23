@@ -26,7 +26,8 @@ import {
     buildBodyConditionComparisonRows,
 } from '../utils/vehicleHandoverPhotoComparison';
 import {
-    HANDOVER_BODY_CONDITION_GRID_CLASS,
+    HANDOVER_ASSIGN_BODY_CONDITION_GRID_CLASS,
+    HANDOVER_ASSIGN_BODY_CONDITION_PHOTO_BOX_CLASS,
     hasAssessmentPhoto,
     isReceiverAssessmentMarkedDone,
 } from '../utils/vehicleHandoverReceiverAssessment';
@@ -189,6 +190,7 @@ function ViewCellEditor({
                         readOnly={readOnly}
                         onPreview={hasPhoto ? onPhotoPreview : undefined}
                         onOpenPicker={() => !readOnly && !uploading && setPickerOpen(true)}
+                        boxClassName={HANDOVER_ASSIGN_BODY_CONDITION_PHOTO_BOX_CLASS}
                     />
                 </div>
 
@@ -326,7 +328,7 @@ export default function VehicleHandoverBodyConditionCard({
         [form, skipFineFlow],
     );
 
-    const bodyConditionRows = useMemo(() => getBodyConditionRowChunks(), []);
+    const bodyConditionRows = useMemo(() => getBodyConditionRowChunks(7), []);
 
     const comparisonByKey = useMemo(() => {
         const baseRows = buildBodyConditionComparisonRows(historyEntry, assetHistory);
@@ -736,7 +738,7 @@ export default function VehicleHandoverBodyConditionCard({
             >
                 <div className="space-y-2">
                     {bodyConditionRows.map((rowKeys) => (
-                        <div key={rowKeys.join('-')} className={HANDOVER_BODY_CONDITION_GRID_CLASS}>
+                        <div key={rowKeys.join('-')} className={HANDOVER_ASSIGN_BODY_CONDITION_GRID_CLASS}>
                             {rowKeys.map((viewKey) => {
                                 const view = BODY_CONDITION_VIEW_FIELDS.find((field) => field.key === viewKey);
                                 if (!view) return null;
