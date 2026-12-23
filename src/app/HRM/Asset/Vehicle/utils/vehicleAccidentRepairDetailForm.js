@@ -9,6 +9,7 @@ import {
     parseVehicleServiceRemark,
     resolveVehicleServiceListRowTone,
     vehicleServiceTypeKey,
+    applyAdminPaymentHistory,
 } from '../components/vehicleServiceUtils';
 import { formatWarrantyExpiryFromAsset } from './vehicleOilServiceWarranty';
 import {
@@ -439,7 +440,7 @@ export function buildAccidentRepairDetailFormState(service, asset, { flowchartRo
     if (isAccidentOtherPartyForm(state)) {
         return applyAccidentOtherPartyAmountReset(state);
     }
-    return state;
+    return applyAdminPaymentHistory(state, remark);
 }
 
 const ACCIDENT_REPAIR_FIELD_LABELS = {

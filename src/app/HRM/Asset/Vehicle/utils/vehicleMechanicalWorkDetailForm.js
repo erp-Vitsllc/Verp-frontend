@@ -9,6 +9,7 @@ import {
     parseVehicleServiceRemark,
     resolveVehicleServiceListRowTone,
     vehicleServiceTypeKey,
+    applyAdminPaymentHistory,
 } from '../components/vehicleServiceUtils';
 import { formatWarrantyExpiryFromAsset } from './vehicleOilServiceWarranty';
 import {
@@ -359,7 +360,7 @@ export function buildMechanicalWorkDetailFormState(service, asset, { flowchartRo
     state.companyPayPartyId = String(remark.companyPayPartyId || '').trim();
     state.companyPayPartyName = String(remark.companyPayPartyName || remark.companyName || '').trim();
 
-    return state;
+    return applyAdminPaymentHistory(state, remark);
 }
 
 const MECHANICAL_WORK_FIELD_LABELS = {

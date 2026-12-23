@@ -162,11 +162,6 @@ function accountsEmployeeBaseRows(rows, employeeShare) {
     return [{ employeeId: '', employeeName: '', paidAmount: employeeShare || '' }];
 }
 
-function hrEmployeeShareUsed(form) {
-    return money(form?.employeeShare) > 0
-        || accountsEmployeeBaseRows(form?.accountsEmployeeRows, form?.employeeShare).some((row) => money(row.paidAmount) > 0);
-}
-
 function companyOnlyHrShares(amount) {
     return {
         companyShare: String(amount),
@@ -181,6 +176,64 @@ function resolveServicePaymentByMode(remark = {}) {
     if (raw === 'split' || raw === 'both') return 'split';
     if (raw === 'company') return 'company';
     return '';
+}
+
+function resolveHrDefaultPaymentMode(serviceType, remark = {}) {
+    if (String(serviceType || '') === 'Oil Service') return 'company';
+    const fromAdmin = resolveServicePaymentByMode({
+        paymentByMode: remark.adminPaymentByMode || remark.paymentByMode,
+        liableOn: remark.adminLiableOn || remark.liableOn,
+    });
+    if (fromAdmin) return fromAdmin;
+    const adminPay = adminSplitPayAmounts(remark);
+    if (adminPay.company > 0 && adminPay.employee > 0) return 'split';
+    if (adminPay.employee > 0 && !(adminPay.company > 0)) return 'person';
+    return 'company';
+}
+
+function adminHrEmployeeRows(remark = {}, formRows = []) {
+    const source = Array.isArray(remark.adminEmployeeLiabilityRows) && remark.adminEmployeeLiabilityRows.length
+        ? remark.adminEmployeeLiabilityRows
+        : Array.isArray(remark.employeeLiabilityRows) && remark.employeeLiabilityRows.length
+            ? remark.employeeLiabilityRows
+            : [];
+    const named = source
+        .filter((row) => row && (String(row.employeeId || '').trim() || String(row.employeeName || row.name || '').trim()))
+        .map((row) => ({
+            employeeId: String(row.employeeId || '').trim(),
+            employeeName: String(row.employeeName || row.name || '').trim(),
+            paidAmount: row.paidAmount != null && row.paidAmount !== '' ? String(row.paidAmount) : '',
+        }));
+    if (named.length) return named;
+    return hrNamedEmployeeRows(remark, formRows);
+}
+
+function adminPaymentSnapshot(remark = {}) {
+    const mode = resolveServicePaymentByMode(remark) || 'company';
+    const employeeRows = (Array.isArray(remark.employeeLiabilityRows) && remark.employeeLiabilityRows.length
+        ? remark.employeeLiabilityRows
+        : Array.isArray(remark.hrReviewEmployeeRows)
+            ? remark.hrReviewEmployeeRows
+            : []
+    ).map((row) => ({
+        employeeId: String(row?.employeeId || '').trim(),
+        employeeName: String(row?.employeeName || row?.name || '').trim(),
+        paidAmount: row?.paidAmount != null && row.paidAmount !== '' ? String(row.paidAmount) : '',
+    }));
+    return {
+        adminPaymentByMode: remark.adminPaymentByMode || mode,
+        adminLiableOn: remark.adminLiableOn || remark.liableOn || mode,
+        adminCompanyPayAmount: remark.adminCompanyPayAmount ?? remark.companyPayAmount ?? remark.hrReviewCompanyPay ?? remark.companyShare ?? '',
+        adminEmployeePayAmount: remark.adminEmployeePayAmount ?? remark.employeePayAmount ?? remark.hrReviewEmployeePay ?? remark.employeeShare ?? '',
+        adminCompanyPayPercent: remark.adminCompanyPayPercent ?? remark.companyPayPercent ?? '',
+        adminEmployeePayPercent: remark.adminEmployeePayPercent ?? remark.employeePayPercent ?? '',
+        adminEstimatedCost: remark.adminEstimatedCost ?? remark.estimatedCost ?? remark.estimatedServiceCost ?? '',
+        adminEmployeeLiabilityRows: Array.isArray(remark.adminEmployeeLiabilityRows) && remark.adminEmployeeLiabilityRows.length
+            ? remark.adminEmployeeLiabilityRows
+            : employeeRows,
+        adminCompanyPayPartyId: remark.adminCompanyPayPartyId || remark.companyPayPartyId || remark.companyId || '',
+        adminCompanyPayPartyName: remark.adminCompanyPayPartyName || remark.companyPayPartyName || remark.companyName || '',
+    };
 }
 
 function remarkPayAmount(...values) {
@@ -214,14 +267,9 @@ function employeeOnlyHrShares(amount, rows) {
     };
 }
 
-function splitHrShares(amount, companyAmount, employeeAmount, rows) {
+function splitHrShares(amount, rows) {
     const total = Math.max(0, money(amount));
-    const adminCompany = Math.max(0, money(companyAmount));
-    const adminEmployee = Math.max(0, money(employeeAmount));
-    const adminTotal = adminCompany + adminEmployee;
-    let employee = adminCompany > 0 && adminEmployee > 0 && adminTotal > 0
-        ? roundEmployeeUp((total * adminEmployee) / adminTotal)
-        : roundEmployeeUp(total / 2);
+    let employee = roundEmployeeUp(total / 2);
     if (employee > total) employee = total;
     if (!(employee > 0) && total > 0) employee = roundEmployeeUp(total / 2);
     const employeeRows = splitAccountsEmployeeTotal(rows, employee);
@@ -245,23 +293,21 @@ function adminSplitPayAmounts(remark = {}) {
     };
 }
 
-function hrApprovalSharesFromPayment(remark = {}, amount, form = {}) {
+function hrApprovalSharesFromPayment(remark = {}, amount, form = {}, serviceType = '') {
     const total = Math.max(0, money(amount));
-    const mode = resolveServicePaymentByMode(remark);
-    const rows = hrNamedEmployeeRows(remark, form.accountsEmployeeRows);
-    const adminPay = adminSplitPayAmounts(remark);
     if (!(total > 0)) return {};
-    if (mode === 'company') return companyOnlyHrShares(total);
+    const mode = resolveHrDefaultPaymentMode(serviceType, remark);
+    const rows = adminHrEmployeeRows(remark, form.accountsEmployeeRows);
     if (mode === 'person') return employeeOnlyHrShares(total, rows);
-    if (mode === 'split') return splitHrShares(total, adminPay.company, adminPay.employee, rows);
-    if (adminPay.company > 0 && adminPay.employee > 0) return splitHrShares(total, adminPay.company, adminPay.employee, rows);
-    if (adminPay.employee > 0 && !(adminPay.company > 0)) return employeeOnlyHrShares(total, rows);
-    if (hrEmployeeShareUsed(form)) {
-        const company = Math.min(Math.max(0, money(form.companyShare)), total);
-        const employeeTotal = Math.max(0, total - company);
-        return balanceAccountsShares(total, company, splitAccountsEmployeeTotal(form.accountsEmployeeRows, employeeTotal));
-    }
+    if (mode === 'split') return splitHrShares(total, rows);
     return companyOnlyHrShares(total);
+}
+
+function hrShareVisibility(shares = {}) {
+    return {
+        hrCompanyActive: money(shares.companyShare) > 0,
+        hrEmployeeActive: money(shares.employeeShare) > 0,
+    };
 }
 
 function splitAccountsEmployeeTotal(rows, total) {
@@ -752,8 +798,16 @@ export default function VehicleServiceFlowBoard({
             service?.value,
         ].map(money).find((value) => value > 0) || 0;
         const initialHrShares = hrStillOpen && hrInitAmount > 0
-            ? hrApprovalSharesFromPayment(remark, hrInitAmount, { accountsEmployeeRows: namedEmployeeRows })
+            ? hrApprovalSharesFromPayment(remark, hrInitAmount, { accountsEmployeeRows: namedEmployeeRows }, serviceType)
             : null;
+        const savedHrCompany = remark.hrReviewCompanyPay ?? remark.companyShare ?? remark.companyPayAmount;
+        const savedHrEmployee = remark.hrReviewEmployeePay ?? remark.employeeShare ?? remark.employeePayAmount;
+        const hrVisibility = initialHrShares
+            ? hrShareVisibility(initialHrShares)
+            : {
+                hrCompanyActive: money(savedHrCompany) > 0 || !(money(savedHrEmployee) > 0),
+                hrEmployeeActive: money(savedHrEmployee) > 0,
+            };
         setForm({
             problem: remark.problemDescription || remark.serviceIssue || service?.description || '',
             drivenById: remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '',
@@ -766,7 +820,10 @@ export default function VehicleServiceFlowBoard({
             quotation2Amount: remark.quotation2Amount ?? remark.quotationAmounts?.q2 ?? '',
             quotation3Amount: remark.quotation3Amount ?? remark.quotationAmounts?.q3 ?? '',
             responsibility: remark.costResponsibility || 'company',
-            companyId: remark.companyPayPartyId || remark.companyId || '',
+            companyId: remark.adminCompanyPayPartyId || remark.companyPayPartyId || remark.companyId || '',
+            hrCompanyId: remark.hrCompanyPayPartyId || remark.companyPayPartyId || remark.companyId || '',
+            hrCompanyActive: hrVisibility.hrCompanyActive,
+            hrEmployeeActive: hrVisibility.hrEmployeeActive,
             companyShare: initialHrShares?.companyShare ?? remark.companyShare ?? remark.hrReviewCompanyPay ?? remark.companyPayAmount ?? '',
             employeeShare: initialHrShares?.employeeShare ?? remark.employeeShare ?? remark.hrReviewEmployeePay ?? remark.employeePayAmount ?? '',
             accountsEmployeeRows: initialHrShares?.accountsEmployeeRows || namedEmployeeRows,
@@ -996,14 +1053,6 @@ export default function VehicleServiceFlowBoard({
         : (accountsApprovedAmount > 0 ? accountsApprovedAmount : hrSelectedAmount);
     const accountsEmployeeRows = Array.isArray(form.accountsEmployeeRows) ? form.accountsEmployeeRows : [];
 
-    useEffect(() => {
-        if (resolved.step !== 3 || !(hrSelectedAmount > 0)) return;
-        setForm((prev) => ({
-            ...prev,
-            ...hrApprovalSharesFromPayment(remark, hrSelectedAmount, prev),
-        }));
-    }, [resolved.step, hrSelectedAmount, service?.updatedAt, remark.paymentByMode, remark.liableOn]);
-
     function employeeRowName(row) {
         const listed = employees.find((item) => {
             const rowId = String(row?.employeeId || '');
@@ -1100,6 +1149,144 @@ export default function VehicleServiceFlowBoard({
                 };
             }
             return { ...prev, ...balanceAccountsShares(shareApprovedAmount, prev.companyShare, rows) };
+        });
+    }
+
+    function setHrCompanyShare(value) {
+        setForm((prev) => {
+            if (!prev.hrEmployeeActive) {
+                return {
+                    ...prev,
+                    ...companyOnlyHrShares(hrSelectedAmount),
+                    hrCompanyActive: true,
+                    hrEmployeeActive: false,
+                };
+            }
+            const company = Math.min(Math.max(0, money(value)), hrSelectedAmount);
+            const employeeTotal = Math.max(0, hrSelectedAmount - company);
+            const rows = splitAccountsEmployeeTotal(prev.accountsEmployeeRows, employeeTotal);
+            return {
+                ...prev,
+                ...balanceAccountsShares(hrSelectedAmount, company, rows),
+            };
+        });
+    }
+
+    function setHrEmployeeAmount(index, value, roundUp = false) {
+        setForm((prev) => {
+            if (!prev.hrCompanyActive) {
+                const rows = splitAccountsEmployeeTotal(prev.accountsEmployeeRows, hrSelectedAmount);
+                return {
+                    ...prev,
+                    ...employeeOnlyHrShares(hrSelectedAmount, rows),
+                    hrCompanyActive: false,
+                    hrEmployeeActive: true,
+                };
+            }
+            const current = accountsEmployeeBaseRows(prev.accountsEmployeeRows, prev.employeeShare);
+            if (current.length > 1) {
+                const employeeTotal = Math.max(0, hrSelectedAmount - money(prev.companyShare));
+                const nextRows = redistributeOtherEmployeeShares(current, index, value, employeeTotal, roundUp);
+                return {
+                    ...prev,
+                    accountsEmployeeRows: nextRows,
+                    employeeShare: String(roundMoney2(sumAccountsEmployeeRows(nextRows))),
+                    companyShare: String(roundMoney2(prev.companyShare)),
+                };
+            }
+            const employee = Math.min(Math.max(0, roundUp ? roundEmployeeUp(value) : money(value)), hrSelectedAmount);
+            return {
+                ...prev,
+                accountsEmployeeRows: [{
+                    ...(current[0] || { employeeId: '', employeeName: '' }),
+                    paidAmount: roundUp || value === '' ? String(employee) : String(value),
+                }],
+                employeeShare: roundUp || value === '' ? String(roundMoney2(employee)) : String(value),
+                companyShare: employee >= hrSelectedAmount ? '' : String(roundMoney2(Math.max(0, hrSelectedAmount - employee))),
+            };
+        });
+    }
+
+    function addHrCompany() {
+        setForm((prev) => {
+            const rows = adminHrEmployeeRows(remark, prev.accountsEmployeeRows);
+            const shares = prev.hrEmployeeActive
+                ? splitHrShares(hrSelectedAmount, rows)
+                : companyOnlyHrShares(hrSelectedAmount);
+            return {
+                ...prev,
+                ...shares,
+                hrCompanyId: prev.hrCompanyId || prev.companyId || remark.companyPayPartyId || remark.companyId || '',
+                hrCompanyActive: true,
+                hrEmployeeActive: Boolean(prev.hrEmployeeActive),
+            };
+        });
+    }
+
+    function removeHrCompany() {
+        setForm((prev) => {
+            const rows = adminHrEmployeeRows(remark, prev.accountsEmployeeRows);
+            return {
+                ...prev,
+                ...employeeOnlyHrShares(hrSelectedAmount, rows),
+                hrCompanyActive: false,
+                hrEmployeeActive: true,
+            };
+        });
+    }
+
+    function addHrEmployee() {
+        setForm((prev) => {
+            const rows = [
+                ...accountsEmployeeBaseRows(
+                    prev.hrEmployeeActive ? prev.accountsEmployeeRows : adminHrEmployeeRows(remark, prev.accountsEmployeeRows),
+                    prev.employeeShare,
+                ),
+            ];
+            if (prev.hrEmployeeActive) {
+                rows.push({ employeeId: '', employeeName: '', paidAmount: '' });
+                const employeeTotal = prev.hrCompanyActive
+                    ? Math.max(0, hrSelectedAmount - money(prev.companyShare))
+                    : hrSelectedAmount;
+                return {
+                    ...prev,
+                    ...balanceAccountsShares(hrSelectedAmount, prev.hrCompanyActive ? prev.companyShare : 0, splitAccountsEmployeeTotal(rows, employeeTotal)),
+                    hrEmployeeActive: true,
+                };
+            }
+            const shares = prev.hrCompanyActive
+                ? splitHrShares(hrSelectedAmount, adminHrEmployeeRows(remark, rows))
+                : employeeOnlyHrShares(hrSelectedAmount, adminHrEmployeeRows(remark, rows));
+            return {
+                ...prev,
+                ...shares,
+                hrEmployeeActive: true,
+                hrCompanyActive: Boolean(prev.hrCompanyActive),
+            };
+        });
+    }
+
+    function removeHrEmployee(index) {
+        setForm((prev) => {
+            const rows = [...accountsEmployeeBaseRows(prev.accountsEmployeeRows, prev.employeeShare)];
+            rows.splice(index, 1);
+            if (!rows.length) {
+                return {
+                    ...prev,
+                    ...companyOnlyHrShares(hrSelectedAmount),
+                    hrCompanyId: prev.hrCompanyId || prev.companyId || remark.companyPayPartyId || remark.companyId || '',
+                    hrCompanyActive: true,
+                    hrEmployeeActive: false,
+                };
+            }
+            const employeeTotal = prev.hrCompanyActive
+                ? Math.max(0, hrSelectedAmount - money(prev.companyShare))
+                : hrSelectedAmount;
+            return {
+                ...prev,
+                ...balanceAccountsShares(hrSelectedAmount, prev.hrCompanyActive ? prev.companyShare : 0, splitAccountsEmployeeTotal(rows, employeeTotal)),
+                hrEmployeeActive: true,
+            };
         });
     }
 
@@ -1201,11 +1388,13 @@ export default function VehicleServiceFlowBoard({
             if (!(amount > 0)) {
                 return { ...prev, approvedQuotationChoice: quote.key };
             }
+            const shares = hrApprovalSharesFromPayment(remark, amount, prev, serviceType);
             return {
                 ...prev,
                 approvedQuotationChoice: quote.key,
                 estimatedCost: String(amount),
-                ...hrApprovalSharesFromPayment(remark, amount, prev),
+                ...shares,
+                ...hrShareVisibility(shares),
             };
         });
     }
@@ -1330,6 +1519,8 @@ export default function VehicleServiceFlowBoard({
             companyName: company,
             companyPayPartyName: company,
             costResponsibility: 'company',
+            paymentByMode: 'company',
+            liableOn: 'company',
             attachmentName: quotes.q1?.name || remark.attachmentName,
             quotation1Name: quotes.q1?.name || remark.quotation1Name,
             quotation2Name: quotes.q2?.name || remark.quotation2Name,
@@ -1487,8 +1678,25 @@ export default function VehicleServiceFlowBoard({
                     });
                     return;
                 }
+                const hrCompanyId = String(form.hrCompanyId || form.companyId || remark.companyPayPartyId || remark.companyId || '').trim();
+                if (!warrantyChoice && approvedShares.company > 0 && !hrCompanyId) {
+                    setBusy(false);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Company is required',
+                        description: 'Choose the company for the company share.',
+                    });
+                    return;
+                }
+                const hrCompanyLabel = companyName(hrCompanyId) || remark.hrCompanyPayPartyName || remark.companyPayPartyName || remark.companyName || '';
+                const hrMode = approvedShares.employee > 0 && approvedShares.company > 0
+                    ? 'split'
+                    : approvedShares.employee > 0
+                        ? 'person'
+                        : 'company';
                 const amountPatch = approvedTotal > 0
                     ? {
+                        ...adminPaymentSnapshot(remark),
                         estimatedCost: approvedTotal,
                         estimatedServiceCost: approvedTotal,
                         companyShare: approvedShares.company,
@@ -1501,13 +1709,14 @@ export default function VehicleServiceFlowBoard({
                         hrReviewEmployeeRows: employeeRows,
                         employeeLiabilityRows: employeeRows,
                         employeeLiabilityTotal: approvedShares.employee,
-                        paymentByMode: approvedShares.employee > 0 && approvedShares.company > 0
-                            ? 'split'
-                            : approvedShares.employee > 0
-                                ? 'person'
-                                : 'company',
+                        hrCompanyPayPartyId: approvedShares.company > 0 ? hrCompanyId : '',
+                        hrCompanyPayPartyName: approvedShares.company > 0 ? hrCompanyLabel : '',
+                        paymentByMode: hrMode,
+                        liableOn: hrMode,
+                        companyPayPercent: approvedTotal > 0 ? String(Math.round((approvedShares.company / approvedTotal) * 100)) : '0',
+                        employeePayPercent: approvedTotal > 0 ? String(Math.round((approvedShares.employee / approvedTotal) * 100)) : '0',
                     }
-                    : {};
+                    : { ...adminPaymentSnapshot(remark) };
                 await saveWorkflow({
                     hrRemarks: form.hrRemarks,
                     approvedQuotationChoice,
@@ -1802,7 +2011,7 @@ export default function VehicleServiceFlowBoard({
         if (company > 0) {
             lines.push({
                 partyType: 'company',
-                partyName: companyName(form.companyId) || remark.companyName || 'Company',
+                partyName: remark.hrCompanyPayPartyName || companyName(form.hrCompanyId || form.companyId) || remark.companyName || 'Company',
                 payAccountId: form.payAccountId,
                 payAccountName: form.payAccountName,
                 amount: company,
@@ -1853,8 +2062,8 @@ export default function VehicleServiceFlowBoard({
         return {
             vendorName: form.vendorName,
             garageName: form.vendorName || remark.garageName,
-            companyPayPartyId: form.companyId || remark.companyPayPartyId,
-            companyName: companyName(form.companyId) || remark.companyName,
+            companyPayPartyId: form.hrCompanyId || form.companyId || remark.hrCompanyPayPartyId || remark.companyPayPartyId,
+            companyName: remark.hrCompanyPayPartyName || companyName(form.hrCompanyId || form.companyId) || remark.companyName,
             billNumber: form.billNumber,
             billDate: form.billDate,
             payAccountId: form.payAccountId,
@@ -2315,20 +2524,26 @@ export default function VehicleServiceFlowBoard({
                     employeeRows={accountsEmployeeRows}
                     employees={employees}
                     employeeName={employeeRowName}
-                    companyName={companyName(form.companyId) || remark.companyPayPartyName || remark.companyName || ''}
-                    paymentByMode={resolveServicePaymentByMode(remark)}
+                    companyName={companyName(form.hrCompanyId) || remark.hrCompanyPayPartyName || remark.companyPayPartyName || remark.companyName || ''}
+                    companyId={form.hrCompanyId || ''}
+                    companies={companies}
+                    companyActive={form.hrCompanyActive !== false && (form.hrCompanyActive || money(form.companyShare) > 0)}
+                    employeeActive={form.hrEmployeeActive === true || money(form.employeeShare) > 0}
                     warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
                     remarks={form.hrRemarks || ''}
                     editable={editable(3, canHr)}
                     busy={busy}
                     onSelectQuote={selectHrQuotation}
-                    onCompanyShare={setAccountsCompanyShare}
-                    onEmployeeShare={setAccountsEmployeeShare}
-                    onEmployeeAmount={setAccountsEmployeeAmount}
-                    onEmployeeAmountBlur={(index, value) => setAccountsEmployeeAmount(index, value, true)}
+                    onCompanyShare={setHrCompanyShare}
+                    onCompanyChange={(nextId) => set('hrCompanyId', nextId)}
+                    onEmployeeShare={(value) => setHrEmployeeAmount(0, value, true)}
+                    onEmployeeAmount={setHrEmployeeAmount}
+                    onEmployeeAmountBlur={(index, value) => setHrEmployeeAmount(index, value, true)}
                     onEmployeeChange={setAccountsEmployee}
-                    onAddEmployee={addAccountsEmployee}
-                    onRemoveEmployee={removeAccountsEmployee}
+                    onAddCompany={addHrCompany}
+                    onRemoveCompany={removeHrCompany}
+                    onAddEmployee={addHrEmployee}
+                    onRemoveEmployee={removeHrEmployee}
                     onRemarks={(value) => set('hrRemarks', value)}
                     onReject={() => { setReason(''); setCancelOpen(false); setRejectOpen('hr'); }}
                     onApprove={() => approveRole('hr')}
@@ -2361,7 +2576,7 @@ export default function VehicleServiceFlowBoard({
                         onEmployeeChange={setAccountsEmployee}
                         onAddEmployee={addAccountsEmployee}
                         onRemoveEmployee={removeAccountsEmployee}
-                        companyName={remark.companyPayPartyName || remark.companyName || companyName(form.companyId)}
+                        companyName={remark.hrCompanyPayPartyName || remark.companyPayPartyName || remark.companyName || companyName(form.hrCompanyId || form.companyId)}
                         paymentMethod={form.paymentMethod || ''}
                         warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
                         editable={editable(4, canAccounts)}
@@ -2382,7 +2597,7 @@ export default function VehicleServiceFlowBoard({
                         employeeShare={form.employeeShare}
                         employeeRows={accountsEmployeeRows}
                         employeeName={employeeRowName}
-                        companyName={remark.companyPayPartyName || remark.companyName || companyName(form.companyId)}
+                        companyName={remark.hrCompanyPayPartyName || remark.companyPayPartyName || remark.companyName || companyName(form.hrCompanyId || form.companyId)}
                         paymentMethod={form.paymentMethod || ''}
                         warranty={String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty'}
                         editable={editable(4, canAccounts)}
@@ -3436,17 +3651,23 @@ function HrServiceApprovalPanel({
     employees = [],
     employeeName,
     companyName = '',
-    paymentByMode = '',
+    companyId = '',
+    companies = [],
+    companyActive = false,
+    employeeActive = false,
     warranty,
     remarks,
     editable,
     busy,
     onSelectQuote,
     onCompanyShare,
+    onCompanyChange,
     onEmployeeShare,
     onEmployeeAmount,
     onEmployeeAmountBlur,
     onEmployeeChange,
+    onAddCompany,
+    onRemoveCompany,
     onAddEmployee,
     onRemoveEmployee,
     onRemarks,
@@ -3465,13 +3686,8 @@ function HrServiceApprovalPanel({
     const base = allocated;
     const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
     const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
-    const companyShareActive = money(shares.company) > 0;
-    const employeeShareActive = money(shares.employee) > 0;
-    const paymentMode = String(paymentByMode || '').toLowerCase();
-    const showCompanyShare = paymentMode === 'split' || paymentMode === 'company'
-        || (paymentMode !== 'person' && (companyShareActive || !employeeShareActive));
-    const showEmployeeShare = paymentMode === 'split' || paymentMode === 'person'
-        || (paymentMode !== 'company' && (employeeShareActive || !companyShareActive));
+    const showCompanyShare = Boolean(companyActive);
+    const showEmployeeShare = Boolean(employeeActive);
     const fieldClass = 'h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 disabled:bg-slate-50 disabled:text-slate-500';
     return (
         <div className="space-y-4 text-sm text-slate-800">
@@ -3534,12 +3750,36 @@ function HrServiceApprovalPanel({
                                     <Building2 size={16} className="text-blue-500" />
                                     Company Share
                                 </p>
-                                <span className="text-sm font-semibold text-blue-600">AED {moneyText(shares.company)}</span>
+                                <span className="flex items-center gap-2">
+                                    <span className="text-sm font-semibold text-blue-600">AED {moneyText(shares.company)}</span>
+                                    {editable && !warranty ? (
+                                        <button
+                                            type="button"
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-red-200 text-red-500 hover:bg-red-50"
+                                            onClick={() => onRemoveCompany?.()}
+                                            aria-label="Remove company"
+                                        >
+                                            <Trash2 size={15} />
+                                        </button>
+                                    ) : null}
+                                </span>
                             </div>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <label className="block text-sm font-normal text-slate-600">
                                     Company Name
-                                    <input className={`${fieldClass} mt-1.5`} value={companyName || ''} readOnly disabled />
+                                    <div className="mt-1.5">
+                                        <SearchableSelect
+                                            disabled={!editable || warranty}
+                                            value={companyId || ''}
+                                            onChange={(nextId) => onCompanyChange?.(nextId)}
+                                            placeholder={companyName || 'Select company'}
+                                            fallbackLabel={companyName || ''}
+                                            options={companies.map((row) => ({
+                                                value: String(row._id || row.id || ''),
+                                                label: row.nickName || row.companyName || row.name,
+                                            }))}
+                                        />
+                                    </div>
                                 </label>
                                 <label className="block text-sm font-normal text-slate-600">
                                     Company Amount (AED)
@@ -3629,6 +3869,31 @@ function HrServiceApprovalPanel({
                         </div>
                         ) : null}
                     </div>
+
+                    {editable && !warranty && (!showCompanyShare || !showEmployeeShare) ? (
+                        <div className="flex flex-wrap gap-2">
+                            {!showCompanyShare ? (
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-normal text-slate-700 hover:bg-slate-50"
+                                    onClick={() => onAddCompany?.()}
+                                >
+                                    <Plus size={14} />
+                                    Add Company
+                                </button>
+                            ) : null}
+                            {!showEmployeeShare ? (
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-normal text-slate-700 hover:bg-slate-50"
+                                    onClick={() => onAddEmployee?.()}
+                                >
+                                    <Plus size={14} />
+                                    Add Employee
+                                </button>
+                            ) : null}
+                        </div>
+                    ) : null}
 
                     <div>
                         <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">

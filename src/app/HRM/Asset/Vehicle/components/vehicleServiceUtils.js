@@ -1272,3 +1272,42 @@ export function resolveNextCarWashMonth(asset, { excludeServiceId = null } = {})
         )
     );
 }
+
+/** After HR approval, keep Vehicle Admin Review on the admin payment snapshot. */
+export function applyAdminPaymentHistory(state, remark = {}) {
+    const hrDone = Boolean(String(remark.hrApprovedAt || remark.hrReviewApprovedAt || '').trim());
+    const modeRaw = String(remark.adminPaymentByMode || '').toLowerCase().trim();
+    if (!hrDone || !modeRaw || !state || typeof state !== 'object') return state;
+    const paymentByMode = modeRaw === 'employee' || modeRaw === 'person'
+        ? 'person'
+        : modeRaw === 'both' || modeRaw === 'split'
+            ? 'split'
+            : 'company';
+    state.paymentByMode = paymentByMode;
+    if (remark.adminCompanyPayPercent != null && remark.adminCompanyPayPercent !== '') {
+        state.companyPayPercent = String(remark.adminCompanyPayPercent);
+    }
+    if (remark.adminEmployeePayPercent != null && remark.adminEmployeePayPercent !== '') {
+        state.employeePayPercent = String(remark.adminEmployeePayPercent);
+    }
+    if (remark.adminCompanyPayAmount != null && remark.adminCompanyPayAmount !== '') {
+        state.companyPayAmount = String(remark.adminCompanyPayAmount);
+    }
+    if (remark.adminEmployeePayAmount != null && remark.adminEmployeePayAmount !== '') {
+        state.employeePayAmount = String(remark.adminEmployeePayAmount);
+    }
+    if (remark.adminEstimatedCost != null && remark.adminEstimatedCost !== '') {
+        state.estimatedCost = String(remark.adminEstimatedCost);
+    }
+    if (Array.isArray(remark.adminEmployeeLiabilityRows)) {
+        state.employeeLiabilityRows = remark.adminEmployeeLiabilityRows.map((row) => ({
+            employeeId: String(row?.employeeId || ''),
+            paidAmount: row?.paidAmount != null && row.paidAmount !== '' ? String(row.paidAmount) : '',
+        }));
+    }
+    if (remark.adminCompanyPayPartyId || remark.adminCompanyPayPartyName) {
+        state.companyPayPartyId = String(remark.adminCompanyPayPartyId || '').trim();
+        state.companyPayPartyName = String(remark.adminCompanyPayPartyName || '').trim();
+    }
+    return state;
+}
