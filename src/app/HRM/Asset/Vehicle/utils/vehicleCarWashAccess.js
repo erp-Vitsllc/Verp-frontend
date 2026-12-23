@@ -1,6 +1,7 @@
 import { isPortalSuperUser } from '@/utils/permissions';
 import { normalizeMongoId, parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
 import { canUserManageOilService } from './vehicleOilServiceAccess';
+import { vehicleServiceRequestCancelled } from './vehicleServiceResend';
 
 export function resolveCarWashWorkflowStage(service, asset) {
     const remark = parseVehicleServiceRemark(service) || {};
@@ -29,8 +30,11 @@ export function resolveCarWashTableStatusLabel(service, asset) {
     if (requestStatus === 'draft') {
         return { label: 'Draft', tone: 'draft' };
     }
-    if (stage === 'rejected') {
-        return { label: 'Rejected', tone: 'rejected' };
+    if (vehicleServiceRequestCancelled(remark) || stage === 'rejected') {
+        return {
+            label: vehicleServiceRequestCancelled(remark) ? 'Cancelled' : 'Rejected',
+            tone: 'rejected',
+        };
     }
     if (stage === 'billed' || billingStatus === 'billed' || paymentStatus === 'billed') {
         return { label: 'Complete', tone: 'complete' };

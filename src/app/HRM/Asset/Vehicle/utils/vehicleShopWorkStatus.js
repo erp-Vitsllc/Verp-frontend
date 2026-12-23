@@ -3,6 +3,7 @@ import {
     parseVehicleServiceRemark,
     vehicleServiceTypeKey,
 } from '../components/vehicleServiceUtils';
+import { vehicleServiceRequestCancelled } from './vehicleServiceResend';
 
 export const SHOP_WORK_SERVICE_TYPES = ['Tire Change', 'Mechanical Work', 'Body Work', 'Accident Repair'];
 
@@ -104,8 +105,11 @@ export function resolveShopWorkTableStatusLabel(service, asset) {
     if (requestStatus === 'pending') {
         return { label: 'Pending', tone: 'pending' };
     }
-    if (stage === 'rejected') {
-        return { label: 'Rejected', tone: 'rejected' };
+    if (vehicleServiceRequestCancelled(remark) || stage === 'rejected') {
+        return {
+            label: vehicleServiceRequestCancelled(remark) ? 'Cancelled' : 'Rejected',
+            tone: 'rejected',
+        };
     }
     if (stage === 'pending_hr' && vehicleServiceTypeKey(service) === 'Accident Repair') {
         return { label: 'Awaiting HR (On Service)', tone: 'pending' };
@@ -135,6 +139,7 @@ export function resolveShopWorkHeaderStatus(service, asset) {
         Billed: 'bg-emerald-50 border-emerald-100 text-emerald-700',
         Complete: 'bg-emerald-50 border-emerald-100 text-emerald-700',
         Rejected: 'bg-slate-50 border-slate-100 text-slate-600',
+        Cancelled: 'bg-slate-50 border-slate-100 text-slate-600',
     };
 
     return {

@@ -35,8 +35,7 @@ import {
 import useLatestBodyConditionPhotos from '../hooks/useLatestBodyConditionPhotos';
 import { validateErpPdfFile } from '@/utils/uploadFileTypes';
 import {
-    SERVICE_KM_GPS_MESSAGE,
-    serviceKmAheadOfVehicle,
+    serviceKmReadingError,
 } from '../utils/vehicleServiceKmReading';
 
 function directConditionImageSrc(img) {
@@ -305,8 +304,8 @@ export default function VehicleAccidentRepairReturnCard({
 
     const handleSubmit = async () => {
         if (!vehicleId || !serviceId || !canSubmitComplete) return;
-        if (!isAccidentRepairReturnFormComplete(formData, asset)) {
-            const errors = validateAccidentRepairReturnForm(formData, asset);
+        if (!isAccidentRepairReturnFormComplete(formData, asset, service)) {
+            const errors = validateAccidentRepairReturnForm(formData, asset, service);
             toast({
                 variant: 'destructive',
                 title: 'Complete return details',
@@ -338,8 +337,8 @@ export default function VehicleAccidentRepairReturnCard({
         }
     };
 
-    const missingFields = !fieldsDisabled && !isAccidentRepairReturnFormComplete(formData, asset)
-        ? Object.values(validateAccidentRepairReturnForm(formData, asset))
+    const missingFields = !fieldsDisabled && !isAccidentRepairReturnFormComplete(formData, asset, service)
+        ? Object.values(validateAccidentRepairReturnForm(formData, asset, service))
         : [];
 
     return (
@@ -416,8 +415,8 @@ export default function VehicleAccidentRepairReturnCard({
                                 onChange={(e) => set('serviceKmReading', e.target.value)}
                                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500"
                             />
-                            {serviceKmAheadOfVehicle(formData.serviceKmReading, asset) ? (
-                                <span className="mt-1 block text-xs text-red-600">{SERVICE_KM_GPS_MESSAGE}</span>
+                            {String(formData.serviceKmReading ?? '').trim() && serviceKmReadingError(formData.serviceKmReading, asset, service) ? (
+                                <span className="mt-1 block text-xs text-red-600">{serviceKmReadingError(formData.serviceKmReading, asset, service)}</span>
                             ) : null}
                         </div>
                     </div>
@@ -437,6 +436,11 @@ export default function VehicleAccidentRepairReturnCard({
                             onSetBodyPartImage={setBodyPartNewImage}
                             onClearBodyPartImage={clearBodyPartNewImage}
                         />
+                        {!fieldsDisabled && validateAccidentRepairReturnForm(formData, asset, service).newConditionImages ? (
+                            <p className="mt-2 text-xs text-red-600">
+                                {validateAccidentRepairReturnForm(formData, asset, service).newConditionImages}
+                            </p>
+                        ) : null}
                     </div>
 
                     <div className="mt-5">
@@ -470,7 +474,7 @@ export default function VehicleAccidentRepairReturnCard({
                             </button>
                             <button
                                 type="button"
-                                disabled={!canSubmitComplete || !isAccidentRepairReturnFormComplete(formData, asset)}
+                                disabled={!canSubmitComplete || !isAccidentRepairReturnFormComplete(formData, asset, service)}
                                 onClick={() => void handleSubmit()}
                                 className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
                             >

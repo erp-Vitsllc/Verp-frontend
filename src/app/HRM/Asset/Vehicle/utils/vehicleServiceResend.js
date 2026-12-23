@@ -28,6 +28,11 @@ export function serviceReturnNote(remark) {
     return String(remark?.workflowReturnNote || '').trim();
 }
 
+export function vehicleServiceRequestCancelled(remark) {
+    const status = String(remark?.requestStatus || '').trim().toLowerCase();
+    return status === 'cancelled' || status === 'canceled';
+}
+
 export function serviceRejectionSummary(remark) {
     const reason = String(remark?.workflowReturnNote || '').trim();
     if (!remark?.awaitingResend && !reason) return null;
@@ -37,8 +42,11 @@ export function serviceRejectionSummary(remark) {
         const date = new Date(at);
         if (!Number.isNaN(date.getTime())) when = date.toLocaleString();
     }
+    const cancelled = vehicleServiceRequestCancelled(remark);
+    const stored = String(remark?.workflowRejectedStatus || '').trim();
     return {
-        status: String(remark?.workflowRejectedStatus || 'Rejected').trim() || 'Rejected',
+        cancelled,
+        status: cancelled ? 'Cancelled' : stored || 'Rejected',
         by: String(remark?.workflowRejectedBy || '').trim(),
         at: when,
         reason,

@@ -82,7 +82,7 @@ export function buildBodyWorkReturnFormState(service, asset) {
     };
 }
 
-export function validateBodyWorkReturnForm(formData, asset = null) {
+export function validateBodyWorkReturnForm(formData, asset = null, service = null) {
     const errors = {};
 
     if (!String(formData.returnDate || '').trim()) errors.returnDate = 'Return date is required';
@@ -120,7 +120,7 @@ export function validateBodyWorkReturnForm(formData, asset = null) {
         errors.garageInvoice = 'Garage invoice is required';
     }
 
-    const kmError = serviceKmReadingError(formData.serviceKmReading, asset);
+    const kmError = serviceKmReadingError(formData.serviceKmReading, asset, service);
     if (kmError) errors.serviceKmReading = kmError;
 
     // Garage report and other documents remain optional on Complete.
@@ -128,8 +128,8 @@ export function validateBodyWorkReturnForm(formData, asset = null) {
     return errors;
 }
 
-export function isBodyWorkReturnFormComplete(formData, asset = null) {
-    return Object.keys(validateBodyWorkReturnForm(formData, asset)).length === 0;
+export function isBodyWorkReturnFormComplete(formData, asset = null, service = null) {
+    return Object.keys(validateBodyWorkReturnForm(formData, asset, service)).length === 0;
 }
 
 function buildUploadPayload(name, base64, mime) {

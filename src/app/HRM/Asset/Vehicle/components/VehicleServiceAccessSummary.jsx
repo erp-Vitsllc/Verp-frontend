@@ -73,7 +73,7 @@ const SUMMARY_TYPES = CATEGORIES.map((item) => item.type);
 
 function StatCard({ label, value, hint, color, className = '' }) {
     return (
-        <div className={`rounded-xl border border-slate-200 bg-white px-5 py-4 ${className}`}>
+        <div className={`rounded-xl border border-slate-200 bg-white px-3 py-4 ${className}`}>
             <p className="text-sm text-slate-500">{label}</p>
             <p className={`mt-1 text-3xl font-semibold tabular-nums ${color}`}>{padCount(value)}</p>
             <p className="mt-1 text-sm text-slate-400">{hint}</p>
@@ -368,7 +368,7 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
     return (
         <div className="mb-4 space-y-3">
             <AccordionSection title="Service summary" open={summaryOpen} onToggle={() => setSummaryOpen((value) => !value)}>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
                     <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
                     <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
                     <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />

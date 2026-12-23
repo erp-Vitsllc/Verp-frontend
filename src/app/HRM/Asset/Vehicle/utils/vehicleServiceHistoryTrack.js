@@ -102,6 +102,7 @@ function historyKind(row) {
     const stage = String(row?.stage || '').toLowerCase();
     const note = String(row?.note || '');
     if (action === 'recall') return 'recall';
+    if (action === 'cancel' || action === 'cancelled' || action === 'canceled') return 'cancel';
     if (action === 'reject' || action === 'rejected') return 'reject';
     if (action === 'approve' || action.endsWith('_approved')) {
         if (stage.includes('hr') || action === 'hr_approved' || /hr approved/i.test(note)) return 'hr';
@@ -158,6 +159,7 @@ function storedHistoryRows(history, activityLogs) {
             byName: cleanName(item?.byName),
             note: String(item?.note || '').trim(),
             stage: String(item?.stage || '').toLowerCase(),
+            action: String(item?.action || item?.type || '').toLowerCase(),
         });
     };
     (history || []).forEach(push);
@@ -194,10 +196,21 @@ function rejectLabel(stage) {
     return 'Rejected';
 }
 
+/** Admin cancel is stored as a reject on the admin step. The history status must still say Cancelled. */
+function historyRowCancelled(row) {
+    if (row?.kind === 'cancel') return true;
+    if (row?.kind !== 'reject') return false;
+    const action = String(row.action || '').toLowerCase();
+    if (action === 'cancel' || action === 'cancelled' || action === 'canceled') return true;
+    if (rejectLabel(row.stage) === 'Cancelled') return true;
+    return /^cancelled\b/i.test(String(row.note || ''));
+}
+
 function historyLabel(row, oil) {
     const who = row.byName || '';
     if (row.kind === 'recall') return 'Recalled to Admin';
     if (row.kind === 'fine') return 'Vehicle Damage Fine';
+    if (row.kind === 'cancel' || historyRowCancelled(row)) return 'Cancelled';
     if (row.kind === 'reject') return rejectLabel(row.stage);
     if (!oil) {
         if (row.kind === 'initiate') return 'Initiate';
@@ -220,9 +233,9 @@ function historyLabel(row, oil) {
 }
 
 function historyDetail(row) {
-    if (row.kind === 'reject') {
+    if (row.kind === 'reject' || row.kind === 'cancel') {
         const by = row.byName ? `By ${row.byName}` : '';
-        return [by, row.note].filter(Boolean).join('. ') || 'Rejected';
+        return [by, row.note].filter(Boolean).join('. ') || (historyRowCancelled(row) ? 'Cancelled' : 'Rejected');
     }
     if (row.kind === 'hr' || row.kind === 'accounts' || row.kind === 'admin' || row.kind === 'complete' || row.kind === 'schedule') {
         return row.byName ? `By ${row.byName}` : '';
@@ -291,6 +304,7 @@ function completedNextAction(kind, oil) {
     if (kind === 'schedule') return 'Sent to Complete Vehicle Service';
     if (kind === 'complete') return oil ? 'Sent to Accounts payment' : 'Sent to Zoho payment';
     if (kind === 'payment') return 'Service completed';
+    if (kind === 'cancel') return 'Service cancelled';
     if (kind === 'reject' || kind === 'recall') return 'Returned to Vehicle Admin Review';
     return '';
 }
@@ -304,14 +318,15 @@ function pendingActorName(label, actors, requester) {
 }
 
 function toEvent(row, index) {
-    const rejected = row.kind === 'reject';
+    const cancelled = historyRowCancelled(row);
+    const rejected = row.kind === 'reject' || cancelled;
     const pending = row.kind === 'pending';
     return {
         id: `service-history-${row.kind}-${index}`,
         kind: 'workflow',
         stepNumber: index + 1,
         label: row.label,
-        badge: rejected ? 'Rejected' : pending ? 'Pending' : 'Completed',
+        badge: cancelled ? 'Cancelled' : rejected ? 'Rejected' : pending ? 'Pending' : 'Completed',
         badgeVariant: rejected ? 'rejected' : pending ? 'pending' : 'approved',
         actor: row.actor || row.byName || '',
         date: row.at || null,
@@ -485,6 +500,10 @@ export function buildVehicleServiceHistoryEvents(asset, service, flowchartRows =
     events.forEach((row) => {
         if (row.kind === 'pending') return;
         if (!row.actor && row.byName) row.actor = row.byName;
+        if (historyRowCancelled(row)) {
+            row.detail = [row.note, completedNextAction('cancel', oil)].filter(Boolean).join('. ');
+            return;
+        }
         if (row.kind === 'reject') {
             row.detail = [row.note, completedNextAction('reject', oil)].filter(Boolean).join('. ');
             return;

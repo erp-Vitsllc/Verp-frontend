@@ -88,6 +88,13 @@ export function findNewConditionImageForBodyPart(images = [], bodyPartKey) {
 export function validateNewConditionBodyPartMappings(formData) {
     const errors = {};
     const newImages = Array.isArray(formData?.newConditionImages) ? formData.newConditionImages : [];
+    const existingImages = Array.isArray(formData?.existingNewConditionImages)
+        ? formData.existingNewConditionImages
+        : [];
+    const changedCount = countServiceCompleteUploadedViews(newImages, existingImages);
+    if (changedCount < 1) {
+        errors.newConditionImages = 'Change at least one image';
+    }
     if (!newImages.length) return errors;
 
     const seen = new Set();

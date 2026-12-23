@@ -6,7 +6,7 @@ import {
     pickFlowchartAccountsRow,
 } from './vehicleHandoverAssignWorkflow';
 import { normalizeMongoId, parseVehicleServiceRemark } from '../components/vehicleServiceUtils';
-import { serviceAwaitingResendStep, serviceStepIsAfterResend } from './vehicleServiceResend';
+import { serviceAwaitingResendStep, serviceStepIsAfterResend, vehicleServiceRequestCancelled } from './vehicleServiceResend';
 import {
     isShopWorkServiceLive,
     isShopWorkScheduledWaiting,
@@ -145,9 +145,9 @@ export function resolveOilServiceHeaderStatus(service, asset) {
             boxClass: 'bg-emerald-50 border-emerald-100 text-emerald-700',
         };
     }
-    if (stage === 'rejected') {
+    if (vehicleServiceRequestCancelled(remark) || stage === 'rejected') {
         return {
-            label: 'Rejected',
+            label: vehicleServiceRequestCancelled(remark) ? 'Cancelled' : 'Rejected',
             boxClass: 'bg-slate-50 border-slate-100 text-slate-600',
         };
     }
@@ -201,8 +201,8 @@ export function resolveOilServiceApprovalStageLabel(service, asset) {
     if (stage === 'pending_accounts') {
         return 'Awaiting Accounts (Cash)';
     }
-    if (stage === 'rejected') {
-        return 'Rejected';
+    if (vehicleServiceRequestCancelled(remark) || stage === 'rejected') {
+        return vehicleServiceRequestCancelled(remark) ? 'Cancelled' : 'Rejected';
     }
     if (isOilServiceScheduledWaiting(service, asset)) {
         return 'Ready to Service';
@@ -254,8 +254,11 @@ export function resolveOilServiceTableStatusLabel(service, asset) {
     if (stage === 'pending_accounts') {
         return { label: 'Awaiting Payment', tone: 'pending' };
     }
-    if (stage === 'rejected') {
-        return { label: 'Rejected', tone: 'rejected' };
+    if (vehicleServiceRequestCancelled(remark) || stage === 'rejected') {
+        return {
+            label: vehicleServiceRequestCancelled(remark) ? 'Cancelled' : 'Rejected',
+            tone: 'rejected',
+        };
     }
     if (isOilServiceScheduledWaiting(service, asset)) {
         return { label: 'Ready to Service', tone: 'scheduled' };

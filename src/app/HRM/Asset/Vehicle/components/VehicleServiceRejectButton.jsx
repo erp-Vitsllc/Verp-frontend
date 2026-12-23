@@ -15,8 +15,8 @@ export function VehicleServiceReturnNote({ remark }) {
     return (
         <div className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
             <p>Status: {rejected.status}</p>
-            {rejected.by ? <p>Rejected by: {rejected.by}</p> : null}
-            {rejected.at ? <p>Rejection date: {rejected.at}</p> : null}
+            {rejected.by ? <p>{rejected.cancelled ? 'Cancelled by' : 'Rejected by'}: {rejected.by}</p> : null}
+            {rejected.at ? <p>{rejected.cancelled ? 'Cancelled date' : 'Rejection date'}: {rejected.at}</p> : null}
             {rejected.reason ? <p>Reason: {rejected.reason}</p> : null}
         </div>
     );

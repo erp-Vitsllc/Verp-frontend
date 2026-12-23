@@ -82,7 +82,7 @@ export function buildAccidentRepairReturnFormState(service, asset) {
     };
 }
 
-export function validateAccidentRepairReturnForm(formData, asset = null) {
+export function validateAccidentRepairReturnForm(formData, asset = null, service = null) {
     const errors = {};
 
     // Garage report, garage invoice, and other documents are optional on Complete.
@@ -114,14 +114,14 @@ export function validateAccidentRepairReturnForm(formData, asset = null) {
 
     Object.assign(errors, validateNewConditionBodyPartMappings(formData));
 
-    const kmError = serviceKmReadingError(formData.serviceKmReading, asset);
+    const kmError = serviceKmReadingError(formData.serviceKmReading, asset, service);
     if (kmError) errors.serviceKmReading = kmError;
 
     return errors;
 }
 
-export function isAccidentRepairReturnFormComplete(formData, asset = null) {
-    return Object.keys(validateAccidentRepairReturnForm(formData, asset)).length === 0;
+export function isAccidentRepairReturnFormComplete(formData, asset = null, service = null) {
+    return Object.keys(validateAccidentRepairReturnForm(formData, asset, service)).length === 0;
 }
 
 function buildUploadPayload(name, base64, mime) {

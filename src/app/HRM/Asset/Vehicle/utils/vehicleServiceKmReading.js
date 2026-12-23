@@ -6,17 +6,31 @@ export function vehicleCurrentKm(asset) {
     return Number.isFinite(km) ? km : null;
 }
 
+export function previousServiceKm(service) {
+    const km = Number(service?.currentKm);
+    return Number.isFinite(km) && km >= 0 ? km : null;
+}
+
 export function serviceKmAheadOfVehicle(reading, asset) {
     const entered = Number(reading);
     const current = vehicleCurrentKm(asset);
     return Number.isFinite(entered) && current != null && entered > current;
 }
 
-export function serviceKmReadingError(reading, asset) {
+export function serviceKmNotGreaterThanPrevious(reading, service) {
+    const entered = Number(reading);
+    const previous = previousServiceKm(service);
+    return Number.isFinite(entered) && previous != null && entered <= previous;
+}
+
+export function serviceKmReadingError(reading, asset, service = null) {
     const raw = String(reading ?? '').trim();
     const value = Number(raw);
     if (!raw || !Number.isFinite(value) || value < 0) {
         return 'KM reading during service is required';
+    }
+    if (serviceKmNotGreaterThanPrevious(value, service)) {
+        return `KM reading during service must be greater than ${previousServiceKm(service)} km`;
     }
     if (serviceKmAheadOfVehicle(value, asset)) {
         return SERVICE_KM_GPS_MESSAGE;

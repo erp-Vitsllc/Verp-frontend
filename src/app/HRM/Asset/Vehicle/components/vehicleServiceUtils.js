@@ -2,6 +2,7 @@
 import { parseServiceRemark } from './vehicleServicePayload';
 import { resolveOilServiceTableStatusLabel } from '../utils/vehicleOilServiceAccess';
 import { oilPaymentTypeLabel, normalizeOilPaymentType } from '../utils/vehicleOilServiceDetailForm';
+import { vehicleServiceRequestCancelled } from '../utils/vehicleServiceResend';
 
 /**
  * Amount Type + Amount Status for Service tab tables (Zoho-linked Cash path).
@@ -479,6 +480,8 @@ export function isVehicleServiceListCompletedStatus(statusInfo) {
         label === 'completed' ||
         label === 'billed' ||
         label === 'rejected' ||
+        label === 'cancelled' ||
+        label === 'canceled' ||
         label === 'not paid'
     );
 }
@@ -857,7 +860,12 @@ export function buildCarWashRequestRowFromAsset(asset, { service } = {}) {
                       remark?.workflowStage ||
                       '',
               ).toLowerCase();
-              if (stage === 'rejected') return { label: 'Rejected', tone: 'rejected' };
+              if (vehicleServiceRequestCancelled(remark) || stage === 'rejected') {
+                  return {
+                      label: vehicleServiceRequestCancelled(remark) ? 'Cancelled' : 'Rejected',
+                      tone: 'rejected',
+                  };
+              }
               if (stage === 'billed' || billingStatus === 'billed' || paymentStatus === 'billed') {
                   return { label: 'Complete', tone: 'complete' };
               }
