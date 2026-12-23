@@ -19,6 +19,7 @@ import {
     resolveOilPaymentFields,
 } from './vehicleOilServiceDetailForm';
 import { resolveVehicleServiceAssignedOwnerId } from './vehicleServiceAssignedOwner';
+import { mergeInitiateImagesIntoAdminPhotos } from './copyInitiateFilesToAdminReview';
 import { resolveInitiateAbsolutePayAmounts } from './vehicleShopHrReviewPay';
 import { validateInitiateServicePaySplit } from './vehicleInitiatePayValidation';
 
@@ -272,7 +273,11 @@ export function buildTireChangeDetailFormState(service, asset, { flowchartRows =
         quotation2Amount: remark.quotation2Amount != null ? String(remark.quotation2Amount) : base.quotation2Amount || '',
         quotation3Amount: remark.quotation3Amount != null ? String(remark.quotation3Amount) : base.quotation3Amount || '',
         value: base.value != null && base.value !== '' ? String(base.value) : '',
-        existingBodyWorkImages: collectVehicleServiceRequestPhotos(service, remark),
+        existingBodyWorkImages: mergeInitiateImagesIntoAdminPhotos(
+            collectVehicleServiceRequestPhotos(service, remark),
+            service,
+            remark,
+        ),
         bodyWorkImages: [],
     };
 

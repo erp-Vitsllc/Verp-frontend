@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useNotificationFocusScroll } from '@/hooks/useNotificationFocusScroll';
 import Sidebar from '@/components/Sidebar';
@@ -13,6 +13,7 @@ import { useInheritedTaskAction } from '@/app/task-manager/useInheritedTaskActio
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2 } from 'lucide-react';
 import VehicleTireChangeDetailHeaderCards from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailHeaderCards';
+import VehicleTireChangeDetailForm from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDetailForm';
 import VehicleServiceFlowBoard from '@/app/HRM/Asset/Vehicle/components/VehicleServiceFlowBoard';
 import VehicleTireChangePreviousHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangePreviousHistoryPanel';
 import VehicleTireChangeDriverHistoryPanel from '@/app/HRM/Asset/Vehicle/components/VehicleTireChangeDriverHistoryPanel';
@@ -26,7 +27,9 @@ import {
     isOilServiceAssignmentPending,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleOilServiceAccess';
 import { canEditVehicleServiceInitiate } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceInitiateEditAccess';
+import { vehicleServiceAdminReviewOpen } from '@/app/HRM/Asset/Vehicle/utils/vehicleServiceFlowStep';
 import { pickFlowchartHrRow, pickFlowchartAccountsRow } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflow';
+import { resolveTireChangeWorkflowStage } from '@/app/HRM/Asset/Vehicle/utils/vehicleTireChangeWorkflow';
 import { VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG } from '@/app/HRM/Asset/Vehicle/utils/vehicleHandoverAssignWorkflowTrackerConfig';
 import { parseStoredSessionUser } from '@/utils/permissions';
 import {
@@ -63,6 +66,8 @@ function VehicleTireChangeDetailPageContent() {
 
     const [asset, setAsset] = useState(() => readWarmShopServiceAsset(vehicleId, serviceId));
     const [loading, setLoading] = useState(() => !readWarmShopServiceAsset(vehicleId, serviceId));
+    const draftSubmitRef = useRef(null);
+    const [draftUi, setDraftUi] = useState({ canRequest: false, requesting: false });
     const [currentUser, setCurrentUser] = useState(null);
     const [flowchartRows, setFlowchartRows] = useState([]);
 
@@ -73,6 +78,15 @@ function VehicleTireChangeDetailPageContent() {
         fetchFlowchartRows()
             .then((rows) => setFlowchartRows(rows))
             .catch(() => setFlowchartRows([]));
+    }, []);
+
+    const handleDraftStateChange = useCallback((next) => {
+        setDraftUi((prev) => {
+            if (prev.canRequest === next.canRequest && prev.requesting === next.requesting) {
+                return prev;
+            }
+            return next;
+        });
     }, []);
 
     const load = useCallback(async ({ silent = false, light = false, deferServiceSigning = false } = {}) => {
@@ -192,6 +206,11 @@ function VehicleTireChangeDetailPageContent() {
     const canActAsHr = canUserActAsVehicleServiceHr(currentUser, isFlowchartHr, inheritedService.canAct);
     const canActAsAccounts = isFlowchartAccounts || inheritedService.canAct;
 
+    const tireWorkflowStage = useMemo(
+        () => resolveTireChangeWorkflowStage(asset, serviceId, service),
+        [asset, serviceId, service],
+    );
+
     const refreshAfterMutation = useCallback(
         (updatedAsset) => {
             if (updatedAsset?._id) {
@@ -210,6 +229,12 @@ function VehicleTireChangeDetailPageContent() {
         service,
         asset,
     });
+
+    const handleRequested = useCallback(() => {
+        if (typeof draftSubmitRef.current === 'function') {
+            void draftSubmitRef.current();
+        }
+    }, []);
 
     const handleBack = useListReturnBack(
         useCallback(() => {
@@ -287,6 +312,9 @@ function VehicleTireChangeDetailPageContent() {
                         service={service}
                         isDraft={assignmentPending}
                         canEditAssignment={canEditAssignment}
+                        canRequest={draftUi.canRequest}
+                        requesting={draftUi.requesting}
+                        onRequested={handleRequested}
                     />
 
                     {assignmentPending && !canCreateOrInitiate ? (
@@ -315,6 +343,27 @@ function VehicleTireChangeDetailPageContent() {
                                 canHr={canActAsHr}
                                 canAccounts={canActAsAccounts}
                                 onUpdated={refreshAfterMutation}
+                                afterInitiate
+                                workflowStage={tireWorkflowStage}
+                                reviewForm={(
+                                    <VehicleTireChangeDetailForm
+                                        asset={asset}
+                                        service={service}
+                                        vehicleId={vehicleId}
+                                        serviceId={serviceId}
+                                        canEditAssignment={canAdminReview && canEditAssignment && vehicleServiceAdminReviewOpen(asset, service, tireWorkflowStage)}
+                                        canAdmin={canAdminReview}
+                                        isFlowchartHr={canActAsHr}
+                                        isFlowchartAccounts={canActAsAccounts}
+                                        workflowStage={tireWorkflowStage}
+                                        onSaved={refreshAfterMutation}
+                                        draftSubmitRef={draftSubmitRef}
+                                        onDraftStateChange={handleDraftStateChange}
+                                        flowchartRows={flowchartRows}
+                                        className="w-full shrink-0"
+                                        embedded
+                                    />
+                                )}
                             />
                         </div>
 

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Compact handover preview</title>
+  <style>
+    body { margin: 0; background: #525659; }
+    canvas { display: block; margin: 12px 0 12px 8px; background: #fff; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    (async () => {
+      const pdf = await pdfjsLib.getDocument('/forms/VEGA_Vehicle_Handover_Compact.pdf').promise;
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 0.62 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.id = 'page-' + i;
+        document.body.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      }
+      document.body.setAttribute('data-ready', 'true');
+    })();
+  </script>
+</body>
+</html>

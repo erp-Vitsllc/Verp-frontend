@@ -50,13 +50,14 @@ export function buildVehicleServiceAttachmentGroups(service) {
     const remark = parseVehicleServiceRemark(service) || {};
     const accident = isAccidentRepair(service, remark);
     const buckets = Object.fromEntries(ATTACHMENT_CATEGORIES.map((category) => [category.id, []]));
-    const seen = new Set();
+    const seenByCategory = Object.fromEntries(ATTACHMENT_CATEGORIES.map((category) => [category.id, new Set()]));
 
     const add = (categoryId, { id, url, name, mime }) => {
         const href = asText(url);
         const fileLabel = asText(name);
         if (!href && !fileLabel) return;
         const dedupe = href || `${categoryId}:${fileLabel}`;
+        const seen = seenByCategory[categoryId];
         if (seen.has(dedupe)) return;
         seen.add(dedupe);
         buckets[categoryId].push({

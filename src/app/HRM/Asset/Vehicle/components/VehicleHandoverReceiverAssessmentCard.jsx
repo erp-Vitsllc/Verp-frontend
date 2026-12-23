@@ -1396,6 +1396,7 @@ export default function VehicleHandoverReceiverAssessmentCard({
                 iconBg="bg-slate-50"
                 iconColor="text-slate-700"
                 className="w-full"
+                compact
                 headerAction={accessoriesReferenceHeaderAction}
             >
                 {accessoryAlertBanners}

@@ -735,6 +735,7 @@ export default function VehicleHandoverBodyConditionCard({
                 iconBg="bg-slate-50"
                 iconColor="text-slate-700"
                 className="w-full"
+                compact
             >
                 <div className="space-y-2">
                     {bodyConditionRows.map((rowKeys) => (

@@ -26,6 +26,7 @@ import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
 import { lockedServiceFieldAccess } from '../utils/vehicleServiceInitiateEditAccess';
+import { hydrateServiceFormKeepingDraft } from '../utils/vehicleServiceFormDraft';
 import { resolveVehicleServiceAssignedOwnerId } from '../utils/vehicleServiceAssignedOwner';
 import {
     buildAccidentRepairDetailFormState,
@@ -203,6 +204,12 @@ export default function VehicleAccidentRepairDetailForm({
     const [formData, setFormData] = useState(() =>
         buildAccidentRepairDetailFormState(service, asset, { flowchartRows }),
     );
+    const formHydratedRef = useRef(null);
+    const formServiceKeyRef = useRef('');
+    if (formHydratedRef.current == null) {
+        formHydratedRef.current = formData;
+        formServiceKeyRef.current = String(service?._id || '');
+    }
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
     const assignmentPending = isOilServiceAssignmentPending(remark);
     // Any signed-in user may edit Initiate until the Zoho bill is accepted.
@@ -217,7 +224,13 @@ export default function VehicleAccidentRepairDetailForm({
 
     useEffect(() => {
         const next = buildAccidentRepairDetailFormState(service, asset, { flowchartRows });
-        setFormData(next);
+        setFormData((prev) => hydrateServiceFormKeepingDraft({
+            prev,
+            next,
+            hydratedRef: formHydratedRef,
+            serviceKey: service?._id,
+            serviceKeyRef: formServiceKeyRef,
+        }));
     }, [service?._id, service?.updatedAt, service?.remark, asset, flowchartRows]);
 
     useEffect(() => {

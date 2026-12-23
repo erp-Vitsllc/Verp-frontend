@@ -24,18 +24,18 @@ export function VehicleHandoverPdfThemeStyles() {
                 line-height: 1.35;
                 -webkit-font-smoothing: antialiased;
             }
-            .${PDF_ROOT_CLASS} *:not(.vhf-ui-action):not(.vhf-ui-action *):not(.${PDF_PAGE1_CLASS}):not(.${PDF_PAGE1_CLASS} *) {
+            .${PDF_ROOT_CLASS} *:not(.vhf-ui-action):not(.vhf-ui-action *):not(.${PDF_PAGE1_CLASS}):not(.${PDF_PAGE1_CLASS} *):not(.vehicle-handover-compact):not(.vehicle-handover-compact *) {
                 font-family: ${PDF_FONT_FAMILY} !important;
             }
-            .${PDF_ROOT_CLASS} h1,
-            .${PDF_ROOT_CLASS} h2,
-            .${PDF_ROOT_CLASS} h3,
-            .${PDF_ROOT_CLASS} p,
-            .${PDF_ROOT_CLASS} span,
-            .${PDF_ROOT_CLASS} td,
-            .${PDF_ROOT_CLASS} th,
-            .${PDF_ROOT_CLASS} label,
-            .${PDF_ROOT_CLASS} div {
+            .${PDF_ROOT_CLASS} h1:not(.vehicle-handover-compact h1),
+            .${PDF_ROOT_CLASS} h2:not(.vehicle-handover-compact h2),
+            .${PDF_ROOT_CLASS} h3:not(.vehicle-handover-compact h3),
+            .${PDF_ROOT_CLASS} p:not(.vehicle-handover-compact p),
+            .${PDF_ROOT_CLASS} span:not(.vehicle-handover-compact span),
+            .${PDF_ROOT_CLASS} td:not(.vehicle-handover-compact td),
+            .${PDF_ROOT_CLASS} th:not(.vehicle-handover-compact th),
+            .${PDF_ROOT_CLASS} label:not(.vehicle-handover-compact label),
+            .${PDF_ROOT_CLASS} div:not(.vehicle-handover-compact div) {
                 color: ${PDF_INK};
             }
             .${PDF_ROOT_CLASS} .vhf-pdf-link {
@@ -43,7 +43,7 @@ export function VehicleHandoverPdfThemeStyles() {
                 text-decoration: none;
             }
             /* globals.css sets span { font-size: 16px } — keep PDF text uniform */
-            .${PDF_ROOT_CLASS} span {
+            .${PDF_ROOT_CLASS} span:not(.vehicle-handover-compact span) {
                 font-size: inherit !important;
                 color: inherit;
             }

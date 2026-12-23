@@ -70,6 +70,7 @@ export default function VehicleHandoverAssignGrid({ historyEntry, vehicle, asset
                 iconBg="bg-blue-50"
                 iconColor="text-blue-600"
                 className="h-full w-full"
+                compact
             >
                 <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ${gapClass}`}>
                     {orderedFields.map((field, index) => (

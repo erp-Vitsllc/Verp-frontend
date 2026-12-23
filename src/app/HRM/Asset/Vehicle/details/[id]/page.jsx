@@ -458,6 +458,32 @@ function VehicleDetailsPageContent() {
         }
         setViewingDocument({ ...resolved, loading: false });
     }, [toast]);
+    const openVehicleInvoice = useCallback(async () => {
+        if (asset?.invoiceFile) {
+            await openFilePreview(asset.invoiceFile, 'Invoice');
+            return;
+        }
+        if (!asset?.hasInvoiceFile || !assetId) return;
+        try {
+            const response = await axiosInstance.get(`/AssetItem/detail/${assetId}/invoice`, {
+                responseType: 'blob',
+                timeout: 30000,
+            });
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(response.data);
+            });
+            await openFilePreview(dataUrl, 'Invoice');
+        } catch {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot open invoice',
+                description: 'Invoice file could not be loaded.',
+            });
+        }
+    }, [asset?.invoiceFile, asset?.hasInvoiceFile, assetId, openFilePreview, toast]);
     const [hasAssetController, setHasAssetController] = useState(true);
     const [isAssetController, setIsAssetController] = useState(false);
     const [companyResponsibilities, setCompanyResponsibilities] = useState([]);
@@ -497,6 +523,7 @@ function VehicleDetailsPageContent() {
         return VEHICLE_SERVICE_TYPES[0];
     });
     const [documentAttachmentsLoaded, setDocumentAttachmentsLoaded] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [detailInitiateOpen, setDetailInitiateOpen] = useState(false);
     const [detailInitiateType, setDetailInitiateType] = useState('');
     const [vehicleServiceEditingRecord, setVehicleServiceEditingRecord] = useState(null);
@@ -856,7 +883,7 @@ function VehicleDetailsPageContent() {
             const response = await axiosInstance.get(endpoint, {
                 params: Object.keys(locatorParams).length ? locatorParams : undefined,
                 // Light first paint must stay snappy; full/locator can take longer.
-                timeout: locatorRoute ? 30000 : light ? 15000 : 30000,
+                timeout: locatorRoute ? 30000 : light ? 25000 : 30000,
                 skipToast: silent,
             });
             if (ticket !== fetchAssetDetailsTicketRef.current) return;
@@ -889,6 +916,7 @@ function VehicleDetailsPageContent() {
                 delete merged._fromListCache;
             }
             setAsset(merged);
+            setLoadFailed(false);
             if (merged?._id && !merged._fromListCache) {
                 writeWarmVehicleDetail(merged._id, merged);
             }
@@ -910,6 +938,15 @@ function VehicleDetailsPageContent() {
             return merged;
         } catch (error) {
             if (ticket !== fetchAssetDetailsTicketRef.current) return;
+            if (silent && light) {
+                // Keep the cached shell usable if the first refresh fails, then retry once.
+                setAsset((prev) => {
+                    if (!prev?._fromListCache) return prev;
+                    const next = { ...prev };
+                    delete next._fromListCache;
+                    return next;
+                });
+            }
             if (!silent) {
                 const isTimeout = error?.code === 'TIMEOUT' || error?.message?.includes('timeout');
                 const is404 =
@@ -928,7 +965,12 @@ function VehicleDetailsPageContent() {
                             error?.message ||
                             'Failed to fetch vehicle details',
                 });
-                setAsset(null);
+                if (is404) {
+                    setAsset(null);
+                    setLoadFailed(false);
+                } else {
+                    setLoadFailed(true);
+                }
             }
         } finally {
             if (ticket === fetchAssetDetailsTicketRef.current) {
@@ -1146,6 +1188,7 @@ function VehicleDetailsPageContent() {
 
     useEffect(() => {
         if (!assetId || activeTab !== 'document' || documentAttachmentsLoaded) return;
+        if (!asset || asset._fromListCache) return; // wait for first real API light payload
         // Attachments already signed on a prior full/doc fetch.
         if (asset?.deferredAttachmentSigning === false) {
             setDocumentAttachmentsLoaded(true);
@@ -1165,7 +1208,7 @@ function VehicleDetailsPageContent() {
         return () => {
             cancelled = true;
         };
-    }, [assetId, activeTab, documentAttachmentsLoaded, asset?.deferredAttachmentSigning]);
+    }, [assetId, activeTab, documentAttachmentsLoaded, asset?._fromListCache, asset?.deferredAttachmentSigning]);
 
     useEffect(() => {
         if (!assetId) return;
@@ -1933,8 +1976,19 @@ function VehicleDetailsPageContent() {
                     <div className="p-8">
                         <div className="bg-white rounded-lg p-12 text-center shadow-sm border border-gray-100">
                             <AlertCircle className="mx-auto text-gray-300 mb-4" size={56} />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Vehicle Not Found</h2>
-                            <ListReturnBackButton onNavigate={handleListReturnBack} className="mx-auto" />
+                            <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                                {loadFailed ? 'Could not load vehicle' : 'Vehicle Not Found'}
+                            </h2>
+                            {loadFailed ? (
+                                <button
+                                    type="button"
+                                    onClick={() => fetchAssetDetails({ light: true })}
+                                    className="mt-4 inline-flex items-center rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white"
+                                >
+                                    Try again
+                                </button>
+                            ) : null}
+                            <ListReturnBackButton onNavigate={handleListReturnBack} className="mx-auto mt-4" />
                         </div>
                     </div>
                 </div>
@@ -2091,13 +2145,13 @@ function VehicleDetailsPageContent() {
         if (basicDetailCount > 0) {
             extras.push({ label: 'Basic detail documents', value: `${basicDetailCount} file(s)` });
         }
-        if (a.invoiceFile) {
+        if (a.invoiceFile || a.hasInvoiceFile) {
             extras.push({
                 label: 'Invoice',
                 value: (
                     <button
                         type="button"
-                        onClick={() => openFilePreview(a.invoiceFile, 'Invoice')}
+                        onClick={() => openVehicleInvoice()}
                         className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[calc(12px*var(--erp-ui))] ml-auto"
                     >
                         View
@@ -5564,7 +5618,9 @@ function VehicleDetailsPageContent() {
                                                 }
                                                 return '';
                                             };
-                                            const purchaseInvoiceUrl = isLiveDocumentTab ? viewableFileUrl(asset?.invoiceFile) : '';
+                                            const purchaseInvoiceUrl = isLiveDocumentTab
+                                                ? (viewableFileUrl(asset?.invoiceFile) || (asset?.hasInvoiceFile ? 'invoice' : ''))
+                                                : '';
                                             const basicExtraFiles = [];
                                             bucket.basic.forEach((doc) => {
                                                 const docType = normDocType(doc?.type);
@@ -5635,7 +5691,15 @@ function VehicleDetailsPageContent() {
                                                                                 {purchaseInvoiceUrl || basicExtraFiles.length ? (
                                                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                                                                         {purchaseInvoiceUrl
-                                                                                            ? attachmentBtn(purchaseInvoiceUrl, 'Invoice')
+                                                                                            ? (
+                                                                                                <button
+                                                                                                    type="button"
+                                                                                                    onClick={() => openVehicleInvoice()}
+                                                                                                    className="text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-1"
+                                                                                                >
+                                                                                                    <Download size={14} /> Invoice
+                                                                                                </button>
+                                                                                            )
                                                                                             : null}
                                                                                         {basicExtraFiles.map((file) => (
                                                                                             <span key={file.doc?._id || file.url} className="inline-flex">

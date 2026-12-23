@@ -21,6 +21,10 @@ import {
 } from './vehicleOilServiceDetailForm';
 import { resolveVehicleServiceAssignedOwnerId } from './vehicleServiceAssignedOwner';
 import {
+    firstInitiateDocument,
+    mergeInitiateImagesIntoAdminPhotos,
+} from './copyInitiateFilesToAdminReview';
+import {
     validateInitiateServicePaySplit,
 } from './vehicleInitiatePayValidation';
 
@@ -367,6 +371,11 @@ export function buildAccidentRepairDetailFormState(service, asset, { flowchartRo
                 : base.carDrivenByEmployeeId || assigneeIdStr,
         serviceIssue: base.serviceIssue || '',
         accidentImages: [],
+        existingAccidentImages: mergeInitiateImagesIntoAdminPhotos(
+            base.existingAccidentImages,
+            service,
+            remark,
+        ),
         paymentByMode,
         companyPayPercent:
             remark.companyPayPercent != null && remark.companyPayPercent !== ''
@@ -437,6 +446,13 @@ export function buildAccidentRepairDetailFormState(service, asset, { flowchartRo
                   ? String(remark.quotation3Amount)
                   : '',
     };
+    if (!state.existingTireConditionUrl) {
+        const initiateDoc = firstInitiateDocument(service, remark);
+        if (initiateDoc) {
+            state.existingTireConditionUrl = initiateDoc.url;
+            state.tireConditionName = state.tireConditionName || initiateDoc.name;
+        }
+    }
     if (isAccidentOtherPartyForm(state)) {
         return applyAccidentOtherPartyAmountReset(state);
     }

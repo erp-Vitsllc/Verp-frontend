@@ -51,6 +51,10 @@ export function VehicleHandoverPdfPageStyles() {
                 overflow: visible;
             }
 
+            .${PDF_PAGE_SURFACE_CLASS}--branded {
+                padding: 8mm 10mm 8mm;
+            }
+
             .${PDF_PAGE_SURFACE_CLASS}__content {
                 position: relative;
                 z-index: 1;
@@ -94,10 +98,16 @@ export function VehicleHandoverPdfPageStyles() {
     );
 }
 
-export default function VehicleHandoverPdfPageFrame({ children, isLast = false, compact = false }) {
+export default function VehicleHandoverPdfPageFrame({
+    children,
+    isLast = false,
+    compact = false,
+    branded = false,
+}) {
     const classes = [
         PDF_PAGE_SURFACE_CLASS,
         compact ? PDF_PAGE_SURFACE_COMPACT_CLASS : '',
+        branded ? `${PDF_PAGE_SURFACE_CLASS}--branded` : '',
         isLast ? `${PDF_PAGE_SURFACE_CLASS}--last` : '',
     ]
         .filter(Boolean)
@@ -105,13 +115,15 @@ export default function VehicleHandoverPdfPageFrame({ children, isLast = false, 
 
     return (
         <div className={classes}>
-            <img
-                src={PDF_LETTERHEAD_BG_URL}
-                alt=""
-                aria-hidden
-                className={`${PDF_PAGE_SURFACE_CLASS}__letterhead`}
-                data-pdf-letterhead="true"
-            />
+            {branded ? null : (
+                <img
+                    src={PDF_LETTERHEAD_BG_URL}
+                    alt=""
+                    aria-hidden
+                    className={`${PDF_PAGE_SURFACE_CLASS}__letterhead`}
+                    data-pdf-letterhead="true"
+                />
+            )}
             <div className={`${PDF_PAGE_SURFACE_CLASS}__content`}>{children}</div>
         </div>
     );

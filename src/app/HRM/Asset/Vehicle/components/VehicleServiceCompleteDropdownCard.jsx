@@ -11,6 +11,7 @@ export default function VehicleServiceCompleteDropdownCard({
 }) {
     const pending = !locked && !isComplete;
     const [open, setOpen] = useState(pending);
+    const [keptMounted, setKeptMounted] = useState(pending);
     const pendingRef = useRef(pending);
     const status = isComplete ? 'Completed' : locked ? 'Locked' : 'Pending';
 
@@ -19,6 +20,10 @@ export default function VehicleServiceCompleteDropdownCard({
         pendingRef.current = pending;
         setOpen(pending);
     }, [pending]);
+
+    useEffect(() => {
+        if (open) setKeptMounted(true);
+    }, [open]);
 
     return (
         <section className={`w-full overflow-hidden rounded-xl border border-slate-200 bg-white ${className}`.trim()}>
@@ -48,7 +53,11 @@ export default function VehicleServiceCompleteDropdownCard({
                     className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`}
                 />
             </button>
-            {open ? <div className="border-t border-gray-100 px-6 py-5">{children}</div> : null}
+            {open || keptMounted ? (
+                <div className={open ? 'border-t border-gray-100 px-6 py-5' : 'hidden'} hidden={!open}>
+                    {children}
+                </div>
+            ) : null}
         </section>
     );
 }

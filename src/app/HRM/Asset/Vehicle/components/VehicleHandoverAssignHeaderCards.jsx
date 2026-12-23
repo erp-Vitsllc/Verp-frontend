@@ -162,7 +162,7 @@ export default function VehicleHandoverAssignHeaderCards({
     );
 
     return (
-        <div className="flex flex-row gap-6 w-full mb-8 print:hidden items-stretch">
+        <div className="flex flex-row gap-4 w-full mb-4 print:hidden items-stretch">
             <div className={`flex-1 min-w-0 ${HEADER_PAIR_CARD_FIXED}`}>
                 <div className="bg-white rounded-lg shadow-sm p-4 w-full h-full flex flex-col overflow-hidden">
                     <div className="flex items-center gap-2 mb-3 shrink-0 min-h-[26px]">

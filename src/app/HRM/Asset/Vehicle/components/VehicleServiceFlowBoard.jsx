@@ -21,6 +21,7 @@ import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import GarageLocationField, { googleMapsHref } from './GarageLocationField';
 import { DatePicker } from '@/components/ui/date-picker';
 import { completeServiceKmReading, serviceKmReadingError } from '../utils/vehicleServiceKmReading';
+import { hydrateServiceFormKeepingDraft } from '../utils/vehicleServiceFormDraft';
 
 const STEPS = [
     { n: 1, title: 'Initiate Service' },
@@ -587,6 +588,11 @@ function CardShell({ step, title, open, onToggle, state, children, badge, icon, 
     const locked = state === 'future';
     const done = state === 'done';
     const expanded = open;
+    const [keptMounted, setKeptMounted] = useState(Boolean(open));
+    useEffect(() => {
+        if (open) setKeptMounted(true);
+    }, [open]);
+    const mounted = expanded || keptMounted;
     return (
         <section className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
             <button
@@ -615,8 +621,8 @@ function CardShell({ step, title, open, onToggle, state, children, badge, icon, 
                 {locked && !badge ? <span className="shrink-0 text-sm font-normal text-slate-400">Locked</span> : null}
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${expanded ? 'rotate-180' : ''}`} />
             </button>
-            {expanded ? (
-                <div className="border-t border-slate-100 px-5 py-5">
+            {mounted ? (
+                <div className={expanded ? 'border-t border-slate-100 px-5 py-5' : 'hidden'} hidden={!expanded}>
                     {locked ? (
                         <fieldset
                             disabled
@@ -752,6 +758,12 @@ export default function VehicleServiceFlowBoard({
     const [reportFile, setReportFile] = useState(null);
     const [scheduleFile, setScheduleFile] = useState(null);
     const [form, setForm] = useState({});
+    const formHydratedRef = useRef(null);
+    const formServiceKeyRef = useRef('');
+    if (formHydratedRef.current == null) {
+        formHydratedRef.current = form;
+        formServiceKeyRef.current = String(serviceId || '');
+    }
     const garageVendorRequest = useRef(0);
 
     useEffect(() => {
@@ -829,7 +841,8 @@ export default function VehicleServiceFlowBoard({
                 hrCompanyActive: money(savedHrCompany) > 0 || !(money(savedHrEmployee) > 0),
                 hrEmployeeActive: money(savedHrEmployee) > 0,
             };
-        setForm({
+        const nextForm = {
+
             problem: remark.problemDescription || remark.serviceIssue || service?.description || '',
             drivenById: remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '',
             oilType: remark.oilServiceTypeText || '',
@@ -924,7 +937,14 @@ export default function VehicleServiceFlowBoard({
             paidThroughAccountId: remark.paidThroughAccountId || '',
             paidThroughAccountName: remark.paidThroughAccountName || '',
             drivenByName: remark.vehicleDrivenByName || '',
-        });
+        };
+        setForm((prev) => hydrateServiceFormKeepingDraft({
+            prev,
+            next: nextForm,
+            hydratedRef: formHydratedRef,
+            serviceKey: serviceId,
+            serviceKeyRef: formServiceKeyRef,
+        }));
     }, [service?.remark, service?.updatedAt, serviceId]);
 
     useEffect(() => {

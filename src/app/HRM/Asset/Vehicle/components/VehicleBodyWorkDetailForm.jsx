@@ -23,6 +23,7 @@ import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
 import { lockedServiceFieldAccess } from '../utils/vehicleServiceInitiateEditAccess';
+import { hydrateServiceFormKeepingDraft } from '../utils/vehicleServiceFormDraft';
 import {
     resolveFlowchartAdminEmployeeRef,
     resolveVehicleServiceAssignedOwnerId,
@@ -84,6 +85,12 @@ export default function VehicleBodyWorkDetailForm({
     const [formData, setFormData] = useState(() =>
         buildBodyWorkDetailFormState(service, asset, { flowchartRows }),
     );
+    const formHydratedRef = useRef(null);
+    const formServiceKeyRef = useRef('');
+    if (formHydratedRef.current == null) {
+        formHydratedRef.current = formData;
+        formServiceKeyRef.current = String(service?._id || '');
+    }
 
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
     const assignmentPending = isOilServiceAssignmentPending(remark);
@@ -98,7 +105,14 @@ export default function VehicleBodyWorkDetailForm({
     });
 
     useEffect(() => {
-        setFormData(buildBodyWorkDetailFormState(service, asset, { flowchartRows }));
+        const next = buildBodyWorkDetailFormState(service, asset, { flowchartRows });
+        setFormData((prev) => hydrateServiceFormKeepingDraft({
+            prev,
+            next,
+            hydratedRef: formHydratedRef,
+            serviceKey: service?._id,
+            serviceKeyRef: formServiceKeyRef,
+        }));
     }, [service?._id, service?.updatedAt, service?.remark, asset, flowchartRows]);
 
     useEffect(() => {

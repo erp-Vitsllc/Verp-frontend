@@ -69,8 +69,8 @@ export default function VehicleHandoverAttachmentPanel({
     if (!vehicle || !historyEntry) return null;
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:p-6">
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm md:p-4">
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between print:hidden">
                 <div>
                     <h2 className="text-lg font-bold text-gray-900">Handover Attachment</h2>
                     <p className="text-sm text-gray-500">

@@ -880,7 +880,7 @@ function VehicleHandoverAssignPageContent() {
             <Sidebar />
             <div className="flex-1 flex flex-col min-w-0">
                 <Navbar />
-                <div className="flex-1 flex flex-col items-stretch justify-start py-8 relative overflow-y-auto w-full px-6 md:px-8 print:py-0 animate-in fade-in duration-300">
+                <div className="flex-1 flex flex-col items-stretch justify-start py-4 relative overflow-y-auto w-full px-4 md:px-6 print:py-0 animate-in fade-in duration-300">
                         <div className="w-full flex items-center justify-between mb-2 print:hidden animate-in fade-in slide-in-from-top-2 duration-500">
                             <div className="flex items-center gap-2 flex-wrap">
                                 <ListReturnBackButton onNavigate={handleBack} />
@@ -1055,7 +1055,7 @@ function VehicleHandoverAssignPageContent() {
 
                             <div
                                 ref={assessmentSectionRef}
-                                className={`mt-6 w-full min-w-0 scroll-mt-6 ${PAGE_SECTION_ANIMATION} delay-200`}
+                                className={`mt-4 w-full min-w-0 scroll-mt-6 ${PAGE_SECTION_ANIMATION} delay-200`}
                             >
                                 <VehicleHandoverReceiverAssessmentCard
                                     historyEntry={historyEntry}
@@ -1083,7 +1083,7 @@ function VehicleHandoverAssignPageContent() {
                                 />
                             </div>
 
-                            <div className={`mt-6 w-full min-w-0 ${PAGE_SECTION_ANIMATION} delay-300`}>
+                            <div className={`mt-4 w-full min-w-0 ${PAGE_SECTION_ANIMATION} delay-300`}>
                                 <VehicleHandoverBodyConditionCard
                                     historyEntry={historyEntry}
                                     vehicle={vehicle}

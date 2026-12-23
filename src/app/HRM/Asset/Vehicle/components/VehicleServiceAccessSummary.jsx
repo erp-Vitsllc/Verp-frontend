@@ -73,18 +73,18 @@ const SUMMARY_TYPES = CATEGORIES.map((item) => item.type);
 
 function StatCard({ label, value, hint, color, className = '' }) {
     return (
-        <div className={`rounded-xl border border-slate-200 bg-white px-3 py-4 ${className}`}>
-            <p className="text-sm text-slate-500">{label}</p>
-            <p className={`mt-1 text-3xl font-semibold tabular-nums ${color}`}>{padCount(value)}</p>
-            <p className="mt-1 text-sm text-slate-400">{hint}</p>
+        <div className={`rounded-xl border border-slate-200 bg-white px-2.5 py-3 ${className}`}>
+            <p className="text-xs leading-snug text-slate-500 sm:text-sm">{label}</p>
+            <p className={`mt-1 text-2xl font-semibold tabular-nums sm:text-3xl ${color}`}>{padCount(value)}</p>
+            <p className="mt-1 text-xs leading-snug text-slate-400 sm:text-sm">{hint}</p>
         </div>
     );
 }
 
-function AccordionSection({ title, open, onToggle, extra = null, children }) {
+function AccordionSection({ title, open, onToggle, extra = null, className = '', children }) {
     return (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center gap-3 px-4 py-3">
+        <section className={`flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white ${className}`}>
+            <div className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
                 <button
                     type="button"
                     onClick={onToggle}
@@ -104,7 +104,7 @@ function AccordionSection({ title, open, onToggle, extra = null, children }) {
                     <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                 </button>
             </div>
-            {open ? <div className="border-t border-slate-100 px-4 py-4">{children}</div> : null}
+            {open ? <div className="min-h-0 flex-1 border-t border-slate-100 px-3 py-3 sm:px-4 sm:py-4">{children}</div> : null}
         </section>
     );
 }
@@ -226,7 +226,7 @@ function oilFilterMatch(row, filterKey) {
 function OilIntervalRow({ row }) {
     const barClass = row.overdue ? 'bg-red-500' : row.dueSoon ? 'bg-amber-500' : 'bg-blue-600';
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">{row.plate}</p>
@@ -366,9 +366,9 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
     const visibleOilRows = oilRows.filter((row) => oilFilterMatch(row, oilFilter));
 
     return (
-        <div className="mb-4 space-y-3">
+        <div className="mb-4 grid grid-cols-1 items-stretch gap-3 xl:grid-cols-3">
             <AccordionSection title="Service summary" open={summaryOpen} onToggle={() => setSummaryOpen((value) => !value)}>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     <StatCard label="Total Services" value={list.length} hint="All service requests" color="text-blue-600" />
                     <StatCard label="Pending Approval" value={buckets.approval} hint="HR & Accounts" color="text-orange-500" />
                     <StatCard label="Scheduled" value={buckets.scheduled} hint="Upcoming services" color="text-cyan-600" />
@@ -383,21 +383,21 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                 open={categoriesOpen}
                 onToggle={() => setCategoriesOpen((value) => !value)}
             >
-                <div className="flex flex-col gap-3">
+                <div className="flex h-full flex-col justify-center gap-3">
                     {CATEGORIES.map((item) => {
                         const count = byType[item.type] || 0;
                         const width = `${Math.round((count / maxCategory) * 100)}%`;
                         const Icon = item.icon;
                         return (
-                            <div key={item.type} className="flex items-center gap-3">
-                                <div className="flex w-36 shrink-0 items-center gap-2 text-sm text-slate-700 sm:w-40">
+                            <div key={item.type} className="flex items-center gap-2">
+                                <div className="flex w-36 shrink-0 items-center gap-1.5 text-sm text-slate-700">
                                     <Icon size={16} className={`shrink-0 ${item.iconClass}`} />
-                                    <span className="truncate">{item.label}</span>
+                                    <span>{item.label}</span>
                                 </div>
                                 <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100">
                                     <div className={`h-full rounded-full ${item.bar}`} style={{ width }} />
                                 </div>
-                                <span className="w-8 text-right text-sm font-medium tabular-nums text-slate-700">{count}</span>
+                                <span className="w-6 text-right text-sm font-medium tabular-nums text-slate-700">{count}</span>
                             </div>
                         );
                     })}
@@ -413,7 +413,7 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                         value={oilFilter}
                         onClick={(event) => event.stopPropagation()}
                         onChange={(event) => setOilFilter(event.target.value)}
-                        className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                        className="h-8 max-w-[7.5rem] shrink-0 rounded-lg border border-slate-200 bg-white px-1.5 text-xs text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:h-9 sm:max-w-none sm:px-2 sm:text-sm"
                         aria-label="Filter oil change interval list"
                     >
                         {OIL_FILTERS.map((item) => (
@@ -424,7 +424,7 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                     </select>
                 }
             >
-                <div className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
+                <div className="max-h-[22rem] space-y-3 overflow-y-auto pr-1 xl:max-h-[24rem]">
                     {oilLoading && !oilRows.some((row) => row.hasPrev || row.hasSchedule) ? (
                         <p className="py-6 text-center text-sm text-slate-400">Loading vehicle oil intervals…</p>
                     ) : visibleOilRows.length ? (

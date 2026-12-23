@@ -8,6 +8,10 @@ export const PDF_ROOT_CLASS = 'vehicle-handover-pdf';
 export const PDF_PAGE1_CLASS = 'vehicle-handover-pdf-page1';
 export const PDF_PAGE_SURFACE_CLASS = 'vehicle-handover-pdf-page';
 export const PDF_PAGE_SURFACE_COMPACT_CLASS = 'vehicle-handover-pdf-page--compact';
+export const PDF_COMPACT_CLASS = 'vehicle-handover-compact';
+export const PDF_COMPACT_LOGO_URL = '/assets/vega-handover-logo.png';
+export const PDF_COMPACT_TEAL = '#1aa6a6';
+export const PDF_COMPACT_FONT_FAMILY = "Arial, Helvetica, sans-serif";
 
 /** ISO A4 — used for screen preview and print page shells */
 export const PDF_A4_WIDTH = '210mm';

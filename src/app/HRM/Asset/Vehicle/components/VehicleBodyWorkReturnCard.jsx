@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
@@ -37,6 +37,7 @@ import { validateErpPdfFile } from '@/utils/uploadFileTypes';
 import {
     serviceKmReadingError,
 } from '../utils/vehicleServiceKmReading';
+import { hydrateServiceFormKeepingDraft } from '../utils/vehicleServiceFormDraft';
 
 function directConditionImageSrc(img) {
     const url = String(img?.url || img?.data || '').trim();
@@ -74,6 +75,12 @@ export default function VehicleBodyWorkReturnCard({
     const [viewerExtraItems, setViewerExtraItems] = useState([]);
     const [resolvedExistingPhotoSrc, setResolvedExistingPhotoSrc] = useState({});
     const [formData, setFormData] = useState(() => buildBodyWorkReturnFormState(service, asset));
+    const formHydratedRef = useRef(null);
+    const formServiceKeyRef = useRef('');
+    if (formHydratedRef.current == null) {
+        formHydratedRef.current = formData;
+        formServiceKeyRef.current = String(service?._id || '');
+    }
     const handoverPhotosByKey = useLatestBodyConditionPhotos(vehicleId);
 
     const remark = useMemo(() => parseVehicleServiceRemark(service) || {}, [service]);
@@ -127,7 +134,14 @@ export default function VehicleBodyWorkReturnCard({
         'h-10 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800';
 
     useEffect(() => {
-        setFormData(buildBodyWorkReturnFormState(service, asset));
+        const next = buildBodyWorkReturnFormState(service, asset);
+        setFormData((prev) => hydrateServiceFormKeepingDraft({
+            prev,
+            next,
+            hydratedRef: formHydratedRef,
+            serviceKey: service?._id,
+            serviceKeyRef: formServiceKeyRef,
+        }));
     }, [service?._id, service?.updatedAt, service?.remark, service?.serviceCompletionReport, service?.shopInvoice, service?.invoice, asset]);
 
     useEffect(() => {
