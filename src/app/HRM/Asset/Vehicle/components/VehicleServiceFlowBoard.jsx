@@ -789,14 +789,31 @@ export default function VehicleServiceFlowBoard({
             return [{ employeeId: '', employeeName: '', paidAmount: '' }];
         })();
         const hrStillOpen = !remark.hrApprovedAt && !remark.hrReviewApprovedAt;
-        const hrInitAmount = [
-            remark.quotationAmounts?.[remark.approvedQuotationChoice],
-            remark.hrReviewApprovedAmount,
-            remark.estimatedServiceCost,
-            remark.estimatedCost,
-            remark.quotation1Amount,
-            service?.value,
-        ].map(money).find((value) => value > 0) || 0;
+        const hrQuoteCount = [
+            service?.attachment || remark.attachmentName || remark.quotation1Name,
+            service?.quotation2 || remark.quotation2Name,
+            service?.quotation3 || remark.quotation3Name,
+            ...(Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : []),
+        ].filter(Boolean).length;
+        const chosenHrQuoteKey = String(remark.approvedQuotationChoice || '').trim();
+        const chosenHrQuoteAmount = money(
+            remark.quotationAmounts?.[chosenHrQuoteKey] ??
+            (chosenHrQuoteKey === 'q1' ? remark.quotation1Amount : null) ??
+            (chosenHrQuoteKey === 'q2' ? remark.quotation2Amount : null) ??
+            (chosenHrQuoteKey === 'q3' ? remark.quotation3Amount : null),
+        );
+        const hrInitAmount = hrQuoteCount > 0
+            ? (chosenHrQuoteAmount > 0
+                ? chosenHrQuoteAmount
+                : (hrQuoteCount === 1
+                    ? money(remark.quotation1Amount ?? remark.quotationAmounts?.q1 ?? service?.value)
+                    : 0))
+            : ([
+                remark.hrReviewApprovedAmount,
+                remark.estimatedServiceCost,
+                remark.estimatedCost,
+                service?.value,
+            ].map(money).find((value) => value > 0) || 0);
         const initialHrShares = hrStillOpen && hrInitAmount > 0
             ? hrApprovalSharesFromPayment(remark, hrInitAmount, { accountsEmployeeRows: namedEmployeeRows }, serviceType)
             : null;
@@ -1040,14 +1057,15 @@ export default function VehicleServiceFlowBoard({
         form.estimatedCost,
         service?.value,
     ].map(money).find((value) => value > 0) || 0;
-    const hrSelectedAmount = [
-        selectedHrQuoteAmount,
-        remark.hrReviewApprovedAmount,
-        remark.estimatedServiceCost,
-        remark.estimatedCost,
-        form.estimatedCost,
-        service?.value,
-    ].map(money).find((value) => value > 0) || 0;
+    const hrSelectedAmount = quotesView.length
+        ? selectedHrQuoteAmount
+        : ([
+            remark.hrReviewApprovedAmount,
+            remark.estimatedServiceCost,
+            remark.estimatedCost,
+            form.estimatedCost,
+            service?.value,
+        ].map(money).find((value) => value > 0) || 0);
     const shareApprovedAmount = resolved.step === 3 && hrSelectedAmount > 0
         ? hrSelectedAmount
         : (accountsApprovedAmount > 0 ? accountsApprovedAmount : hrSelectedAmount);
