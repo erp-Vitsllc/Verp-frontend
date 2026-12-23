@@ -32,6 +32,30 @@ export default function VehicleHandoverAssignGrid({ historyEntry, vehicle, asset
 
     const isInspection = isVehicleInspectionHandoverEntry(historyEntry, vehicle);
     const { fieldMinHeightPx, gapClass } = HANDOVER_ASSIGN_GRID_LAYOUT;
+    const orderedFields = useMemo(() => {
+        const order = [
+            'Vehicle NO',
+            'Model',
+            'Year',
+            'Asset No',
+            'Brand',
+            'Reg Expiry',
+            'Warranty',
+            'Current KM',
+            'Handover By',
+            'Hand Over to',
+            'Hand Over Date',
+            'Previous Handover Date',
+            'Previous Vehicle Used Days',
+            'Driving License Age',
+            'Vehicle Value',
+            'Insurance by',
+            'Assignment Reason',
+            'Insurance Expiry',
+        ];
+        const rank = new Map(order.map((label, index) => [label, index]));
+        return [...fields].sort((a, b) => (rank.get(a.label) ?? 99) - (rank.get(b.label) ?? 99));
+    }, [fields]);
 
     return (
         <div className="flex h-full w-full">
@@ -47,15 +71,19 @@ export default function VehicleHandoverAssignGrid({ historyEntry, vehicle, asset
                 iconColor="text-blue-600"
                 className="h-full w-full"
             >
-                <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                    {fields.map((field, index) => (
-                        <HandoverFieldBox
+                <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ${gapClass}`}>
+                    {orderedFields.map((field, index) => (
+                        <div
                             key={field.label}
-                            label={field.label}
-                            value={field.value}
-                            minHeightPx={fieldMinHeightPx}
-                            accentClass={HANDOVER_ASSIGN_GRID_ACCENTS[index % HANDOVER_ASSIGN_GRID_ACCENTS.length]}
-                        />
+                            className={field.label === 'Assignment Reason' ? 'lg:col-span-3' : ''}
+                        >
+                            <HandoverFieldBox
+                                label={field.label}
+                                value={field.value}
+                                minHeightPx={fieldMinHeightPx}
+                                accentClass={HANDOVER_ASSIGN_GRID_ACCENTS[index % HANDOVER_ASSIGN_GRID_ACCENTS.length]}
+                            />
+                        </div>
                     ))}
                 </div>
             </FineFormCard>
