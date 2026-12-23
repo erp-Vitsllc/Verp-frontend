@@ -491,26 +491,18 @@ export default function BulkAssignAssetModal({
             }
 
             if (isReassignMode) {
-                let reassignedCount = 0;
-                for (const row of stagedAssignments) {
-                    const targetId =
-                        row.assigneeType === 'Employee' ? row.employee?._id : row.company?._id;
-                    const payload = {
-                        assignedTo: targetId,
-                        assignedToType: row.assigneeType,
-                        assignmentType: row.assignmentType,
-                        assignedDays:
-                            row.assignmentType === 'Temporary' ? row.assignedDays : undefined,
-                    };
-                    if (row.assetPhoto) payload.assetPhoto = row.assetPhoto;
-                    await axiosInstance.put(`/AssetItem/${row.asset._id}/assign`, payload, {
-                        skipActionDedupe: true,
-                    });
-                    reassignedCount += 1;
-                }
+                const items = stagedAssignments.map((row) => ({
+                    assetId: row.asset._id,
+                    assignedTo: row.assigneeType === 'Employee' ? row.employee?._id : row.company?._id,
+                    assignedToType: row.assigneeType,
+                    assignmentType: row.assignmentType,
+                    assignedDays: row.assignmentType === 'Temporary' ? row.assignedDays : undefined,
+                    assetPhoto: row.assetPhoto,
+                }));
+                const response = await axiosInstance.put('/AssetItem/bulk/reassign', { items });
                 toast({
                     title: 'Success',
-                    description: `Successfully reassigned ${reassignedCount} asset(s).`,
+                    description: response?.data?.message || `Successfully reassigned ${items.length} asset(s).`,
                 });
                 if (onUpdate) onUpdate();
                 onClose();
