@@ -2809,19 +2809,39 @@ export default function VehicleServiceFlowBoard({
                 <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
                     <CompleteDocPick
                         title="Garage Report"
-                        hint="Optional document"
+                        hint="PDF only, max 5 MB"
                         disabled={!editable(6, canAdmin)}
-                        onChange={async (event) => { const file = event.target.files?.[0]; if (file) setReportFile(await readFile(file)); }}
+                        onChange={async (event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = '';
+                            if (!file) return;
+                            const check = validateErpPdfFile(file);
+                            if (!check.ok) {
+                                toast({ variant: 'destructive', title: 'Garage Report', description: check.message });
+                                return;
+                            }
+                            setReportFile(await readFile(file));
+                        }}
                         picked={reportFile}
                         savedName={reportName}
                         savedUrl={reportUrl}
                     />
                     <CompleteDocPick
                         title="Garage Invoice"
-                        hint="Mandatory document"
+                        hint="PDF only, max 5 MB"
                         tone="blue"
                         disabled={!editable(6, canAdmin)}
-                        onChange={async (event) => { const file = event.target.files?.[0]; if (file) setInvoiceFile(await readFile(file)); }}
+                        onChange={async (event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = '';
+                            if (!file) return;
+                            const check = validateErpPdfFile(file);
+                            if (!check.ok) {
+                                toast({ variant: 'destructive', title: 'Garage Invoice', description: check.message });
+                                return;
+                            }
+                            setInvoiceFile(await readFile(file));
+                        }}
                         picked={invoiceFile}
                         savedName={invoiceName}
                         savedUrl={invoiceUrl}
@@ -3184,9 +3204,10 @@ function CompleteDocPick({ title, hint, tone, disabled, onChange, picked, savedN
             <span className="mb-1.5 block font-medium text-slate-700">{title}</span>
             <label className={`flex min-h-[88px] cursor-pointer flex-col items-center justify-center rounded-xl border bg-white px-3 py-3 text-center ${invoiceTone ? 'border-blue-300' : 'border-slate-200'} ${disabled ? 'cursor-default' : 'hover:bg-slate-50'}`}>
                 <FileText size={20} className="text-blue-500" />
-                <span className="mt-1.5 max-w-full truncate text-xs font-medium text-slate-800">{fileName || (disabled ? hint : 'Upload')}</span>
+                <span className="mt-1.5 max-w-full truncate text-xs font-medium text-slate-800">{fileName || (disabled ? hint : 'Upload PDF')}</span>
+                <span className="mt-0.5 text-[11px] font-normal text-slate-400">{hint}</span>
                 {fileUrl ? <CompleteDocView name={fileName} url={fileUrl} /> : null}
-                <input className="sr-only" type="file" accept="application/pdf,image/*" disabled={disabled} onChange={onChange} />
+                <input className="sr-only" type="file" accept={ERP_PDF_ACCEPT} disabled={disabled} onChange={onChange} />
             </label>
         </div>
     );

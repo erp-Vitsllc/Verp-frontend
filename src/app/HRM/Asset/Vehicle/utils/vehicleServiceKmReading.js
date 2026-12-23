@@ -1,14 +1,9 @@
-export const SERVICE_KM_GPS_MESSAGE = 'Update your GPS before complete this service';
+export const SERVICE_KM_GPS_MESSAGE = 'Update locator first';
 
 export function vehicleCurrentKm(asset) {
     const raw = asset?.currentKilometer ?? asset?.locator?.currentKilometer;
     const km = Number(raw);
     return Number.isFinite(km) ? km : null;
-}
-
-export function previousServiceKm(service) {
-    const km = Number(service?.currentKm);
-    return Number.isFinite(km) && km >= 0 ? km : null;
 }
 
 export function serviceKmAheadOfVehicle(reading, asset) {
@@ -17,20 +12,11 @@ export function serviceKmAheadOfVehicle(reading, asset) {
     return Number.isFinite(entered) && current != null && entered > current;
 }
 
-export function serviceKmNotGreaterThanPrevious(reading, service) {
-    const entered = Number(reading);
-    const previous = previousServiceKm(service);
-    return Number.isFinite(entered) && previous != null && entered <= previous;
-}
-
-export function serviceKmReadingError(reading, asset, service = null) {
+export function serviceKmReadingError(reading, asset) {
     const raw = String(reading ?? '').trim();
     const value = Number(raw);
     if (!raw || !Number.isFinite(value) || value < 0) {
         return 'KM reading during service is required';
-    }
-    if (serviceKmNotGreaterThanPrevious(value, service)) {
-        return `KM reading during service must be greater than ${previousServiceKm(service)} km`;
     }
     if (serviceKmAheadOfVehicle(value, asset)) {
         return SERVICE_KM_GPS_MESSAGE;
