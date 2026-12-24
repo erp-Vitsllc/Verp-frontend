@@ -891,34 +891,6 @@ export default function SalaryTab({
         setIsProfileBulkReassignOpen(true);
     }, [profileTransferAvailableAssets, selectedYourAssetRows, toast]);
 
-    const openProfileReassignAsset = useCallback(() => {
-        const assigned = (selectedYourAssetRows || []).filter(
-            (a) => String(a?.status || '').trim() === 'Assigned',
-        );
-        if (assigned.length === 0) {
-            toast({
-                variant: 'destructive',
-                title: 'No assets',
-                description: 'Select at least one Assigned asset to reassign.',
-            });
-            return;
-        }
-        if (assigned.some((asset) => !hasPositiveAssetValue(asset))) {
-            toast({
-                variant: 'destructive',
-                title: 'Reassign disabled',
-                description: ZERO_ASSET_VALUE_TRANSFER_MESSAGE,
-            });
-            return;
-        }
-        const available = profileTransferAvailableAssets.length
-            ? profileTransferAvailableAssets
-            : assigned;
-        setProfileBulkReassignAssets(assigned);
-        setProfileBulkReassignPool(available);
-        setIsProfileBulkReassignOpen(true);
-    }, [profileTransferAvailableAssets, selectedYourAssetRows, toast]);
-
     const openProfileCompanyTransferAsset = useCallback(() => {
         const idSet = new Set((selectedCompanyAssets || []).map((id) => String(id)));
         const selected = (companyAssetsForActiveTab || []).filter((a) =>
@@ -6347,7 +6319,7 @@ export default function SalaryTab({
                 isOpen={showYourAssetsReturnChoice}
                 onClose={() => setShowYourAssetsReturnChoice(false)}
                 title="Return"
-                subtitle="Annual Leave, Employee End of Services, Return to asset controller, or Reassign Asset"
+                subtitle="Annual Leave, or Return to asset controller"
                 options={[
                     {
                         key: 'leave',
@@ -6356,26 +6328,10 @@ export default function SalaryTab({
                         onClick: openProfileLeaveModal,
                     },
                     {
-                        key: 'eos',
-                        label: 'Employee End of Services',
-                        displayLabel: 'Employee End of Services',
-                        onClick: openProfileEosModal,
-                    },
-                    {
                         key: 'others',
                         label: 'Return to asset controller',
                         displayLabel: 'Return to asset controller',
                         onClick: openProfileReturnModal,
-                    },
-                    {
-                        key: 'reassign',
-                        label: 'Reassign Asset',
-                        displayLabel: 'Reassign Asset',
-                        disabled: selectedYourAssetsBlockTransfer,
-                        title: selectedYourAssetsBlockTransfer
-                            ? ZERO_ASSET_VALUE_TRANSFER_MESSAGE
-                            : undefined,
-                        onClick: openProfileReassignAsset,
                     },
                 ]}
             />
