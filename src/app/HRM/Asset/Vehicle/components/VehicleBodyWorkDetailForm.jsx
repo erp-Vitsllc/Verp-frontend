@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Building2, ClipboardList, Download, Eye, Loader2, Plus, Upload, UserRound, Users, Wallet } from 'lucide-react';
+import { Building2, ClipboardList, Download, Eye, Loader2, Plus, Upload, UserRound, Users, Wallet, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -556,6 +556,25 @@ export default function VehicleBodyWorkDetailForm({
         });
     };
 
+    const removePhoto = (key) => {
+        if (attachmentDisabled) return;
+        if (String(key).startsWith('existing-')) {
+            const index = Number(String(key).slice('existing-'.length));
+            setFormData((prev) => ({
+                ...prev,
+                existingBodyWorkImages: (prev.existingBodyWorkImages || []).filter((_, idx) => idx !== index),
+            }));
+            return;
+        }
+        if (String(key).startsWith('new-')) {
+            const index = Number(String(key).slice('new-'.length));
+            setFormData((prev) => ({
+                ...prev,
+                bodyWorkImages: (prev.bodyWorkImages || []).filter((_, idx) => idx !== index),
+            }));
+        }
+    };
+
     const setEmployeeRowPaidAmount = (index, value) => {
         setFormData((prev) => {
             const rows = [...(prev.employeeLiabilityRows || [])];
@@ -931,16 +950,28 @@ export default function VehicleBodyWorkDetailForm({
                                 <h5 className="text-sm font-bold text-slate-900">Rectification Area Photos</h5>
                                 <span className="text-xs font-normal text-slate-400">{photoItems.length}/10 Photos</span>
                             </div>
-                            <div className="flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:thin]">
+                            <div className="flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden pb-1 pt-1.5 pr-1 [scrollbar-width:thin]">
                                 {photoItems.map((photo) => (
-                                    <button
-                                        key={photo.key}
-                                        type="button"
-                                        onClick={() => openPhotoViewer(photo.key)}
-                                        className="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-white"
-                                    >
-                                        <img src={photo.src} alt="" className="h-full w-full object-cover" />
-                                    </button>
+                                    <div key={photo.key} className="relative h-16 w-16 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => openPhotoViewer(photo.key)}
+                                            className="h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-white"
+                                        >
+                                            <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                                        </button>
+                                        {!attachmentDisabled ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => removePhoto(photo.key)}
+                                                className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-gray-400 shadow-sm ring-1 ring-gray-200 hover:bg-red-50 hover:text-red-600"
+                                                title="Remove"
+                                                aria-label="Remove photo"
+                                            >
+                                                <X size={11} />
+                                            </button>
+                                        ) : null}
+                                    </div>
                                 ))}
                                 {canAddPhoto ? (
                                     <button

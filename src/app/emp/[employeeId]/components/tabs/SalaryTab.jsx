@@ -470,17 +470,6 @@ export default function SalaryTab({
         [assets, unassignedAssets, onLeaveAssets, onServiceAssets, companyAssets, previousAssets, employee?.assets],
     );
 
-    const openAssetDetailFromProfile = useCallback(
-        (assetOrId, extraQuery = '') => {
-            const href = resolveAssetProfileHref(assetOrId, extraQuery);
-            if (!href) return;
-            const suffix = typeof window !== 'undefined' ? window.location.search : '';
-            saveListReturnState(`${pathname}${suffix}`);
-            router.push(href);
-        },
-        [pathname, router, resolveAssetProfileHref],
-    );
-
     /** Ignore stale responses when switching between employee profiles */
     const hrCompanyAssetsFetchIdRef = useRef(0);
     const [processingOnLeaveAction, setProcessingOnLeaveAction] = useState(null);
@@ -504,10 +493,12 @@ export default function SalaryTab({
         isOpen: false,
         actionOption: 'Leave',
         assets: [],
+        selectedIds: [],
     });
     const [profileReturnModal, setProfileReturnModal] = useState({
         isOpen: false,
         assets: [],
+        selectedIds: [],
     });
     const [processingPendingRespond, setProcessingPendingRespond] = useState(false);
     const [pendingRespondConfirm, setPendingRespondConfirm] = useState({
@@ -519,7 +510,41 @@ export default function SalaryTab({
     const [isBulkAssignModalOpen, setIsBulkAssignModalOpen] = useState(false);
     const [isProfileBulkReassignOpen, setIsProfileBulkReassignOpen] = useState(false);
     const [profileBulkReassignAssets, setProfileBulkReassignAssets] = useState([]);
+    const [profileBulkReassignPool, setProfileBulkReassignPool] = useState([]);
     const [selectedUnassignedAssets, setSelectedUnassignedAssets] = useState([]);
+
+    const selectionQueryForCurrentTab = useMemo(() => {
+        const ids =
+            assetSubTab === 'Company Assets'
+                ? selectedCompanyAssets
+                : assetSubTab === 'Your Assets'
+                    ? selectedYourAssets
+                    : [];
+        const list = (ids || []).map(String).filter(Boolean);
+        return list.length ? `selectedAssetIds=${list.join(',')}` : '';
+    }, [assetSubTab, selectedCompanyAssets, selectedYourAssets]);
+
+    const mergeProfileAssetQuery = useCallback(
+        (extraQuery = '') => [extraQuery, selectionQueryForCurrentTab].filter(Boolean).join('&'),
+        [selectionQueryForCurrentTab],
+    );
+
+    const assetHrefFromProfile = useCallback(
+        (assetOrId, extraQuery = '') =>
+            resolveAssetProfileHref(assetOrId, mergeProfileAssetQuery(extraQuery)),
+        [mergeProfileAssetQuery, resolveAssetProfileHref],
+    );
+
+    const openAssetDetailFromProfile = useCallback(
+        (assetOrId, extraQuery = '') => {
+            const href = assetHrefFromProfile(assetOrId, extraQuery);
+            if (!href) return;
+            const suffix = typeof window !== 'undefined' ? window.location.search : '';
+            saveListReturnState(`${pathname}${suffix}`);
+            router.push(href);
+        },
+        [assetHrefFromProfile, pathname, router],
+    );
     const previousProfileEmployeeIdRef = useRef(null);
 
     /** Company profile certificates where Issued To matches this employee (Salary → Certificate). */
@@ -741,6 +766,48 @@ export default function SalaryTab({
             ? companyAssetsReturnBulkSummary
             : yourAssetsAssignedReturnBulkSummary;
 
+    const withProfileHolder = useCallback(
+        (asset) => {
+            if (!asset || asset.assignedTo) return asset;
+            if (!employee) return asset;
+            return {
+                ...asset,
+                assignedTo: {
+                    _id: employee._id,
+                    firstName: employee.firstName,
+                    lastName: employee.lastName,
+                },
+            };
+        },
+        [employee],
+    );
+
+    const profileActionSourceRows =
+        assetSubTab === 'Company Assets' ? companyAssetsForActiveTab : yourAssetsAllRows;
+
+    const profileAssignedRows = useMemo(
+        () =>
+            (profileActionSourceRows || []).filter(
+                (asset) => String(asset?.status || '').trim() === 'Assigned',
+            ),
+        [profileActionSourceRows],
+    );
+
+    const profileLeaveAvailableAssets = useMemo(() => {
+        const ids = profileAssignedRows.map((asset) => asset._id || asset.id).filter(Boolean);
+        return categorizeAssetsForBulkLeave(profileAssignedRows, ids).leaveApply.map(withProfileHolder);
+    }, [profileAssignedRows, withProfileHolder]);
+
+    const profileReturnAvailableAssets = useMemo(() => {
+        const ids = profileAssignedRows.map((asset) => asset._id || asset.id).filter(Boolean);
+        return categorizeAssetsForBulkReturnOrEos(profileAssignedRows, ids).eligible.map(withProfileHolder);
+    }, [profileAssignedRows, withProfileHolder]);
+
+    const profileTransferAvailableAssets = useMemo(
+        () => profileAssignedRows.filter((asset) => hasPositiveAssetValue(asset)),
+        [profileAssignedRows],
+    );
+
     const openProfileLeaveModal = useCallback(() => {
         const summary = activeProfileBulkLeaveSummary;
         if (!summary.canSubmitLeave) {
@@ -754,26 +821,17 @@ export default function SalaryTab({
             });
             return;
         }
-        const assets = summary.leaveApply.map((a) =>
-            a.assignedTo
-                ? a
-                : {
-                    ...a,
-                    assignedTo: employee
-                        ? {
-                            _id: employee._id,
-                            firstName: employee.firstName,
-                            lastName: employee.lastName,
-                        }
-                        : a.assignedTo,
-                },
-        );
+        const selectedIds = summary.leaveApply.map((a) => a._id || a.id).filter(Boolean);
+        const available = profileLeaveAvailableAssets.length
+            ? profileLeaveAvailableAssets
+            : summary.leaveApply.map(withProfileHolder);
         setProfileTransferModal({
             isOpen: true,
             actionOption: 'Leave',
-            assets,
+            assets: available,
+            selectedIds,
         });
-    }, [activeProfileBulkLeaveSummary, employee, toast]);
+    }, [activeProfileBulkLeaveSummary, profileLeaveAvailableAssets, toast, withProfileHolder]);
 
     const openProfileEosModal = useCallback(() => {
         const summary = activeProfileBulkReturnSummary;
@@ -788,26 +846,17 @@ export default function SalaryTab({
             });
             return;
         }
-        const assets = summary.eligible.map((a) =>
-            a.assignedTo
-                ? a
-                : {
-                    ...a,
-                    assignedTo: employee
-                        ? {
-                            _id: employee._id,
-                            firstName: employee.firstName,
-                            lastName: employee.lastName,
-                        }
-                        : a.assignedTo,
-                },
-        );
+        const selectedIds = summary.eligible.map((a) => a._id || a.id).filter(Boolean);
+        const available = profileReturnAvailableAssets.length
+            ? profileReturnAvailableAssets
+            : summary.eligible.map(withProfileHolder);
         setProfileTransferModal({
             isOpen: true,
             actionOption: 'End of Services',
-            assets,
+            assets: available,
+            selectedIds,
         });
-    }, [activeProfileBulkReturnSummary, employee, toast]);
+    }, [activeProfileBulkReturnSummary, profileReturnAvailableAssets, toast, withProfileHolder]);
 
     const openProfileTransferAsset = useCallback(() => {
         const assigned = (selectedYourAssetRows || []).filter(
@@ -829,14 +878,46 @@ export default function SalaryTab({
             });
             return;
         }
-        if (assigned.length === 1) {
-            setSelectedAssignAsset(assigned[0]);
+        const available = profileTransferAvailableAssets.length
+            ? profileTransferAvailableAssets
+            : assigned;
+        if (available.length === 1) {
+            setSelectedAssignAsset(available[0]);
             setShowAssignModal(true);
             return;
         }
         setProfileBulkReassignAssets(assigned);
+        setProfileBulkReassignPool(available);
         setIsProfileBulkReassignOpen(true);
-    }, [selectedYourAssetRows, toast]);
+    }, [profileTransferAvailableAssets, selectedYourAssetRows, toast]);
+
+    const openProfileReassignAsset = useCallback(() => {
+        const assigned = (selectedYourAssetRows || []).filter(
+            (a) => String(a?.status || '').trim() === 'Assigned',
+        );
+        if (assigned.length === 0) {
+            toast({
+                variant: 'destructive',
+                title: 'No assets',
+                description: 'Select at least one Assigned asset to reassign.',
+            });
+            return;
+        }
+        if (assigned.some((asset) => !hasPositiveAssetValue(asset))) {
+            toast({
+                variant: 'destructive',
+                title: 'Reassign disabled',
+                description: ZERO_ASSET_VALUE_TRANSFER_MESSAGE,
+            });
+            return;
+        }
+        const available = profileTransferAvailableAssets.length
+            ? profileTransferAvailableAssets
+            : assigned;
+        setProfileBulkReassignAssets(assigned);
+        setProfileBulkReassignPool(available);
+        setIsProfileBulkReassignOpen(true);
+    }, [profileTransferAvailableAssets, selectedYourAssetRows, toast]);
 
     const openProfileCompanyTransferAsset = useCallback(() => {
         const idSet = new Set((selectedCompanyAssets || []).map((id) => String(id)));
@@ -859,14 +940,18 @@ export default function SalaryTab({
             });
             return;
         }
-        if (selected.length === 1) {
-            setSelectedAssignAsset(selected[0]);
+        const available = profileTransferAvailableAssets.length
+            ? profileTransferAvailableAssets
+            : selected;
+        if (available.length === 1) {
+            setSelectedAssignAsset(available[0]);
             setShowAssignModal(true);
             return;
         }
         setProfileBulkReassignAssets(selected);
+        setProfileBulkReassignPool(available);
         setIsProfileBulkReassignOpen(true);
-    }, [selectedCompanyAssets, companyAssetsForActiveTab, toast]);
+    }, [profileTransferAvailableAssets, selectedCompanyAssets, companyAssetsForActiveTab, toast]);
 
     const openProfileReturnModal = useCallback(() => {
         const summary = activeProfileBulkReturnSummary;
@@ -881,11 +966,16 @@ export default function SalaryTab({
             });
             return;
         }
+        const selectedIds = summary.eligible.map((a) => a._id || a.id).filter(Boolean);
+        const available = profileReturnAvailableAssets.length
+            ? profileReturnAvailableAssets
+            : summary.eligible;
         setProfileReturnModal({
             isOpen: true,
-            assets: summary.eligible,
+            assets: available,
+            selectedIds,
         });
-    }, [activeProfileBulkReturnSummary, toast]);
+    }, [activeProfileBulkReturnSummary, profileReturnAvailableAssets, toast]);
 
     // Flowchart-targeted employee should see Company Assets actions even without HR role.
     const canAccessCompanyAssets = useMemo(() => {
@@ -1249,11 +1339,11 @@ export default function SalaryTab({
                 return true;
             }
             if (profileTransferModal?.isOpen) {
-                setProfileTransferModal({ isOpen: false, actionOption: 'Leave', assets: [] });
+                setProfileTransferModal({ isOpen: false, actionOption: 'Leave', assets: [], selectedIds: [] });
                 return true;
             }
             if (profileReturnModal?.isOpen) {
-                setProfileReturnModal({ isOpen: false, assets: [] });
+                setProfileReturnModal({ isOpen: false, assets: [], selectedIds: [] });
                 return true;
             }
             if (showYourAssetsReturnChoice) {
@@ -1271,6 +1361,7 @@ export default function SalaryTab({
             if (isProfileBulkReassignOpen) {
                 setIsProfileBulkReassignOpen(false);
                 setProfileBulkReassignAssets([]);
+                setProfileBulkReassignPool([]);
                 return true;
             }
             if (selectedSalaryAction === 'Tools Asset') {
@@ -4599,7 +4690,7 @@ export default function SalaryTab({
                                                 <tr
                                                     key={asset._id || index}
                                                     className={`border-b border-gray-100 hover:bg-gray-50 group cursor-pointer transition-colors ${canBulkAssetFromProfile && rowSelected ? 'bg-blue-50/50' : ''}`}
-                                                    {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                    {...navHrefProps(assetHrefFromProfile(asset))}
                                                     onClick={() => openAssetDetailFromProfile(asset)}
                                                 >
                                                     <td className="py-3 px-4 w-10" onClick={(e) => e.stopPropagation()}>
@@ -4761,7 +4852,7 @@ export default function SalaryTab({
                                                             }) ? (
                                                                 <button
                                                                     type="button"
-                                                                    {...navHrefProps(resolveAssetProfileHref(asset, 'authAction=true'))}
+                                                                    {...navHrefProps(assetHrefFromProfile(asset, 'authAction=true'))}
                                                                     onClick={() => openAssetDetailFromProfile(asset, 'authAction=true')}
                                                                     className="px-3 py-1 bg-amber-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-sm flex items-center gap-1"
                                                                 >
@@ -4804,7 +4895,7 @@ export default function SalaryTab({
                                                 <tr
                                                     key={asset._id || index}
                                                     className="border-b border-gray-100 hover:bg-gray-50 group cursor-pointer transition-colors"
-                                                    {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                    {...navHrefProps(assetHrefFromProfile(asset))}
                                                     onClick={() => openAssetDetailFromProfile(asset)}
                                                 >
                                                     <td className="py-3 px-4 w-10"></td>
@@ -4879,7 +4970,7 @@ export default function SalaryTab({
                                                 <tr
                                                     key={asset._id || index}
                                                     className={`border-b border-gray-100 hover:bg-gray-50 group cursor-pointer transition-colors ${selectedUnassignedAssets.includes(asset._id || asset.id) ? 'bg-blue-50/40' : ''}`}
-                                                    {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                    {...navHrefProps(assetHrefFromProfile(asset))}
                                                     onClick={() => openAssetDetailFromProfile(asset)}
                                                 >
                                                     <td className="py-3 px-4 w-10" onClick={(e) => e.stopPropagation()}>
@@ -4967,7 +5058,7 @@ export default function SalaryTab({
                                                     <tr
                                                         key={asset._id || index}
                                                         className={`border-b border-gray-100 hover:bg-gray-50 group cursor-pointer transition-colors ${selectedOnLeaveAssets.includes(asset._id) ? 'bg-blue-50/50' : ''}`}
-                                                        {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                        {...navHrefProps(assetHrefFromProfile(asset))}
                                                         onClick={() => openAssetDetailFromProfile(asset)}
                                                     >
                                                         <td className="py-3 px-4 w-10" onClick={(e) => e.stopPropagation()}>
@@ -5156,7 +5247,7 @@ export default function SalaryTab({
                                                     <tr
                                                         key={rowId || index}
                                                         className={`border-b border-gray-100 hover:bg-gray-50 group cursor-pointer transition-colors ${selectedOnServiceAssets.includes(rowId) ? 'bg-blue-50/50' : ''}`}
-                                                        {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                        {...navHrefProps(assetHrefFromProfile(asset))}
                                                         onClick={() => openAssetDetailFromProfile(asset)}
                                                     >
                                                         <td className="py-3 px-4 w-10" onClick={(e) => e.stopPropagation()}>
@@ -5280,7 +5371,7 @@ export default function SalaryTab({
                                                     <tr
                                                         key={asset._id || index}
                                                         className={`border-b border-gray-100 hover:bg-gray-50 group cursor-pointer transition-colors ${selectedCompanyAssets.some((sid) => String(sid) === String(asset._id || asset.id)) ? 'bg-blue-50/40' : ''}`}
-                                                        {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                        {...navHrefProps(assetHrefFromProfile(asset))}
                                                         onClick={() => openAssetDetailFromProfile(asset)}
                                                     >
                                                         <td className="py-3 px-4 w-10" onClick={(e) => e.stopPropagation()}>
@@ -5332,7 +5423,7 @@ export default function SalaryTab({
                                                         <td className="py-3 px-4 text-sm text-gray-500" onClick={(e) => e.stopPropagation()}>
                                                             <div className="flex items-center gap-2">
                                                                 <button
-                                                                    {...navHrefProps(resolveAssetProfileHref(asset))}
+                                                                    {...navHrefProps(assetHrefFromProfile(asset))}
                                                                     onClick={() => openAssetDetailFromProfile(asset)}
                                                                     className="text-blue-500 hover:text-blue-700 transition-colors p-1.5 hover:bg-blue-50 rounded-lg"
                                                                     title="View Details"
@@ -5365,7 +5456,7 @@ export default function SalaryTab({
 
                                                                     return shouldShowButton ? (
                                                                         <button
-                                                                            {...navHrefProps(resolveAssetProfileHref(asset, 'authAction=true'))}
+                                                                            {...navHrefProps(assetHrefFromProfile(asset, 'authAction=true'))}
                                                                             onClick={() => openAssetDetailFromProfile(asset, 'authAction=true')}
                                                                             className="px-3 py-1 bg-amber-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-amber-600 transition-all shadow-sm flex items-center gap-1"
                                                                         >
@@ -5656,12 +5747,18 @@ export default function SalaryTab({
                 onClose={() => {
                     setIsProfileBulkReassignOpen(false);
                     setProfileBulkReassignAssets([]);
+                    setProfileBulkReassignPool([]);
                 }}
                 selectedAssets={profileBulkReassignAssets}
-                allAvailableAssets={profileBulkReassignAssets}
+                allAvailableAssets={
+                    profileBulkReassignPool.length
+                        ? profileBulkReassignPool
+                        : profileBulkReassignAssets
+                }
                 onUpdate={() => {
                     setIsProfileBulkReassignOpen(false);
                     setProfileBulkReassignAssets([]);
+                    setProfileBulkReassignPool([]);
                     setSelectedYourAssets([]);
                     setSelectedCompanyAssets([]);
                     if (fetchEmployee) fetchEmployee();
@@ -6250,12 +6347,12 @@ export default function SalaryTab({
                 isOpen={showYourAssetsReturnChoice}
                 onClose={() => setShowYourAssetsReturnChoice(false)}
                 title="Return"
-                subtitle="Leave, Employee End of Services, or Return (Others)"
+                subtitle="Annual Leave, Employee End of Services, Return to asset controller, or Reassign Asset"
                 options={[
                     {
                         key: 'leave',
-                        label: 'Leave',
-                        displayLabel: 'Leave',
+                        label: 'Annual Leave',
+                        displayLabel: 'Annual Leave',
                         onClick: openProfileLeaveModal,
                     },
                     {
@@ -6266,9 +6363,19 @@ export default function SalaryTab({
                     },
                     {
                         key: 'others',
-                        label: 'Return (Others)',
-                        displayLabel: 'Return (Others)',
+                        label: 'Return to asset controller',
+                        displayLabel: 'Return to asset controller',
                         onClick: openProfileReturnModal,
+                    },
+                    {
+                        key: 'reassign',
+                        label: 'Reassign Asset',
+                        displayLabel: 'Reassign Asset',
+                        disabled: selectedYourAssetsBlockTransfer,
+                        title: selectedYourAssetsBlockTransfer
+                            ? ZERO_ASSET_VALUE_TRANSFER_MESSAGE
+                            : undefined,
+                        onClick: openProfileReassignAsset,
                     },
                 ]}
             />
@@ -6280,10 +6387,20 @@ export default function SalaryTab({
                         isOpen: false,
                         actionOption: 'Leave',
                         assets: [],
+                        selectedIds: [],
                     })
                 }
-                asset={profileTransferModal.assets[0] || null}
+                asset={
+                    profileTransferModal.assets.find((asset) =>
+                        (profileTransferModal.selectedIds || []).some(
+                            (id) => String(id) === String(asset._id || asset.id),
+                        ),
+                    ) ||
+                    profileTransferModal.assets[0] ||
+                    null
+                }
                 presetAssets={profileTransferModal.assets}
+                initialSelectedAssetIds={profileTransferModal.selectedIds}
                 initialActionOption={profileTransferModal.actionOption}
                 initialTransferMode={
                     profileTransferModal.assets.length > 1 ? 'bulk' : 'individual'
@@ -6305,9 +6422,18 @@ export default function SalaryTab({
 
             <ReturnAssetModal
                 isOpen={profileReturnModal.isOpen}
-                onClose={() => setProfileReturnModal({ isOpen: false, assets: [] })}
-                asset={profileReturnModal.assets[0] || null}
+                onClose={() => setProfileReturnModal({ isOpen: false, assets: [], selectedIds: [] })}
+                asset={
+                    profileReturnModal.assets.find((asset) =>
+                        (profileReturnModal.selectedIds || []).some(
+                            (id) => String(id) === String(asset._id || asset.id),
+                        ),
+                    ) ||
+                    profileReturnModal.assets[0] ||
+                    null
+                }
                 presetAssets={profileReturnModal.assets}
+                initialSelectedAssetIds={profileReturnModal.selectedIds}
                 hideModeToggle={profileReturnModal.assets.length > 1}
                 canUseBulkReturnUi={Boolean(
                     loggedInEmployeeId &&
@@ -6323,6 +6449,7 @@ export default function SalaryTab({
                     String(loggedInEmployeeId) === String(employee._id),
                 )}
                 isAssetController={Boolean(viewerIsAssetController || isAssetController)}
+                headerTitle="Return to asset controller"
                 onUpdate={() => {
                     setSelectedYourAssets([]);
                     setSelectedCompanyAssets([]);

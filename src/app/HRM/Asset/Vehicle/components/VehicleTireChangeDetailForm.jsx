@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, Loader2, Upload } from 'lucide-react';
+import { Building2, ClipboardList, Download, Eye, Loader2, Plus, Upload, UserRound, Users, Wallet, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import VehicleServiceAdminReviewActions from './VehicleServiceAdminReviewActions';
 import { useToast } from '@/hooks/use-toast';
@@ -14,17 +14,11 @@ import {
 import { buildVehicleDetailPath } from '@/utils/assetNotificationRouting';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
-import { formatVehicleServiceReqNo } from '../utils/vehicleServiceReqNo';
-import VehicleTireChangeFormFieldCell from './VehicleTireChangeFormFieldCell';
+import VehicleCompanyPayPartySelect from './VehicleCompanyPayPartySelect';
 import SearchableSelect from './SearchableSelect';
-import VehicleServicePaymentDetailsFields, {
-    vehicleServicePaymentSelectClass,
-} from './VehicleServicePaymentDetailsFields';
 import VehicleHandoverAssessmentPhotoViewer from './VehicleHandoverAssessmentPhotoViewer';
-import VehicleRectificationAreaPhotos from './VehicleRectificationAreaPhotos';
 import { numberInputNoScrollProps } from '../utils/vehicleNumberInput';
-import { getInitiatePayValidationMessage, companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
-import { useDrivingLicenseHolders } from '@/hooks/useDrivingLicenseHolders';
+import { companyPayPartyLabel } from '../utils/vehicleInitiatePayValidation';
 import {
     isOilServiceAssignmentPending,
 } from '../utils/vehicleOilServiceAccess';
@@ -38,7 +32,6 @@ import {
     buildTireChangeDetailSubmitBody,
     getTireChangeDetailFormMissingFields,
     isTireChangeDetailFormComplete,
-    sumEmployeeLiabilityRows,
 } from '../utils/vehicleTireChangeDetailForm';
 import {
     resolveShopServicePayAmounts,
@@ -47,15 +40,7 @@ import {
     roundMoney2,
 } from '../utils/vehicleShopHrReviewPay';
 import {
-    TIRE_CHANGE_DETAIL_GRID_LAYOUT,
-    tireAccent,
-    tireFieldInput,
-    tireFieldSelect,
-    tireMoneyInput,
-    tireUploadBtn,
-    tireViewBtn,
-} from '../utils/vehicleTireChangeDetailUi';
-import {
+    ERP_JPEG_ACCEPT,
     ERP_PDF_ACCEPT,
     filterErpUploadFiles,
     validateErpPdfFile,
@@ -128,6 +113,15 @@ export default function VehicleTireChangeDetailForm({
     }, [assignmentPending, asset, flowchartRows, remark.vehicleOwnerEmployeeId]);
 
     useEffect(() => {
+        const assigned = String(formData.vehicleOwnerEmployeeId || '').trim();
+        if (!assigned) return;
+        setFormData((prev) => {
+            if (String(prev.carDrivenByEmployeeId || '').trim()) return prev;
+            return { ...prev, carDrivenByEmployeeId: assigned };
+        });
+    }, [formData.vehicleOwnerEmployeeId]);
+
+    useEffect(() => {
         const existing = formData.existingBodyWorkImages || [];
         if (!existing.length) {
             setResolvedExistingPhotoSrc({});
@@ -194,13 +188,16 @@ export default function VehicleTireChangeDetailForm({
         };
     }, []);
 
-    const licensedEmployees = useDrivingLicenseHolders({
-        preserveEmployeeId: formData.carDrivenByEmployeeId,
-        sourceEmployees: employees,
-    });
-
     const set = useCallback((key, value) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
+    }, []);
+
+    const setAssignedEmployee = useCallback((employeeId) => {
+        setFormData((prev) => ({
+            ...prev,
+            vehicleOwnerEmployeeId: employeeId,
+            carDrivenByEmployeeId: employeeId,
+        }));
     }, []);
 
     const setPaymentByMode = (mode) => {
@@ -291,22 +288,12 @@ export default function VehicleTireChangeDetailForm({
         ],
     );
     const companyPayAmount = absolutePayAmounts.companyPayAmount;
-    const employeePayAmount = absolutePayAmounts.employeePayAmount;
     // Toggle is source of truth while editing; resolved mode only fills gaps.
     const paymentByMode = formData.paymentByMode || resolvedPayAmounts.paymentByMode || 'company';
     const isEmpOnly = paymentByMode === 'person';
     const isCompanyOnly = paymentByMode === 'company';
-    const isSplitPayment = paymentByMode === 'split';
     const showCompanyFields = !isEmpOnly;
     const showEmployeeFields = !isCompanyOnly;
-    const employeeLiabilitySum = sumEmployeeLiabilityRows(formData.employeeLiabilityRows);
-    const paySplitError =
-        isSplitPayment &&
-        estimatedCost > 0 &&
-        Math.abs(companyPayAmount + employeePayAmount - estimatedCost) > 0.01;
-    const employeeRowsError =
-        showEmployeeFields &&
-        Math.abs(employeeLiabilitySum - employeePayAmount) > 0.01;
     const companyPartyError =
         showCompanyFields &&
         companyPayAmount > 0 &&
@@ -407,11 +394,6 @@ export default function VehicleTireChangeDetailForm({
             ),
     );
 
-    const drivenByEmployeeOptions = licensedEmployees.map((emp) => ({
-        value: String(emp._id),
-        label: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.employeeId || 'Employee',
-    }));
-
     const QUOTE_SLOTS = useMemo(
         () => [
             {
@@ -449,12 +431,13 @@ export default function VehicleTireChangeDetailForm({
             QUOTE_SLOTS.map((slot) => ({
                 ...slot,
                 fileName: formData[slot.nameKey] || '',
-                existingUrl: formData[slot.urlKey] || '',
+                existingUrl: formData[slot.urlKey]
+                    || (formData[slot.base64Key]
+                        ? `data:${formData[slot.mimeKey] || 'application/pdf'};base64,${formData[slot.base64Key]}`
+                        : ''),
             })).filter((slot) => slot.fileName || slot.existingUrl),
         [QUOTE_SLOTS, formData],
     );
-
-    const canAddMoreQuotes = quoteItems.length < QUOTE_SLOTS.length;
 
     const handleQuoteFiles = (fileList) => {
         const files = Array.from(fileList || []);
@@ -564,22 +547,23 @@ export default function VehicleTireChangeDetailForm({
         });
     };
 
-    const setEmployeeRowPaidAmount = (index, value) => {
-        setFormData((prev) => {
-            const rows = [...(prev.employeeLiabilityRows || [])];
-            rows[index] = { ...rows[index], paidAmount: value };
-            return { ...prev, employeeLiabilityRows: rows };
-        });
-    };
-
-    const finalizeEmployeeRowPaidAmount = (index) => {
-        setFormData((prev) => {
-            const rows = [...(prev.employeeLiabilityRows || [])];
-            const raw = rows[index]?.paidAmount ?? '';
-            if (String(raw).trim() !== '') return prev;
-            rows[index] = { ...rows[index], paidAmount: '0' };
-            return { ...prev, employeeLiabilityRows: rows };
-        });
+    const removePhoto = (key) => {
+        if (attachmentDisabled) return;
+        if (String(key).startsWith('existing-')) {
+            const index = Number(String(key).slice('existing-'.length));
+            setFormData((prev) => ({
+                ...prev,
+                existingBodyWorkImages: (prev.existingBodyWorkImages || []).filter((_, idx) => idx !== index),
+            }));
+            return;
+        }
+        if (String(key).startsWith('new-')) {
+            const index = Number(String(key).slice('new-'.length));
+            setFormData((prev) => ({
+                ...prev,
+                bodyWorkImages: (prev.bodyWorkImages || []).filter((_, idx) => idx !== index),
+            }));
+        }
     };
 
     const updateEmployeeRow = (index, key, value) => {
@@ -708,69 +692,34 @@ export default function VehicleTireChangeDetailForm({
         onDraftStateChange({ canRequest, requesting: saving });
     }, [canRequest, onDraftStateChange, saving]);
 
-    const QuotesUpload = () => (
-        <div className="space-y-2">
-            {quoteItems.length ? (
-                <ul className="space-y-1.5">
-                    {quoteItems.map((item) => (
-                        <li
-                            key={item.kind}
-                            className="flex flex-wrap items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/40 px-2 py-1.5"
-                        >
-                            <span className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-700">
-                                {item.fileName || 'Quote PDF'}
-                            </span>
-                            {item.existingUrl ? (
-                                <button
-                                    type="button"
-                                    className={tireViewBtn}
-                                    onClick={() =>
-                                        void openAttachmentInNewTab(item.existingUrl, {
-                                            name: item.fileName || 'Quote',
-                                        })
-                                    }
-                                >
-                                    View
-                                </button>
-                            ) : null}
-                            {!attachmentDisabled ? (
-                                <button
-                                    type="button"
-                                    onClick={() => clearQuoteSlot(item.kind)}
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg font-bold text-red-500 hover:bg-red-50"
-                                    title="Remove quote"
-                                >
-                                    ×
-                                </button>
-                            ) : null}
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="text-xs text-gray-400">No quotes added yet</p>
-            )}
-            {!attachmentDisabled && canAddMoreQuotes ? (
-                <label className={tireUploadBtn}>
-                    <Upload size={14} />
-                    Add quote
-                    <input
-                        type="file"
-                        className="sr-only"
-                        accept={ERP_PDF_ACCEPT}
-                        multiple
-                        disabled={attachmentDisabled}
-                        onChange={(e) => {
-                            handleQuoteFiles(e.target.files);
-                            e.target.value = '';
-                        }}
-                    />
-                </label>
-            ) : null}
-        </div>
-    );
+    const filledQuotes = quoteItems;
+    const quoteCardCount = QUOTE_SLOTS.length;
 
-    const { fieldMinHeightPx, gapClass } = TIRE_CHANGE_DETAIL_GRID_LAYOUT;
-    const accent = tireAccent;
+    async function downloadQuote(url, name) {
+        try {
+            const source = String(url || '');
+            let href = source;
+            if (source && !source.startsWith('data:')) {
+                const blob = await loadStorageFileBlob(source);
+                href = URL.createObjectURL(blob);
+            }
+            const link = document.createElement('a');
+            link.href = href;
+            link.download = name || 'quotation.pdf';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            if (href !== source) URL.revokeObjectURL(href);
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot download file',
+                description: error?.message || 'The file is unavailable.',
+            });
+        }
+    }
+
+    const fieldClass = 'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
     const photoItems = [
         ...(formData.existingBodyWorkImages || []).map((img, index) => {
             const src = resolvedExistingPhotoSrc[`existing-${index}`] || directBodyWorkImageSrc(img);
@@ -781,6 +730,43 @@ export default function VehicleTireChangeDetailForm({
             return src ? { key: `new-${index}`, src } : null;
         }),
     ].filter(Boolean);
+    const canAddPhoto = !attachmentDisabled && photoItems.length < 10;
+    const assignedEmployeeId = formData.vehicleOwnerEmployeeId || formData.carDrivenByEmployeeId || '';
+    const employeeRows =
+        (formData.employeeLiabilityRows || []).length > 0
+            ? formData.employeeLiabilityRows
+            : [{ employeeId: '', paidAmount: '' }];
+    const paymentOptions = [
+        { id: 'person', label: 'Employee', icon: UserRound },
+        { id: 'company', label: 'Company', icon: Building2 },
+        { id: 'split', label: 'Employee & Company', icon: Users },
+    ];
+    const quoteAmountKeyForIndex = (index) =>
+        index === 0 ? 'quotation1Amount' : index === 1 ? 'quotation2Amount' : index === 2 ? 'quotation3Amount' : '';
+
+    const renderQuoteAmount = (amountKey) => (
+        <div className="flex items-center gap-2 border-t border-slate-100 px-3 py-2">
+            <span className="shrink-0 text-xs font-normal text-slate-500">Amount (AED)</span>
+            <input
+                className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-slate-900 outline-none disabled:cursor-not-allowed disabled:text-slate-500"
+                type="number"
+                min="0"
+                step="0.01"
+                value={amountKey ? (formData[amountKey] ?? '') : ''}
+                onChange={(event) => {
+                    if (!amountKey) return;
+                    if (amountKey === 'quotation1Amount') {
+                        applyPayAmountChange('estimatedCost', event.target.value);
+                        return;
+                    }
+                    set(amountKey, event.target.value);
+                }}
+                disabled={amountDisabled || !amountKey}
+                placeholder="0"
+                {...numberInputNoScrollProps}
+            />
+        </div>
+    );
 
     return (
         <>
@@ -788,38 +774,44 @@ export default function VehicleTireChangeDetailForm({
                 <FineFormCard
                     bare={embedded}
                     title="Vehicle Admin Review"
-                    subtitle={
-                        assignmentPending
-                            ? 'Complete all fields, then click Send / Submit for Approval'
-                            : canEditInitiateFields
-                              ? 'Payment and initiate details can be edited until the Zoho bill is accepted'
-                              : 'Submitted — view only after Zoho bill is accepted.'
-                        }
+                    subtitle=""
                     icon={ClipboardList}
                     iconBg="bg-blue-50"
                     iconColor="text-blue-600"
+                    compact
                     className={`w-full ${canEditInitiateFields ? '' : 'opacity-[0.97]'}`}
-                    headerAction={
-                        vehicleId ? (
+                    headerAction={(
+                        <div className="flex items-center gap-2">
+                            {assignmentPending ? (
+                                <span className="rounded-md bg-orange-50 px-2 py-1 text-xs font-medium text-orange-600">Draft</span>
+                            ) : null}
+                            {vehicleId ? (
+                                <Link
+                                    href={buildVehicleDetailPath(vehicleId, { tab: 'service' })}
+                                    className="shrink-0 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                                >
+                                    Service List
+                                </Link>
+                            ) : null}
+                        </div>
+                    )}
+                >
+                    {embedded && vehicleId ? (
+                        <div className="mb-3 flex justify-end">
                             <Link
                                 href={buildVehicleDetailPath(vehicleId, { tab: 'service' })}
-                                className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-colors"
+                                className="shrink-0 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50"
                             >
                                 Service List
                             </Link>
-                        ) : null
-                    }
-                >
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <div className={`sm:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gapClass}`}>
-                        <VehicleTireChangeFormFieldCell
-                            label="Vehicle Assigned"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                        </div>
+                    ) : null}
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <span className="shrink-0 text-sm font-normal text-slate-600">Vehicle Assigned</span>
+                        <div className="sm:max-w-md w-full">
                             <SearchableSelect
-                                value={formData.vehicleOwnerEmployeeId || ''}
-                                onChange={(nextId) => set('vehicleOwnerEmployeeId', nextId)}
+                                value={assignedEmployeeId}
+                                onChange={setAssignedEmployee}
                                 disabled={fieldsDisabled}
                                 placeholder="Select employee"
                                 options={[
@@ -829,131 +821,282 @@ export default function VehicleTireChangeDetailForm({
                                     ...employeeOptions,
                                 ]}
                             />
-                        </VehicleTireChangeFormFieldCell>
-                        <VehicleTireChangeFormFieldCell
-                            label="Vehicle Driven By"
-                            accentClass={accent(1)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <SearchableSelect
-                                value={formData.carDrivenByEmployeeId || ''}
-                                onChange={(nextId) => set('carDrivenByEmployeeId', nextId)}
-                                disabled={fieldsDisabled}
-                                placeholder="Select employee with driving license"
-                                options={drivenByEmployeeOptions}
-                            />
-                        </VehicleTireChangeFormFieldCell>
-                        <VehicleTireChangeFormFieldCell
-                            label="VSR No"
-                            accentClass={accent(2)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
-                            <input
-                                className={tireFieldInput}
-                                type="text"
-                                readOnly
-                                disabled
-                                value={formatVehicleServiceReqNo(service, asset)}
-                            />
-                        </VehicleTireChangeFormFieldCell>
                         </div>
-
-                        <>
-                                <div className="sm:col-span-2 lg:col-span-3">
-                                    <VehicleTireChangeFormFieldCell
-                                        label="Quotes (required)"
-                                        accentClass={accent(1)}
-                                        minHeightPx={fieldMinHeightPx}
-                                    >
-                                        <QuotesUpload />
-                                    </VehicleTireChangeFormFieldCell>
-                                </div>
-                        </>
                     </div>
 
-                    <VehicleRectificationAreaPhotos
-                        className="mt-4 border-t border-gray-100 pt-4"
-                        photoItems={photoItems}
-                        disabled={attachmentDisabled}
-                        onPreview={openPhotoViewer}
-                        inputRef={photoInputRef}
-                        onFiles={appendPhotos}
-                    />
+                    <div className="mt-5">
+                        <div className="mb-2 flex items-center justify-between gap-3">
+                            <h5 className="text-sm font-bold text-slate-900">Quotes (required)</h5>
+                            <span className="text-xs font-normal text-slate-400">{filledQuotes.length} Added</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                            {Array.from({ length: quoteCardCount }, (_, index) => {
+                                const item = filledQuotes[index];
+                                const active = !item && index === filledQuotes.length && !attachmentDisabled;
+                                const amountKey = item
+                                    ? (item.kind === 'attachment'
+                                        ? 'quotation1Amount'
+                                        : item.kind === 'quotation2'
+                                          ? 'quotation2Amount'
+                                          : item.kind === 'quotation3'
+                                            ? 'quotation3Amount'
+                                            : '')
+                                    : quoteAmountKeyForIndex(index);
+                                if (!item) {
+                                    return (
+                                        <div
+                                            key={`quote-empty-${index}`}
+                                            className={`overflow-hidden rounded-lg border ${
+                                                active
+                                                    ? 'border-blue-300 bg-white'
+                                                    : 'border-slate-200 bg-slate-50'
+                                            }`}
+                                        >
+                                            <label
+                                                className={`flex items-center justify-between gap-2 px-3 py-2.5 ${
+                                                    active ? 'cursor-pointer hover:bg-blue-50/50' : 'cursor-default'
+                                                }`}
+                                            >
+                                                <span className={`truncate text-sm font-normal ${active ? 'text-slate-800' : 'text-slate-400'}`}>
+                                                    Quotation {index + 1}
+                                                </span>
+                                                <Upload size={16} className={active ? 'text-blue-500' : 'text-slate-300'} />
+                                                {active ? (
+                                                    <input
+                                                        type="file"
+                                                        className="sr-only"
+                                                        accept={ERP_PDF_ACCEPT}
+                                                        multiple
+                                                        disabled={attachmentDisabled}
+                                                        onChange={(event) => {
+                                                            handleQuoteFiles(event.target.files);
+                                                            event.target.value = '';
+                                                        }}
+                                                    />
+                                                ) : null}
+                                            </label>
+                                            {renderQuoteAmount(amountKey)}
+                                        </div>
+                                    );
+                                }
+                                return (
+                                    <div key={item.kind} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                        <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                                            <p className="min-w-0 truncate text-sm font-normal text-slate-800">
+                                                {item.fileName || `Quotation ${index + 1}`}
+                                            </p>
+                                            <div className="flex shrink-0 items-center gap-0.5">
+                                                {item.existingUrl ? (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                                            aria-label="View quotation"
+                                                            onClick={() => void openAttachmentInNewTab(item.existingUrl, { name: item.fileName || 'Quotation' })}
+                                                        >
+                                                            <Eye size={16} />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                                            aria-label="Download quotation"
+                                                            onClick={() => void downloadQuote(item.existingUrl, item.fileName)}
+                                                        >
+                                                            <Download size={16} />
+                                                        </button>
+                                                    </>
+                                                ) : null}
+                                                {!attachmentDisabled ? (
+                                                    <button
+                                                        type="button"
+                                                        className="ml-1 text-xs font-normal text-red-500 hover:text-red-600"
+                                                        onClick={() => clearQuoteSlot(item.kind)}
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                        {renderQuoteAmount(amountKey)}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
 
-                    <div className="mt-4">
-                        <VehicleTireChangeFormFieldCell
-                            label="Description (optional)"
-                            accentClass={accent(0)}
-                            minHeightPx={fieldMinHeightPx}
-                        >
+                    <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                            <div className="mb-2 flex items-center gap-2">
+                                <h5 className="text-sm font-bold text-slate-900">Rectification Area Photos</h5>
+                                <span className="text-xs font-normal text-slate-400">{photoItems.length}/10 Photos</span>
+                            </div>
+                            <div className="flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden pb-1 pt-1.5 pr-1 [scrollbar-width:thin]">
+                                {photoItems.map((photo) => (
+                                    <div key={photo.key} className="relative h-16 w-16 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => openPhotoViewer(photo.key)}
+                                            className="h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-white"
+                                        >
+                                            <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                                        </button>
+                                        {!attachmentDisabled ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => removePhoto(photo.key)}
+                                                className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-gray-400 shadow-sm ring-1 ring-gray-200 hover:bg-red-50 hover:text-red-600"
+                                                title="Remove"
+                                                aria-label="Remove photo"
+                                            >
+                                                <X size={11} />
+                                            </button>
+                                        ) : null}
+                                    </div>
+                                ))}
+                                {canAddPhoto ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => photoInputRef.current?.click()}
+                                        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-blue-200 bg-blue-50 text-blue-500 hover:bg-blue-100"
+                                        aria-label="Upload rectification photo"
+                                    >
+                                        <Plus size={18} />
+                                    </button>
+                                ) : null}
+                            </div>
+                            <input
+                                ref={photoInputRef}
+                                type="file"
+                                multiple
+                                accept={ERP_JPEG_ACCEPT}
+                                className="hidden"
+                                disabled={attachmentDisabled}
+                                onChange={(event) => {
+                                    appendPhotos(event.target.files);
+                                    event.target.value = '';
+                                }}
+                            />
+                        </div>
+                        <label className="block text-sm font-normal text-slate-600">
+                            Description (optional)
                             <textarea
-                                className={`${tireFieldInput} min-h-[88px] w-full resize-y`}
+                                className={`${fieldClass} mt-1.5 h-auto min-h-[72px] resize-y py-2`}
                                 value={formData.serviceIssue || ''}
                                 onChange={(e) => set('serviceIssue', e.target.value)}
                                 disabled={fieldsDisabled}
                                 placeholder="Optional notes"
                                 rows={3}
                             />
-                        </VehicleTireChangeFormFieldCell>
+                        </label>
                     </div>
 
-                    <VehicleServicePaymentDetailsFields
-                        estimatedCostRequired
-                        estimatedCost={formData.estimatedCost || ''}
-                        onEstimatedCostChange={(value) => applyPayAmountChange('estimatedCost', value)}
-                        amountDisabled={amountDisabled}
-                        fieldsDisabled={fieldsDisabled}
-                        paymentByMode={paymentByMode || 'company'}
-                        onPaymentByChange={setPaymentByMode}
-                        showCompanyFields={showCompanyFields}
-                        showEmployeeFields={showEmployeeFields}
-                        companies={companies}
-                        companyPayPartyId={formData.companyPayPartyId || ''}
-                        companyPartyError={companyPartyError}
-                        onCompanyChange={({ companyPayPartyId, companyPayPartyName }) =>
-                            setFormData((prev) => ({
-                                ...prev,
-                                companyPayPartyId,
-                                companyPayPartyName,
-                            }))
-                        }
-                        companyPayAmount={formData.companyPayAmount ?? ''}
-                        onCompanyAmountChange={(value) => applyPayAmountChange('companyPay', value)}
-                        employeeRows={formData.employeeLiabilityRows || []}
-                        renderEmployeeName={(row, index) => (
-                            <SearchableSelect
-                                value={row.employeeId || ''}
-                                onChange={(nextId) => updateEmployeeRow(index, 'employeeId', nextId)}
-                                disabled={fieldsDisabled}
-                                placeholder="Select employee"
-                                options={employeeOptionsForRow(index)}
-                            />
-                        )}
-                        onEmployeeAmountChange={setEmployeeRowPaidAmount}
-                        onEmployeeAmountBlur={finalizeEmployeeRowPaidAmount}
-                        onAddEmployee={addEmployeeRow}
-                        onRemoveEmployee={removeEmployeeRow}
-                        employeeShare={employeePayAmount}
-                        companyShare={companyPayAmount}
-                        totalAmount={estimatedCost}
-                        validationMessages={[
-                            companyPartyError
-                                ? getInitiatePayValidationMessage(formData, {
-                                      requirePayable: false,
-                                      requireCompanyParty: true,
-                                  }) || 'Select company under Company payment'
-                                : '',
-                            paySplitError
-                                ? `Company pay + Employee pay must equal Total (${estimatedCost.toLocaleString()} AED)`
-                                : '',
-                            employeeRowsError
-                                ? `Employee amounts must total Employee pay (${employeePayAmount.toLocaleString()} AED)`
-                                : '',
-                        ].filter(Boolean)}
-                    />
+                    <div className="mt-5 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+                        <h5 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                            <Wallet size={16} className="text-blue-500" />
+                            Payment Details
+                        </h5>
+
+                        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+                            <p className="shrink-0 text-sm font-normal text-slate-600">Payment By</p>
+                            <div className="grid min-w-0 flex-1 grid-cols-1 overflow-hidden rounded-lg border border-slate-200 sm:grid-cols-3">
+                                {paymentOptions.map((opt, index) => {
+                                    const selected = (paymentByMode || 'company') === opt.id;
+                                    const Icon = opt.icon;
+                                    return (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            disabled={fieldsDisabled}
+                                            onClick={() => setPaymentByMode(opt.id)}
+                                            className={`flex h-10 items-center justify-center gap-2 text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                                                index > 0 ? 'border-t border-slate-200 sm:border-l sm:border-t-0' : ''
+                                            } ${
+                                                selected
+                                                    ? 'bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-500'
+                                                    : 'bg-white text-slate-500 hover:bg-slate-50'
+                                            }`}
+                                        >
+                                            <Icon size={16} className={selected ? 'text-blue-600' : 'text-slate-400'} />
+                                            {opt.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className={`grid grid-cols-1 gap-4 ${showCompanyFields && showEmployeeFields ? 'md:grid-cols-2' : ''}`}>
+                            {showCompanyFields ? (
+                                <label className="block text-sm font-normal text-slate-600">
+                                    Company Name <span className="text-red-500">*</span>
+                                    <div className="mt-1.5">
+                                        <VehicleCompanyPayPartySelect
+                                            companies={companies}
+                                            value={formData.companyPayPartyId || ''}
+                                            disabled={fieldsDisabled}
+                                            error={companyPartyError}
+                                            className={`${fieldClass} ${companyPartyError ? 'border-amber-400 text-amber-700' : ''}`}
+                                            onChange={({ companyPayPartyId, companyPayPartyName }) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    companyPayPartyId,
+                                                    companyPayPartyName,
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                </label>
+                            ) : null}
+
+                            {showEmployeeFields ? (
+                                <div className="space-y-3">
+                                    {employeeRows.map((row, index) => {
+                                        const isLast = index === employeeRows.length - 1;
+                                        return (
+                                            <label key={`emp-pay-${index}`} className="block text-sm font-normal text-slate-600">
+                                                Employee Name <span className="text-red-500">*</span>
+                                                <div className="mt-1.5 flex items-center gap-2">
+                                                    <SearchableSelect
+                                                        value={row.employeeId || ''}
+                                                        onChange={(nextId) => updateEmployeeRow(index, 'employeeId', nextId)}
+                                                        disabled={fieldsDisabled}
+                                                        placeholder="Select employee"
+                                                        options={employeeOptionsForRow(index)}
+                                                    />
+                                                    {!fieldsDisabled && employeeRows.length > 1 ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeEmployeeRow(index)}
+                                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg text-red-500 hover:bg-red-50"
+                                                            title="Remove"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    ) : null}
+                                                    {!fieldsDisabled && isLast ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={addEmployeeRow}
+                                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-white text-blue-500 hover:bg-blue-50"
+                                                            aria-label="Add employee"
+                                                        >
+                                                            <Plus size={16} />
+                                                        </button>
+                                                    ) : null}
+                                                </div>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            ) : null}
+                        </div>
+
+                        {companyPartyError ? (
+                            <p className="text-xs font-semibold text-amber-700">Select company under Company payment</p>
+                        ) : null}
+                    </div>
 
                     {canEditInitiateFields && missingFields.length > 0 ? (
-                        <p className="mt-4 text-xs text-amber-700">
+                        <p className="mt-4 rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs font-normal text-orange-700">
                             Still required: {missingFields.join(', ')}
                         </p>
                     ) : null}

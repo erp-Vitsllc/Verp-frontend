@@ -1108,7 +1108,7 @@ function VehicleDetailsPageContent() {
             fetchAssetHistory({ forHandover: true });
         }
         if (activeTab === 'accessoriesList') {
-            // Use existing asset payload — avoid a redundant light detail refetch.
+            void fetchAssetDetails({ light: true, silent: true });
             fetchAssetHistory({ forHandover: false });
         }
     }, [assetId, activeTab]);

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Select from 'react-select';
-import { X, Undo2, ArrowRightLeft, ListChecks, Package, CalendarClock, PackageX, Building2, User } from 'lucide-react';
+import { X, Undo2, ArrowRightLeft, ListChecks, Package, CalendarClock, PackageX, Building2, User, UserPlus } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -21,7 +21,7 @@ import { isAdmin } from '@/utils/permissions';
 /**
  * List-page bulk actions: pick holder (employee or company), then select one or more Assigned assets.
  * mode: 'return' — bulk return (assignee → AC; AC → assigned employee or reportee)
- * mode: 'transfer' — Leave / End of Services (same API as TransferAssetModal)
+ * mode: 'transfer' — Annual Leave / End of Services, or Other Users (same bulk reassign as Bulk Assign)
  *
  * When profileHolderObjectId is set (employee profile context), the holder is fixed — no employee/company picker.
  * Asset list (HRM → Asset) omits this prop so admins/AC can choose any holder.
@@ -57,6 +57,9 @@ export default function BulkHolderActionModal({
     // Transfer-only
     const [actionOption, setActionOption] = useState('Leave');
     const [leaveDuration, setLeaveDuration] = useState('');
+    const [targetEmployeeId, setTargetEmployeeId] = useState(null);
+    const [assignmentType, setAssignmentType] = useState('Permanent');
+    const [assignedDays, setAssignedDays] = useState('');
 
     const resetForm = useCallback(() => {
         setHolderType('employee');
@@ -65,6 +68,9 @@ export default function BulkHolderActionModal({
         setSelectedAssetIds([]);
         setActionOption('Leave');
         setLeaveDuration('');
+        setTargetEmployeeId(null);
+        setAssignmentType('Permanent');
+        setAssignedDays('');
         setConfirmOpen(false);
     }, []);
 
@@ -184,6 +190,22 @@ export default function BulkHolderActionModal({
         }));
     }, [companies]);
 
+    const targetEmployeeOptions = useMemo(() => {
+        return (employees || [])
+            .filter((employee) => {
+                if (holderType !== 'employee' || !selectedEmployeeId) return true;
+                return String(employee._id) !== String(selectedEmployeeId);
+            })
+            .map((employee) => ({
+                value: employee._id,
+                label: `${employee.firstName || ''} ${employee.lastName || ''} (${employee.employeeId || ''})`.trim(),
+            }));
+    }, [employees, holderType, selectedEmployeeId]);
+
+    const selectedTargetEmployee = targetEmployeeOptions.find(
+        (option) => String(option.value) === String(targetEmployeeId),
+    ) || null;
+
     const toggleAsset = (id) => {
         const sid = String(id);
         setSelectedAssetIds((prev) => (prev.some((x) => String(x) === sid) ? prev.filter((x) => String(x) !== sid) : [...prev, id]));
@@ -290,7 +312,7 @@ export default function BulkHolderActionModal({
                     res?.data?.message ||
                     (actionOption === 'Leave' && isElevated
                         ? `${ids.length} asset(s) placed On Leave.`
-                        : `${actionOption} request sent to Asset Controller for ${ids.length} asset(s).`),
+                        : `${actionOption === 'Leave' ? 'Annual Leave' : actionOption} request sent to Asset Controller for ${ids.length} asset(s).`),
             });
             if (onSuccess) onSuccess();
             onClose();
@@ -304,6 +326,122 @@ export default function BulkHolderActionModal({
             setSubmitting(false);
             setConfirmOpen(false);
         }
+    };
+
+    const handleSubmitOtherUsers = async () => {
+        if (selectedAssetIds.length === 0) {
+            toast({ variant: 'destructive', title: 'Select assets', description: 'Pick at least one asset.' });
+            return;
+        }
+        if (!targetEmployeeId) {
+            toast({ variant: 'destructive', title: 'Select employee', description: 'Choose the employee these assets should be assigned to.' });
+            return;
+        }
+        if (holderType === 'employee' && selectedEmployeeId && String(targetEmployeeId) === String(selectedEmployeeId)) {
+            toast({
+                variant: 'destructive',
+                title: 'Same holder',
+                description: 'Choose a different employee. These assets are already assigned to this person.',
+            });
+            return;
+        }
+        if (assignmentType === 'Temporary') {
+            const days = parseInt(assignedDays, 10);
+            if (!Number.isInteger(days) || days < 1 || days > 60) {
+                toast({ variant: 'destructive', title: 'Duration', description: 'Enter a temporary assignment length between 1 and 60 days.' });
+                return;
+            }
+        }
+
+        try {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            const actorId = userData.employeeObjectId;
+            if (actorId) {
+                const actorRes = await axiosInstance.get(`/employee/${actorId}`);
+                const actor = actorRes.data?.employee || actorRes.data;
+                if (!actor?.signature?.url) {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Signature required',
+                        description: 'Add your digital signature in profile settings before assigning assets.',
+                    });
+                    setConfirmOpen(false);
+                    return;
+                }
+            }
+        } catch {
+            /* Same as bulk reassign: continue and let the assign API return the real error. */
+        }
+
+        const items = selectedAssetIds.map((assetId) => ({
+            assetId,
+            assignedTo: targetEmployeeId,
+            assignedToType: 'Employee',
+            assignmentType,
+            assignedDays: assignmentType === 'Temporary' ? parseInt(assignedDays, 10) : undefined,
+        }));
+
+        setSubmitting(true);
+        try {
+            const res = await axiosInstance.put('/AssetItem/bulk/reassign', { items });
+            toast({
+                title: 'Success',
+                description:
+                    res?.data?.message ||
+                    `Reassign sent for ${items.length} asset(s). The target employee, or their HOD, will approve.`,
+            });
+            if (onSuccess) onSuccess();
+            onClose();
+        } catch (err) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: err.response?.data?.message || 'Bulk reassign failed.',
+            });
+        } finally {
+            setSubmitting(false);
+            setConfirmOpen(false);
+        }
+    };
+
+    const openConfirm = () => {
+        if (selectedAssetIds.length === 0) {
+            toast({ variant: 'destructive', title: 'Select assets', description: 'Pick at least one asset.' });
+            return;
+        }
+        if (mode === 'transfer' && actionOption === 'Leave') {
+            const duration = parseInt(leaveDuration, 10);
+            if (!Number.isInteger(duration) || duration < 1 || duration > MAX_ASSET_LEAVE_DAYS) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Duration',
+                    description: `Enter leave duration between 1 and ${MAX_ASSET_LEAVE_DAYS} days.`,
+                });
+                return;
+            }
+        }
+        if (mode === 'transfer' && actionOption === 'Other Users') {
+            if (!targetEmployeeId) {
+                toast({ variant: 'destructive', title: 'Select employee', description: 'Choose the employee these assets should be assigned to.' });
+                return;
+            }
+            if (holderType === 'employee' && selectedEmployeeId && String(targetEmployeeId) === String(selectedEmployeeId)) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Same holder',
+                    description: 'Choose a different employee. These assets are already assigned to this person.',
+                });
+                return;
+            }
+            if (assignmentType === 'Temporary') {
+                const days = parseInt(assignedDays, 10);
+                if (!Number.isInteger(days) || days < 1 || days > 60) {
+                    toast({ variant: 'destructive', title: 'Duration', description: 'Enter a temporary assignment length between 1 and 60 days.' });
+                    return;
+                }
+            }
+        }
+        setConfirmOpen(true);
     };
 
     if (!isOpen || !mode) return null;
@@ -325,7 +463,9 @@ export default function BulkHolderActionModal({
                             <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                 {profileLocked
                                     ? `Assets for ${profileHolderName || 'this profile'} — select items below`
-                                    : 'Choose holder, then select assets'}
+                                    : actionOption === 'Other Users'
+                                        ? 'Choose holder, select assets, then the employee to assign'
+                                        : 'Choose holder, then select assets'}
                             </p>
                         </div>
                     </div>
@@ -457,28 +597,39 @@ export default function BulkHolderActionModal({
 
                             {mode === 'transfer' && (
                                 <>
-                                    <div className="grid grid-cols-2 gap-3">
+                                    <div className="grid grid-cols-3 gap-2">
                                         <button
                                             type="button"
                                             onClick={() => setActionOption('Leave')}
-                                            className={`flex flex-col items-center justify-center p-4 border-2 rounded-2xl transition-all ${actionOption === 'Leave'
+                                            className={`flex flex-col items-center justify-center p-3 border-2 rounded-2xl transition-all ${actionOption === 'Leave'
                                                     ? 'border-amber-400 bg-amber-50 text-amber-800'
                                                     : 'border-slate-100 bg-white text-slate-400'
                                                 }`}
                                         >
-                                            <CalendarClock size={26} className="mb-1" />
-                                            <span className="text-[calc(11px*var(--erp-ui))] font-bold uppercase">Leave</span>
+                                            <CalendarClock size={22} className="mb-1" />
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase text-center leading-tight">Annual Leave</span>
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setActionOption('End of Services')}
-                                            className={`flex flex-col items-center justify-center p-4 border-2 rounded-2xl transition-all ${actionOption === 'End of Services'
+                                            className={`flex flex-col items-center justify-center p-3 border-2 rounded-2xl transition-all ${actionOption === 'End of Services'
                                                     ? 'border-rose-400 bg-rose-50 text-rose-800'
                                                     : 'border-slate-100 bg-white text-slate-400'
                                                 }`}
                                         >
-                                            <PackageX size={26} className="mb-1" />
-                                            <span className="text-[calc(11px*var(--erp-ui))] font-bold uppercase">End of Services</span>
+                                            <PackageX size={22} className="mb-1" />
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase text-center leading-tight">End of Services</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActionOption('Other Users')}
+                                            className={`flex flex-col items-center justify-center p-3 border-2 rounded-2xl transition-all ${actionOption === 'Other Users'
+                                                    ? 'border-indigo-400 bg-indigo-50 text-indigo-800'
+                                                    : 'border-slate-100 bg-white text-slate-400'
+                                                }`}
+                                        >
+                                            <UserPlus size={22} className="mb-1" />
+                                            <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase text-center leading-tight">Other Users</span>
                                         </button>
                                     </div>
                                     {actionOption === 'Leave' && (
@@ -493,6 +644,59 @@ export default function BulkHolderActionModal({
                                                 className="w-full px-4 py-3 border border-amber-200 rounded-xl text-sm font-bold"
                                                 placeholder={`1–${MAX_ASSET_LEAVE_DAYS}`}
                                             />
+                                        </div>
+                                    )}
+                                    {actionOption === 'Other Users' && (
+                                        <div className="space-y-3">
+                                            <div className="space-y-2">
+                                                <label className="text-[calc(11px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-widest">
+                                                    Assign to employee
+                                                </label>
+                                                <Select
+                                                    classNamePrefix="rs"
+                                                    placeholder="Select the employee to assign…"
+                                                    options={targetEmployeeOptions}
+                                                    value={selectedTargetEmployee}
+                                                    onChange={(opt) => setTargetEmployeeId(opt ? opt.value : null)}
+                                                    isClearable
+                                                />
+                                                <p className="text-[calc(11px*var(--erp-ui))] text-slate-500">
+                                                    One email lists every selected asset. The target employee approves, or their HOD if they cannot accept.
+                                                </p>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest">Assignment</label>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setAssignmentType('Permanent');
+                                                            setAssignedDays('');
+                                                        }}
+                                                        className={`flex-1 py-2.5 rounded-xl border text-[calc(10px*var(--erp-ui))] font-black uppercase ${assignmentType === 'Permanent' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-500'}`}
+                                                    >
+                                                        Permanent
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setAssignmentType('Temporary')}
+                                                        className={`flex-1 py-2.5 rounded-xl border text-[calc(10px*var(--erp-ui))] font-black uppercase ${assignmentType === 'Temporary' ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-200 text-slate-500'}`}
+                                                    >
+                                                        Temporary
+                                                    </button>
+                                                </div>
+                                                {assignmentType === 'Temporary' && (
+                                                    <input
+                                                        type="number"
+                                                        min={1}
+                                                        max={60}
+                                                        value={assignedDays}
+                                                        onChange={(e) => setAssignedDays(e.target.value)}
+                                                        className="w-full px-4 py-3 border border-amber-200 rounded-xl text-sm font-bold"
+                                                        placeholder="1–60 days"
+                                                    />
+                                                )}
+                                            </div>
                                         </div>
                                     )}
                                 </>
@@ -511,11 +715,15 @@ export default function BulkHolderActionModal({
                     </button>
                     <button
                         type="button"
-                        disabled={submitting || loading || selectedAssetIds.length === 0}
-                        onClick={() => setConfirmOpen(true)}
+                        disabled={submitting || loading || selectedAssetIds.length === 0 || (mode === 'transfer' && actionOption === 'Other Users' && !targetEmployeeId)}
+                        onClick={openConfirm}
                         className="flex-[2] py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-widest shadow-lg shadow-amber-200 disabled:opacity-50"
                     >
-                        {mode === 'return' ? 'Submit bulk return' : 'Submit bulk transfer'}
+                        {mode === 'return'
+                            ? 'Submit bulk return'
+                            : actionOption === 'Other Users'
+                                ? 'Submit bulk reassign'
+                                : 'Submit bulk transfer'}
                     </button>
                 </div>
             </div>
@@ -527,7 +735,9 @@ export default function BulkHolderActionModal({
                         <AlertDialogDescription className="text-sm text-gray-600">
                             {mode === 'return'
                                 ? `Process return for ${selectedAssetIds.length} asset(s) for the selected holder?`
-                                : `Send ${actionOption} for ${selectedAssetIds.length} asset(s) to the Asset Controller workflow?`}
+                                : actionOption === 'Other Users'
+                                    ? `Reassign ${selectedAssetIds.length} asset(s) to ${selectedTargetEmployee?.label || 'the selected employee'}? One email is sent with the asset list. That employee approves, or their HOD if they cannot accept.`
+                                    : `Send ${actionOption === 'Leave' ? 'Annual Leave' : actionOption} for ${selectedAssetIds.length} asset(s) to the Asset Controller workflow?`}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="gap-2">
@@ -537,6 +747,7 @@ export default function BulkHolderActionModal({
                             onClick={(e) => {
                                 e.preventDefault();
                                 if (mode === 'return') handleSubmitReturn();
+                                else if (actionOption === 'Other Users') handleSubmitOtherUsers();
                                 else handleSubmitTransfer();
                             }}
                         >

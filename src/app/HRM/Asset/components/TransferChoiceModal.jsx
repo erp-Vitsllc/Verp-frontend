@@ -36,7 +36,7 @@ export default function TransferChoiceModal({ isOpen, onClose, onSelectLeaveEos,
                             <CalendarClock size={24} />
                         </div>
                         <div>
-                            <p className="text-sm font-bold text-slate-800">Transfer for Leave / End of Service</p>
+                            <p className="text-sm font-bold text-slate-800">Transfer for Annual Leave / End of Service</p>
                             <p className="text-[calc(11px*var(--erp-ui))] text-slate-500 mt-0.5">Send asset to store — requires approval from the other party</p>
                         </div>
                     </button>

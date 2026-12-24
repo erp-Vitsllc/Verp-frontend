@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { Car, User } from 'lucide-react';
-import { HEADER_PAIR_CARD_FIXED } from '@/utils/headerPairLayout';
+const HANDOVER_HEADER_CARD = 'flex h-auto min-w-0 w-full flex-col overflow-hidden';
 import {
     getHandoverByLabel,
     getHandoverDisplayStatus,
@@ -74,9 +74,9 @@ function buildVehicleSummaryFields(vehicle, historyEntry, statusKey, assetHistor
 
 function VehicleHandoverAssignHeaderCardsSkeleton() {
     return (
-        <div className="mb-8 flex w-full flex-row items-stretch gap-6 print:hidden">
+        <div className="mb-4 flex w-full flex-col items-stretch gap-3 print:hidden lg:flex-row lg:gap-4">
             {[0, 1].map((index) => (
-                <div key={index} className={`min-w-0 flex-1 ${HEADER_PAIR_CARD_FIXED}`}>
+                <div key={index} className={`min-w-0 flex-1 ${HANDOVER_HEADER_CARD}`}>
                     <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white p-4 shadow-sm">
                         <div className="mb-3 h-[26px] w-36 animate-pulse rounded bg-slate-100" />
                         <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3">
@@ -162,9 +162,9 @@ export default function VehicleHandoverAssignHeaderCards({
     );
 
     return (
-        <div className="flex flex-row gap-4 w-full mb-4 print:hidden items-stretch">
-            <div className={`flex-1 min-w-0 ${HEADER_PAIR_CARD_FIXED}`}>
-                <div className="bg-white rounded-lg shadow-sm p-4 w-full h-full flex flex-col overflow-hidden">
+        <div className="mb-4 flex w-full flex-col items-stretch gap-3 print:hidden lg:flex-row lg:gap-4">
+            <div className={`flex-1 min-w-0 ${HANDOVER_HEADER_CARD}`}>
+                <div className="bg-white rounded-lg shadow-sm p-3 w-full h-full flex flex-col overflow-hidden">
                     <div className="flex items-center gap-2 mb-3 shrink-0 min-h-[26px]">
                         <Car size={18} className="text-slate-500" />
                         <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
@@ -188,8 +188,8 @@ export default function VehicleHandoverAssignHeaderCards({
                 </div>
             </div>
 
-            <div id="service-focus-record" className={`flex-1 min-w-0 ${HEADER_PAIR_CARD_FIXED}`}>
-                <div className="bg-white rounded-lg shadow-sm p-4 w-full h-full flex flex-col overflow-hidden">
+            <div id="service-focus-record" className={`flex-1 min-w-0 ${HANDOVER_HEADER_CARD}`}>
+                <div className="bg-white rounded-lg shadow-sm p-3 w-full h-full flex flex-col overflow-hidden">
                     <div className="flex items-center gap-2 mb-3 shrink-0 min-h-[26px]">
                         <User size={18} className="text-slate-500" />
                         <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 uppercase tracking-widest">
@@ -235,27 +235,27 @@ export default function VehicleHandoverAssignHeaderCards({
                                 <span className="text-sm font-bold">{status.label}</span>
                             )}
                         </div>
-                        <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide truncate">
+                        <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100 !items-start !justify-start flex-col gap-1`}>
+                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide">
                                 Handover Date
                             </span>
-                            <span className="text-sm font-bold text-slate-800 tabular-nums ml-2">
+                            <span className="text-sm font-bold text-slate-800 tabular-nums">
                                 {formatDate(historyEntry?.date || historyEntry?.createdAt)}
                             </span>
                         </div>
-                        <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide truncate">
+                        <div className={`${COMPACT_BOX} bg-slate-50 border-slate-100 !items-start !justify-start flex-col gap-1`}>
+                            <span className="text-[calc(10px*var(--erp-ui))] text-slate-600 font-medium uppercase tracking-wide">
                                 Approval Stage
                             </span>
-                            <span className="text-sm font-bold text-slate-800 ml-2 truncate">
+                            <span className="text-sm font-bold leading-snug text-slate-800">
                                 {stageLabel}
                             </span>
                         </div>
-                        <div className={`${COMPACT_BOX} bg-gray-50 border-gray-100 text-gray-500`}>
-                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide truncate">
+                        <div className={`${COMPACT_BOX} bg-gray-50 border-gray-100 text-gray-500 !items-start !justify-start flex-col gap-1`}>
+                            <span className="text-[calc(10px*var(--erp-ui))] font-medium uppercase tracking-wide">
                                 Record ID
                             </span>
-                            <span className="text-xs font-bold ml-2 truncate font-mono">
+                            <span className="text-xs font-bold font-mono">
                                 {String(historyEntry?._id || '').slice(-8) || '—'}
                             </span>
                         </div>

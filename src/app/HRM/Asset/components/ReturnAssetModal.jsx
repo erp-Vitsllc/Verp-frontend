@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { X, ArrowRightLeft, Package, Undo2, ListChecks, Upload, FileText } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { X, ArrowRightLeft, Package, Undo2, Upload, FileText } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -17,6 +17,8 @@ import {
 import AssetBulkListPreview, {
     ASSET_BULK_MORE_THRESHOLD,
 } from './AssetBulkListPreview';
+import BulkAssetCheckboxList from './BulkAssetCheckboxList';
+import { fetchHolderAssignedTools } from '../utils/fetchHolderAssignedTools';
 import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
 
 /**
@@ -27,8 +29,10 @@ export default function ReturnAssetModal({
     isOpen,
     onClose,
     asset = null,
-    /** Full asset objects already selected (profile bulk). */
+    /** Eligible asset objects for this holder (profile bulk). */
     presetAssets = null,
+    /** Asset ids checked by default. Falls back to every preset asset when omitted. */
+    initialSelectedAssetIds = null,
     onUpdate,
     /** When true and no preset, show Individual/Bulk toggle and load assignee assets. */
     canUseBulkReturnUi = false,
@@ -38,10 +42,15 @@ export default function ReturnAssetModal({
     isAssetController = false,
     /** Hide Individual/Bulk toggle (profile already selected the set). */
     hideModeToggle = false,
+    /** Header label matching the Return choice the user clicked. */
+    headerTitle = '',
 }) {
     const { toast } = useToast();
     const hasPreset = Array.isArray(presetAssets) && presetAssets.length > 0;
-    const primaryAsset = hasPreset ? (presetAssets[0] || asset) : asset;
+    const primaryAsset = asset || (hasPreset ? presetAssets[0] : null);
+    const carriedSelectedIds = Array.isArray(initialSelectedAssetIds)
+        ? initialSelectedAssetIds.map(String).filter(Boolean)
+        : [];
 
     const [returnMode, setReturnMode] = useState('individual');
     const [returnDescription, setReturnDescription] = useState('');
@@ -51,53 +60,35 @@ export default function ReturnAssetModal({
     const [otherAssets, setOtherAssets] = useState([]);
     const [selectedAssetIds, setSelectedAssetIds] = useState([]);
     const [loadingAssets, setLoadingAssets] = useState(false);
-    const selectAllRef = useRef(null);
 
-    const isIdSelected = (id) =>
-        selectedAssetIds.some((sid) => String(sid) === String(id));
-
-    const allBulkAssetIds = useMemo(() => {
-        if (hasPreset) {
-            return presetAssets.map((a) => a._id || a.id).filter(Boolean);
-        }
+    const bulkChecklistAssets = useMemo(() => {
+        if (hasPreset) return presetAssets.filter(Boolean);
         if (!primaryAsset?._id) return [];
-        return [primaryAsset._id, ...otherAssets.map((a) => a._id)];
-    }, [hasPreset, presetAssets, primaryAsset?._id, otherAssets]);
+        return [primaryAsset, ...otherAssets];
+    }, [hasPreset, presetAssets, primaryAsset, otherAssets]);
+
+    const allBulkAssetIds = useMemo(
+        () => bulkChecklistAssets.map((a) => a._id || a.id).filter(Boolean),
+        [bulkChecklistAssets],
+    );
 
     const selectedAssetObjects = useMemo(() => {
-        if (hasPreset) {
-            const idSet = new Set(selectedAssetIds.map(String));
-            return presetAssets.filter((a) => idSet.has(String(a._id || a.id)));
-        }
         const map = new Map();
-        if (primaryAsset?._id) map.set(String(primaryAsset._id), primaryAsset);
-        otherAssets.forEach((a) => {
-            if (a?._id) map.set(String(a._id), a);
+        bulkChecklistAssets.forEach((a) => {
+            const id = a?._id || a?.id;
+            if (id) map.set(String(id), a);
         });
         return selectedAssetIds.map((id) => map.get(String(id))).filter(Boolean);
-    }, [hasPreset, presetAssets, selectedAssetIds, primaryAsset, otherAssets]);
+    }, [bulkChecklistAssets, selectedAssetIds]);
 
-    const allBulkSelected =
-        allBulkAssetIds.length > 0 && allBulkAssetIds.every((id) => isIdSelected(id));
-
-    const someBulkSelected =
-        allBulkAssetIds.some((id) => isIdSelected(id)) && !allBulkSelected;
-
-    useEffect(() => {
-        if (selectAllRef.current) {
-            selectAllRef.current.indeterminate = someBulkSelected;
+    const resolveInitialSelectedIds = (poolIds) => {
+        const pool = new Set((poolIds || []).map(String));
+        if (carriedSelectedIds.length > 0) {
+            const matched = carriedSelectedIds.filter((id) => pool.has(String(id)));
+            if (matched.length > 0) return matched;
         }
-    }, [someBulkSelected, allBulkSelected]);
-
-    const toggleSelectAllBulk = () => {
-        if (!primaryAsset?._id && !hasPreset) return;
-        if (allBulkSelected) {
-            setSelectedAssetIds(
-                primaryAsset?._id ? [primaryAsset._id] : allBulkAssetIds.slice(0, 1),
-            );
-        } else {
-            setSelectedAssetIds(allBulkAssetIds);
-        }
+        if (hasPreset) return poolIds;
+        return primaryAsset?._id ? [primaryAsset._id] : [];
     };
 
     useEffect(() => {
@@ -110,69 +101,72 @@ export default function ReturnAssetModal({
 
         if (hasPreset) {
             const ids = presetAssets.map((a) => a._id || a.id).filter(Boolean);
-            setOtherAssets(presetAssets.slice(1));
-            setSelectedAssetIds(ids);
-            setReturnMode(ids.length > 1 ? 'bulk' : 'individual');
+            const primaryId = primaryAsset?._id || primaryAsset?.id;
+            setOtherAssets(
+                presetAssets.filter((a) => String(a._id || a.id) !== String(primaryId)),
+            );
+            const initial = resolveInitialSelectedIds(ids);
+            setSelectedAssetIds(initial);
+            setReturnMode(initial.length > 1 || ids.length > 1 ? 'bulk' : 'individual');
             setLoadingAssets(false);
             return;
         }
 
-        setReturnMode('individual');
-        setSelectedAssetIds(primaryAsset?._id ? [primaryAsset._id] : []);
+        const startBulk = carriedSelectedIds.length > 1;
+        setReturnMode(startBulk ? 'bulk' : 'individual');
+        setSelectedAssetIds(
+            carriedSelectedIds.length > 0
+                ? carriedSelectedIds
+                : primaryAsset?._id
+                    ? [primaryAsset._id]
+                    : [],
+        );
         setOtherAssets([]);
 
-        if (canUseBulkReturnUi && primaryAsset?._id) {
+        if ((canUseBulkReturnUi || carriedSelectedIds.length > 0) && primaryAsset?._id) {
             fetchOtherAssets();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, hasPreset, presetAssets, primaryAsset?._id, canUseBulkReturnUi]);
+    }, [isOpen, hasPreset, presetAssets, primaryAsset?._id, canUseBulkReturnUi, initialSelectedAssetIds]);
 
     useEffect(() => {
         if (hasPreset || !isOpen) return;
-        if (returnMode === 'bulk' && otherAssets.length > 0 && primaryAsset?._id) {
-            setSelectedAssetIds([primaryAsset._id, ...otherAssets.map((a) => a._id)]);
-        } else if (returnMode === 'individual') {
+        if (returnMode === 'individual') {
             setSelectedAssetIds(primaryAsset?._id ? [primaryAsset._id] : []);
+            return;
+        }
+        if (returnMode !== 'bulk' || !primaryAsset?._id) return;
+        const poolIds = [primaryAsset._id, ...otherAssets.map((a) => a._id)];
+        if (carriedSelectedIds.length > 0) {
+            const pool = new Set(poolIds.map(String));
+            const matched = carriedSelectedIds.filter((id) => pool.has(String(id)));
+            setSelectedAssetIds(matched.length > 0 ? matched : [primaryAsset._id]);
+            return;
+        }
+        if (otherAssets.length > 0) {
+            setSelectedAssetIds(poolIds);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [returnMode, otherAssets.length, hasPreset, isOpen]);
+    }, [returnMode, otherAssets.length, hasPreset, isOpen, initialSelectedAssetIds]);
 
     const fetchOtherAssets = async () => {
         setLoadingAssets(true);
+        const primaryId = String(primaryAsset?._id || primaryAsset?.id || '');
+        const assigneeId = primaryAsset?.assignedTo?._id || primaryAsset?.assignedTo;
+        const isOtherEligible = (asset) => {
+            const id = String(asset?._id || asset?.id || '');
+            if (!id || id === primaryId || asset?.pendingAction) return false;
+            // me-for-return already returns Assigned rows and omits status.
+            const status = String(asset?.status || '').trim();
+            return !status || status === 'Assigned';
+        };
         try {
-            const response = await axiosInstance.get('/AssetItem/assigned/me-for-return');
-            const items = Array.isArray(response.data?.items)
-                ? response.data.items
-                : Array.isArray(response.data)
-                    ? response.data
-                    : [];
-            const primaryId = String(primaryAsset?._id || '');
-            const others = items.filter(
-                (a) =>
-                    String(a._id) !== primaryId &&
-                    String(a.status || '').trim() === 'Assigned' &&
-                    !a.pendingAction,
-            );
-            setOtherAssets(others);
+            const holderAssets = await fetchHolderAssignedTools(assigneeId, {
+                preferSelfReturnList: Boolean(isAssigneeSelf),
+            });
+            setOtherAssets(holderAssets.filter(isOtherEligible));
         } catch {
-            try {
-                const response = await axiosInstance.get('/AssetItem/assigned/all');
-                const assignedAssets = Array.isArray(response.data) ? response.data : [];
-                const assigneeId =
-                    primaryAsset?.assignedTo?._id || primaryAsset?.assignedTo;
-                const others = assignedAssets.filter((a) => {
-                    const aid = a.assignedTo?._id || a.assignedTo;
-                    return (
-                        String(aid) === String(assigneeId) &&
-                        String(a._id) !== String(primaryAsset?._id) &&
-                        String(a.status || '').trim() === 'Assigned' &&
-                        !a.pendingAction
-                    );
-                });
-                setOtherAssets(others);
-            } catch {
-                setOtherAssets([]);
-            }
+            setOtherAssets([]);
         } finally {
             setLoadingAssets(false);
         }
@@ -295,8 +289,8 @@ export default function ReturnAssetModal({
     const showBulkToggle =
         !hideModeToggle &&
         !hasPreset &&
-        canUseBulkReturnUi &&
-        (otherAssets.length > 0 || returnMode === 'bulk');
+        (canUseBulkReturnUi || carriedSelectedIds.length > 0) &&
+        (otherAssets.length > 0 || returnMode === 'bulk' || carriedSelectedIds.length > 1);
 
     const useCollapsedBulkPreview =
         returnMode === 'bulk' &&
@@ -317,6 +311,10 @@ export default function ReturnAssetModal({
             ? selectedAssetIds.length
             : 1;
 
+    const resolvedHeaderTitle =
+        String(headerTitle || '').trim() ||
+        (isAssetController ? 'Unassign' : 'Return to asset controller');
+
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
             <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-300">
@@ -327,7 +325,7 @@ export default function ReturnAssetModal({
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">
-                                Return Asset to Store
+                                {resolvedHeaderTitle}
                             </h2>
                             <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-gray-400 uppercase tracking-wider">
                                 Current Assignee:{' '}
@@ -369,7 +367,19 @@ export default function ReturnAssetModal({
                                 type="button"
                                 onClick={() => {
                                     setReturnMode('bulk');
-                                    if (hasPreset) {
+                                    if (carriedSelectedIds.length > 0) {
+                                        const pool = new Set(allBulkAssetIds.map(String));
+                                        const matched = carriedSelectedIds.filter((id) =>
+                                            pool.has(String(id)),
+                                        );
+                                        setSelectedAssetIds(
+                                            matched.length > 0
+                                                ? matched
+                                                : primaryAsset?._id
+                                                    ? [primaryAsset._id]
+                                                    : [],
+                                        );
+                                    } else if (hasPreset) {
                                         setSelectedAssetIds(allBulkAssetIds);
                                     } else if (otherAssets.length > 0) {
                                         setSelectedAssetIds([
@@ -413,220 +423,20 @@ export default function ReturnAssetModal({
                     {returnMode === 'bulk' && (
                         <div className="space-y-3 pt-2">
                             {useCollapsedBulkPreview ? (
-                                <>
-                                    <AssetBulkListPreview
-                                        assets={selectedAssetObjects}
-                                        title="Assets in this request"
-                                        accent="rose"
-                                    />
-                                    {!hasPreset && (
-                                        <details className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
-                                            <summary className="cursor-pointer text-[calc(11px*var(--erp-ui))] font-black uppercase tracking-wider text-indigo-700">
-                                                Adjust selection
-                                            </summary>
-                                            <div className="mt-2 max-h-[160px] overflow-y-auto space-y-1">
-                                                <label className="flex items-center gap-2 cursor-pointer px-1 py-1">
-                                                    <input
-                                                        ref={selectAllRef}
-                                                        type="checkbox"
-                                                        className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 outline-none"
-                                                        checked={allBulkSelected}
-                                                        onChange={toggleSelectAllBulk}
-                                                    />
-                                                    <span className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-wider">
-                                                        Select all ({allBulkAssetIds.length})
-                                                    </span>
-                                                </label>
-                                                {otherAssets.map((other) => (
-                                                    <label
-                                                        key={other._id}
-                                                        className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:border-indigo-200 cursor-pointer transition-all"
-                                                    >
-                                                        <input
-                                                            type="checkbox"
-                                                            className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 outline-none"
-                                                            checked={isIdSelected(other._id)}
-                                                            onChange={(e) => {
-                                                                const oid = other._id;
-                                                                if (e.target.checked) {
-                                                                    setSelectedAssetIds((prev) =>
-                                                                        prev.some(
-                                                                            (id) =>
-                                                                                String(id) ===
-                                                                                String(oid),
-                                                                        )
-                                                                            ? prev
-                                                                            : [...prev, oid],
-                                                                    );
-                                                                } else {
-                                                                    setSelectedAssetIds((prev) =>
-                                                                        prev.filter(
-                                                                            (id) =>
-                                                                                String(id) !==
-                                                                                String(oid),
-                                                                        ),
-                                                                    );
-                                                                }
-                                                            }}
-                                                        />
-                                                        <div className="flex-1 overflow-hidden">
-                                                            <p className="text-sm font-bold text-slate-700 truncate">
-                                                                {other.name}
-                                                            </p>
-                                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
-                                                                {other.assetId}
-                                                            </p>
-                                                        </div>
-                                                    </label>
-                                                ))}
-                                            </div>
-                                        </details>
-                                    )}
-                                </>
-                            ) : (
-                                <>
-                                    <div className="bg-white border rounded-2xl p-4 flex items-center gap-4 shadow-sm relative overflow-hidden">
-                                        <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500" />
-                                        <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
-                                            <Package size={24} />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-bold text-slate-800 truncate">
-                                                {primaryAsset?.name}
-                                            </p>
-                                            <p className="text-[calc(11px*var(--erp-ui))] font-bold text-slate-400 font-mono mt-0.5">
-                                                {primaryAsset?.assetId}
-                                            </p>
-                                        </div>
-                                        <div className="ml-auto px-3 py-1 bg-indigo-100 text-indigo-700 text-[calc(10px*var(--erp-ui))] font-bold uppercase rounded-lg shrink-0">
-                                            Primary
-                                        </div>
-                                    </div>
-
-                                    {!hasPreset && (
-                                        <>
-                                            <div className="flex items-center justify-between gap-3 pl-1 pr-1">
-                                                <label className="text-[calc(11px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                                                    <ListChecks size={14} /> Other Assigned
-                                                    Assets
-                                                </label>
-                                                {!loadingAssets &&
-                                                    (otherAssets.length > 0 ||
-                                                        primaryAsset?._id) && (
-                                                        <label className="flex items-center gap-2 cursor-pointer shrink-0">
-                                                            <input
-                                                                ref={selectAllRef}
-                                                                type="checkbox"
-                                                                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 outline-none"
-                                                                checked={allBulkSelected}
-                                                                onChange={toggleSelectAllBulk}
-                                                            />
-                                                            <span className="text-[calc(10px*var(--erp-ui))] font-black text-indigo-700 uppercase tracking-wider">
-                                                                Select all (
-                                                                {allBulkAssetIds.length})
-                                                            </span>
-                                                        </label>
-                                                    )}
-                                            </div>
-
-                                            <div className="max-h-[160px] overflow-y-auto border rounded-2xl p-2 space-y-1 bg-slate-50/50">
-                                                {loadingAssets ? (
-                                                    <p className="text-xs text-center text-slate-400 py-4 font-bold uppercase">
-                                                        Loading assets...
-                                                    </p>
-                                                ) : otherAssets.length === 0 ? (
-                                                    <p className="text-xs text-center text-slate-400 py-4 font-bold uppercase">
-                                                        No other assets found
-                                                    </p>
-                                                ) : (
-                                                    otherAssets.map((other) => (
-                                                        <label
-                                                            key={other._id}
-                                                            className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:border-indigo-200 cursor-pointer transition-all"
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 outline-none"
-                                                                checked={isIdSelected(
-                                                                    other._id,
-                                                                )}
-                                                                onChange={(e) => {
-                                                                    const oid = other._id;
-                                                                    if (e.target.checked) {
-                                                                        setSelectedAssetIds(
-                                                                            (prev) =>
-                                                                                prev.some(
-                                                                                    (id) =>
-                                                                                        String(
-                                                                                            id,
-                                                                                        ) ===
-                                                                                        String(
-                                                                                            oid,
-                                                                                        ),
-                                                                                )
-                                                                                    ? prev
-                                                                                    : [
-                                                                                          ...prev,
-                                                                                          oid,
-                                                                                      ],
-                                                                        );
-                                                                    } else {
-                                                                        setSelectedAssetIds(
-                                                                            (prev) =>
-                                                                                prev.filter(
-                                                                                    (id) =>
-                                                                                        String(
-                                                                                            id,
-                                                                                        ) !==
-                                                                                        String(
-                                                                                            oid,
-                                                                                        ),
-                                                                                ),
-                                                                        );
-                                                                    }
-                                                                }}
-                                                            />
-                                                            <div className="flex-1 overflow-hidden">
-                                                                <p className="text-sm font-bold text-slate-700 truncate">
-                                                                    {other.name}
-                                                                </p>
-                                                                <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
-                                                                    {other.assetId}
-                                                                </p>
-                                                            </div>
-                                                        </label>
-                                                    ))
-                                                )}
-                                            </div>
-                                        </>
-                                    )}
-
-                                    {hasPreset && (
-                                        <div className="space-y-2">
-                                            {selectedAssetObjects
-                                                .slice(1)
-                                                .map((row) => (
-                                                    <div
-                                                        key={row._id || row.assetId}
-                                                        className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white px-3 py-2.5"
-                                                    >
-                                                        <div className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shrink-0">
-                                                            <Package size={16} />
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <p className="text-sm font-bold text-slate-800 truncate">
-                                                                {row.name}
-                                                            </p>
-                                                            <p className="text-[calc(10px*var(--erp-ui))] font-bold text-slate-400 font-mono">
-                                                                {row.assetId}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    )}
-                                </>
-                            )}
+                                <AssetBulkListPreview
+                                    assets={selectedAssetObjects}
+                                    title="Assets in this request"
+                                    accent="rose"
+                                />
+                            ) : null}
+                            <BulkAssetCheckboxList
+                                assets={bulkChecklistAssets}
+                                selectedIds={selectedAssetIds}
+                                onChange={setSelectedAssetIds}
+                                loading={loadingAssets}
+                                title="Assigned assets"
+                                emptyLabel="No assigned assets found"
+                            />
                         </div>
                     )}
 
@@ -640,7 +450,7 @@ export default function ReturnAssetModal({
                             <div className="flex flex-col items-center justify-center p-4 border-2 rounded-2xl border-rose-400 bg-rose-50 text-rose-700 shadow-sm">
                                 <Undo2 size={28} className="mb-2" />
                                 <span className="text-[calc(12px*var(--erp-ui))] font-bold uppercase tracking-wide">
-                                    Return
+                                    {resolvedHeaderTitle}
                                 </span>
                             </div>
                         </div>
@@ -753,7 +563,7 @@ export default function ReturnAssetModal({
                         <AlertDialogDescription className="text-sm text-gray-500 flex flex-col gap-2">
                             <span>
                                 Request{' '}
-                                <span className="font-bold text-gray-900">Return</span> for
+                                <span className="font-bold text-gray-900">{resolvedHeaderTitle}</span> for
                                 <span className="font-bold text-gray-900">
                                     {' '}
                                     {returnMode === 'bulk' || selectedCount > 1

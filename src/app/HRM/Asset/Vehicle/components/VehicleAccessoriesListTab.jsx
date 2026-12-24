@@ -141,7 +141,11 @@ export default function VehicleAccessoriesListTab({
             setSaving(true);
             try {
                 const historyEntry = resolveAccessoriesListPrimaryHandoverEntry(asset, assetHistory);
-                const historyId = historyEntry?._id;
+                const openHistoryId = asset?.pendingActionDetails?.vehicleHandoverFlow?.historyId;
+                const openHistory = openHistoryId
+                    ? (assetHistory || []).find((row) => String(row?._id) === String(openHistoryId))
+                    : null;
+                const openAssessmentDone = openHistory?.details?.receiverAssessmentCompleted === true;
 
                 const plan = buildAccessoryReplacementSavePlan({
                     asset,
@@ -152,14 +156,6 @@ export default function VehicleAccessoriesListTab({
                     amount,
                 });
 
-                if (historyId && !String(historyId).startsWith('live-')) {
-                    await axiosInstance.put(
-                        `/AssetItem/history-record/${historyId}/receiver-assessment`,
-                        { receiverAssessment: plan.assessmentPayload, partial: true },
-                        { skipActionDedupe: true },
-                    );
-                }
-
                 const syncedAccessories = buildSyncedAssetAccessories(asset, plan.mergedForm);
                 const assetPayload = {
                     vehicleAccessoriesListEntries: plan.nextEntries,
@@ -168,6 +164,20 @@ export default function VehicleAccessoriesListTab({
                     assetPayload.accessories = syncedAccessories;
                 }
                 await axiosInstance.put(`/AssetType/${asset._id}`, assetPayload);
+
+                // Next open handover mirrors Live Accessories. If it already saved No, set this item to Yes.
+                if (
+                    openHistoryId &&
+                    !openAssessmentDone &&
+                    !String(openHistoryId).startsWith('live-') &&
+                    plan.assessmentPayload?.[accessoryKey]
+                ) {
+                    await axiosInstance.put(
+                        `/AssetItem/history-record/${openHistoryId}/receiver-assessment`,
+                        { receiverAssessment: plan.assessmentPayload, partial: true },
+                        { skipActionDedupe: true },
+                    );
+                }
 
                 const label =
                     RECEIVER_ASSESSMENT_ITEMS.find((item) => item.key === accessoryKey)?.label ||

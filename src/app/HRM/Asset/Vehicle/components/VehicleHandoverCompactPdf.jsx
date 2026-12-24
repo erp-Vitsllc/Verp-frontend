@@ -357,7 +357,7 @@ export function VehicleHandoverCompactPage2({
                             <VehicleHandoverPdfAssessmentPhoto
                                 photo={view?.photo}
                                 label={view.label}
-                                heightClass="h-[52px]"
+                                heightClass="h-[68px]"
                             />
                             <p className="vh-compact-small mt-0.5 text-slate-500">Comment: {comment || '—'}</p>
                         </div>

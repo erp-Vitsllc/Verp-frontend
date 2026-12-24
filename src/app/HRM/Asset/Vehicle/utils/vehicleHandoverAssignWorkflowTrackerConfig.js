@@ -7,7 +7,7 @@ export const VEHICLE_HANDOVER_ASSIGN_WORKFLOW_TRACKER_CONFIG = {
     /** Outer white card wrapper */
     card: {
         stretchFullHeight: false,
-        paddingClass: 'p-5',
+        paddingClass: 'p-4',
         roundedClass: 'rounded-2xl',
         borderClass: 'border border-gray-100',
         backgroundClass: 'bg-white shadow-sm',

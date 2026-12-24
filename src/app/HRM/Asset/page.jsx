@@ -2153,7 +2153,7 @@ function AssetPageContent() {
 
                                                     className="bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium flex items-center gap-1.5 sm:gap-2 transition-all shadow-sm active:scale-95 text-xs sm:text-sm whitespace-nowrap"
 
-                                                    title="Bulk transfer (Leave / End of Services)"
+                                                    title="Bulk transfer (Annual Leave / End of Services / Other Users)"
 
                                                 >
 

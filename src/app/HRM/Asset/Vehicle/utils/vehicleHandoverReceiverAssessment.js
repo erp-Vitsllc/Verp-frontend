@@ -1496,8 +1496,11 @@ export function buildAccessoryReplacementSavePlan({
         }),
     );
 
+    const addedRow = buildDraftAssessmentPayload(mergedForm)[accessoryKey];
+
     return {
-        assessmentPayload: buildAssessmentPayload(mergedForm),
+        // Only the accessory being added. Other items may still be unanswered on the handover.
+        assessmentPayload: addedRow ? { [accessoryKey]: addedRow } : {},
         nextEntries,
         mergedForm,
         isReplacing,

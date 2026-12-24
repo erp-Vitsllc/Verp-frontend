@@ -61,6 +61,29 @@ function asAdminPhoto(file) {
     };
 }
 
+/** After Admin Review photos are saved, keep that list so removed photos stay removed. */
+export function resolveAdminReviewBodyWorkPhotos(savedPhotos, service, remark) {
+    if (Array.isArray(remark?.bodyWorkImages)) return remark.bodyWorkImages;
+    return mergeInitiateImagesIntoAdminPhotos(savedPhotos, service, remark);
+}
+
+export function bodyWorkImageKeepFromForm(formData) {
+    return (Array.isArray(formData?.existingBodyWorkImages) ? formData.existingBodyWorkImages : [])
+        .map((img) => {
+            const url =
+                typeof img === 'string'
+                    ? img.trim()
+                    : String(img?.url || img?.publicId || img?.key || '').trim();
+            if (!url) return null;
+            const name =
+                typeof img === 'string'
+                    ? 'Photo'
+                    : String(img?.name || img?.fileName || 'Photo').trim() || 'Photo';
+            return { url, name };
+        })
+        .filter(Boolean);
+}
+
 /** Keep Admin Review photos, then append Initiate images that are not already there. */
 export function mergeInitiateImagesIntoAdminPhotos(existingPhotos, service, remark) {
     const existing = Array.isArray(existingPhotos) ? existingPhotos : [];

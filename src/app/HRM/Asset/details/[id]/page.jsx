@@ -53,6 +53,7 @@ import {
 import { useNotificationFocusScroll } from '@/hooks/useNotificationFocusScroll';
 import { ASSET_FOCUS_PREFIX, buildAssetFocusElementId, resolveAccessoryFocusCard } from '@/utils/assetNotificationRouting';
 import { invalidateAssetPendingInbox } from '@/app/HRM/Asset/utils/assetPendingInboxCount';
+import { fetchHolderAssignedTools } from '@/app/HRM/Asset/utils/fetchHolderAssignedTools';
 import EmployeeNameLink from '@/components/EmployeeNameLink';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { isAccessoryHiddenFromLiveAssetView, isAssetStatusBlockingUnattach, isAssetStatusBlockingAccessoryAdd } from '@/utils/accessoryAssetViewFilter';
@@ -353,6 +354,13 @@ function AssetDetailsPageContent() {
     const bulkCreationParam = searchParams.get('bulkCreation');
     const bulkCreationIdsParam = searchParams.get('bulkAssetIds');
     const assignmentRespondParam = searchParams.get('assignmentRespond');
+    const carriedSelectedAssetIds = useMemo(() => {
+        const raw = searchParams.get('selectedAssetIds') || '';
+        return raw
+            .split(',')
+            .map((id) => id.trim())
+            .filter(Boolean);
+    }, [searchParams]);
 
 
     const [asset, setAsset] = useState(null);
@@ -371,6 +379,7 @@ function AssetDetailsPageContent() {
     const [toolsAckActionBusy, setToolsAckActionBusy] = useState(null);
     const [showBulkReassignModal, setShowBulkReassignModal] = useState(false);
     const [bulkReassignAvailableAssets, setBulkReassignAvailableAssets] = useState([]);
+    const [bulkReassignSelectedAssets, setBulkReassignSelectedAssets] = useState([]);
     const [bulkReassignLoading, setBulkReassignLoading] = useState(false);
     const [bulkReassignHolderLabel, setBulkReassignHolderLabel] = useState('');
     const [showHandoverModal, setShowHandoverModal] = useState(false);
@@ -1997,7 +2006,6 @@ function AssetDetailsPageContent() {
             // Skip vehicle oil/service heals and bulk S3 signing so tools pages paint quickly.
             const response = await axiosInstance.get(`/AssetItem/detail/${assetId}`, {
                 params: { deferServiceSigning: '1', _ts: Date.now() },
-                headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
             });
             if (seq !== assetFetchSeq.current) return;
             const data = response.data;
@@ -3390,22 +3398,7 @@ function AssetDetailsPageContent() {
                                     setBulkReassignLoading(true);
                                     setShowBulkReassignModal(true);
                                     try {
-                                        const res = await axiosInstance.get('/AssetItem/assigned/all', {
-                                            params: { status: 'Assigned' },
-                                            skipToast: true,
-                                        });
-                                        const list = Array.isArray(res.data)
-                                            ? res.data
-                                            : Array.isArray(res.data?.items)
-                                                ? res.data.items
-                                                : [];
-                                        const pool = list.filter((a) => {
-                                            const st = String(a?.status || '').trim();
-                                            if (st !== 'Assigned') return false;
-                                            if (a?.pendingAction) return false;
-                                            const assignedId = a?.assignedTo?._id ?? a?.assignedTo;
-                                            return assignedId && String(assignedId) === String(holderId);
-                                        });
+                                        const pool = await fetchHolderAssignedTools(holderId);
                                         // Always include the current asset if Assigned and same holder.
                                         if (
                                             asset?._id &&
@@ -3415,6 +3408,17 @@ function AssetDetailsPageContent() {
                                             pool.unshift(asset);
                                         }
                                         setBulkReassignAvailableAssets(pool);
+                                        const carried = new Set(carriedSelectedAssetIds.map(String));
+                                        const selectedFromPool = pool.filter((row) =>
+                                            carried.has(String(row._id || row.id)),
+                                        );
+                                        setBulkReassignSelectedAssets(
+                                            selectedFromPool.length > 0
+                                                ? selectedFromPool
+                                                : asset
+                                                    ? [asset]
+                                                    : [],
+                                        );
                                     } catch {
                                         setBulkReassignAvailableAssets([]);
                                         toast({
@@ -3435,12 +3439,12 @@ function AssetDetailsPageContent() {
                         isOpen={showReturnChoiceModal}
                         onClose={() => setShowReturnChoiceModal(false)}
                         title="Return"
-                        subtitle="Leave, or return this asset"
+                        subtitle="Annual Leave, or return this asset"
                         options={[
                             {
                                 key: 'leave',
-                                label: 'Leave',
-                                displayLabel: 'Leave',
+                                label: 'Annual Leave',
+                                displayLabel: 'Annual Leave',
                                 disabled: isLeaveActive(asset) || !asset?.assignedTo,
                                 onClick: () => {
                                     setTransferInitialOption('Leave');
@@ -4269,6 +4273,10 @@ function AssetDetailsPageContent() {
                         asset={asset}
                         onUpdate={fetchAssetDetails}
                         initialActionOption={transferInitialOption}
+                        initialSelectedAssetIds={carriedSelectedAssetIds}
+                        initialTransferMode={
+                            carriedSelectedAssetIds.length > 1 ? 'bulk' : 'individual'
+                        }
                         lockActionOption
                         isAssetController={effectiveIsAssetController || isAssetController}
                         isAssignedUser={
@@ -4285,12 +4293,15 @@ function AssetDetailsPageContent() {
                         onClose={() => {
                             setShowBulkReassignModal(false);
                             setBulkReassignAvailableAssets([]);
+                            setBulkReassignSelectedAssets([]);
                             setBulkReassignHolderLabel('');
                         }}
-                        selectedAssets={[]}
+                        selectedAssets={bulkReassignSelectedAssets}
                         allAvailableAssets={bulkReassignAvailableAssets}
+                        poolLoading={bulkReassignLoading}
                         onUpdate={() => {
                             setShowBulkReassignModal(false);
+                            setBulkReassignSelectedAssets([]);
                             setBulkReassignHolderLabel('');
                             fetchAssetDetails();
                         }}
@@ -5902,9 +5913,20 @@ function AssetDetailsPageContent() {
                     onClose={() => setShowReturnModal(false)}
                     asset={asset}
                     onUpdate={fetchAssetDetails}
-                    canUseBulkReturnUi={canUseBulkReturnUi}
+                    initialSelectedAssetIds={carriedSelectedAssetIds}
+                    canUseBulkReturnUi={
+                        canUseBulkReturnUi || carriedSelectedAssetIds.length > 1
+                    }
                     isAssigneeSelf={canUseBulkReturnUi}
                     isAssetController={effectiveIsAssetController || isAssetController}
+                    headerTitle={
+                        effectiveIsAssetController ||
+                        isAssetController ||
+                        currentUserEmployeeId?.toString() === asset?.assetControllerId?.toString() ||
+                        currentUserEmployeeId?.toString() === 'flowchart_assetcontroller'
+                            ? 'Unassign'
+                            : 'Return to asset controller'
+                    }
                 />
 
                 {/* Delete Confirmation Dialog */}

@@ -1,5 +1,9 @@
 import { isPendingInboxRowVisible, isAcceptedAssignmentOutcomeInboxRow } from './assetRequestLabels';
-import { isDisplayableAssetPendingInboxRow } from '@/utils/assetNotificationRouting';
+import {
+    isBulkActionInboxRow,
+    isBulkAssignmentInboxRow,
+    isDisplayableAssetPendingInboxRow,
+} from '@/utils/assetNotificationRouting';
 import { taskInboxIdentity } from '@/utils/assetTaskInboxRules';
 import {
     ASSET_PENDING_INBOX_ENDPOINT,
@@ -75,6 +79,28 @@ export function dedupeAssetPendingInboxItems(items) {
         (a, b) => new Date(b.requestedDate || 0) - new Date(a.requestedDate || 0),
     );
 
+    const bulkMemberIds = (row) => {
+        const meta = parseInboxExtra3(row?.extra3);
+        return []
+            .concat(row?.bulkAssetIds || [])
+            .concat(meta?.bulkAssetIds || [])
+            .concat(meta?.assetIds || [])
+            .map((id) => String(id || '').trim())
+            .filter(Boolean);
+    };
+    const assignmentMembers = new Set();
+    const actionMembers = new Map();
+    for (const row of sorted) {
+        const requestType = String(row?.requestType || row?.type || '').trim();
+        if (isBulkAssignmentInboxRow(row)) {
+            bulkMemberIds(row).forEach((id) => assignmentMembers.add(id));
+        }
+        if (isBulkActionInboxRow(row)) {
+            if (!actionMembers.has(requestType)) actionMembers.set(requestType, new Set());
+            bulkMemberIds(row).forEach((id) => actionMembers.get(requestType).add(id));
+        }
+    }
+
     return sorted.filter((row) => {
         const requestType = String(row?.requestType || row?.type || '').trim();
         const actionId = rowIdentity(row);
@@ -111,6 +137,17 @@ export function dedupeAssetPendingInboxItems(items) {
                     return false;
                 }
             }
+        }
+
+        const memberId = String(row?.primaryAssetId || row?.requestObjectId || '').trim();
+        if (memberId && !row?.isBulk) {
+            if (
+                (requestType === 'Asset Assignment' || requestType === 'Asset') &&
+                assignmentMembers.has(memberId)
+            ) {
+                return false;
+            }
+            if (actionMembers.get(requestType)?.has(memberId)) return false;
         }
 
         // One inbox row per asset assignment task (same user with multiple roles still sees it once).

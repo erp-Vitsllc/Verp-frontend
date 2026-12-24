@@ -19,7 +19,10 @@ import {
     resolveOilPaymentFields,
 } from './vehicleOilServiceDetailForm';
 import { resolveVehicleServiceAssignedOwnerId } from './vehicleServiceAssignedOwner';
-import { mergeInitiateImagesIntoAdminPhotos } from './copyInitiateFilesToAdminReview';
+import {
+    bodyWorkImageKeepFromForm,
+    resolveAdminReviewBodyWorkPhotos,
+} from './copyInitiateFilesToAdminReview';
 import { resolveInitiateAbsolutePayAmounts } from './vehicleShopHrReviewPay';
 import { validateInitiateServicePaySplit } from './vehicleInitiatePayValidation';
 
@@ -273,7 +276,7 @@ export function buildTireChangeDetailFormState(service, asset, { flowchartRows =
         quotation2Amount: remark.quotation2Amount != null ? String(remark.quotation2Amount) : base.quotation2Amount || '',
         quotation3Amount: remark.quotation3Amount != null ? String(remark.quotation3Amount) : base.quotation3Amount || '',
         value: base.value != null && base.value !== '' ? String(base.value) : '',
-        existingBodyWorkImages: mergeInitiateImagesIntoAdminPhotos(
+        existingBodyWorkImages: resolveAdminReviewBodyWorkPhotos(
             collectVehicleServiceRequestPhotos(service, remark),
             service,
             remark,
@@ -630,6 +633,7 @@ export function buildTireChangeDetailSubmitBody(formData, { keepPending = true }
             mimeType: img.mimeType || 'image/jpeg',
         }));
     }
+    body.bodyWorkImageKeep = bodyWorkImageKeepFromForm(normalized);
     if (normalized.tireConditionBase64 && normalized.tireConditionName) {
         body.tireCondition = {
             name: normalized.tireConditionName,

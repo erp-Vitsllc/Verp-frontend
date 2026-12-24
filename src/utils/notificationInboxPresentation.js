@@ -644,6 +644,49 @@ function buildUtilityCategoryLine(item = {}) {
     return e1 || e2 || 'Pending utility task';
 }
 
+function groupedBulkAssetIds(item = {}) {
+    const meta = parseExtra3(item.extra3);
+    return []
+        .concat(item.bulkAssetIds || [])
+        .concat(item.bulkAssets || [])
+        .concat(meta?.bulkAssetIds || [])
+        .concat(meta?.assetIds || [])
+        .map((value) => String(value?._id || value?.id || value || '').trim())
+        .filter(Boolean);
+}
+
+/** Bulk inbox rows stay one card. They do not list each added asset or the total count. */
+function isGroupedBulkAssetNotification(item = {}) {
+    const meta = parseExtra3(item.extra3);
+    const extra1 = String(item.extra1 || '').trim();
+    const ids = groupedBulkAssetIds(item);
+    if (item.isBulk && (ids.length > 1 || Number(meta?.totalAssets) > 1)) return true;
+    if (meta?.isBulkAssignment === true) return true;
+    if (meta?.isBulkCreation === true && ids.length > 1) return true;
+    if (meta?.isBulk === true && (ids.length > 1 || Number(meta?.totalAssets) > 1)) return true;
+    return /^bulk\s+/i.test(extra1);
+}
+
+function compactBulkAssetLabel(extra1 = '') {
+    let label = sanitizeNotificationText(extra1);
+    if (!label) return 'Bulk request';
+    label = label.replace(/\s*\(\s*\d+\s+assets?\s*\)/gi, '');
+    label = label.replace(/\s*\(\s*\d+\s*\)/gi, '');
+    const colon = label.indexOf(':');
+    if (colon > 0) label = label.slice(0, colon);
+    label = label.replace(/\s+[—–-]\s+.*$/, '').trim();
+    return label || 'Bulk request';
+}
+
+function hideBulkAssetDetails(row, item = {}) {
+    if (!isGroupedBulkAssetNotification(item)) return row;
+    row.category = compactBulkAssetLabel(item.extra1 || row.category);
+    row.entityName = '';
+    row.entityId = '';
+    row.highlight = '';
+    return row;
+}
+
 /** Dashboard / page-bell notification item → inbox row. */
 export function mapDashboardNotificationToRow(item = {}, index = 0) {
     const row = baseRow(item, index);
@@ -656,6 +699,7 @@ export function mapDashboardNotificationToRow(item = {}, index = 0) {
         const e2 = sanitizeNotificationText(item.extra2);
         if (/exp|expiry|due/i.test(e2)) row.highlight = e2;
     }
+    hideBulkAssetDetails(row, item);
     return applyReassignedTaskNotice(row, item);
 }
 
@@ -678,13 +722,16 @@ export function mapAssetPendingInboxToRow(item = {}, index = 0) {
         buildUnderstandableNotificationTitle(item) || type || row.title,
     );
     row.category = buildUtilityCategoryLine(item) || row.category;
-    if (item.asset?.name) row.entityName = String(item.asset.name).trim();
-    if (item.asset?.assetId) row.entityId = String(item.asset.assetId).trim();
+    if (!isGroupedBulkAssetNotification(item)) {
+        if (item.asset?.name) row.entityName = String(item.asset.name).trim();
+        if (item.asset?.assetId) row.entityId = String(item.asset.assetId).trim();
+    }
     if (type === 'Vehicle Value Missing' || type === 'Asset Value Missing') {
         row.source = '';
         row.category = '';
         row.entityName = '';
         row.entityId = '';
     }
+    hideBulkAssetDetails(row, item);
     return applyReassignedTaskNotice(row, item);
 }

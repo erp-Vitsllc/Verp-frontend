@@ -186,8 +186,8 @@ export default function OnDutyFromLeaveControl({
     };
 
     const shell = heroShell
-        ? 'bg-white/[0.12] border border-white/25 p-1 rounded-lg flex items-center w-32'
-        : 'bg-gray-100 p-1 rounded-lg flex items-center w-32';
+        ? 'bg-white/[0.12] border border-white/25 p-1 rounded-lg flex items-center w-44'
+        : 'bg-gray-100 p-1 rounded-lg flex items-center w-44';
     const onDutyClass = heroShell
         ? isOnDutySelected || pendingAcRequestId
             ? 'bg-white text-[#0095DD] shadow-sm'
@@ -228,7 +228,7 @@ export default function OnDutyFromLeaveControl({
                     disabled
                     className={`flex-1 py-1.5 rounded-md text-xs font-semibold transition-all text-center ${leaveClass}`}
                 >
-                    Leave
+                    Annual Leave
                 </button>
             </div>
             {pendingAcRequestId ? (

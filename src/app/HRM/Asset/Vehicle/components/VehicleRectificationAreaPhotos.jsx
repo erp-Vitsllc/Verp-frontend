@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { ERP_JPEG_ACCEPT } from '@/utils/uploadFileTypes';
 
 export default function VehicleRectificationAreaPhotos({
@@ -8,6 +8,7 @@ export default function VehicleRectificationAreaPhotos({
     disabled = false,
     optional = false,
     onPreview,
+    onRemove,
     inputRef,
     onFiles,
     className = 'mt-6',
@@ -23,16 +24,28 @@ export default function VehicleRectificationAreaPhotos({
                 </h5>
                 <span className="text-xs font-normal text-slate-400">{photoItems.length}/10 Photos</span>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 pt-1.5 pr-1">
                 {photoItems.map((photo) => (
-                    <button
-                        key={photo.key}
-                        type="button"
-                        onClick={() => onPreview?.(photo.key)}
-                        className="h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-white"
-                    >
-                        <img src={photo.src} alt="" className="h-full w-full object-cover" />
-                    </button>
+                    <div key={photo.key} className="relative h-16 w-16">
+                        <button
+                            type="button"
+                            onClick={() => onPreview?.(photo.key)}
+                            className="h-16 w-16 overflow-hidden rounded-md border border-slate-200 bg-white"
+                        >
+                            <img src={photo.src} alt="" className="h-full w-full object-cover" />
+                        </button>
+                        {!disabled && onRemove ? (
+                            <button
+                                type="button"
+                                onClick={() => onRemove(photo.key)}
+                                className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-gray-400 shadow-sm ring-1 ring-gray-200 hover:bg-red-50 hover:text-red-600"
+                                title="Remove"
+                                aria-label="Remove photo"
+                            >
+                                <X size={11} />
+                            </button>
+                        ) : null}
+                    </div>
                 ))}
                 {canAdd ? (
                     <button

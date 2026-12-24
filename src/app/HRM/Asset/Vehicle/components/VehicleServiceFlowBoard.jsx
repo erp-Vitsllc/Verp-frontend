@@ -1975,6 +1975,25 @@ export default function VehicleServiceFlowBoard({
         };
     }
 
+    async function saveNextOilKm() {
+        const nextKm = Number(form.nextOilKm);
+        if (!Number.isFinite(nextKm) || nextKm < 0) {
+            toast({ variant: 'destructive', title: 'Next oil change KM', description: 'Enter the next oil change kilometres.' });
+            return;
+        }
+        setBusy(true);
+        try {
+            const { data } = await axiosInstance.put(`/AssetItem/${vehicleId}/service/${serviceId}/oil-next-km`, {
+                nextChangeKm: nextKm,
+            });
+            finish(data, 'Next oil change KM saved');
+        } catch (error) {
+            fail(error, 'Could not save next oil change KM');
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function saveCompletionDraft() {
         setBusy(true);
         try {
@@ -2302,6 +2321,7 @@ export default function VehicleServiceFlowBoard({
     ];
     const fieldClass = 'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-normal text-slate-800 outline-none disabled:bg-slate-50';
     const editable = (step, permission) => !resolved.cancelled && !resolved.closed && resolved.step === step && permission;
+    const canEditNextOilKm = serviceType === 'Oil Service' && canAdmin && !resolved.cancelled;
     const cardState = (step) => {
         if (resolved.closed) return 'done';
         if (resolved.cancelled) return step === 2 ? 'current' : step < 2 ? 'done' : 'future';
@@ -2932,9 +2952,16 @@ export default function VehicleServiceFlowBoard({
                             </div>
                             <label className="block text-sm">
                                 <span className="mb-1.5 block font-medium text-slate-800">Next Oil Change KM *</span>
-                                <TextInput type="number" min="0" placeholder="Enter KM" disabled={!editable(6, canAdmin)} value={form.nextOilKm} onChange={(event) => set('nextOilKm', event.target.value)} />
+                                <TextInput type="number" min="0" placeholder="Enter KM" disabled={!canEditNextOilKm} value={form.nextOilKm} onChange={(event) => set('nextOilKm', event.target.value)} />
                             </label>
                         </div>
+                        {canEditNextOilKm && !editable(6, canAdmin) ? (
+                            <div className="mt-4 flex justify-end">
+                                <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} onClick={saveNextOilKm}>
+                                    Save Next KM
+                                </button>
+                            </div>
+                        ) : null}
                     </div>
                 ) : null}
                 <label className="mt-4 block text-sm">
@@ -3585,7 +3612,7 @@ function AccountsPaymentPanel({
                         </label>
                         <label className="block">
                             <PayLabel>Bill Date *</PayLabel>
-                            <CompleteDateInput min={todayInputValue()} disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
+                            <CompleteDateInput disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
                         </label>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -3663,6 +3690,12 @@ function AccountsPaymentPanel({
                         <span className="text-sm font-normal text-slate-700">Total Invoice Value</span>
                         <span className="text-sm font-medium text-slate-900">{moneyText(actualInvoice)} AED</span>
                     </div>
+                    {billSerials.length ? (
+                        <div className="flex items-center justify-between gap-4 pt-2">
+                            <span className="text-sm font-normal text-slate-700">Bill SL No</span>
+                            <span className="text-sm font-medium text-slate-900">{billSerials.join(', ')}</span>
+                        </div>
+                    ) : null}
                 </div>
                 <div className={`rounded-xl border border-slate-200 px-4 py-3 ${hasEmployeeShare ? 'bg-white' : 'bg-slate-50 opacity-60'}`}>
                     <p className="mb-2 flex items-center gap-2 text-sm font-normal text-slate-800">
@@ -3673,10 +3706,9 @@ function AccountsPaymentPanel({
                     <FineDetailRow label="Fine Amount" value={hasEmployeeShare ? `${moneyText(form.employeeLiability || approvedEmployee)} AED` : '—'} />
                     <FineDetailRow label="Fine Type" value={hasEmployeeShare ? 'Vehicle Damage' : '—'} />
                     <FineDetailRow label="Reference" value={fineIds[0] || serviceNo || '—'} />
-                    {fineIds.length || billSerials.length ? (
-                        <div className="mt-3 space-y-1">
-                            {fineIds.length ? <FineDetailRow label="Fine ID" value={fineIds.join(', ')} /> : null}
-                            {billSerials.length ? <FineDetailRow label="Bill SL No" value={billSerials.join(', ')} /> : null}
+                    {fineIds.length ? (
+                        <div className="mt-3">
+                            <FineDetailRow label="Fine ID" value={fineIds.join(', ')} />
                         </div>
                     ) : null}
                     {!fineCreated && editable && hasEmployeeShare ? (

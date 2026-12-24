@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ERP_JPEG_ACCEPT, validateErpJpegFile } from '@/utils/uploadFileTypes';
 import { isPoolAssignableAssetStatus } from '@/utils/assetStatusHelpers';
 import { hasPositiveAssetValue, ZERO_ASSET_VALUE_TRANSFER_MESSAGE } from '../utils/canPerformAssetAction';
+import BulkAssetCheckboxList from './BulkAssetCheckboxList';
 
 function typeIdStr(a) {
     const t = a?.typeId;
@@ -123,6 +124,7 @@ export default function BulkAssignAssetModal({
     mode = 'assign',
     /** Display name of the current holder whose Assigned assets are being reassigned */
     sourceHolderLabel = '',
+    poolLoading = false,
 }) {
     const isReassignMode = mode === 'reassign';
     const { toast } = useToast();
@@ -137,6 +139,7 @@ export default function BulkAssignAssetModal({
 
     // Assignment Builder State
     const [stagedAssignments, setStagedAssignments] = useState([]);
+    const [checkedAssetIds, setCheckedAssetIds] = useState([]);
     const [formState, setFormState] = useState({
         targetAssetId: '',
         assignedTo: '',
@@ -178,6 +181,16 @@ export default function BulkAssignAssetModal({
             });
         }
     }, [isOpen]);
+
+    const selectedAssetsKey = (selectedAssets || [])
+        .map((asset) => String(asset?._id || asset?.id || ''))
+        .filter(Boolean)
+        .join(',');
+
+    useEffect(() => {
+        if (!isOpen) return;
+        setCheckedAssetIds(selectedAssetsKey ? selectedAssetsKey.split(',') : []);
+    }, [isOpen, selectedAssetsKey]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -434,8 +447,58 @@ export default function BulkAssignAssetModal({
     };
 
     const removeStaged = (id) => {
-        setStagedAssignments(stagedAssignments.filter(s => s.id !== id));
+        const row = stagedAssignments.find((s) => s.id === id);
+        setStagedAssignments(stagedAssignments.filter((s) => s.id !== id));
+        const assetId = row?.asset?._id || row?.asset?.id;
+        if (assetId) {
+            setCheckedAssetIds((prev) => prev.filter((value) => String(value) !== String(assetId)));
+        }
     };
+
+    useEffect(() => {
+        if (!isOpen || !isReassignMode) return;
+        if (!formState.assignedTo) {
+            setStagedAssignments([]);
+            return;
+        }
+
+        let employee = null;
+        let company = null;
+        if (formState.assignedToType === 'Company') {
+            company = companies.find((c) => String(c._id) === String(formState.assignedTo)) || null;
+            if (!company) return;
+        } else {
+            employee = employees.find((e) => String(e._id) === String(formState.assignedTo)) || null;
+            if (!employee) return;
+        }
+
+        const checked = new Set((checkedAssetIds || []).map(String));
+        const next = eligiblePool
+            .filter((asset) => checked.has(String(asset._id || asset.id)))
+            .map((asset) => ({
+                asset,
+                assigneeType: formState.assignedToType,
+                employee,
+                company,
+                assignmentType: formState.assignmentType,
+                assignedDays: formState.assignedDays,
+                assetPhoto: formState.assetPhoto,
+                id: String(asset._id || asset.id),
+            }));
+        setStagedAssignments(next);
+    }, [
+        isOpen,
+        isReassignMode,
+        formState.assignedTo,
+        formState.assignedToType,
+        formState.assignmentType,
+        formState.assignedDays,
+        formState.assetPhoto,
+        checkedAssetIds,
+        eligiblePool,
+        employees,
+        companies,
+    ]);
 
     const handleProcessAll = async () => {
         if (stagedAssignments.length === 0) {
@@ -594,6 +657,17 @@ export default function BulkAssignAssetModal({
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-8 space-y-8">
+                    {isReassignMode ? (
+                        <BulkAssetCheckboxList
+                            assets={eligiblePool}
+                            selectedIds={checkedAssetIds}
+                            onChange={setCheckedAssetIds}
+                            loading={poolLoading}
+                            title="Assigned assets"
+                            emptyLabel="No assigned assets found"
+                            maxHeightClass="max-h-[260px]"
+                        />
+                    ) : null}
                     {/* Assignment Form Section */}
                     <div className="bg-slate-50/50 rounded-[24px] p-6 border border-slate-100 space-y-6">
 
@@ -604,7 +678,9 @@ export default function BulkAssignAssetModal({
                             </label>
                             {stagedAssignments.length > 0 && (
                                 <p className="text-[calc(9px*var(--erp-ui))] font-semibold text-slate-500 leading-snug pl-1">
-                                    One target per batch. Remove all staged rows below to change employee/company or type.
+                                    {isReassignMode
+                                        ? 'One target per batch. Uncheck every asset to change employee or company.'
+                                        : 'One target per batch. Remove all staged rows below to change employee/company or type.'}
                                 </p>
                             )}
                             <div className="grid grid-cols-2 gap-4 p-1 bg-slate-100 rounded-2xl">
@@ -757,6 +833,7 @@ export default function BulkAssignAssetModal({
 
                         {/* Row 3: pick asset + duration, then stage to the assignee above */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start md:items-end">
+                            {!isReassignMode ? (
                             <div className="space-y-2 md:col-span-5">
                                 <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Select Asset</label>
                                 <p className="text-[calc(9px*var(--erp-ui))] font-semibold text-slate-400 pl-1">
@@ -820,6 +897,7 @@ export default function BulkAssignAssetModal({
                                     styles={selectControlStyles}
                                 />
                             </div>
+                            ) : null}
 
                             <div className="space-y-2 md:col-span-4">
                                 <label className="text-[calc(10px*var(--erp-ui))] font-black text-slate-500 uppercase tracking-widest block pl-1">Duration</label>
@@ -852,6 +930,7 @@ export default function BulkAssignAssetModal({
                                 )}
                             </div>
 
+                            {!isReassignMode ? (
                             <div className="md:col-span-3 flex flex-col justify-end min-h-[42px]">
                                 <button
                                     type="button"
@@ -862,6 +941,7 @@ export default function BulkAssignAssetModal({
                                     Add
                                 </button>
                             </div>
+                            ) : null}
                         </div>
 
                         {/* Photo upload — applies to the next staged row */}

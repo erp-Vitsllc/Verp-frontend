@@ -26,8 +26,9 @@ function isRequestAborted(err) {
 }
 
 /**
- * Bulk-assign batch: assignee reviews assets in one notification.
- * Checked = Accept or Reject now; unchecked stay pending (bell remains until none left).
+ * Bulk-assign / bulk-reassign batch: assignee reviews assets in one notification.
+ * Checked assets are accepted. Unchecked assets are rejected.
+ * Individual accept/reject remains available from the asset details page.
  */
 export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClose, onSuccess }) {
     const { toast } = useToast();
@@ -111,7 +112,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
         () => allIds.filter((id) => checked.has(id)).length,
         [allIds, checked],
     );
-    const leavePendingCount = allIds.length - acceptedCount;
+    const rejectedCount = allIds.length - acceptedCount;
 
     const selectAll = useCallback(() => {
         setChecked(new Set(allIds));
@@ -129,65 +130,23 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
         return `${base}?tab=document`;
     }, []);
 
-    const submitAccept = async () => {
+    const submitDecision = async () => {
         if (!groupId || allIds.length === 0) return;
         const acceptedAssetIds = allIds.filter((id) => checked.has(id));
-        if (acceptedAssetIds.length === 0) {
-            toast({
-                variant: 'destructive',
-                title: 'Nothing selected',
-                description: 'Tick the assets you want to accept. Unticked assets stay pending.',
-            });
-            return;
-        }
+        const rejectedAssetIds = allIds.filter((id) => !checked.has(id));
         setSubmitting(true);
         try {
             const res = await axiosInstance.put('/AssetItem/bulk-assignment-respond', {
                 groupId,
                 acceptedAssetIds,
-                rejectedAssetIds: [],
-                comments: comments.trim() || undefined,
-            });
-            toast({
-                title: 'Assignment updated',
-                description: res.data?.message || 'Selected assets were accepted.',
-            });
-            onSuccess?.({ remainingPending: res.data?.remainingPending });
-            onClose?.();
-        } catch (e) {
-            const msg = apiErrorMessage(e, 'Try again.');
-            toastRef.current({
-                variant: 'destructive',
-                title: 'Could not submit',
-                description: msg,
-            });
-        } finally {
-            setSubmitting(false);
-        }
-    };
-
-    const submitReject = async () => {
-        if (!groupId || allIds.length === 0) return;
-        const rejectedAssetIds = allIds.filter((id) => checked.has(id));
-        if (rejectedAssetIds.length === 0) {
-            toast({
-                variant: 'destructive',
-                title: 'Nothing selected',
-                description: 'Tick the assets you want to reject. Unticked assets stay pending.',
-            });
-            return;
-        }
-        setSubmitting(true);
-        try {
-            const res = await axiosInstance.put('/AssetItem/bulk-assignment-respond', {
-                groupId,
-                acceptedAssetIds: [],
                 rejectedAssetIds,
                 comments: comments.trim() || undefined,
             });
             toast({
                 title: 'Assignment updated',
-                description: res.data?.message || 'Selected assets were rejected.',
+                description:
+                    res.data?.message ||
+                    `${acceptedAssetIds.length} accepted, ${rejectedAssetIds.length} rejected.`,
             });
             onSuccess?.({ remainingPending: res.data?.remainingPending });
             onClose?.();
@@ -216,7 +175,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                         <div className="min-w-0">
                             <h2 className="text-lg font-black text-slate-900 tracking-tight">Bulk assignment</h2>
                             <p className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-500 uppercase tracking-wider">
-                                Tick assets, then Accept or Reject. Unticked assets stay pending.
+                                Checked assets will be accepted. Unchecked assets will be rejected.
                             </p>
                         </div>
                     </div>
@@ -242,8 +201,8 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                         <>
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <p className="text-xs font-semibold text-slate-500">
-                                    {acceptedCount} selected
-                                    {leavePendingCount > 0 ? ` · ${leavePendingCount} stay pending if you act now` : ''}
+                                    {acceptedCount} accept
+                                    {rejectedCount > 0 ? ` · ${rejectedCount} reject` : ''}
                                 </p>
                                 <div className="flex gap-2">
                                     <button
@@ -277,7 +236,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                     <label
                                         key={id}
                                         className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-colors ${
-                                            isOn ? 'border-sky-200 bg-sky-50/40' : 'border-slate-200 bg-slate-50/50 opacity-90'
+                                            isOn ? 'border-sky-200 bg-sky-50/40' : 'border-rose-200 bg-rose-50/40'
                                         }`}
                                     >
                                         <input
@@ -316,13 +275,13 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                                     </>
                                                 ) : null}
                                             </div>
-                                            {!isOn ? (
-                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-amber-800 uppercase tracking-wide pt-1">
-                                                    Stays pending (not selected)
+                                            {isOn ? (
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-sky-800 uppercase tracking-wide pt-1">
+                                                    Will be accepted
                                                 </p>
                                             ) : (
-                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-sky-800 uppercase tracking-wide pt-1">
-                                                    Selected for Accept / Reject
+                                                <p className="text-[calc(10px*var(--erp-ui))] font-semibold text-rose-800 uppercase tracking-wide pt-1">
+                                                    Will be rejected
                                                 </p>
                                             )}
                                         </div>
@@ -344,7 +303,7 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                                 onChange={(e) => setComments(e.target.value)}
                                 rows={2}
                                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
-                                placeholder="Optional note for accepted assets"
+                                placeholder="Optional note for this decision"
                             />
                         </div>
                         <div className="flex justify-end gap-2 flex-wrap">
@@ -358,27 +317,13 @@ export default function BulkAssignmentAcknowledgeModal({ isOpen, groupId, onClos
                             </button>
                             <button
                                 type="button"
-                                onClick={submitReject}
-                                disabled={submitting || acceptedCount === 0}
-                                className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 shadow-lg shadow-rose-100"
-                            >
-                                {submitting
-                                    ? 'Saving…'
-                                    : leavePendingCount > 0
-                                      ? `Reject ${acceptedCount} selected`
-                                      : `Reject all (${acceptedCount})`}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={submitAccept}
-                                disabled={submitting || acceptedCount === 0}
+                                onClick={submitDecision}
+                                disabled={submitting}
                                 className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest text-white bg-sky-600 hover:bg-sky-700 disabled:opacity-50 shadow-lg shadow-sky-100"
                             >
                                 {submitting
                                     ? 'Saving…'
-                                    : leavePendingCount > 0
-                                      ? `Accept ${acceptedCount} selected`
-                                      : `Accept all (${acceptedCount})`}
+                                    : `Confirm (${acceptedCount} accept, ${rejectedCount} reject)`}
                             </button>
                         </div>
                     </div>
