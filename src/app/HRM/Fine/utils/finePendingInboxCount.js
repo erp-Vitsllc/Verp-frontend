@@ -20,6 +20,7 @@ const FINE_PENDING_APPROVAL_STATUSES = new Set([
 /** Approval stages, plus Accounts Make Payment after Management (until Zoho / employee pay). */
 export function isFinePendingInboxApprovalItem(item) {
     if (!item) return false;
+    if (String(item?.requestType || item?.type || '').trim() === 'Task Manager') return false;
     if (item.hubRequest) return true;
     const status = String(item?.fine?.fineStatus || '').trim();
     if (!status) return true;

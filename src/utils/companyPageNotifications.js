@@ -17,7 +17,7 @@ import {
     fetchEmployeeDashboardStats,
     getCachedEmployeeDashboardStats,
 } from '@/utils/employeeDashboardStatsFetch';
-import { isReassignedTaskNotice, isReturnedTaskNotice, reassignedNoticeModule, readNotificationMeta } from '@/utils/notificationInboxPresentation';
+import { isReassignedTaskNotice, isReturnedTaskNotice, readNotificationMeta } from '@/utils/notificationInboxPresentation';
 import { sortNotificationsStackOrder } from '@/utils/notificationSortOrder';
 
 const COMPANY_NOTIFICATION_TYPES = new Set([
@@ -182,8 +182,7 @@ export function buildCompanyPageNotifications(
         const type = String(item?.type || '').trim();
         if (isCardDeletedNotificationHiddenType(type)) return false;
         if (hidden.has(type)) return false;
-        if (isReturnedTaskNotice(item)) return false;
-        if (isReassignedTaskNotice(item)) return reassignedNoticeModule(item) === 'company';
+        if (type === 'Task Manager' || isReturnedTaskNotice(item) || isReassignedTaskNotice(item)) return false;
         if (type === 'Profile HR Submit Reminder') {
             return readNotificationMeta(item.extra3)?.entityKind === 'company';
         }

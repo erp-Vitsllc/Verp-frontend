@@ -39,7 +39,7 @@ import {
     loadNotificationChannelMap,
 } from '@/utils/notificationChannelPermissionUi';
 import { isTaskManagerHubRequest } from '@/utils/employeeHubRequest';
-import { isReassignedTaskNotice } from '@/utils/notificationInboxPresentation';
+import { isTaskManagerNotification } from '@/utils/notificationPendingSectionPath';
 import {
     fetchAssetPendingInbox,
     fetchFinePendingInbox,
@@ -671,28 +671,30 @@ export function buildModuleNotificationBundle(feeds = {}) {
     )
         .map((row) => tagModule(row, 'Employees'));
 
-    const visibleFineItems = filterFinePendingInboxApprovalItems(fineItems);
+    const visibleFineItems = filterFinePendingInboxApprovalItems(fineItems).filter(
+        (row) => !isTaskManagerNotification(row),
+    );
     const fine = visibleFineItems.map((row) =>
         pendingInboxToItem(row, 'Fine'),
     );
-    const payments = (Array.isArray(paymentItems) ? paymentItems : []).map((row) =>
-        pendingInboxToItem(row, 'Payments'),
-    );
-    const reward = (Array.isArray(rewardItems) ? rewardItems : []).map((row) =>
-        pendingInboxToItem(row, 'Reward'),
-    );
-    const loan = (Array.isArray(loanItems) ? loanItems : []).map((row) =>
-        pendingInboxToItem(row, 'Loan and Advance'),
-    );
+    const payments = (Array.isArray(paymentItems) ? paymentItems : [])
+        .filter((row) => !isTaskManagerNotification(row))
+        .map((row) => pendingInboxToItem(row, 'Payments'));
+    const reward = (Array.isArray(rewardItems) ? rewardItems : [])
+        .filter((row) => !isTaskManagerNotification(row))
+        .map((row) => pendingInboxToItem(row, 'Reward'));
+    const loan = (Array.isArray(loanItems) ? loanItems : [])
+        .filter((row) => !isTaskManagerNotification(row))
+        .map((row) => pendingInboxToItem(row, 'Loan and Advance'));
     const attendance = (Array.isArray(attendanceItems) ? attendanceItems : [])
-        .filter((row) => !isTaskManagerHubRequest(row))
+        .filter((row) => !isTaskManagerHubRequest(row) && !isTaskManagerNotification(row))
         .map((row) => pendingInboxToItem(row, 'Attendance'));
-    const leave = (Array.isArray(leaveItems) ? leaveItems : []).map((row) =>
-        pendingInboxToItem(row, 'Leave'),
-    );
-    const salary = (Array.isArray(salaryItems) ? salaryItems : []).map((row) =>
-        pendingInboxToItem(row, 'Salary'),
-    );
+    const leave = (Array.isArray(leaveItems) ? leaveItems : [])
+        .filter((row) => !isTaskManagerNotification(row))
+        .map((row) => pendingInboxToItem(row, 'Leave'));
+    const salary = (Array.isArray(salaryItems) ? salaryItems : [])
+        .filter((row) => !isTaskManagerNotification(row))
+        .map((row) => pendingInboxToItem(row, 'Salary'));
 
     const toolsRawVisible = dedupeAssetPendingInboxItems(toolsItems).filter(isPendingInboxRowVisible);
     const toolsVisible = filterToolsAssetInboxRows(toolsRawVisible);
@@ -937,15 +939,7 @@ export function mergeUserStatsWithModuleBundle(userStatsItems = [], bundle) {
             if (item?.scope === 'outgoing') return false;
         }
         const type = String(item?.type || '').trim();
-        if (type === 'Task Manager') {
-            const id = String(item?.actionId || item?.dashboardActionId || '');
-            const alreadyListed = moduleAll.some((row) => {
-                const rowId = String(row?.actionId || row?.dashboardActionId || '');
-                return Boolean(id && rowId && rowId === id);
-            });
-            if (alreadyListed) return true;
-            if (isReassignedTaskNotice(item)) return false;
-        }
+        if (type === 'Task Manager') return true;
         if (moduleTypes.has(type)) return true;
         if (ownedPrefixes.some((p) => type === p || type.startsWith('Asset'))) return true;
         if (isLoanNotification({ type })) return true;
@@ -976,7 +970,8 @@ export function mergeUserStatsWithModuleBundle(userStatsItems = [], bundle) {
             (item) =>
                 !isNotificationTypeHidden(item, hiddenTypes) &&
                 !isEmployeeNotificationHiddenType(item?.type) &&
-                !isCardDeletedNotificationHiddenType(item?.type),
+                !isCardDeletedNotificationHiddenType(item?.type) &&
+                !isTaskManagerNotification(item),
         ),
     );
 }

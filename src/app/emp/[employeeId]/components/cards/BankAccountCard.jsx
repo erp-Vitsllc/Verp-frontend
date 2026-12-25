@@ -16,7 +16,7 @@ export default function BankAccountCard({
     onDelete,
     id,
     viewerCanSeePendingActivationQueue = false,
-    salaryValuesVisible = true,
+    salaryValuesVisible = false,
     onToggleSalaryValues,
 }) {
     const access = employeeProfileCardCrudAccess(BANK_PERM);

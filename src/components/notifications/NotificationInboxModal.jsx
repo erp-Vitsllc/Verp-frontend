@@ -41,10 +41,11 @@ import {
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleDetailWarmCache';
 import { ensureAssetFlowchartRoleMeta } from '@/utils/assetFlowchartModuleAccess';
 import { filterActionableDashboardItems } from '@/utils/activationNotificationFilters';
-import { rewriteNotificationHref } from '@/utils/notificationPendingSectionPath';
+import { isTaskManagerNotification, rewriteNotificationHref } from '@/utils/notificationPendingSectionPath';
 
 function isPendingInboxNotification(row) {
     const raw = row?.raw && typeof row.raw === 'object' ? row.raw : row;
+    if (isTaskManagerNotification(raw) || isTaskManagerNotification(row)) return false;
     const status = String(row?.status || raw?.status || raw?.dashboardStatus || 'Pending').trim() || 'Pending';
     return filterActionableDashboardItems([
         {
@@ -517,7 +518,10 @@ export default function NotificationInboxModal({
                                                       row.raw,
                                                   );
                                             const timeline = getNotificationTimelineDates(row);
-                                            const receivedLabel = formatNotificationDateShort(timeline.received);
+                                            const receivedLabel = formatNotificationTime(
+                                                row.requestedDate,
+                                                row.raw,
+                                            );
                                             const startLabel = formatNotificationDateShort(timeline.start);
                                             const endLabel = formatNotificationDateShort(timeline.end);
                                             const itemHref = rewriteNotificationHref(

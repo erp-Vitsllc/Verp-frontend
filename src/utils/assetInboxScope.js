@@ -3,9 +3,8 @@
  * Shared by module bells, Command Center, and pending-inbox consumers.
  */
 
-import { isExpiryFollowUpTaskInboxRow, isLegacyVehicleNameExpiryRow } from '@/utils/assetTaskInboxRules';
+import { isLegacyVehicleNameExpiryRow } from '@/utils/assetTaskInboxRules';
 import { isTaskManagerHubRequest } from '@/utils/employeeHubRequest';
-import { isReturnedTaskNotice } from '@/utils/notificationInboxPresentation';
 
 const VEHICLE_ONLY_TYPES = new Set([
     'Vehicle Service Request',
@@ -90,12 +89,7 @@ export function isVehicleOnlyRequestType(type) {
 export function isVehicleAssetInboxRow(row = {}) {
     if (isTaskManagerHubRequest(row)) return false;
     const type = requestTypeOf(row);
-    if (type === 'Task Manager') {
-        // Returned and expiry follow-ups stay on the task. The vehicle reminder already covers the document.
-        if (isReturnedTaskNotice(row) || isExpiryFollowUpTaskInboxRow(row)) return false;
-        const meta = parseAssetInboxExtra3(row.extra3);
-        return meta?.module === 'vehicle';
-    }
+    if (type === 'Task Manager') return false;
     if (isLegacyVehicleNameExpiryRow(row)) return false;
     if (type === 'Employee Vehicle Request') return true;
     if (type === 'Employee Asset Request') return hubAssetAreaOf(row) === 'Vehicle';
@@ -109,10 +103,7 @@ export function isToolsAssetInboxRow(row = {}) {
     if (isTaskManagerHubRequest(row)) return false;
     const type = requestTypeOf(row);
     if (!type) return false;
-    if (type === 'Task Manager') {
-        if (isReturnedTaskNotice(row) || isExpiryFollowUpTaskInboxRow(row)) return false;
-        return parseAssetInboxExtra3(row.extra3)?.module === 'tools';
-    }
+    if (type === 'Task Manager') return false;
     if (type === 'Employee Asset Request') {
         const area = hubAssetAreaOf(row);
         return area !== 'Vehicle' && area !== 'Utility Bill';
@@ -215,10 +206,7 @@ export function collapseSimBillPaymentReminders(rows = []) {
 export function isUtilityBillInboxRow(row = {}) {
     if (isTaskManagerHubRequest(row)) return false;
     const type = requestTypeOf(row);
-    if (type === 'Task Manager') {
-        if (isReturnedTaskNotice(row) || isExpiryFollowUpTaskInboxRow(row)) return false;
-        return parseAssetInboxExtra3(row.extra3)?.module === 'utility';
-    }
+    if (type === 'Task Manager') return false;
     if (type === 'Employee Asset Request') return hubAssetAreaOf(row) === 'Utility Bill';
     return (
         type === 'Utility Bill Payment' ||

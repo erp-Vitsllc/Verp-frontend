@@ -339,7 +339,7 @@ export default function SalaryTab({
     }, [selectedSalaryAction, setSelectedSalaryAction, canSeeSalaryActionButton]);
 
     const [accountsFlowchartRows, setAccountsFlowchartRows] = useState([]);
-    const [salaryValuesVisible, setSalaryValuesVisible] = useState(true);
+    const [salaryValuesVisible, setSalaryValuesVisible] = useState(false);
     const toggleSalaryValues = () => setSalaryValuesVisible((visible) => !visible);
     const payRates = useAedRates();
     const payMoney = (amount, digits = 2) => formatPayMoney(amount, payCurrencyCode(employee), payRates, digits);

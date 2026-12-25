@@ -100,22 +100,17 @@ export function rewriteNotificationHref(path, item = {}) {
     return notificationModulePendingPath(item) || '';
 }
 
+export function isTaskManagerNotification(item = {}) {
+    const raw = item?.raw && typeof item.raw === 'object' ? item.raw : item;
+    const type = String(raw?.type || raw?.requestType || item?.type || item?.requestType || '').trim();
+    return type === 'Task Manager';
+}
+
+/** Module bells show the pending work itself. Task Manager copies stay out of those lists. */
+export function dropTaskManagerNotifications(items = []) {
+    return (Array.isArray(items) ? items : []).filter((item) => !isTaskManagerNotification(item));
+}
+
 export function dropCoveredTaskManagerCopies(items = []) {
-    const list = Array.isArray(items) ? items : [];
-    const sourceIds = new Set(
-        list
-            .filter((item) => String(item?.requestType || item?.type || '').trim() !== 'Task Manager')
-            .flatMap((item) => [
-                String(item?.dashboardActionId || ''),
-                String(item?.actionId || ''),
-                String(item?.sourceDashboardActionId || ''),
-            ])
-            .filter(Boolean),
-    );
-    return list.filter((item) => {
-        if (String(item?.requestType || item?.type || '').trim() !== 'Task Manager') return true;
-        const meta = parseMeta(item?.extra3);
-        const sourceId = String(item?.sourceDashboardActionId || meta.sourceDashboardActionId || '').trim();
-        return !(sourceId && sourceIds.has(sourceId));
-    });
+    return dropTaskManagerNotifications(items);
 }

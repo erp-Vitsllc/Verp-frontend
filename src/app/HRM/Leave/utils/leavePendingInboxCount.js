@@ -9,6 +9,7 @@ export const LEAVE_PENDING_INBOX_CHANGED = 'leave-pending-inbox-changed';
 export function countVisibleLeavePendingInbox(items) {
     const list = Array.isArray(items) ? items : [];
     return list.filter((row) => {
+        if (String(row?.requestType || row?.type || '').trim() === 'Task Manager') return false;
         const name = String(row?.subjectName || row?.employeeName || '').trim();
         return !/\(company\)\s*$/i.test(name);
     }).length;

@@ -20,7 +20,7 @@ import {
     filterItemsByNotificationPermission,
     getHiddenNotificationTypesSet,
 } from '@/utils/notificationChannelPermissionUi';
-import { isReassignedTaskNotice, isReturnedTaskNotice, reassignedNoticeModule, readNotificationMeta } from '@/utils/notificationInboxPresentation';
+import { isReassignedTaskNotice, isReturnedTaskNotice, readNotificationMeta } from '@/utils/notificationInboxPresentation';
 
 export const EMPLOYEE_NOTIFICATION_TYPES = new Set([
     'Profile Activation',
@@ -51,8 +51,7 @@ export function buildEmployeePageNotifications(
             if (isCardDeletedNotificationHiddenType(type)) return false;
             if (hidden.has(type)) return false;
             if (!mandatoryCardsHrLive && isMandatoryCardsProfileIncompleteItem(item)) return false;
-            if (isReturnedTaskNotice(item)) return false;
-            if (isReassignedTaskNotice(item)) return reassignedNoticeModule(item) === 'employees';
+            if (type === 'Task Manager' || isReturnedTaskNotice(item) || isReassignedTaskNotice(item)) return false;
             if (type === 'Profile HR Submit Reminder') {
                 return readNotificationMeta(item.extra3)?.entityKind !== 'company';
             }

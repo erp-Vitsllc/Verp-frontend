@@ -18,7 +18,7 @@ export default function SalaryDetailsCard({
     onDelete,
     id,
     viewerCanSeePendingActivationQueue = false,
-    salaryValuesVisible = true,
+    salaryValuesVisible = false,
     onToggleSalaryValues,
 }) {
     const access = employeeProfileCardCrudAccess(SALARY_PERM);

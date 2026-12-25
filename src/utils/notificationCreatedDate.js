@@ -36,21 +36,33 @@ function expiryDateFromExtra(extra1 = '') {
     return asDate(raw);
 }
 
+function usableRequestDate(date, expiry) {
+    if (!date) return null;
+    if (expiry && sameCalendarDay(date, expiry)) return null;
+    return date;
+}
+
 /**
- * When the notification or task was created.
- * A requested date that is only the document expiry is not the created date.
+ * When this notification was requested.
+ * requestedDate is the stored request instant. createdAt is only the row insert
+ * time, which stays old when the same notification row is reused.
+ * A date that is only the document expiry is not the request date.
  */
 export function notificationCreatedAt(item) {
     const raw = item?.raw && typeof item.raw === 'object' ? item.raw : item;
-    const created = firstDate([item?.createdAt, raw?.createdAt]);
-    if (created) return created;
-    const requested = firstDate([
-        item?.requestedDate,
-        raw?.requestedDate,
-        raw?.requestedAt,
-        raw?.leaveRequestedAt,
-    ]);
     const expiry = expiryDateFromExtra(raw?.extra1 || item?.extra1);
-    if (requested && expiry && sameCalendarDay(requested, expiry)) return null;
-    return requested;
+    const requested = usableRequestDate(
+        firstDate([
+            item?.requestedDate,
+            raw?.requestedDate,
+            raw?.requestedAt,
+            raw?.leaveRequestedAt,
+        ]),
+        expiry,
+    );
+    if (requested) return requested;
+    return usableRequestDate(
+        firstDate([item?.createdAt, raw?.createdAt]),
+        expiry,
+    );
 }

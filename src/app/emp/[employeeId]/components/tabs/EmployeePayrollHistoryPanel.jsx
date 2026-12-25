@@ -21,7 +21,7 @@ const COLUMNS = [
 
 export default function EmployeePayrollHistoryPanel({
     employee,
-    salaryValuesVisible = true,
+    salaryValuesVisible = false,
 }) {
     const router = useRouter();
     const employeeId = String(employee?.employeeId || '').trim();

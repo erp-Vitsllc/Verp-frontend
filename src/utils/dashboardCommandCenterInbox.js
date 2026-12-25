@@ -89,6 +89,7 @@ export function isCommandCenterHiddenType(typeOrItem) {
             ? typeOrItem
             : String(typeOrItem?.type || typeOrItem?.requestType || '').trim();
     if (isCardDeletedNotificationHiddenType(type)) return true;
+    if (type === 'Task Manager') return true;
     // The document reminder is the bell row. The Task Manager copy is a duplicate.
     if (typeof typeOrItem !== 'string' && isExpiryFollowUpTaskInboxRow(typeOrItem)) return true;
     // Utility contract expiry bells are disabled — other expiry types stay.
