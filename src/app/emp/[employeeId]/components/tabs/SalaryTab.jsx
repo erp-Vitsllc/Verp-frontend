@@ -16,6 +16,7 @@ import Select from 'react-select';
 // Import cards directly to test if DynamicCards re-exports are causing issues
 import SalaryDetailsCard from '../cards/SalaryDetailsCard';
 import BankAccountCard from '../cards/BankAccountCard';
+import SalaryPrivacyEye, { SALARY_MASK } from '../SalaryPrivacyEye';
 
 import {
     Download, Award, X, Undo2, ArrowRightLeft, User, Clock, CheckCircle2, UserPlus,
@@ -338,8 +339,13 @@ export default function SalaryTab({
     }, [selectedSalaryAction, setSelectedSalaryAction, canSeeSalaryActionButton]);
 
     const [accountsFlowchartRows, setAccountsFlowchartRows] = useState([]);
+    const [salaryValuesVisible, setSalaryValuesVisible] = useState(true);
+    const toggleSalaryValues = () => setSalaryValuesVisible((visible) => !visible);
     const payRates = useAedRates();
     const payMoney = (amount, digits = 2) => formatPayMoney(amount, payCurrencyCode(employee), payRates, digits);
+    const salaryHistoryMoney = (amount, digits = 2) => (
+        salaryValuesVisible ? payMoney(amount, digits) : SALARY_MASK
+    );
 
     useEffect(() => {
         let cancelled = false;
@@ -2602,6 +2608,8 @@ export default function SalaryTab({
                     employee={employee}
                     viewerCanSeePendingActivationQueue={viewerCanSeePendingActivationQueue}
                     hasSalaryDetails={hasSalaryDetails}
+                    salaryValuesVisible={salaryValuesVisible}
+                    onToggleSalaryValues={toggleSalaryValues}
                     onEdit={onOpenSalaryModal}
                     onIncrement={onIncrementSalary}
                     onViewOfferLetter={async () => {
@@ -2738,6 +2746,8 @@ export default function SalaryTab({
                         employee={employee}
                         viewerCanSeePendingActivationQueue={viewerCanSeePendingActivationQueue}
                         hasBankDetailsSection={hasBankDetailsSection}
+                        salaryValuesVisible={salaryValuesVisible}
+                        onToggleSalaryValues={toggleSalaryValues}
                         onEdit={onOpenBankModal}
                         onRenew={() => onOpenBankModal('update')}
                         onDelete={onDeleteBankCard}
@@ -2896,6 +2906,9 @@ export default function SalaryTab({
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-4">
                         <h3 className="text-xl font-semibold text-gray-800">{selectedSalaryAction}</h3>
+                        {(selectedSalaryAction === 'Salary History' || selectedSalaryAction === 'Payroll History') && (
+                            <SalaryPrivacyEye visible={salaryValuesVisible} onToggle={toggleSalaryValues} />
+                        )}
                         {selectedSalaryAction === 'Fine' && (
                             <div className="flex flex-wrap items-end gap-3">
                                 <div className="space-y-1">
@@ -3497,7 +3510,10 @@ export default function SalaryTab({
                 )}
 
                 {selectedSalaryAction === 'Payroll History' ? (
-                    <EmployeePayrollHistoryPanel employee={employee} />
+                    <EmployeePayrollHistoryPanel
+                        employee={employee}
+                        salaryValuesVisible={salaryValuesVisible}
+                    />
                 ) : (selectedSalaryAction === 'Vehicle' || selectedSalaryAction === 'Utility Bills') ? (
                     <EmployeeSalaryVehicleUtilityPanel
                         mode={selectedSalaryAction}
@@ -3812,17 +3828,17 @@ export default function SalaryTab({
                                                     <td className="py-3 px-4 text-sm text-gray-500">
                                                         {salaryHistoryToDateLabel(entry)}
                                                     </td>
-                                                    <td className="py-3 px-4 text-sm text-gray-500">{payMoney(entry.basic)}</td>
-                                                    <td className="py-3 px-4 text-sm text-gray-500">{payMoney(entry.otherAllowance)}</td>
-                                                    <td className="py-3 px-4 text-sm text-gray-500">{payMoney(entry.houseRentAllowance)}</td>
-                                                    <td className="py-3 px-4 text-sm text-gray-500">{payMoney(entry.vehicleAllowance)}</td>
-                                                    <td className="py-3 px-4 text-sm text-gray-500">{payMoney((() => {
+                                                    <td className="py-3 px-4 text-sm text-gray-500">{salaryHistoryMoney(entry.basic)}</td>
+                                                    <td className="py-3 px-4 text-sm text-gray-500">{salaryHistoryMoney(entry.otherAllowance)}</td>
+                                                    <td className="py-3 px-4 text-sm text-gray-500">{salaryHistoryMoney(entry.houseRentAllowance)}</td>
+                                                    <td className="py-3 px-4 text-sm text-gray-500">{salaryHistoryMoney(entry.vehicleAllowance)}</td>
+                                                    <td className="py-3 px-4 text-sm text-gray-500">{salaryHistoryMoney((() => {
                                                         if (entry.fuelAllowance !== undefined && entry.fuelAllowance !== null) {
                                                             return entry.fuelAllowance;
                                                         }
                                                         return entry.additionalAllowances?.find(a => a.type?.toLowerCase().includes('fuel'))?.amount || 0;
                                                     })())}</td>
-                                                    <td className="py-3 px-4 text-sm font-semibold text-gray-500">{payMoney((() => {
+                                                    <td className="py-3 px-4 text-sm font-semibold text-gray-500">{salaryHistoryMoney((() => {
                                                         const basic = entry.basic || 0;
                                                         const hra = entry.houseRentAllowance || 0;
                                                         const vehicle = entry.vehicleAllowance || 0;

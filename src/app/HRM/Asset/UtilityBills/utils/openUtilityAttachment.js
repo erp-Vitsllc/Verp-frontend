@@ -50,7 +50,7 @@ function attachmentBlob(file, onError) {
 }
 
 /**
- * Open attachment in a new tab via blob: URL (view only — no auto-download).
+ * Open attachment in the ERP viewer so download keeps the original file name.
  * @returns {boolean} true if opened
  */
 export function openUtilityAttachment(file, { onError } = {}) {
@@ -58,17 +58,12 @@ export function openUtilityAttachment(file, { onError } = {}) {
         const blob = attachmentBlob(file, onError);
         if (!blob) return false;
 
-        const objectUrl = URL.createObjectURL(blob);
-        const win = window.open(objectUrl, '_blank', 'noopener,noreferrer');
-
-        if (!win) {
-            URL.revokeObjectURL(objectUrl);
-            onError?.('Popup blocked. Allow popups to view the file, or use Download.');
-            return false;
-        }
-
-        // Keep blob alive long enough for the new tab/viewer to load
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 120000);
+        void import('@/utils/attachmentPreview').then(({ openAttachmentInNewTab }) =>
+            openAttachmentInNewTab(
+                { data: file.dataUrl, name: file.name, mimeType: blob.type || file.mimeType },
+                { name: file.name || 'Attachment', mimeType: blob.type || file.mimeType },
+            ),
+        );
         return true;
     } catch (err) {
         onError?.(err?.message || 'Could not open attachment.');
@@ -88,7 +83,7 @@ export function downloadUtilityAttachment(file, { onError } = {}) {
         const objectUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = objectUrl;
-        a.download = file.name || 'attachment';
+        a.download = file.name || 'Attachment.pdf';
         a.rel = 'noopener noreferrer';
         document.body.appendChild(a);
         a.click();

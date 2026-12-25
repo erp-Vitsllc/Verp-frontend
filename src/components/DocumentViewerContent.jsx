@@ -9,6 +9,7 @@ import {
     ensureDownloadFilename,
     isNonDocumentResponseContentType,
     resolveStorageProxyKey,
+    resolveDocumentDisplayName,
 } from '@/utils/attachmentPreview';
 
 function blobToObjectUrl(blob, mimeType) {
@@ -136,7 +137,10 @@ export default function DocumentViewerContent({
             const stop = window.setTimeout(() => {
                 fail('Could not load document.');
             }, 120000);
-            loadStorageFileBlob(viewingDocument.storageRef)
+            loadStorageFileBlob(viewingDocument.storageRef, {
+                expectedMime: viewingDocument.mimeType,
+                filename: viewingDocument.name,
+            })
                 .then((blob) => {
                     window.clearTimeout(stop);
                     finishWithBlob(blob, viewingDocument.mimeType);
@@ -249,6 +253,22 @@ export default function DocumentViewerContent({
     }, []);
 
     const allowDownload = viewingDocument?.allowDownload !== false;
+    const documentDisplayName = resolveDocumentDisplayName(
+        viewingDocument?.name,
+        viewingDocument?.fileName,
+        viewingDocument?.storageRef,
+    );
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return undefined;
+        const applyTitle = () => {
+            document.title = documentDisplayName || 'Document';
+        };
+        applyTitle();
+        // Next.js can reset the tab title to VeRP after hydration.
+        const timer = window.setTimeout(applyTitle, 0);
+        return () => window.clearTimeout(timer);
+    }, [documentDisplayName]);
 
     const handleDownload = useCallback(async () => {
         if (isLoading || loadError) return;
@@ -257,7 +277,10 @@ export default function DocumentViewerContent({
             let blob;
 
             if (viewingDocument.storageRef) {
-                blob = await loadStorageFileBlob(viewingDocument.storageRef);
+                blob = await loadStorageFileBlob(viewingDocument.storageRef, {
+                    expectedMime: mime,
+                    filename: documentDisplayName,
+                });
             } else if (
                 typeof viewingDocument.data === 'string' &&
                 viewingDocument.data.startsWith('data:')
@@ -274,7 +297,10 @@ export default function DocumentViewerContent({
             ) {
                 const proxyKey = resolveStorageProxyKey(viewingDocument.data);
                 if (proxyKey) {
-                    blob = await loadStorageFileBlob(proxyKey);
+                    blob = await loadStorageFileBlob(proxyKey, {
+                        expectedMime: mime,
+                        filename: documentDisplayName,
+                    });
                 } else {
                     const response = await fetch(viewingDocument.data, { credentials: 'omit' });
                     if (!response.ok) throw new Error('Download failed');
@@ -294,7 +320,7 @@ export default function DocumentViewerContent({
             const link = document.createElement('a');
             link.href = sanitizeUrl(url);
             link.rel = 'noopener noreferrer';
-            link.download = ensureDownloadFilename(viewingDocument.name, mime);
+            link.download = ensureDownloadFilename(documentDisplayName, mime);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -310,7 +336,7 @@ export default function DocumentViewerContent({
                     'Failed to download. The file may be missing — try re-uploading.',
             });
         }
-    }, [isLoading, loadError, viewingDocument, toast]);
+    }, [isLoading, loadError, viewingDocument, toast, documentDisplayName]);
 
     const zoomIn = () => setZoom((z) => Math.min(300, z + 25));
     const zoomOut = () => setZoom((z) => Math.max(50, z - 25));
@@ -326,7 +352,7 @@ export default function DocumentViewerContent({
             {!hideToolbar && (
             <header className={`sticky top-0 z-10 flex items-center justify-between gap-4 px-4 py-3 bg-white border-b border-slate-200 shadow-sm ${embedded ? 'rounded-none' : ''}`}>
                 <h1 className="text-base font-semibold text-slate-800 truncate min-w-0">
-                    {viewingDocument?.name || 'Document'}
+                    {documentDisplayName || 'Document'}
                 </h1>
                 <div className="flex items-center gap-2 shrink-0">
                     <button
@@ -408,7 +434,7 @@ export default function DocumentViewerContent({
                             {isImage && !isPdf ? (
                                 <img
                                     src={safeImageSrc(documentSrc)}
-                                    alt={viewingDocument.name}
+                                    alt={documentDisplayName}
                                     className="max-w-full h-auto mx-auto shadow-md rounded border border-slate-200 bg-white"
                                 />
                             ) : (
@@ -416,7 +442,7 @@ export default function DocumentViewerContent({
                                     src={sanitizeUrl(documentSrc)}
                                     type="application/pdf"
                                     className={`w-full border-0 bg-white shadow-md rounded ${embedded ? 'min-h-[600px]' : 'min-h-[85dvh]'}`}
-                                    title={viewingDocument.name}
+                                    title={documentDisplayName}
                                 />
                             )}
                         </div>

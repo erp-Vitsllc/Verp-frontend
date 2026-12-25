@@ -5,6 +5,7 @@ import { CheckCircle2, Eye, Loader2, Plus, ShieldCheck, Trash2, Wallet } from 'l
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { FineFormCard } from '@/app/HRM/Fine/components/FineFormCardShared';
+import { DatePicker } from '@/components/ui/date-picker';
 import ZohoVendorSelect from '@/components/ZohoVendorSelect';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { parseVehicleServiceRemark } from './vehicleServiceUtils';
@@ -874,18 +875,20 @@ export default function VehicleOilCashPaymentApprovalCard({
                                 </label>
                                 <label className="block text-xs font-semibold text-gray-500">
                                     Date <span className="text-red-500">*</span>
-                                    <input
-                                        type="date"
-                                        className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-200 px-2.5 text-sm font-semibold text-gray-900 disabled:bg-gray-50"
-                                        value={billing.billDate || ''}
-                                        disabled={fieldsDisabled}
-                                        onChange={(e) =>
-                                            setBilling((prev) => ({
-                                                ...prev,
-                                                billDate: e.target.value,
-                                            }))
-                                        }
-                                    />
+                                    <div className="mt-1">
+                                        <DatePicker
+                                            value={billing.billDate || ''}
+                                            onChange={(value) =>
+                                                setBilling((prev) => ({
+                                                    ...prev,
+                                                    billDate: value || '',
+                                                }))
+                                            }
+                                            placeholder="Pick a date"
+                                            className="min-h-[44px] w-full justify-start rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-semibold text-gray-900"
+                                            disabled={fieldsDisabled}
+                                        />
+                                    </div>
                                 </label>
                             </div>
 

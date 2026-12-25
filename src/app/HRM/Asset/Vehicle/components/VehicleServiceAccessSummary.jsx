@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Car, ChevronDown, CircleDot, Droplets, ShieldAlert, Wrench } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Car, ChevronDown, CircleDot, Droplets, ShieldAlert, Wrench, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import {
     buildVehicleAccessServiceRowsFromAsset,
@@ -223,6 +224,24 @@ function oilFilterMatch(row, filterKey) {
     return true;
 }
 
+function OilIntervalCompactRow({ row }) {
+    const barClass = row.overdue ? 'bg-red-500' : row.dueSoon ? 'bg-amber-500' : 'bg-blue-600';
+    return (
+        <div className="min-w-0">
+            <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-semibold text-slate-900">{row.plate}</p>
+                <p className="shrink-0 text-xs tabular-nums text-slate-600">{formatKm(row.currentKm)}</p>
+            </div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200">
+                <div
+                    className={`h-full rounded-full ${barClass}`}
+                    style={{ width: `${row.hasSchedule ? row.progress : 0}%` }}
+                />
+            </div>
+        </div>
+    );
+}
+
 function OilIntervalRow({ row }) {
     const barClass = row.overdue ? 'bg-red-500' : row.dueSoon ? 'bg-amber-500' : 'bg-blue-600';
     return (
@@ -283,6 +302,16 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
     const [categoriesOpen, setCategoriesOpen] = useState(true);
     const [oilOpen, setOilOpen] = useState(true);
     const [oilFilter, setOilFilter] = useState('all');
+    const [oilDetailsOpen, setOilDetailsOpen] = useState(false);
+
+    useEffect(() => {
+        if (!oilDetailsOpen) return undefined;
+        const onKey = (event) => {
+            if (event.key === 'Escape') setOilDetailsOpen(false);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [oilDetailsOpen]);
 
     useEffect(() => {
         let cancel = false;
@@ -408,6 +437,7 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                 title="Oil change interval"
                 open={oilOpen}
                 onToggle={() => setOilOpen((value) => !value)}
+                className="xl:h-0 xl:min-h-full"
                 extra={
                     <select
                         value={oilFilter}
@@ -424,16 +454,61 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                     </select>
                 }
             >
-                <div className="max-h-[22rem] space-y-3 overflow-y-auto pr-1 xl:max-h-[24rem]">
-                    {oilLoading && !oilRows.some((row) => row.hasPrev || row.hasSchedule) ? (
-                        <p className="py-6 text-center text-sm text-slate-400">Loading vehicle oil intervals…</p>
-                    ) : visibleOilRows.length ? (
-                        visibleOilRows.map((row) => <OilIntervalRow key={row.id} row={row} />)
-                    ) : (
-                        <p className="py-6 text-center text-sm text-slate-400">No vehicles match this filter.</p>
-                    )}
+                <div className="flex h-full min-h-0 flex-col">
+                    <div className="max-h-[16rem] min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 xl:max-h-none">
+                        {oilLoading && !oilRows.some((row) => row.hasPrev || row.hasSchedule) ? (
+                            <p className="py-6 text-center text-sm text-slate-400">Loading vehicle oil intervals…</p>
+                        ) : visibleOilRows.length ? (
+                            visibleOilRows.map((row) => <OilIntervalCompactRow key={row.id} row={row} />)
+                        ) : (
+                            <p className="py-6 text-center text-sm text-slate-400">No vehicles match this filter.</p>
+                        )}
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setOilDetailsOpen(true)}
+                        className="mt-3 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                        View more
+                    </button>
                 </div>
             </AccordionSection>
+
+            {oilDetailsOpen && typeof document !== 'undefined'
+                ? createPortal(
+                      <div
+                          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 p-4"
+                          onClick={() => setOilDetailsOpen(false)}
+                      >
+                          <div
+                              role="dialog"
+                              aria-label="Oil change interval"
+                              className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+                              onClick={(event) => event.stopPropagation()}
+                          >
+                              <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+                                  <h3 className="text-base font-semibold text-slate-900">Oil change interval</h3>
+                                  <button
+                                      type="button"
+                                      onClick={() => setOilDetailsOpen(false)}
+                                      className="rounded-md p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                                      aria-label="Close oil change interval"
+                                  >
+                                      <X size={18} />
+                                  </button>
+                              </div>
+                              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+                                  {visibleOilRows.length ? (
+                                      visibleOilRows.map((row) => <OilIntervalRow key={row.id} row={row} />)
+                                  ) : (
+                                      <p className="py-6 text-center text-sm text-slate-400">No vehicles match this filter.</p>
+                                  )}
+                              </div>
+                          </div>
+                      </div>,
+                      document.body,
+                  )
+                : null}
         </div>
     );
 }

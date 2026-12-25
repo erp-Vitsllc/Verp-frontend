@@ -482,7 +482,7 @@ export default function DocumentsTab({
         const label = typeOverride || name || 'Document';
         const isSignatureDoc = String(label).toLowerCase().includes('signature');
         if (typeof doc === 'string') {
-            const fileName = name || 'Document.pdf';
+            const fileName = name || 'Document';
             const ext = fileName.split('.').pop().toLowerCase();
             let mime = 'application/pdf';
             if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) mime = `image/${ext === 'jpg' ? 'jpeg' : ext}`;
@@ -526,7 +526,7 @@ export default function DocumentsTab({
             }
         }
         return {
-            name: doc.name || name || 'Document.pdf',
+            name: name || doc.name || 'Document',
             data: doc.data || doc.url,
             url: doc.url || doc.data || storageKey,
             publicId: storageKey || doc.publicId,

@@ -5,6 +5,9 @@
 import { parseExpiryLabelToDate } from '@/utils/expiryNotificationFallbacks';
 import { getDaysUntil } from '@/utils/documentExpiryReminderStages';
 import { notificationCreatedAt } from '@/utils/notificationCreatedDate';
+import { notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
+
+const NOTIFICATION_TIME_ZONE = 'Asia/Dubai';
 
 function asDate(value) {
     if (!value) return null;
@@ -79,15 +82,6 @@ export function reassignedNoticeModule(item = {}) {
     return String(readNotificationMeta(item.extra3)?.module || '').trim();
 }
 
-function taskNoticeHref(meta = {}) {
-    const id = String(meta.taskManagerId || '').trim();
-    if (id) return `/task-manager/${encodeURIComponent(id)}`;
-    const key = String(meta.taskKey || '').trim();
-    if (key.startsWith('/task-manager/')) return key;
-    if (key) return `/task-manager/${encodeURIComponent(key)}`;
-    return String(meta.taskPath || meta.path || '').trim();
-}
-
 function applyReassignedTaskNotice(row, item = {}) {
     if (!isReassignedTaskNotice(item)) return row;
     const meta = readNotificationMeta(item.extra3);
@@ -95,8 +89,8 @@ function applyReassignedTaskNotice(row, item = {}) {
     const who = sanitizeNotificationText(meta.reassignedToName || '');
     if (taskName) row.title = taskName;
     row.category = who ? `Reassigned to: ${who}` : sanitizeNotificationText(item.extra2 || 'Reassigned');
-    row.href = taskNoticeHref(meta);
-    row.openTaskLabel = 'Open Task';
+    row.href = notificationModulePendingPath(item);
+    row.openTaskLabel = '';
     row.highlight = '';
     return row;
 }
@@ -105,11 +99,13 @@ export function formatNotificationTime(requestedDate, raw) {
     const d = notificationCreatedAt({ ...(raw || {}), requestedDate: requestedDate || raw?.requestedDate });
     if (!d) return '';
     return d.toLocaleString('en-GB', {
+        timeZone: NOTIFICATION_TIME_ZONE,
         day: '2-digit',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+        hour12: false,
     });
 }
 
@@ -131,6 +127,7 @@ export function formatNotificationDateShort(value) {
     const d = asDate(value);
     if (!d) return '';
     return d.toLocaleDateString('en-GB', {
+        timeZone: NOTIFICATION_TIME_ZONE,
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -162,12 +159,22 @@ export function getNotificationTimelineDates(row) {
 }
 
 /** Day bounds for date-range filtering (inclusive). */
+function dubaiDayStamp(date) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: NOTIFICATION_TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(date);
+    return parts;
+}
+
 export function notificationReceivedDayMs(row) {
     const { received } = getNotificationTimelineDates(row);
     if (!received) return null;
-    const day = new Date(received);
-    day.setHours(0, 0, 0, 0);
-    return day.getTime();
+    const stamp = dubaiDayStamp(received);
+    const day = new Date(`${stamp}T00:00:00+04:00`);
+    return Number.isNaN(day.getTime()) ? null : day.getTime();
 }
 
 export function notificationStatusClass(status) {
@@ -186,35 +193,33 @@ export function notificationStatusClass(status) {
 
 export function groupNotificationsByDate(rows = []) {
     const groups = new Map();
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
+    const todayStamp = dubaiDayStamp(new Date());
+    const yesterdayStamp = dubaiDayStamp(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
     (rows || []).forEach((row) => {
         const d = notificationCreatedAt(row);
         if (!d) {
-            if (!groups.has(-1)) groups.set(-1, { label: 'No created date', items: [] });
-            groups.get(-1).items.push(row);
+            if (!groups.has('none')) groups.set('none', { label: 'No created date', items: [], sort: -1 });
+            groups.get('none').items.push(row);
             return;
         }
-        const day = new Date(d);
-        day.setHours(0, 0, 0, 0);
-        const dayKey = day.getTime();
-        let label = day.toLocaleDateString('en-GB', {
+        const stamp = dubaiDayStamp(d);
+        const sort = new Date(`${stamp}T00:00:00+04:00`).getTime();
+        let label = d.toLocaleDateString('en-GB', {
+            timeZone: NOTIFICATION_TIME_ZONE,
             day: 'numeric',
             month: 'short',
             year: 'numeric',
         });
-        if (dayKey === today.getTime()) label = 'Today';
-        else if (dayKey === yesterday.getTime()) label = 'Yesterday';
-        if (!groups.has(dayKey)) groups.set(dayKey, { label, items: [] });
-        groups.get(dayKey).items.push(row);
+        if (stamp === todayStamp) label = 'Today';
+        else if (stamp === yesterdayStamp) label = 'Yesterday';
+        if (!groups.has(stamp)) groups.set(stamp, { label, items: [], sort });
+        groups.get(stamp).items.push(row);
     });
 
-    return [...groups.entries()]
-        .sort((a, b) => b[0] - a[0])
-        .map(([, group]) => group);
+    return [...groups.values()]
+        .sort((a, b) => b.sort - a.sort)
+        .map(({ label, items }) => ({ label, items }));
 }
 
 export function resolveNotificationIconVariant(typeOrItem) {

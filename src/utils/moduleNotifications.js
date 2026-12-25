@@ -126,6 +126,7 @@ function pendingInboxToItem(row, moduleCategory) {
                 row?.reward?.employeeName ||
                 '',
             requestedDate: row?.requestedDate,
+            createdAt: row?.createdAt || null,
             actionedDate: null,
             status: 'Pending',
             extra1: row?.extra1 || row?.date || '',
@@ -991,6 +992,7 @@ export function moduleNotificationToPendingInboxRow(item = {}) {
         primaryAssetId: item.primaryAssetId || item.id || requestObjectId,
         primaryFineId: item.primaryFineId || item.id,
         requestedDate: item.requestedDate,
+        createdAt: item.createdAt || null,
         requestedByName: item.requestedBy || item.requestedByName,
         subjectName: item.employeeName || item.subjectName,
         extra1: item.extra1,

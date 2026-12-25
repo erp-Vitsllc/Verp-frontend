@@ -1,4 +1,5 @@
 import { sortNotificationsStackOrder } from '@/utils/notificationSortOrder';
+import { dropCoveredTaskManagerCopies } from '@/utils/notificationPendingSectionPath';
 
 const CACHE_TTL_MS = 2 * 60 * 1000;
 /** Asset vehicle/tools inbox: longer TTL so badge warm + modal share without re-hit. */
@@ -44,7 +45,7 @@ export function getCachedPendingInbox(endpoint, params = {}) {
 }
 
 export function rememberPendingInbox(endpoint, params = {}, items = []) {
-    const list = sortNotificationsStackOrder(Array.isArray(items) ? items : []);
+    const list = sortNotificationsStackOrder(dropCoveredTaskManagerCopies(Array.isArray(items) ? items : []));
     const key = buildCacheKey(endpoint, params);
     cachedByKey.set(key, { items: list, at: Date.now() });
     return list;
@@ -89,7 +90,7 @@ export async function fetchPendingInbox(
         })
         .then((res) => {
             const list = sortNotificationsStackOrder(
-                Array.isArray(res.data?.items) ? res.data.items : [],
+                dropCoveredTaskManagerCopies(Array.isArray(res.data?.items) ? res.data.items : []),
             );
             if ((fetchGenByKey.get(key) || 0) === gen) {
                 cachedByKey.set(key, { items: list, at: Date.now() });

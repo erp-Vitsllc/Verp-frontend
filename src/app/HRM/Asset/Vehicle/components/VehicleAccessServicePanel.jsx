@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { navigateFromList } from '@/utils/listReturnNavigation';
 import VehicleAccessServiceListTable from '@/app/HRM/Asset/Vehicle/components/VehicleAccessServiceListTable';
 import SearchableSelect from '@/app/HRM/Asset/Vehicle/components/SearchableSelect';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
     buildVehicleAccessNotYetRowsFromAssets,
     buildVehicleAccessServiceRowsFromAsset,
@@ -565,32 +566,30 @@ export default function VehicleAccessServicePanel({
                                 <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                                     From
                                 </span>
-                                <input
-                                    type="date"
-                                    value={customFrom}
-                                    onChange={(event) => {
-                                        const value = event.target.value;
-                                        setCustomFrom(value);
-                                        setCustomTo((prev) => (prev && value && value > prev ? value : prev));
+                                <DatePicker
+                                    value={customFrom || ''}
+                                    onChange={(value) => {
+                                        const next = value || '';
+                                        setCustomFrom(next);
+                                        setCustomTo((prev) => (prev && next && next > prev ? next : prev));
                                     }}
-                                    aria-label="Custom range start date"
-                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
+                                    placeholder="Pick a date"
+                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                                 />
                             </label>
                             <label className="block min-w-[10rem] flex-1 sm:flex-none sm:w-40">
                                 <span className="mb-1 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wider text-slate-400">
                                     To
                                 </span>
-                                <input
-                                    type="date"
-                                    value={customTo}
-                                    onChange={(event) => {
-                                        const value = event.target.value;
-                                        setCustomTo(value);
-                                        setCustomFrom((prev) => (prev && value && value < prev ? value : prev));
+                                <DatePicker
+                                    value={customTo || ''}
+                                    onChange={(value) => {
+                                        const next = value || '';
+                                        setCustomTo(next);
+                                        setCustomFrom((prev) => (prev && next && next < prev ? next : prev));
                                     }}
-                                    aria-label="Custom range end date"
-                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
+                                    placeholder="Pick a date"
+                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                                 />
                             </label>
                         </>

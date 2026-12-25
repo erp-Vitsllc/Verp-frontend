@@ -1,4 +1,5 @@
 import { appendAssetQueryParams } from '@/utils/assetNotificationRouting';
+import { notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
 
 export function normalizeRewardNotificationItem(item = {}) {
     return {
@@ -27,6 +28,9 @@ export function buildRewardDetailPath(rawItem, extraParams = {}) {
 export function buildRewardNotificationPath(rawItem) {
     const item = normalizeRewardNotificationItem(rawItem);
     const type = item.type.toLowerCase();
+    if (type === 'task manager') {
+        return notificationModulePendingPath(rawItem) || '/HRM/Reward';
+    }
     if (!type.includes('reward')) return '';
     return buildRewardDetailPath(item);
 }

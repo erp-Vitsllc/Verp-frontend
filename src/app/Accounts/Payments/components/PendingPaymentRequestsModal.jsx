@@ -86,7 +86,12 @@ export default function PendingPaymentRequestsModal({
 
     const handleRowActivate = (row) => {
         const paymentId = row.payment?.paymentId || row.payment?._id;
-        if (!paymentId) {
+        const path = paymentId
+            ? `/Accounts/Payments?paymentId=${encodeURIComponent(paymentId)}`
+            : String(row?.requestType || row?.type || '') === 'Task Manager'
+                ? '/Accounts/Payments'
+                : '';
+        if (!path) {
             toast({
                 variant: 'destructive',
                 title: 'Unable to open',
@@ -94,7 +99,7 @@ export default function PendingPaymentRequestsModal({
             });
             return;
         }
-        navigateFromNotificationClick(router, `/Accounts/Payments?paymentId=${encodeURIComponent(paymentId)}`);
+        navigateFromNotificationClick(router, path);
         onClose();
         if (typeof onRefreshParent === 'function') onRefreshParent();
     };
@@ -112,9 +117,8 @@ export default function PendingPaymentRequestsModal({
             onItemClick={handleRowActivate}
             getItemHref={(row) => {
                 const paymentId = row?.payment?.paymentId || row?.payment?._id;
-                return paymentId
-                    ? `/Accounts/Payments?paymentId=${encodeURIComponent(paymentId)}`
-                    : '';
+                if (paymentId) return `/Accounts/Payments?paymentId=${encodeURIComponent(paymentId)}`;
+                return String(row?.requestType || row?.type || '') === 'Task Manager' ? '/Accounts/Payments' : '';
             }}
         />
     );

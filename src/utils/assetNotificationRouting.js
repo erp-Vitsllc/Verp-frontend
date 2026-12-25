@@ -1,4 +1,5 @@
 import { buildEmployeeHubDashboardPath, isEmployeeHubRequestItem } from '@/utils/employeeHubRequest';
+import { notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
 
 /** DOM id prefix for asset list rows and detail banners/cards. */
 export const ASSET_FOCUS_PREFIX = 'asset-focus-';
@@ -356,15 +357,7 @@ export function buildVehicleDetailPath(vehicleId, params = {}) {
 export function resolvePendingInboxRowPath(rawItem = {}) {
     const rawType = String(rawItem?.requestType || rawItem?.type || '').trim();
     if (rawType === 'Task Manager') {
-        let meta = null;
-        try {
-            meta = typeof rawItem?.extra3 === 'string' ? JSON.parse(rawItem.extra3) : rawItem?.extra3;
-        } catch {
-            meta = null;
-        }
-        if (meta?.module === 'vehicle') return meta.path || '/HRM/Asset/Vehicle';
-        if (meta?.path) return meta.path;
-        return '/task-manager';
+        return notificationModulePendingPath(rawItem) || '/HRM/Asset/Vehicle';
     }
     const normalized = normalizeAssetNotificationItem(rawItem);
     const primaryPath = buildAssetNotificationPath(normalized);

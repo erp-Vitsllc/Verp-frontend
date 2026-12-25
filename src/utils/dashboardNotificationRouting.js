@@ -28,6 +28,7 @@ import {
     isLeaveDashboardNotification,
 } from '@/app/HRM/Leave/utils/leaveNotificationRouting';
 import { attendanceRequestMarkHref } from '@/app/HRM/Attendance/utils/markAttendanceHref';
+import { notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
 
 /** Subtitle after "Requester •" in My Requests modals when `extra1` is empty (e.g. notice without reason). */
 export function myRequestNotificationSecondaryText(item) {
@@ -357,9 +358,11 @@ export const buildDashboardNotificationPath = (item) => {
     const type = typeRaw.toLowerCase();
 
     if (typeRaw === 'Task Manager') {
+        const modulePath = notificationModulePendingPath(item);
+        if (modulePath) return modulePath;
         const meta = parseMeta(item.extra3);
-        if (meta?.path) return meta.path;
-        return '/task-manager';
+        if (String(meta?.module || '').trim().toLowerCase() === 'general') return '/task-manager';
+        return '';
     }
 
     if (typeRaw === 'Inventory Bill Draft') {

@@ -1,6 +1,7 @@
 import { appendAssetQueryParams } from '@/utils/assetNotificationRouting';
 import { highlightFocusedElement } from '@/utils/notificationFocusNavigation';
 import { buildEmployeeHubDashboardPath, isEmployeeHubRequestItem } from '@/utils/employeeHubRequest';
+import { notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
 
 export const FINE_FOCUS_PREFIX = 'fine-focus-';
 
@@ -51,6 +52,9 @@ export function buildFineNotificationPath(rawItem) {
         return buildEmployeeHubDashboardPath(rawItem);
     }
     const type = item.type.toLowerCase();
+    if (type === 'task manager') {
+        return notificationModulePendingPath(rawItem) || '/HRM/Fine';
+    }
     if (!type.includes('fine')) return '';
     return buildFineDetailPath(item);
 }

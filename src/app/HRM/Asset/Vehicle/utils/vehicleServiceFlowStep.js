@@ -166,13 +166,29 @@ function thisServiceHasLeftAdminReview(remark = {}) {
     );
 }
 
+function isWarrantyPayment(remark = {}) {
+    return text(remark.amountMode).toLowerCase() === 'warranty';
+}
+
+function hrApprovedForWarranty(remark = {}) {
+    return (
+        has(remark.hrScheduleApprovedAt) ||
+        has(remark.hrApprovedAt) ||
+        has(remark.hrPaymentApprovedAt) ||
+        has(remark.hrReviewApprovedAt) ||
+        has(remark.hrOnServiceApprovedAt)
+    );
+}
+
 function thisServiceIsClosed(remark = {}, stage = '') {
     if (remark.awaitingResend) return false;
     if (text(remark.carWashPaymentStatus).toLowerCase() === 'paid') return true;
     const stored = text(remark.workflowStage).toLowerCase();
     const effective = stage || stored;
+    if (isWarrantyPayment(remark) && vehicleServiceWorkFinished(remark)) return true;
     if (effective === 'pending_billing') return false;
     if (stored === 'billed' || stored === 'complete' || text(remark.billingStatus).toLowerCase() === 'billed') return true;
+    if (text(remark.billingStatus).toLowerCase() === 'not_required' && vehicleServiceWorkFinished(remark)) return true;
     return effective === 'billed' || effective === 'complete'
         ? vehicleServiceWorkFinished(remark)
         : false;
@@ -209,8 +225,12 @@ export function resolveVehicleServiceFlowStep(asset, service, stageOverride = ''
     ) {
         return pack(2);
     }
+    if (isWarrantyPayment(remark) && workDone) return pack(8, { closed: true });
     if (stage === 'pending_billing' || (workDone && stage === 'pending_accounts')) return pack(7);
     if (stage === 'pending_hr') return pack(3);
+    if (isWarrantyPayment(remark) && hrApprovedForWarranty(remark) && (stage === 'pending_accounts' || stage === 'scheduled_service' || stage === 'pending_admin' || stage === 'pending_admin_return')) {
+        return pack(scheduleDone ? 6 : 5);
+    }
     if (stage === 'pending_accounts') return pack(4);
     if (stage === 'pending_admin_officer' || stage === 'admin') {
         if (adminEnteredTheServiceDetails(remark) || text(remark.adminOfficerAcceptedAt)) return pack(3);
@@ -222,6 +242,9 @@ export function resolveVehicleServiceFlowStep(asset, service, stageOverride = ''
     }
     if (scheduleDone && !workDone) return pack(6);
     if (stage === 'scheduled_service' || stage === 'pending_admin' || stage === 'pending_admin_return') {
+        return pack(scheduleDone ? 6 : 5);
+    }
+    if (isWarrantyPayment(remark) && hrApprovedForWarranty(remark)) {
         return pack(scheduleDone ? 6 : 5);
     }
     if (has(remark.accountsQuoteApprovedAt) || has(remark.accountsApprovedAt) || has(remark.accountsGarageApprovedAt)) {

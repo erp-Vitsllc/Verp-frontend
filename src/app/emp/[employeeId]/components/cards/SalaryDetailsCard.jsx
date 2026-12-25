@@ -5,6 +5,7 @@ import { getEffectiveSalaryFields, getActiveSalaryOfferLetter } from '../../util
 import { isSalaryDetailsPending } from '@/utils/employeeActivationSections';
 import { resolveEmployeeCardCanEdit } from '@/utils/employeeWorkStatus';
 import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import SalaryPrivacyEye, { maskSalaryValue } from '../SalaryPrivacyEye';
 
 const SALARY_PERM = EMPLOYEE_SALARY_CARD_MODULES.salary;
 
@@ -17,6 +18,8 @@ export default function SalaryDetailsCard({
     onDelete,
     id,
     viewerCanSeePendingActivationQueue = false,
+    salaryValuesVisible = true,
+    onToggleSalaryValues,
 }) {
     const access = employeeProfileCardCrudAccess(SALARY_PERM);
     const canEdit = resolveEmployeeCardCanEdit(employee, undefined, access.edit);
@@ -49,6 +52,9 @@ export default function SalaryDetailsCard({
                     )}
                 </div>
                 <div className="flex items-center gap-2">
+                    {onToggleSalaryValues ? (
+                        <SalaryPrivacyEye visible={salaryValuesVisible} onToggle={onToggleSalaryValues} />
+                    ) : null}
                     {hasSalaryDetails ? (
                         canEdit && (
                             <>
@@ -137,7 +143,7 @@ export default function SalaryDetailsCard({
                             className={`flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-4 text-sm font-medium text-gray-600 ${index !== arr.length - 1 ? 'border-b border-gray-100' : ''} ${row.isTotal ? 'bg-gray-50 font-semibold' : ''}`}
                         >
                             <span className="text-gray-500">{row.label}</span>
-                            <span className="text-gray-500">{row.value}</span>
+                            <span className="text-gray-500">{maskSalaryValue(salaryValuesVisible, row.value)}</span>
                         </div>
                     ))}
             </div>

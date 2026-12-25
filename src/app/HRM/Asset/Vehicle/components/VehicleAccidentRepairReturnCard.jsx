@@ -383,8 +383,6 @@ export default function VehicleAccidentRepairReturnCard({
                                 placeholder="Select date"
                                 className={completeDatePickerClass}
                                 disabled={fieldsDisabled}
-                                displayFormat="dd/MM/yy"
-                                showChevron
                                 disabledDays={
                                     formData.serviceEndDate
                                         ? {
@@ -404,8 +402,6 @@ export default function VehicleAccidentRepairReturnCard({
                                 placeholder="Select date"
                                 className={completeDatePickerClass}
                                 disabled={fieldsDisabled}
-                                displayFormat="dd/MM/yy"
-                                showChevron
                                 disabledDays={
                                     formData.serviceEndDate
                                         ? {

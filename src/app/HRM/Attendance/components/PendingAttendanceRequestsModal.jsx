@@ -53,6 +53,9 @@ function buildAttendancePath(row) {
     if (isEmployeeHubRequestItem(row) || isEmployeeHubRequestItem(row?.raw)) {
         return buildEmployeeHubDashboardPath(row?.raw || row);
     }
+    if (String(row?.requestType || row?.type || row?.raw?.requestType || '') === 'Task Manager') {
+        return '/HRM/Attendance';
+    }
     const empId = row?.employeeMongoId || row?.raw?.employeeMongoId || '';
     const date = row?.date || row?.extra1 || row?.raw?.date || '';
     if ((row?.action || row?.raw?.action) === 'hour_adjust' || (row?.action || row?.raw?.action) === 'flexible_ot') {

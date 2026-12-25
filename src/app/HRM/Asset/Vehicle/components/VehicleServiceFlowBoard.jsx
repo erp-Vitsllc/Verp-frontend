@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, Building2, Calendar, Check, ChevronDown, CircleCheck, CircleX, ClipboardCheck, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Plus, Trash2, Upload, UserRound, X } from 'lucide-react';
+import { AlertTriangle, Building2, Check, ChevronDown, CircleCheck, CircleX, ClipboardCheck, CloudUpload, Download, Droplet, Eye, FileText, Loader2, Lock, Plus, Trash2, Upload, UserRound, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { openAttachmentInNewTab } from '@/utils/attachmentPreview';
 import { useToast } from '@/hooks/use-toast';
@@ -733,10 +733,13 @@ export default function VehicleServiceFlowBoard({
         [asset, service, workflowStage],
     );
     const remark = resolved.remark || serviceRemarkObject(service);
+    const warrantyPayment = String(remark.amountMode || '').toLowerCase() === 'warranty';
+    const hidePaymentCard = skipPayment || warrantyPayment;
     const workFinished = vehicleServiceWorkFinished(remark);
     const pendingStep = resolved.closed ? 8 : resolved.step;
     const rawFocus = pendingStep === 7 && !workFinished ? 6 : pendingStep;
-    const focusStep = skipApproval && rawFocus >= 3 && rawFocus <= 4 ? 5 : rawFocus;
+    const warrantyFocus = warrantyPayment && rawFocus === 4 ? 5 : rawFocus;
+    const focusStep = skipApproval && warrantyFocus >= 3 && warrantyFocus <= 4 ? 5 : warrantyFocus;
     const [openStep, setOpenStep] = useState(focusStep);
     useEffect(() => {
         setOpenStep(focusStep);
@@ -1787,7 +1790,7 @@ export default function VehicleServiceFlowBoard({
                         ...(approvedTotal > 0 ? { value: approvedTotal } : {}),
                     },
                 });
-                finish(data, 'Sent to Accounts');
+                finish(data, String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty' ? 'Sent for scheduling' : 'Sent to Accounts');
                 return;
             }
             const warrantyPay = String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty';
@@ -2010,8 +2013,15 @@ export default function VehicleServiceFlowBoard({
     }
 
     async function completeService() {
-        if (!form.completionDate || !form.returnDate || !form.handoverDate || !form.handedToId || !form.actualCost) {
-            toast({ variant: 'destructive', title: 'Complete the service details', description: 'Dates, handover employee, and actual cost are required.' });
+        const warrantyComplete = String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty';
+        if (!form.completionDate || !form.returnDate || !form.handoverDate || !form.handedToId || (!warrantyComplete && !form.actualCost)) {
+            toast({
+                variant: 'destructive',
+                title: 'Complete the service details',
+                description: warrantyComplete
+                    ? 'Dates and handover employee are required.'
+                    : 'Dates, handover employee, and actual cost are required.',
+            });
             return;
         }
         if (serviceType === 'Oil Service' && (!form.nextOilDate || !form.nextOilKm)) {
@@ -2023,7 +2033,7 @@ export default function VehicleServiceFlowBoard({
             toast({ variant: 'destructive', title: 'KM reading during service', description: kmError });
             return;
         }
-        if (!invoiceFile && !service?.shopInvoice && !remark.shopInvoiceUrl && !remark.garageInvoiceUrl) {
+        if (!warrantyComplete && !invoiceFile && !service?.shopInvoice && !remark.shopInvoiceUrl && !remark.garageInvoiceUrl) {
             toast({ variant: 'destructive', title: 'Garage invoice is required', description: 'Upload the garage invoice before completing the service.' });
             return;
         }
@@ -2621,7 +2631,7 @@ export default function VehicleServiceFlowBoard({
                 />
             </CardShell>
 
-            <CardShell
+            {warrantyPayment || String(form.amountMode || '').toLowerCase() === 'warranty' ? null : <CardShell
                 step={4}
                 title={stepTitle(3)}
                 state={cardState(4)}
@@ -2682,14 +2692,14 @@ export default function VehicleServiceFlowBoard({
                         onApprove={() => approveRole('accounts')}
                     />
                 )}
-            </CardShell>
+            </CardShell>}
             </>}
 
             <CardShell step={5} title={stepTitle(4)} state={cardState(5)} open={openStep === 5} onToggle={() => setOpenStep(openStep === 5 ? 0 : 5)} subtitle={remark.garageSubmittedByName ? `Scheduled by ${remark.garageSubmittedByName}` : ''}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex gap-3 text-sm text-emerald-700">
                         {resolved.step > 3 ? <span>✓ HR Approved</span> : null}
-                        {resolved.step > 4 ? <span>✓ Accounts Approved</span> : null}
+                        {!warrantyPayment && resolved.step > 4 ? <span>✓ Accounts Approved</span> : null}
                     </div>
                     {canEditSchedule && scheduleSaved && !scheduleEditing ? (
                         <button
@@ -2708,12 +2718,25 @@ export default function VehicleServiceFlowBoard({
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="block text-sm">
                             <span className="mb-1 block font-medium text-slate-700">Garage name *</span>
-                            <ZohoVendorSelect
-                                value={form.garageName || ''}
-                                onChange={applyGarageVendor}
-                                disabled={schedulePreview || !canEditSchedule}
-                                placeholder="Select vendor"
-                            />
+                            {warrantyPayment ? (
+                                <TextInput
+                                    value={form.garageName || ''}
+                                    disabled={schedulePreview || !canEditSchedule}
+                                    onChange={(event) => {
+                                        set('garageName', event.target.value);
+                                        set('vendorName', event.target.value);
+                                        set('zohoVendorId', '');
+                                    }}
+                                    placeholder="Enter garage name"
+                                />
+                            ) : (
+                                <ZohoVendorSelect
+                                    value={form.garageName || ''}
+                                    onChange={applyGarageVendor}
+                                    disabled={schedulePreview || !canEditSchedule}
+                                    placeholder="Select vendor"
+                                />
+                            )}
                         </div>
                         <Field label="Garage contact person *"><TextInput value={form.contactPerson || ''} onChange={(event) => set('contactPerson', event.target.value)} /></Field>
                         <Field label="Garage contact number *"><TextInput value={form.contactNumber || ''} onChange={(event) => set('contactNumber', event.target.value)} /></Field>
@@ -2725,9 +2748,9 @@ export default function VehicleServiceFlowBoard({
                                 onChange={({ location, mapLink }) => setForm((prev) => ({ ...prev, location, mapLink }))}
                             />
                         </div>
-                        <Field label="Service start date *"><CompleteDateInput min={today} disabled={schedulePreview || !canEditSchedule} value={form.startDate || ''} onChange={(event) => set('startDate', event.target.value)} /></Field>
+                        <Field label="Service start date *"><CompleteDateInput min={today} disabled={schedulePreview || !canEditSchedule} value={form.startDate || ''} onChange={(value) => set('startDate', value)} /></Field>
                         <Field label="Service start time *"><TextInput type="time" value={form.startTime || ''} onChange={(event) => set('startTime', event.target.value)} /></Field>
-                        <Field label="Expected end date *"><CompleteDateInput min={endDateMin} disabled={schedulePreview || !canEditSchedule} value={form.endDate || ''} onChange={(event) => set('endDate', event.target.value)} /></Field>
+                        <Field label="Expected end date *"><CompleteDateInput min={endDateMin} disabled={schedulePreview || !canEditSchedule} value={form.endDate || ''} onChange={(value) => set('endDate', value)} /></Field>
                         <Field label="Expected end time *"><TextInput type="time" value={form.endTime || ''} onChange={(event) => set('endTime', event.target.value)} /></Field>
                         {scheduleSaved ? (
                             <div className="sm:col-span-2">
@@ -2780,9 +2803,9 @@ export default function VehicleServiceFlowBoard({
                             <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                 {scheduleEditing ? (
                                     <>
-                                        <Field label="Service date *"><CompleteDateInput min={today} value={form.startDate || ''} onChange={(event) => set('startDate', event.target.value)} /></Field>
+                                        <Field label="Service date *"><CompleteDateInput min={today} value={form.startDate || ''} onChange={(value) => set('startDate', value)} /></Field>
                                         <Field label="Service time *"><TextInput type="time" value={form.startTime || ''} onChange={(event) => set('startTime', event.target.value)} /></Field>
-                                        <Field label="Complete service date *"><CompleteDateInput min={endDateMin} value={form.endDate || ''} onChange={(event) => set('endDate', event.target.value)} /></Field>
+                                        <Field label="Complete service date *"><CompleteDateInput min={endDateMin} value={form.endDate || ''} onChange={(value) => set('endDate', value)} /></Field>
                                         <Field label="Complete service time *"><TextInput type="time" value={form.endTime || ''} onChange={(event) => set('endTime', event.target.value)} /></Field>
                                     </>
                                 ) : (
@@ -2919,10 +2942,12 @@ export default function VehicleServiceFlowBoard({
                     />
                 </div>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {warrantyPayment ? null : (
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-700">Actual Service Cost (AED) *</span>
                         <TextInput type="number" min="0" step="0.01" placeholder="Enter amount" disabled={!editable(6, canAdmin)} value={form.actualCost} onChange={(event) => set('actualCost', event.target.value)} />
                     </label>
+                    )}
                     <label className="block text-sm">
                         <span className="mb-1.5 block font-medium text-slate-700">KM reading during service *</span>
                         <TextInput
@@ -2982,7 +3007,7 @@ export default function VehicleServiceFlowBoard({
                 ) : null}
             </CardShell>}
 
-            {skipPayment ? null : <div id="service-focus-payment"><CardShell
+            {hidePaymentCard ? null : <div id="service-focus-payment"><CardShell
                 step={7}
                 title={stepTitle(6)}
                 state={cardState(7)}
@@ -3216,45 +3241,21 @@ function todayInputValue() {
     return `${now.getFullYear()}-${month}-${day}`;
 }
 
+function dateBeforeMin(min) {
+    if (!min) return undefined;
+    return { before: new Date(`${String(min).slice(0, 10)}T00:00:00`) };
+}
+
 function CompleteDateInput({ value, disabled, onChange, min }) {
-    const ref = useRef(null);
-    function openCalendar() {
-        const input = ref.current;
-        if (!input || disabled || typeof input.showPicker !== 'function') return;
-        try {
-            input.showPicker();
-        } catch {
-            input.focus();
-        }
-    }
-    function changeDate(event) {
-        const next = event.target.value;
-        if (min && next && next < min) return;
-        onChange(event);
-    }
     return (
-        <div className="relative">
-            <input
-                ref={ref}
-                type="date"
-                disabled={disabled}
-                min={min || undefined}
-                value={value || ''}
-                onChange={changeDate}
-                onClick={openCalendar}
-                className={`${inputClass} pr-10 [&::-webkit-calendar-picker-indicator]:pointer-events-none [&::-webkit-calendar-picker-indicator]:opacity-0`}
-            />
-            <button
-                type="button"
-                tabIndex={-1}
-                disabled={disabled}
-                onClick={openCalendar}
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-slate-400 disabled:cursor-default"
-                aria-label="Open calendar"
-            >
-                <Calendar size={16} />
-            </button>
-        </div>
+        <DatePicker
+            value={value || ''}
+            onChange={(next) => onChange(next || '')}
+            placeholder="Pick a date"
+            disabled={disabled}
+            disabledDays={dateBeforeMin(min)}
+            className={`${inputClass} justify-start font-normal`}
+        />
     );
 }
 
@@ -3263,12 +3264,10 @@ function CompleteServiceDatePicker({ value, disabled, onChange, min }) {
         <DatePicker
             value={value || ''}
             onChange={(next) => onChange(next || '')}
-            placeholder="Select date"
+            placeholder="Pick a date"
             disabled={disabled}
-            displayFormat="MM/dd/yy"
-            showChevron
             className="h-9 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800"
-            disabledDays={min ? { before: new Date(`${min}T00:00:00`) } : undefined}
+            disabledDays={dateBeforeMin(min)}
         />
     );
 }
@@ -3612,7 +3611,7 @@ function AccountsPaymentPanel({
                         </label>
                         <label className="block">
                             <PayLabel>Bill Date *</PayLabel>
-                            <CompleteDateInput disabled={!editable} value={form.billDate || ''} onChange={(event) => set('billDate', event.target.value)} />
+                            <CompleteDateInput disabled={!editable} value={form.billDate || ''} onChange={(value) => set('billDate', value)} />
                         </label>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

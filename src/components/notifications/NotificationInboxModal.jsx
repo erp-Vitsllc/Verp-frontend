@@ -40,6 +40,21 @@ import {
     warmVehicleDetailLight,
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleDetailWarmCache';
 import { ensureAssetFlowchartRoleMeta } from '@/utils/assetFlowchartModuleAccess';
+import { filterActionableDashboardItems } from '@/utils/activationNotificationFilters';
+import { rewriteNotificationHref } from '@/utils/notificationPendingSectionPath';
+
+function isPendingInboxNotification(row) {
+    const raw = row?.raw && typeof row.raw === 'object' ? row.raw : row;
+    const status = String(row?.status || raw?.status || raw?.dashboardStatus || 'Pending').trim() || 'Pending';
+    return filterActionableDashboardItems([
+        {
+            ...raw,
+            type: raw?.type || raw?.requestType || row?.type,
+            requestType: raw?.requestType || raw?.type || row?.type,
+            status,
+        },
+    ]).length > 0;
+}
 
 const NOTIFICATION_ICON_STYLES = {
     'expiry-plane': {
@@ -256,7 +271,7 @@ export default function NotificationInboxModal({
 
     useEffect(() => {
         if (!isOpen) return;
-        setUnreadKeys(new Set(items.map((row) => row.key)));
+        setUnreadKeys(new Set((items || []).filter(isPendingInboxNotification).map((row) => row.key)));
     }, [isOpen, items]);
 
     // Warm flowchart meta + first few vehicle destinations while inbox is open.
@@ -264,10 +279,10 @@ export default function NotificationInboxModal({
         if (!isOpen) return;
         void ensureAssetFlowchartRoleMeta().catch(() => null);
         const hrefs = items
+            .filter(isPendingInboxNotification)
             .map((row) => {
-                if (row.href) return row.href;
-                if (typeof getItemHref === 'function') return getItemHref(row.raw ?? row, row);
-                return '';
+                const href = row.href || (typeof getItemHref === 'function' ? getItemHref(row.raw ?? row, row) : '');
+                return rewriteNotificationHref(href, row.raw ?? row);
             })
             .filter(Boolean)
             .slice(0, 8);
@@ -301,18 +316,23 @@ export default function NotificationInboxModal({
         }
     };
 
+    const pendingItems = useMemo(
+        () => (items || []).filter(isPendingInboxNotification),
+        [items],
+    );
+
     const filteredItems = useMemo(() => {
         const fromMs = parseFilterDayStart(dateFrom);
         const toMs = parseFilterDayEnd(dateTo);
-        if (fromMs == null && toMs == null) return items;
-        return (items || []).filter((row) => {
+        if (fromMs == null && toMs == null) return pendingItems;
+        return pendingItems.filter((row) => {
             const dayMs = notificationReceivedDayMs(row);
             if (dayMs == null) return false;
             if (fromMs != null && dayMs < fromMs) return false;
             if (toMs != null && dayMs > toMs) return false;
             return true;
         });
-    }, [items, dateFrom, dateTo]);
+    }, [pendingItems, dateFrom, dateTo]);
 
     const sortedItems = useMemo(
         () => sortNotificationPresentationRowsByDirection(filteredItems, sortDirection),
@@ -341,9 +361,9 @@ export default function NotificationInboxModal({
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border border-sky-200/80 flex items-center justify-center text-sky-600 shadow-sm shadow-sky-100/70">
                                 <Bell size={18} strokeWidth={2.1} />
                             </div>
-                            {items.length > 0 && (
+                            {pendingItems.length > 0 && (
                                 <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-white">
-                                    {items.length > 99 ? '99+' : items.length}
+                                    {pendingItems.length > 99 ? '99+' : pendingItems.length}
                                 </span>
                             )}
                         </div>
@@ -500,12 +520,14 @@ export default function NotificationInboxModal({
                                             const receivedLabel = formatNotificationDateShort(timeline.received);
                                             const startLabel = formatNotificationDateShort(timeline.start);
                                             const endLabel = formatNotificationDateShort(timeline.end);
-                                            const itemHref =
+                                            const itemHref = rewriteNotificationHref(
                                                 row.href ||
                                                 (typeof getItemHref === 'function'
                                                     ? getItemHref(row.raw ?? row, row)
                                                     : '') ||
-                                                '';
+                                                '',
+                                                row.raw ?? row,
+                                            );
                                             return (
                                                 <li key={row.key} className="flex items-stretch gap-0 group">
                                                     <button
@@ -515,12 +537,14 @@ export default function NotificationInboxModal({
                                                         onPointerDown={() => prefetchItem(itemHref)}
                                                         onClick={() => {
                                                             markRead(row.key);
-                                                            if (row.openTaskLabel && itemHref) {
-                                                                onClose?.();
-                                                                router.push(itemHref);
+                                                            if (typeof onItemClick === 'function') {
+                                                                onItemClick(row.raw ?? row);
                                                                 return;
                                                             }
-                                                            onItemClick?.(row.raw ?? row);
+                                                            if (itemHref) {
+                                                                onClose?.();
+                                                                router.push(itemHref);
+                                                            }
                                                         }}
                                                         className="flex-1 flex items-center gap-1 px-5 py-3 text-left hover:bg-gradient-to-r hover:from-sky-50/70 hover:to-transparent transition-all min-w-0"
                                                     >

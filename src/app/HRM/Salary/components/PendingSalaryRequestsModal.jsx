@@ -14,17 +14,21 @@ import {
     getCachedPendingInbox,
 } from '@/utils/pendingInboxFetch';
 import { countVisibleSalaryPendingInbox, buildSalaryBellInbox } from '../utils/salaryPendingInboxCount';
+import { isTaskManagerHref, notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
 
 function salaryHref(row) {
     const raw = row?.raw || row;
-    if (raw?.href) return String(raw.href);
+    if (raw?.href && !isTaskManagerHref(raw.href)) return String(raw.href);
     let meta = {};
     try {
         meta = typeof raw?.extra3 === 'object' ? raw.extra3 : JSON.parse(String(raw?.extra3 || '{}'));
     } catch {
         meta = {};
     }
-    if (meta.href) return String(meta.href);
+    if (meta.href && !isTaskManagerHref(meta.href)) return String(meta.href);
+    if (String(raw?.requestType || raw?.type || '') === 'Task Manager') {
+        return notificationModulePendingPath(raw) || '/HRM/Salary';
+    }
     const monthKey = String(raw?.monthKey || meta.monthKey || '').trim();
     if (monthKey) return `/HRM/Salary/${encodeURIComponent(monthKey)}`;
     const employeeId = String(

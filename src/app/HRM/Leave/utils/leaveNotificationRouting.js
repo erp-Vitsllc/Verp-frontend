@@ -32,6 +32,8 @@ export function isLeaveDashboardNotification(item = {}) {
 }
 
 export function buildLeaveDashboardNotificationPath(item = {}) {
+    const type = String(item?.type || item?.requestType || '').trim();
+    if (type === 'Task Manager') return '/HRM/Leave/annual-leave';
     const meta = parseMeta(item?.extra3);
     if (meta?.hubRequest && !isDateKey(meta?.from) && !isDateKey(item?.startDateKey)) {
         return '/HRM/Leave/annual-leave';

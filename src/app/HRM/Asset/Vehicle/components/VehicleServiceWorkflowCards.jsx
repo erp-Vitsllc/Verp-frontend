@@ -15,6 +15,7 @@ import {
 } from '@/app/HRM/Asset/Vehicle/utils/vehicleCarDrivenBySelect';
 import { ERP_PDF_ACCEPT, validateErpPdfFile } from '@/utils/uploadFileTypes';
 import EmployeeNameLink from '@/components/EmployeeNameLink';
+import { DatePicker } from '@/components/ui/date-picker';
 
 const fieldInput =
     'w-full min-h-[36px] px-2.5 py-1.5 bg-white border border-black rounded text-sm text-slate-900 outline-none focus:ring-1 focus:ring-slate-400';
@@ -2070,22 +2071,22 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     </div>
                                     <div>
                                         <span className={fieldLabel}>Service Start Date</span>
-                                        <input
-                                            className={fieldInput}
-                                            type="date"
-                                            value={accidentActionForm.serviceDate}
-                                            onChange={(e) => setAccidentActionForm(prev => ({ ...prev, serviceDate: e.target.value }))}
+                                        <DatePicker
+                                            value={accidentActionForm.serviceDate || ''}
+                                            onChange={(value) => setAccidentActionForm(prev => ({ ...prev, serviceDate: value || '' }))}
+                                            placeholder="Pick a date"
                                             disabled={!canEditAdminActionForm}
+                                            className={fieldInput}
                                         />
                                     </div>
                                     <div>
                                         <span className={fieldLabel}>Service End Date</span>
-                                        <input
-                                            className={fieldInput}
-                                            type="date"
-                                            value={accidentActionForm.serviceReturnDate}
-                                            onChange={(e) => setAccidentActionForm(prev => ({ ...prev, serviceReturnDate: e.target.value }))}
+                                        <DatePicker
+                                            value={accidentActionForm.serviceReturnDate || ''}
+                                            onChange={(value) => setAccidentActionForm(prev => ({ ...prev, serviceReturnDate: value || '' }))}
+                                            placeholder="Pick a date"
                                             disabled={!canEditAdminActionForm}
+                                            className={fieldInput}
                                         />
                                     </div>
                                 </div>
@@ -2180,22 +2181,22 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                                     <div>
                                         <span className={fieldLabel}>Return Date</span>
-                                        <input
-                                            className={fieldInput}
-                                            type="date"
-                                            value={accidentStatusForm.returnDate}
-                                            onChange={(e) => setAccidentStatusForm(prev => ({ ...prev, returnDate: e.target.value }))}
+                                        <DatePicker
+                                            value={accidentStatusForm.returnDate || ''}
+                                            onChange={(value) => setAccidentStatusForm(prev => ({ ...prev, returnDate: value || '' }))}
+                                            placeholder="Pick a date"
                                             disabled={statusFormFieldsLocked}
+                                            className={fieldInput}
                                         />
                                     </div>
                                     <div>
                                         <span className={fieldLabel}>Hand Over Date</span>
-                                        <input
-                                            className={fieldInput}
-                                            type="date"
+                                        <DatePicker
                                             value={accidentStatusForm.handOverDate || ''}
-                                            onChange={(e) => setAccidentStatusForm(prev => ({ ...prev, handOverDate: e.target.value }))}
+                                            onChange={(value) => setAccidentStatusForm(prev => ({ ...prev, handOverDate: value || '' }))}
+                                            placeholder="Pick a date"
                                             disabled={statusFormFieldsLocked}
+                                            className={fieldInput}
                                         />
                                     </div>
                                 </div>
@@ -2724,14 +2725,15 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                                     <label className="text-xs font-medium text-slate-700">Service date</label>
-                                    <input
-                                        type="date"
-                                        lang="en-GB"
-                                        value={accidentActionForm.serviceDate}
-                                        onChange={(e) => setAccidentActionForm((prev) => ({ ...prev, serviceDate: e.target.value }))}
-                                        disabled={!canEditAdminActionForm}
-                                        className="mt-1.5 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-                                    />
+                                    <div className="mt-1.5">
+                                        <DatePicker
+                                            value={accidentActionForm.serviceDate || ''}
+                                            onChange={(value) => setAccidentActionForm((prev) => ({ ...prev, serviceDate: value || '' }))}
+                                            placeholder="Pick a date"
+                                            disabled={!canEditAdminActionForm}
+                                            className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                        />
+                                    </div>
                                 </div>
                                 <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                                     <label className="text-xs font-medium text-slate-700">Garage name</label>
@@ -2773,14 +2775,15 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,520px)_auto] gap-3 items-end">
                                         <div>
                                             <label className="text-xs font-medium text-slate-700">Service return date</label>
-                                            <input
-                                                type="date"
-                                                lang="en-GB"
-                                                value={accidentActionForm.serviceReturnDate}
-                                                onChange={(e) => setAccidentActionForm((prev) => ({ ...prev, serviceReturnDate: e.target.value }))}
-                                                disabled={!canEditAdminActionForm}
-                                                className="mt-1.5 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-                                            />
+                                            <div className="mt-1.5">
+                                                <DatePicker
+                                                    value={accidentActionForm.serviceReturnDate || ''}
+                                                    onChange={(value) => setAccidentActionForm((prev) => ({ ...prev, serviceReturnDate: value || '' }))}
+                                                    placeholder="Pick a date"
+                                                    disabled={!canEditAdminActionForm}
+                                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                                />
+                                            </div>
                                         </div>
                                         {isAdminStage && canActOnWorkflow && !adminApproveEntry ? (
                                             <button
@@ -2852,14 +2855,15 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 pt-3 border-t border-slate-200">
                                         <div className="min-w-[200px]">
                                             <label className="text-xs font-medium text-slate-700">New first service day</label>
-                                            <input
-                                                type="date"
-                                                lang="en-GB"
-                                                value={changeServiceDateDraft}
-                                                onChange={(e) => setChangeServiceDateDraft(e.target.value)}
-                                                disabled={changeServiceDateSaving}
-                                                className="mt-1.5 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-                                            />
+                                            <div className="mt-1.5">
+                                                <DatePicker
+                                                    value={changeServiceDateDraft || ''}
+                                                    onChange={(value) => setChangeServiceDateDraft(value || '')}
+                                                    placeholder="Pick a date"
+                                                    disabled={changeServiceDateSaving}
+                                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                                />
+                                            </div>
                                         </div>
                                         <button
                                             type="button"
@@ -2981,11 +2985,10 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                             />
                                         </div>
                                         {accidentStatusForm.returnMode === 'date' ? (
-                                            <input
-                                                type="date"
-                                                lang="en-GB"
-                                                value={accidentStatusForm.returnDate}
-                                                onChange={(e) => setAccidentStatusForm((prev) => ({ ...prev, returnDate: e.target.value }))}
+                                            <DatePicker
+                                                value={accidentStatusForm.returnDate || ''}
+                                                onChange={(value) => setAccidentStatusForm((prev) => ({ ...prev, returnDate: value || '' }))}
+                                                placeholder="Pick a date"
                                                 disabled={statusFormFieldsLocked}
                                                 className="flex-1 min-w-[150px] px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white disabled:bg-slate-50"
                                             />
@@ -3143,11 +3146,10 @@ export default function VehicleServiceWorkflowCards({ asset, assetId, serviceRec
                                         </div>
                                         <div>
                                             <label className="block text-xs font-semibold text-gray-700 mb-1">Hold until date</label>
-                                            <input
-                                                type="date"
-                                                lang="en-GB"
-                                                value={holdUntilDate}
-                                                onChange={(e) => setHoldUntilDate(e.target.value)}
+                                            <DatePicker
+                                                value={holdUntilDate || ''}
+                                                onChange={(value) => setHoldUntilDate(value || '')}
+                                                placeholder="Pick a date"
                                                 className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-amber-500/20 outline-none"
                                             />
                                         </div>

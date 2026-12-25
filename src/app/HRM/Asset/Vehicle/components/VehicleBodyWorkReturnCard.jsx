@@ -385,8 +385,6 @@ export default function VehicleBodyWorkReturnCard({
                                 placeholder="Select date"
                                 className={completeDatePickerClass}
                                 disabled={fieldsDisabled}
-                                displayFormat="dd/MM/yy"
-                                showChevron
                                 disabledDays={
                                     formData.serviceEndDate
                                         ? {
@@ -406,8 +404,6 @@ export default function VehicleBodyWorkReturnCard({
                                 placeholder="Select date"
                                 className={completeDatePickerClass}
                                 disabled={fieldsDisabled}
-                                displayFormat="dd/MM/yy"
-                                showChevron
                                 disabledDays={
                                     formData.serviceEndDate
                                         ? {

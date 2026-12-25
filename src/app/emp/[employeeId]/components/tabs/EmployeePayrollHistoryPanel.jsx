@@ -7,6 +7,7 @@ import axiosInstance from '@/utils/axios';
 import { crudAccess } from '@/utils/permissions';
 import { navigateFromList } from '@/utils/listReturnNavigation';
 import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { maskSalaryValue } from '../SalaryPrivacyEye';
 
 const COLUMNS = [
     { key: 'slNo', label: 'SL' },
@@ -18,11 +19,17 @@ const COLUMNS = [
     { key: 'deduction', label: 'Deduction' },
 ];
 
-export default function EmployeePayrollHistoryPanel({ employee }) {
+export default function EmployeePayrollHistoryPanel({
+    employee,
+    salaryValuesVisible = true,
+}) {
     const router = useRouter();
     const employeeId = String(employee?.employeeId || '').trim();
     const payRates = useAedRates();
-    const payMoney = (amount) => formatPayMoney(amount, payCurrencyCode(employee), payRates, 2);
+    const payMoney = (amount) => maskSalaryValue(
+        salaryValuesVisible,
+        formatPayMoney(amount, payCurrencyCode(employee), payRates, 2),
+    );
     const [months, setMonths] = useState([]);
     const [years, setYears] = useState([]);
     const [year, setYear] = useState('');

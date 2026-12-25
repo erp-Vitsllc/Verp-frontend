@@ -1428,18 +1428,18 @@ export default function VehicleServiceAccountsZohoBillingCard({
                             placeholder="Select bill date"
                             className="h-11 w-full justify-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800"
                             disabled={!canEdit || busy}
-                            displayFormat="dd/MM/yy"
-                            showChevron
                         />
                     </div>
                 ) : (
-                    <input
-                        type="date"
-                        className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-200 px-2.5 text-sm font-semibold text-gray-900 disabled:bg-gray-50"
-                        value={billDate || ''}
-                        disabled={!canEdit || busy}
-                        onChange={(e) => onChange({ billDate: e.target.value })}
-                    />
+                    <div className="mt-1">
+                        <DatePicker
+                            value={billDate || ''}
+                            onChange={(value) => onChange({ billDate: value || '' })}
+                            placeholder="Pick a date"
+                            className="min-h-[44px] w-full justify-start rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-semibold text-gray-900"
+                            disabled={!canEdit || busy}
+                        />
+                    </div>
                 )}
             </label>
         </div>

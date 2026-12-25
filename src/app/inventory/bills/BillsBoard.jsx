@@ -291,7 +291,8 @@ export default function BillsBoard() {
             extra2: notice.message,
             subjectName: 'Bills',
             status: 'Pending',
-            requestedDate: notice.updatedAt,
+            requestedDate: notice.createdAt || notice.updatedAt || null,
+            createdAt: notice.createdAt || null,
         }, index)),
         [bellItems],
     );

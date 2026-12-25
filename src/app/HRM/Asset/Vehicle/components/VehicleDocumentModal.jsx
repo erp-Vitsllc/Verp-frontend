@@ -5,6 +5,7 @@ import { X, Save, FileText, Calendar } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
+import { DatePicker } from '@/components/ui/date-picker';
 
 export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, assetId, docType, existingDoc, isRenew }) {
     const { toast } = useToast();
@@ -227,11 +228,11 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                             <label className="text-xs font-semibold text-gray-500 flex items-center gap-1.5">
                                 <Calendar size={14} /> Issue Date
                             </label>
-                            <input
-                                type="date"
-                                value={formData.issueDate}
-                                onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })}
-                                className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500/10 outline-none transition-all ${errors.issueDate ? 'border-red-300' : 'border-gray-200'}`}
+                            <DatePicker
+                                value={formData.issueDate || ''}
+                                onChange={(value) => setFormData({ ...formData, issueDate: value || '' })}
+                                placeholder="Pick a date"
+                                className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm ${errors.issueDate ? 'border-red-300' : 'border-gray-200'}`}
                             />
                             {errors.issueDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.issueDate}</p>}
                         </div>
@@ -239,11 +240,11 @@ export default function VehicleDocumentModal({ isOpen, onClose, onSuccess, asset
                             <label className="text-xs font-semibold text-gray-500 flex items-center gap-1.5">
                                 <Calendar size={14} /> Expiry Date
                             </label>
-                            <input
-                                type="date"
-                                value={formData.expiryDate}
-                                onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                                className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500/10 outline-none transition-all ${errors.expiryDate ? 'border-red-300' : 'border-gray-200'}`}
+                            <DatePicker
+                                value={formData.expiryDate || ''}
+                                onChange={(value) => setFormData({ ...formData, expiryDate: value || '' })}
+                                placeholder="Pick a date"
+                                className={`w-full p-2.5 bg-gray-50 border rounded-xl text-sm ${errors.expiryDate ? 'border-red-300' : 'border-gray-200'}`}
                             />
                             {errors.expiryDate && <p className="text-[calc(10px*var(--erp-ui))] text-red-500 font-medium">{errors.expiryDate}</p>}
                         </div>

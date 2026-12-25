@@ -22,6 +22,12 @@ function ViewDocumentInner() {
         let data = loadPayload();
         if (data) {
             setPayload(data);
+            if (data.name) {
+                document.title = data.name;
+                window.setTimeout(() => {
+                    document.title = data.name;
+                }, 0);
+            }
             return;
         }
 
@@ -30,6 +36,12 @@ function ViewDocumentInner() {
             data = loadPayload();
             if (data) {
                 setPayload(data);
+                if (data.name) {
+                    document.title = data.name;
+                    window.setTimeout(() => {
+                        document.title = data.name;
+                    }, 0);
+                }
             } else {
                 setError('Document session expired or not found. Open the file again from the app.');
             }

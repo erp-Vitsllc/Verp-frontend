@@ -1,4 +1,5 @@
 import { buildEmployeeHubDashboardPath, isEmployeeHubRequestItem } from '@/utils/employeeHubRequest';
+import { notificationModulePendingPath } from '@/utils/notificationPendingSectionPath';
 
 /**
  * Loan / Advance pending-inbox → detail route helpers
@@ -39,6 +40,9 @@ export function buildLoanNotificationPath(rawItem) {
         return buildEmployeeHubDashboardPath(rawItem);
     }
     const type = item.type.toLowerCase();
+    if (type === 'task manager') {
+        return notificationModulePendingPath(rawItem) || '/HRM/LoanAndAdvance';
+    }
     if (
         !type.includes('loan') &&
         type !== 'advance' &&

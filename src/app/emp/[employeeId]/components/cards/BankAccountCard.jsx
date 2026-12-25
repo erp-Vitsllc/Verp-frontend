@@ -3,6 +3,7 @@
 import { employeeProfileCardCrudAccess, EMPLOYEE_SALARY_CARD_MODULES } from '@/utils/employeeProfileCardAccess';
 import { isBankDetailsPending, canDeleteEmployeeCard } from '@/utils/employeeActivationSections';
 import { resolveEmployeeCardCanEdit } from '@/utils/employeeWorkStatus';
+import SalaryPrivacyEye, { maskSalaryValue } from '../SalaryPrivacyEye';
 
 const BANK_PERM = EMPLOYEE_SALARY_CARD_MODULES.bank;
 
@@ -15,6 +16,8 @@ export default function BankAccountCard({
     onDelete,
     id,
     viewerCanSeePendingActivationQueue = false,
+    salaryValuesVisible = true,
+    onToggleSalaryValues,
 }) {
     const access = employeeProfileCardCrudAccess(BANK_PERM);
     const canEdit = resolveEmployeeCardCanEdit(employee, undefined, access.edit);
@@ -51,6 +54,9 @@ export default function BankAccountCard({
                     )}
                 </div>
                 <div className="flex items-center gap-2">
+                    {onToggleSalaryValues ? (
+                        <SalaryPrivacyEye visible={salaryValuesVisible} onToggle={onToggleSalaryValues} />
+                    ) : null}
                     {canEdit && (
                         <button
                             onClick={onRenew || onEdit}
@@ -119,7 +125,7 @@ export default function BankAccountCard({
                             className={`flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-4 text-sm font-medium text-gray-600 ${index !== arr.length - 1 ? 'border-b border-gray-100' : ''}`}
                         >
                             <span className="text-gray-500">{row.label}</span>
-                            <span className="text-gray-500">{row.value}</span>
+                            <span className="text-gray-500">{maskSalaryValue(salaryValuesVisible, row.value)}</span>
                         </div>
                     ))
                 ) : (

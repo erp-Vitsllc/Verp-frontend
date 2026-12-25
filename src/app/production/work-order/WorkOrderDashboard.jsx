@@ -413,7 +413,8 @@ export default function WorkOrderDashboard() {
                         onItemClick={(raw) => {
                             setBellOpen(false);
                             const path = raw?.path || '';
-                            if (path) router.push(path);
+                            if (path && !String(path).startsWith('/task-manager')) router.push(path);
+                            else router.push('/production/work-order');
                         }}
                         onDelete={(raw) => {
                             if (raw?.dismissible && raw.orderId) dismissLpoNotice(raw.orderId);

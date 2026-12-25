@@ -419,7 +419,7 @@ function storageFileRequestKey(storageKey) {
     return '';
 }
 
-export async function loadStorageFileBlob(storageKey, { expectedMime } = {}) {
+export async function loadStorageFileBlob(storageKey, { expectedMime, filename } = {}) {
     const key = storageFileRequestKey(storageKey);
     if (!key) throw new Error('File not found in storage.');
     const requestConfig = {
@@ -428,12 +428,13 @@ export async function loadStorageFileBlob(storageKey, { expectedMime } = {}) {
         timeout: 120000,
         headers: { 'x-no-compression': '1' },
     };
+    const downloadName = filename ? ensureDownloadFilename(filename, expectedMime) : '';
     try {
         const response = key.length > 1800
-            ? await axiosInstance.post('/storage/file', { key }, requestConfig)
+            ? await axiosInstance.post('/storage/file', { key, filename: downloadName }, requestConfig)
             : await axiosInstance.get('/storage/file', {
                 ...requestConfig,
-                params: { key },
+                params: downloadName ? { key, filename: downloadName } : { key },
             });
         const blob = response.data;
         const type = (blob?.type || '').toLowerCase();
@@ -463,10 +464,11 @@ export async function loadStorageFileBlob(storageKey, { expectedMime } = {}) {
 
 function resolveStorageViewerMeta(attachment, ref, { name, mimeType }) {
     const coalesced = coalesceAttachmentInput(attachment);
-    const fileName =
+    const storedName =
         (typeof coalesced === 'object' && (coalesced.name || coalesced.fileName)) ||
         ref.name ||
-        name;
+        '';
+    const fileName = resolveDocumentDisplayName(name, storedName, ref?.key, ref?.url);
     const coalescedMime =
         typeof coalesced === 'object' ? coalesced.mimeType || coalesced.mime : '';
     const resolvedMime =
@@ -491,10 +493,86 @@ export function extensionForMime(mimeType) {
     return '.pdf';
 }
 
+const UUID_STEM_RE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_PREFIX_RE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i;
+
+function splitFileName(fileName) {
+    const base = String(fileName || '').split(/[/\\]/).pop() || '';
+    const match = base.match(/^(.*?)(\.[A-Za-z0-9]{1,8})$/);
+    if (!match) return { base, stem: base, ext: '' };
+    return { base, stem: match[1], ext: match[2] };
+}
+
+export function looksLikeUuidFileName(fileName) {
+    const { stem } = splitFileName(fileName);
+    return Boolean(stem) && UUID_STEM_RE.test(stem);
+}
+
+/** Recover the upload name from keys like `uuid-Trade-License.pdf`. */
+export function originalNameFromStorageKey(key) {
+    const raw = String(key || '').trim();
+    if (!raw || raw.startsWith('data:') || raw.startsWith('blob:') || raw.length > 240) return '';
+    const { base, stem, ext } = splitFileName(raw);
+    if (!base) return '';
+    if (UUID_PREFIX_RE.test(stem)) {
+        const recoveredStem = stem.replace(UUID_PREFIX_RE, '').trim();
+        if (!recoveredStem || UUID_STEM_RE.test(recoveredStem) || /^file$/i.test(recoveredStem)) {
+            return '';
+        }
+        return `${recoveredStem}${ext}`;
+    }
+    if (looksLikeUuidFileName(base) || /^file-[0-9a-f-]{36}$/i.test(stem)) return '';
+    return base;
+}
+
+function isGenericDocumentLabel(value) {
+    const s = String(value || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\.(pdf|jpe?g|png)$/i, '');
+    return !s || ['document', 'attachment', 'file', 'download', 'untitled'].includes(s);
+}
+
+/**
+ * Prefer the card / document name added in ERP (Trade License, Emirates ID).
+ * Skip storage UUIDs so downloads never save as f732f872-….pdf.
+ */
+export function resolveDocumentDisplayName(...candidates) {
+    for (const candidate of candidates) {
+        const raw = String(candidate || '').trim();
+        if (!raw || isGenericDocumentLabel(raw)) continue;
+        if (
+            looksLikeS3StorageKey(raw) ||
+            raw.includes('/') ||
+            raw.startsWith('http://') ||
+            raw.startsWith('https://') ||
+            raw.startsWith('blob:') ||
+            raw.startsWith('data:')
+        ) {
+            const recovered = originalNameFromStorageKey(raw);
+            if (recovered && !isGenericDocumentLabel(recovered) && !looksLikeUuidFileName(recovered)) {
+                return recovered;
+            }
+            continue;
+        }
+        if (looksLikeUuidFileName(raw)) continue;
+        const recovered = originalNameFromStorageKey(raw);
+        if (recovered) return recovered;
+        return raw;
+    }
+    return 'Document';
+}
+
 export function ensureDownloadFilename(name, mimeType = 'application/pdf') {
-    const base = String(name || 'document')
-        .replace(/[^a-zA-Z0-9._-]/g, '_')
-        .substring(0, 200);
+    const resolved = resolveDocumentDisplayName(name);
+    let base = String(resolved || 'Document')
+        .replace(/[<>:"/\\|?*\u0000-\u001F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .substring(0, 180);
+    if (!base) base = 'Document';
     const ext = extensionForMime(mimeType);
     if (/\.(pdf|jpe?g|png)$/i.test(base)) return base;
     return `${base}${ext}`;
@@ -543,7 +621,7 @@ export async function resolveAttachmentForViewer(attachment, { name = 'Document'
         return {
             data: inlineDataUrl,
             storageRef: null,
-            name,
+            name: resolveDocumentDisplayName(name),
             mimeType: mimeType || pickMimeFromName(name),
         };
     }
@@ -616,7 +694,7 @@ export function storeDocumentViewerSessionPayload(payload) {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
     const key = buildDocumentViewerStorageKey(id);
     const record = {
-        name: payload.name || 'Document',
+        name: resolveDocumentDisplayName(payload.name, payload.fileName, payload.storageRef, payload.data),
         mimeType: payload.mimeType || 'application/pdf',
         data: payload.data || null,
         storageRef: payload.storageRef || null,
@@ -627,12 +705,8 @@ export function storeDocumentViewerSessionPayload(payload) {
 
     purgeExpiredDocumentViewerPayloads();
 
-    // Drop copied file bytes only. Never drop the file link.
-    const data = typeof record.data === 'string' ? record.data : '';
-    const persisted = data.startsWith('data:') ? { ...record, data: null } : record;
-
     try {
-        localStorage.setItem(key, JSON.stringify(persisted));
+        localStorage.setItem(key, JSON.stringify(record));
         return id;
     } catch {
         if (record.storageRef) {
@@ -779,71 +853,65 @@ function openUrlForDocumentViewer(url, preOpenedWindow) {
     return true;
 }
 
-/** Open resolved viewer payload in a new browser tab. */
-export function openDocumentViewerFromPayload(payload, { preOpenedWindow } = {}) {
-    if (!payload || payload.loading || payload.error) {
-        return { ok: false, error: payload?.error || 'Invalid document' };
-    }
-    const direct = typeof payload.data === 'string' ? payload.data.trim() : '';
-    const inlineDataUrl = direct.startsWith('data:') ? direct : extractInlineDocumentData(direct);
-    if (inlineDataUrl && openInlineAttachmentInWindow({ ...payload, data: inlineDataUrl }, preOpenedWindow)) {
-        return { ok: true };
-    }
-    if (payload.storageRef && looksLikeS3StorageKey(payload.storageRef)) {
+function namedViewerPayload(payload) {
+    return {
+        ...payload,
+        name: resolveDocumentDisplayName(
+            payload?.name,
+            payload?.fileName,
+            payload?.storageRef,
+            payload?.data,
+        ),
+    };
+}
+
+function openBlobPreviewFallback(payload, preOpenedWindow) {
+    const named = namedViewerPayload(payload);
+    const title = named.name || 'Document';
+    if (named.storageRef && looksLikeS3StorageKey(named.storageRef)) {
         const target = preOpenedWindow && !preOpenedWindow.closed ? preOpenedWindow : openBlankPreviewTab();
-        loadStorageFileBlob(payload.storageRef)
+        loadStorageFileBlob(named.storageRef, {
+            expectedMime: named.mimeType,
+            filename: named.name,
+        })
             .then((blob) => {
-                const typed = blob?.type ? blob : new Blob([blob], { type: payload.mimeType || 'application/pdf' });
+                const typed = blob?.type ? blob : new Blob([blob], { type: named.mimeType || 'application/pdf' });
                 openUrlForDocumentViewer(URL.createObjectURL(typed), target);
             })
             .catch(() => {
                 if (target && !target.closed) {
                     try {
-                        target.document.title = payload.name || 'Document';
+                        target.document.title = title;
                         target.document.body.textContent = 'This file is not in storage.';
                     } catch {
                         /* keep the tab open */
                     }
                 }
             });
-        return { ok: true };
+        return true;
     }
-    if (direct.startsWith('http://') || direct.startsWith('https://')) {
-        openUrlForDocumentViewer(direct, preOpenedWindow);
-        return { ok: true };
+    return openInlineAttachmentInWindow(named, preOpenedWindow);
+}
+
+/** Open resolved viewer payload in a new browser tab. */
+export function openDocumentViewerFromPayload(payload, { preOpenedWindow } = {}) {
+    if (!payload || payload.loading || payload.error) {
+        return { ok: false, error: payload?.error || 'Invalid document' };
     }
+    const namedPayload = namedViewerPayload(payload);
     try {
-        const id = storeDocumentViewerSessionPayload(payload);
+        // Open the ERP viewer so Download / Save uses the card name, not a blob UUID.
+        const id = storeDocumentViewerSessionPayload(namedPayload);
         const path = `/view-document?id=${encodeURIComponent(id)}`;
         openUrlForDocumentViewer(path, preOpenedWindow);
         return { ok: true };
     } catch (err) {
-        const storageRef = payload.storageRef || err.inlinePayload?.storageRef;
-        if (storageRef) {
-            const target = preOpenedWindow && !preOpenedWindow.closed ? preOpenedWindow : openBlankPreviewTab();
-            loadStorageFileBlob(storageRef)
-                .then((blob) => {
-                    const url = URL.createObjectURL(blob);
-                    openUrlForDocumentViewer(url, target);
-                })
-                .catch(() => {
-                    if (target && !target.closed) {
-                        try {
-                            target.document.title = payload.name || 'Document';
-                            target.document.body.textContent = 'This file is not in storage.';
-                        } catch {
-                            /* keep the tab open */
-                        }
-                    }
-                });
-            return { ok: true };
-        }
-        if (openInlineAttachmentInWindow(err.inlinePayload || payload, preOpenedWindow)) {
+        if (openBlobPreviewFallback(err.inlinePayload || namedPayload, preOpenedWindow)) {
             return { ok: true };
         }
         if (preOpenedWindow && !preOpenedWindow.closed) {
             try {
-                preOpenedWindow.document.title = payload.name || 'Document';
+                preOpenedWindow.document.title = namedPayload.name || 'Document';
                 preOpenedWindow.document.body.textContent = 'This file is not in storage.';
             } catch {
                 /* keep the tab open */

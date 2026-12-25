@@ -34,6 +34,7 @@ import { navigateFromList } from '@/utils/listReturnNavigation';
 import { navHrefProps } from '@/utils/linkContextMenu';
 import { isVehicleAccessFineVisible } from '@/app/HRM/Asset/Vehicle/utils/vehicleAccessNav';
 import axiosInstance from '@/utils/axios';
+import { DatePicker } from '@/components/ui/date-picker';
 
 const FLEET_DASHBOARD_LIST_RETURN = '/HRM/Asset/Vehicle/dashboard';
 
@@ -606,20 +607,6 @@ function ChartTabs({ options, value, onChange }) {
 }
 
 function DateRangeInputs({ from, to, onFrom, onTo }) {
-    const inputStyle = {
-        height: 30,
-        width: '100%',
-        minWidth: 0,
-        padding: '0 8px',
-        fontSize: 12,
-        fontWeight: 500,
-        color: '#344054',
-        background: '#FFFFFF',
-        border: '1px solid #CDD4DC',
-        borderRadius: 5,
-        lineHeight: '30px',
-        boxSizing: 'border-box',
-    };
     return (
         <div
             className="grid grid-cols-2 w-full shrink-0"
@@ -629,22 +616,22 @@ function DateRangeInputs({ from, to, onFrom, onTo }) {
         >
             <label className="flex flex-col min-w-0" style={{ gap: 3 }}>
                 <span style={{ fontSize: 10, fontWeight: 500, color: '#5B6778' }}>From date</span>
-                <input
-                    type="date"
+                <DatePicker
                     value={from || ''}
-                    max={to || undefined}
-                    onChange={(e) => onFrom(e.target.value)}
-                    style={inputStyle}
+                    onChange={(value) => onFrom(value || '')}
+                    placeholder="Pick a date"
+                    disabledDays={to ? { after: new Date(`${String(to).slice(0, 10)}T00:00:00`) } : undefined}
+                    className="h-[30px] w-full justify-start rounded-[5px] border border-[#CDD4DC] bg-white px-2 text-[11px] font-medium text-[#344054]"
                 />
             </label>
             <label className="flex flex-col min-w-0" style={{ gap: 3 }}>
                 <span style={{ fontSize: 10, fontWeight: 500, color: '#5B6778' }}>To date</span>
-                <input
-                    type="date"
+                <DatePicker
                     value={to || ''}
-                    min={from || undefined}
-                    onChange={(e) => onTo(e.target.value)}
-                    style={inputStyle}
+                    onChange={(value) => onTo(value || '')}
+                    placeholder="Pick a date"
+                    disabledDays={from ? { before: new Date(`${String(from).slice(0, 10)}T00:00:00`) } : undefined}
+                    className="h-[30px] w-full justify-start rounded-[5px] border border-[#CDD4DC] bg-white px-2 text-[11px] font-medium text-[#344054]"
                 />
             </label>
         </div>
