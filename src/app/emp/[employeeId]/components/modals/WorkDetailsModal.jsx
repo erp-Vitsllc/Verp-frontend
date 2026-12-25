@@ -748,6 +748,8 @@ export default function WorkDetailsModal({
         preferredCompanyId: selectedCompanyId,
         rememberSelection: false,
     });
+    const [coaReloadKey, setCoaReloadKey] = useState(0);
+    const [coaRefreshing, setCoaRefreshing] = useState(false);
 
     const secondaryReporteeOptions = useMemo(
         () => reportingToOptions.filter((option) => option.value !== form.primaryReportee),
@@ -1101,6 +1103,8 @@ export default function WorkDetailsModal({
                                     loading={categoryOrgLoading}
                                     disabled={fieldDisabled}
                                     size="sm"
+                                    onRefresh={() => setCoaReloadKey((key) => key + 1)}
+                                    refreshing={coaRefreshing}
                                     onChange={(nextId) => {
                                         const id = String(nextId || '').trim();
                                         setCategoryZohoOrgId(id);
@@ -1123,6 +1127,8 @@ export default function WorkDetailsModal({
                                         name={form.zohoCategoryAccountName || ''}
                                         placeholder="Select category"
                                         disabled={fieldDisabled}
+                                        reloadKey={coaReloadKey}
+                                        onLoadingChange={setCoaRefreshing}
                                         onChange={({ id, name }) => {
                                             setForm((prev) => ({
                                                 ...prev,

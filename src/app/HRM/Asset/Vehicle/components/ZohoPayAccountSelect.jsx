@@ -62,10 +62,18 @@ export default function ZohoPayAccountSelect({
     placeholder = 'Select pay account',
     organizationId = '',
     compact = false,
+    refresh = false,
+    reloadKey = 0,
+    onLoadingChange,
 }) {
     const [accounts, setAccounts] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const forceRefresh = Boolean(refresh) || Number(reloadKey) > 0;
+
+    useEffect(() => {
+        onLoadingChange?.(loading);
+    }, [loading, onLoadingChange]);
 
     useEffect(() => {
         let cancelled = false;
@@ -75,6 +83,7 @@ export default function ZohoPayAccountSelect({
             try {
                 const params = {};
                 if (organizationId) params.organizationId = organizationId;
+                if (forceRefresh) params.refresh = 'true';
                 const res = await axiosInstance.get('/zoho/bills/support', {
                     params,
                     skipToast: true,
@@ -85,7 +94,10 @@ export default function ZohoPayAccountSelect({
                 const support = res.data?.data || res.data || {};
                 const mapped = mapZohoPaymentAccounts(support.accounts);
                 setAccounts(mapped);
-                if (!mapped.length) {
+                const syncError = String(res.data?.meta?.syncError || '').trim();
+                if (syncError) {
+                    setError(syncError);
+                } else if (!mapped.length) {
                     setError(
                         res.data?.message ||
                             'No Chart of Accounts returned from Zoho. Check Zoho connection.',
@@ -102,7 +114,7 @@ export default function ZohoPayAccountSelect({
         return () => {
             cancelled = true;
         };
-    }, [organizationId]);
+    }, [organizationId, forceRefresh, reloadKey]);
 
     const groupedOptions = useMemo(() => {
         const groups = new Map();

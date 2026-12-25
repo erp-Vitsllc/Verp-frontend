@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import ZohoPayAccountSelect from '@/app/HRM/Asset/Vehicle/components/ZohoPayAccountSelect';
 import ZohoOrganizationPicker from '@/components/ZohoOrganizationPicker';
@@ -54,6 +54,8 @@ export default function SalaryModal({
         preferredCompanyId: salaryCompanyId,
         rememberSelection: false,
     });
+    const [coaReloadKey, setCoaReloadKey] = useState(0);
+    const [coaRefreshing, setCoaRefreshing] = useState(false);
 
     const previousSalaryEndPreview = useMemo(() => {
         if (!salaryForm.fromDate || (mode !== 'increment' && mode !== 'edit')) return null;
@@ -346,6 +348,8 @@ export default function SalaryModal({
                                     loading={salaryZohoOrgLoading}
                                     disabled={savingSalary || uploadingDocument}
                                     size="sm"
+                                    onRefresh={() => setCoaReloadKey((key) => key + 1)}
+                                    refreshing={coaRefreshing}
                                     onChange={(nextId) => {
                                         const id = String(nextId || '').trim();
                                         setSalaryZohoOrgId(id);
@@ -368,6 +372,8 @@ export default function SalaryModal({
                                         name={salaryForm.zohoAccountName || ''}
                                         placeholder="Select employee Zoho account"
                                         disabled={savingSalary || uploadingDocument}
+                                        reloadKey={coaReloadKey}
+                                        onLoadingChange={setCoaRefreshing}
                                         onChange={({ id, name }) => {
                                             setSalaryForm((prev) => ({
                                                 ...prev,

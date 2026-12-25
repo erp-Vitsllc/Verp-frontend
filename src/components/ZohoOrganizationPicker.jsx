@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, RefreshCw } from 'lucide-react';
 
 /**
  * Prominent VEGA ↔ NNIT switch for Payments Made.
@@ -14,6 +14,8 @@ export default function ZohoOrganizationPicker({
     loading = false,
     className = '',
     size = 'md',
+    onRefresh,
+    refreshing = false,
 }) {
     if (!options.length) return null;
 
@@ -29,6 +31,27 @@ export default function ZohoOrganizationPicker({
     const isOnNnit = active?.brand === 'NNIT';
     const switchTarget = vega && nnit ? (isOnNnit ? vega : nnit) : alternate;
 
+    const orgLabel = active?.brand || active?.label || 'Zoho';
+    const refreshLabel = `Refresh Chart of Accounts from ${orgLabel}`;
+    const refreshButton =
+        typeof onRefresh === 'function' ? (
+            <button
+                type="button"
+                disabled={disabled || loading || refreshing}
+                title={refreshLabel}
+                aria-label={refreshLabel}
+                onClick={() => {
+                    if (disabled || loading || refreshing) return;
+                    onRefresh();
+                }}
+                className={`inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    compact ? 'h-8 w-8' : 'h-9 w-9'
+                }`}
+            >
+                <RefreshCw size={compact ? 13 : 14} className={refreshing ? 'animate-spin' : ''} />
+            </button>
+        ) : null;
+
     if (switchTarget) {
         const switchLabel = `Switch to ${switchTarget.brand || switchTarget.label}`;
         return (
@@ -42,7 +65,7 @@ export default function ZohoOrganizationPicker({
                             : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     }`}
                 >
-                    {active?.brand || active?.label || 'Zoho'}
+                    {orgLabel}
                 </span>
                 <button
                     type="button"
@@ -63,6 +86,7 @@ export default function ZohoOrganizationPicker({
                     <ArrowLeftRight size={compact ? 13 : 14} />
                     {switchLabel}
                 </button>
+                {refreshButton}
                 {loading ? (
                     <span className="text-[calc(10px*var(--erp-ui))] text-slate-400">Loading…</span>
                 ) : null}
@@ -116,6 +140,7 @@ export default function ZohoOrganizationPicker({
                     );
                 })}
             </div>
+            {refreshButton}
         </div>
     );
 }
