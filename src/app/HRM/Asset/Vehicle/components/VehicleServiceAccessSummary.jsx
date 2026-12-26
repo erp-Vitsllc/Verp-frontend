@@ -2,11 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import { Car, ChevronDown, CircleDot, Droplets, ShieldAlert, Wrench, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
+import { navigateFromList } from '@/utils/listReturnNavigation';
 import {
     buildVehicleAccessServiceRowsFromAsset,
+    normalizeMongoId,
     parseVehicleServiceRemark,
+    vehicleServiceDetailPath,
     vehicleServiceTypeKey,
 } from './vehicleServiceUtils';
 
@@ -197,9 +201,15 @@ function buildOilIntervalRow(vehicle) {
               : 0;
     const overdue = remainingKm != null && remainingKm <= 0;
     const dueSoon = remainingKm != null && remainingKm > 0 && remainingKm <= 1000;
+    const vehicleId = normalizeMongoId(vehicle?._id);
+    const latestServiceId = latest ? normalizeMongoId(latest._id || latest.id) : '';
+    const detailHref = vehicleServiceDetailPath(vehicleId, latestServiceId, 'Oil Service') || '';
 
     return {
         id: String(vehicle?._id || vehicle?.assetId || vehiclePlateLabel(vehicle)),
+        vehicleId,
+        latestServiceId,
+        detailHref,
         plate: vehiclePlateLabel(vehicle),
         assetId: String(vehicle?.assetId || '').trim() || '—',
         name: String(vehicle?.name || '').trim(),
@@ -224,10 +234,11 @@ function oilFilterMatch(row, filterKey) {
     return true;
 }
 
-function OilIntervalCompactRow({ row }) {
+function OilIntervalCompactRow({ row, onOpen }) {
     const barClass = row.overdue ? 'bg-red-500' : row.dueSoon ? 'bg-amber-500' : 'bg-blue-600';
-    return (
-        <div className="min-w-0">
+    const canOpen = Boolean(row.detailHref && onOpen);
+    const content = (
+        <>
             <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-semibold text-slate-900">{row.plate}</p>
                 <p className="shrink-0 text-xs tabular-nums text-slate-600">{formatKm(row.currentKm)}</p>
@@ -238,14 +249,29 @@ function OilIntervalCompactRow({ row }) {
                     style={{ width: `${row.hasSchedule ? row.progress : 0}%` }}
                 />
             </div>
-        </div>
+        </>
+    );
+    if (!canOpen) return <div className="min-w-0">{content}</div>;
+    return (
+        <button
+            type="button"
+            onClick={() => onOpen(row)}
+            className="min-w-0 w-full rounded-lg px-1 py-1 text-left hover:bg-slate-50"
+            aria-label={`Open latest oil service for ${row.plate}`}
+        >
+            {content}
+        </button>
     );
 }
 
-function OilIntervalRow({ row }) {
+function OilIntervalRow({ row, onOpen }) {
     const barClass = row.overdue ? 'bg-red-500' : row.dueSoon ? 'bg-amber-500' : 'bg-blue-600';
-    return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-3">
+    const canOpen = Boolean(row.detailHref && onOpen);
+    const cardClass = `rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-3 ${
+        canOpen ? 'w-full text-left hover:border-slate-300 hover:bg-white' : ''
+    }`;
+    const body = (
+        <>
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">{row.plate}</p>
@@ -290,11 +316,23 @@ function OilIntervalRow({ row }) {
             ) : (
                 <p className="mt-3 text-sm text-slate-400">No previous oil service to next change km yet.</p>
             )}
-        </div>
+        </>
+    );
+    if (!canOpen) return <div className={cardClass}>{body}</div>;
+    return (
+        <button
+            type="button"
+            onClick={() => onOpen(row)}
+            className={cardClass}
+            aria-label={`Open latest oil service for ${row.plate}`}
+        >
+            {body}
+        </button>
     );
 }
 
 export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], reloadToken = 0 }) {
+    const router = useRouter();
     const [loadedRows, setLoadedRows] = useState([]);
     const [oilVehicles, setOilVehicles] = useState([]);
     const [oilLoading, setOilLoading] = useState(true);
@@ -303,6 +341,12 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
     const [oilOpen, setOilOpen] = useState(true);
     const [oilFilter, setOilFilter] = useState('all');
     const [oilDetailsOpen, setOilDetailsOpen] = useState(false);
+
+    const openLatestOilService = (row) => {
+        if (!row?.detailHref) return;
+        setOilDetailsOpen(false);
+        navigateFromList(router, row.detailHref);
+    };
 
     useEffect(() => {
         if (!oilDetailsOpen) return undefined;
@@ -459,7 +503,9 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                         {oilLoading && !oilRows.some((row) => row.hasPrev || row.hasSchedule) ? (
                             <p className="py-6 text-center text-sm text-slate-400">Loading vehicle oil intervals…</p>
                         ) : visibleOilRows.length ? (
-                            visibleOilRows.map((row) => <OilIntervalCompactRow key={row.id} row={row} />)
+                            visibleOilRows.map((row) => (
+                                <OilIntervalCompactRow key={row.id} row={row} onOpen={openLatestOilService} />
+                            ))
                         ) : (
                             <p className="py-6 text-center text-sm text-slate-400">No vehicles match this filter.</p>
                         )}
@@ -499,7 +545,9 @@ export default function VehicleServiceAccessSummary({ rows = [], vehicles = [], 
                               </div>
                               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
                                   {visibleOilRows.length ? (
-                                      visibleOilRows.map((row) => <OilIntervalRow key={row.id} row={row} />)
+                                      visibleOilRows.map((row) => (
+                                          <OilIntervalRow key={row.id} row={row} onOpen={openLatestOilService} />
+                                      ))
                                   ) : (
                                       <p className="py-6 text-center text-sm text-slate-400">No vehicles match this filter.</p>
                                   )}

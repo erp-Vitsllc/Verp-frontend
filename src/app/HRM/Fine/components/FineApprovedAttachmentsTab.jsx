@@ -35,7 +35,7 @@ function isImageAttachment(item) {
     return mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/.test(name);
 }
 
-function collectCorrespondingAttachments(fine, reportName) {
+function collectCorrespondingAttachments(fine) {
     const list = [];
     const seen = new Set();
 
@@ -52,7 +52,8 @@ function collectCorrespondingAttachments(fine, reportName) {
 
     (fine?.approvalAttachments || []).forEach((item) => {
         const isReport = item?.source === 'approved-form' || item?.source === 'asset-loss-report';
-        add(item, isReport ? reportName : 'Supporting Document');
+        if (isReport) return;
+        add(item, 'Supporting Document');
     });
     add(fine?.attachment, 'Supporting Document');
     (fine?.attachments || []).forEach((item, index) => {
@@ -100,8 +101,8 @@ export default function FineApprovedAttachmentsTab({
     const reportTitle = reportTitleForFine(fine);
     const downloadFileName = reportPdfFileName(fine, fineRouteId);
     const correspondingFiles = useMemo(
-        () => collectCorrespondingAttachments(fine, downloadFileName),
-        [fine, downloadFileName],
+        () => collectCorrespondingAttachments(fine),
+        [fine],
     );
     const invoiceReceipts = useMemo(
         () => getFinePaymentsForDocuments(fine, invoicePayments),
@@ -158,22 +159,21 @@ export default function FineApprovedAttachmentsTab({
                 const targetId = fine?._id || fineRouteId || fine?.fineId;
                 let blob = null;
 
-                if (storedKey) {
-                    try {
-                        blob = await fetchPdfBlob('/storage/file', { params: { key: storedKey } });
-                    } catch (storageErr) {
-                        console.warn('Stored fine report unavailable, loading PDF endpoint:', storageErr);
-                    }
-                }
-
-                if (!blob) {
-                    const params = {
-                        ...(employeeId ? { employeeId } : {}),
-                    };
+                const params = {
+                    fresh: 1,
+                    ...(employeeId ? { employeeId } : {}),
+                };
+                try {
                     blob = await fetchPdfBlob(
                         `/Fine/${encodeURIComponent(String(targetId))}/approved-report-pdf`,
                         { params },
                     );
+                } catch (freshErr) {
+                    console.warn('Fresh fine report unavailable, loading stored PDF:', freshErr);
+                }
+
+                if (!blob && storedKey) {
+                    blob = await fetchPdfBlob('/storage/file', { params: { key: storedKey } });
                 }
                 if (cancelled) return;
 
@@ -227,6 +227,7 @@ export default function FineApprovedAttachmentsTab({
             if (!blob) {
                 const targetId = fine?._id || fineRouteId || fine?.fineId;
                 const params = {
+                    fresh: 1,
                     ...(employeeId ? { employeeId } : {}),
                 };
                 const response = await axiosInstance.get(

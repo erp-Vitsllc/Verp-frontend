@@ -160,7 +160,10 @@ function EmployeeMonthCalendar({ employee, monthKey, todayKey, holidayDates, off
                     const dateKey = format(day, 'yyyy-MM-dd');
                     const inMonth = dateKey.slice(0, 7) === monthKey;
                     const weekdayKey = WEEKDAY_KEYS[getDay(day)];
-                    const beforeStart = Boolean(visibleFrom) && dateKey < visibleFrom;
+                    const beforeStart =
+                        Boolean(visibleFrom) &&
+                        dateKey.slice(0, 7) === visibleFrom.slice(0, 7) &&
+                        dateKey < visibleFrom;
                     const kind = !inMonth
                         ? 'outside'
                         : groupCalendarDayKind(employee.days?.[dateKey], {

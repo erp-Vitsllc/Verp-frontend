@@ -23,8 +23,10 @@ describe('groupCalendarDayKind', () => {
         assert.equal(groupCalendarDayKind('unauthorized_leave', { isToday: true }), 'absent');
     });
 
-    it('keeps days before the employee starts blank', () => {
-        assert.equal(groupCalendarDayKind('', { beforeStart: true, isHoliday: true }), 'empty');
+    it('shows not registered before the employee starts, even on a holiday', () => {
+        assert.equal(groupCalendarDayKind('', { beforeStart: true, isHoliday: true }), 'notRegistered');
+        assert.equal(groupCalendarDayKind('on_office', { beforeStart: true }), 'notRegistered');
+        assert.equal(groupCalendarDayKind('not_registered'), 'notRegistered');
     });
 
     it('marks a past empty day absent and today or a holiday on their own', () => {

@@ -77,7 +77,6 @@ import { punchAttendanceKind } from '../utils/punchAttendanceKind';
 import { isChargeableMispunch, mispunchDayAmounts, mispunchPolicyRule } from '../utils/mispunchDeduction';
 import {
     buildOverworkedHourRows,
-    isSiteStaffType,
     overworkedHoursAmount,
 } from '../utils/overworkedHours';
 import { setAttendanceCalendarMonth } from '@/app/dashboard/attendanceCalendarMonth';
@@ -99,6 +98,7 @@ const DAY_STYLE = {
     future: 'bg-[#F8FAFC] text-[#94A3B8]',
     outside: 'bg-[#F1F5F9] text-[#94A3B8]',
     suspended: 'bg-[#64748B] text-white',
+    notRegistered: 'bg-[#D1D5DB] text-[#6B7280]',
 };
 
 const LEGEND = [
@@ -112,6 +112,7 @@ const LEGEND = [
     { key: 'holiday', label: 'Holiday', swatch: 'bg-[#FDBA74]' },
     { key: 'weekend', label: 'Weekly Off', swatch: 'bg-[#CBD5E1]' },
     { key: 'suspended', label: 'Suspended', swatch: 'bg-[#64748B]' },
+    { key: 'notRegistered', label: 'Not Registered', swatch: 'bg-[#D1D5DB]' },
 ];
 
 const TIP_TONE = {
@@ -127,6 +128,7 @@ const TIP_TONE = {
     future: { dot: 'bg-[#CBD5E1]', text: 'text-[#64748B]' },
     empty: { dot: 'bg-[#CBD5E1]', text: 'text-[#64748B]' },
     suspended: { dot: 'bg-[#64748B]', text: 'text-[#334155]' },
+    notRegistered: { dot: 'bg-[#D1D5DB]', text: 'text-[#6B7280]' },
 };
 
 function n(value) {
@@ -2166,7 +2168,7 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
     const kind = !inMonth
         ? 'outside'
         : beforeStart
-          ? 'empty'
+          ? 'notRegistered'
           : ctx.salaryLock?.locked
             ? 'future'
             : dayKind(record, { isFuture, isToday: dateKey === ctx.todayKey, isHoliday, isWeeklyOff });
@@ -2484,16 +2486,15 @@ function groupPendingRequests(requests) {
 }
 
 function joiningMonthOpenDate(joinKey, processingStart) {
-    const join = String(joinKey || '').trim();
     const start = String(processingStart || '').trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(join) || !/^\d{4}-\d{2}-\d{2}$/.test(start)) return '';
-    if (start.slice(0, 7) !== join.slice(0, 7) || start < join) return '';
-    return start;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(start)) return start;
+    const join = String(joinKey || '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(join) ? join : '';
 }
 
 function countStartForMonth(monthKey, joinKey, processingStart) {
-    const open = joiningMonthOpenDate(joinKey, processingStart);
-    if (open.startsWith(monthKey) && open > `${monthKey}-01`) return open;
+    const start = String(processingStart || '').trim();
+    if (start.startsWith(monthKey) && start > `${monthKey}-01`) return start;
     const join = String(joinKey || '').trim();
     if (join.startsWith(monthKey) && join > `${monthKey}-01`) return join;
     return `${monthKey}-01`;
@@ -3464,7 +3465,6 @@ export default function EmployeeInformationDashboard({
     const [additionModal, setAdditionModal] = useState('');
     const [otPage, setOtPage] = useState(1);
     const [otView, setOtView] = useState(null);
-    const [overworkPage, setOverworkPage] = useState(1);
     const [compOffPage, setCompOffPage] = useState(1);
     const [compOffView, setCompOffView] = useState(null);
     const [groupKey, setGroupKey] = useState(() => String(searchParams.get('group') || '').trim());
@@ -3482,7 +3482,6 @@ export default function EmployeeInformationDashboard({
     useEffect(() => {
         setPrepPage(1);
         setOtPage(1);
-        setOverworkPage(1);
         setCompOffPage(1);
     }, [employeeMongoId, period, monthKey]);
 
@@ -4532,23 +4531,14 @@ export default function EmployeeInformationDashboard({
             staffType,
             scheduleWeek,
             countTo,
-        }).map((row) => ({
-            ...row,
-            dateLabel: formatDayLabel(row.date),
-            timeInLabel: formatClock12(row.timeIn),
-            timeOutLabel: formatClock12(row.timeOut),
-            workedLabel: row.workedMinutes == null ? '—' : formatHourMinute(row.workedMinutes),
-            scheduledLabel: isSiteStaffType(staffType) ? '10h 00m' : formatClock12(row.scheduledClock),
-            overworkedLabel: formatHourMeasure(row.overworkedHours),
-        })),
-        [monthRecords, monthKey, staffType, scheduleWeek, countTo],
+            holidayDates,
+            offWeekdays,
+            notesByDate: calendarNotes,
+        }),
+        [monthRecords, monthKey, staffType, scheduleWeek, countTo, holidayDates, offWeekdays, calendarNotes],
     );
     const overworkedTotalHours = overworkedRows.reduce((sum, row) => sum + row.overworkedHours, 0);
     const overworkedAmount = overworkedHoursAmount(overworkedTotalHours, otPerDay);
-    const overworkPageCount = Math.max(1, Math.ceil(overworkedRows.length / CARD_PAGE_SIZE));
-    const overworkPageSafe = Math.min(overworkPage, overworkPageCount);
-    const overworkPageRows = overworkedRows.slice((overworkPageSafe - 1) * CARD_PAGE_SIZE, overworkPageSafe * CARD_PAGE_SIZE);
-    const siteOverwork = isSiteStaffType(staffType);
     const compOffRows = useMemo(
         () => buildCompOffReferenceRows(monthRecords, monthKey),
         [monthRecords, monthKey],
@@ -5687,17 +5677,30 @@ export default function EmployeeInformationDashboard({
                                 <p className="text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">OT reference</p>
                                 <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">
                                     Approved overtime in {formatMonthLabel(monthKey)}. When it covers a leave, the date is that leave day.
+                                    Overworked hours are worked time minus comp off, past 10 hours on site or past that day's scheduled hours.
                                 </p>
                             </div>
-                            <div className="shrink-0 text-right">
-                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT hours</p>
-                                <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
-                                    {monthLoading ? '…' : formatHourMeasure(approvedOtTotal)}
-                                </p>
-                                <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT amount</p>
-                                <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">
-                                    {monthLoading ? '…' : showSlipMoney(approvedOtAmount, 2)}
-                                </p>
+                            <div className="flex shrink-0 flex-wrap justify-end gap-x-6 gap-y-2 text-right">
+                                <div>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT hours</p>
+                                    <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
+                                        {monthLoading ? '…' : formatHourMeasure(approvedOtTotal)}
+                                    </p>
+                                    <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total OT amount</p>
+                                    <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">
+                                        {monthLoading ? '…' : showSlipMoney(approvedOtAmount, 2)}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total overworked hours</p>
+                                    <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
+                                        {monthLoading ? '…' : formatHourMeasure(overworkedTotalHours)}
+                                    </p>
+                                    <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total overworked amount</p>
+                                    <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">
+                                        {monthLoading ? '…' : showSlipMoney(overworkedAmount, 2)}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                         <div className="min-h-0 flex-1 overflow-x-auto">
@@ -5753,75 +5756,6 @@ export default function EmployeeInformationDashboard({
                             pageCount={otPageCount}
                             total={approvedOtRows.length}
                             onPage={setOtPage}
-                        />
-                    </section>
-
-                    <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-2xl border border-[#E6EDF5] bg-white">
-                        <div className="flex items-start justify-between gap-4 border-b border-[#EEF2F6] px-4 py-3">
-                            <div className="min-w-0">
-                                <p className="text-[calc(14px*var(--erp-ui))] font-bold text-[#1B2A4A]">Overworked hours</p>
-                                <p className="mt-0.5 text-[calc(12px*var(--erp-ui))] text-[#94A3B8]">
-                                    {siteOverwork
-                                        ? `Site staff in ${formatMonthLabel(monthKey)}: a day longer than 10 hours adds the extra time.`
-                                        : `Office staff in ${formatMonthLabel(monthKey)}: time after that day's HR checkout until the real checkout.`}
-                                </p>
-                            </div>
-                            <div className="shrink-0 text-right">
-                                <p className="text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total overworked hours</p>
-                                <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#1B2A4A]">
-                                    {monthLoading ? '…' : formatHourMeasure(overworkedTotalHours)}
-                                </p>
-                                <p className="mt-1.5 text-[calc(11px*var(--erp-ui))] font-semibold uppercase tracking-wide text-[#94A3B8]">Total overworked amount</p>
-                                <p className="text-[calc(14px*var(--erp-ui))] font-bold tabular-nums text-[#16A34A]">
-                                    {monthLoading ? '…' : showSlipMoney(overworkedAmount, 2)}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="min-h-0 flex-1 overflow-x-auto">
-                            <table className="w-full min-w-[720px] border-collapse text-left">
-                                <thead>
-                                    <tr className="border-b border-[#EEF2F6]">
-                                        <th className={TH}>Date</th>
-                                        <th className={TH}>Time In</th>
-                                        <th className={TH}>Time Out</th>
-                                        <th className={TH}>Total hrs worked</th>
-                                        <th className={TH}>{siteOverwork ? 'Day limit' : 'Checkout time'}</th>
-                                        <th className={TH}>Overworked hours</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {monthLoading ? (
-                                        <tr>
-                                            <td colSpan={6} className="px-3 py-6 text-center text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
-                                                Loading overworked hours…
-                                            </td>
-                                        </tr>
-                                    ) : overworkPageRows.length ? overworkPageRows.map((row) => (
-                                        <tr key={row.id} className="border-b border-[#F4F7FB] last:border-0">
-                                            <td className={`${TD} whitespace-nowrap font-medium`}>{row.dateLabel}</td>
-                                            <td className={`${TD} whitespace-nowrap`}>{row.timeInLabel}</td>
-                                            <td className={`${TD} whitespace-nowrap`}>
-                                                <NextDayCheckoutTime time={row.timeOutLabel} nextDay={row.timeOutNextDay} />
-                                            </td>
-                                            <td className={`${TD} whitespace-nowrap tabular-nums`}>{row.workedLabel}</td>
-                                            <td className={`${TD} whitespace-nowrap`}>{row.scheduledLabel}</td>
-                                            <td className={`${TD} whitespace-nowrap font-semibold tabular-nums text-[#16A34A]`}>{row.overworkedLabel}</td>
-                                        </tr>
-                                    )) : (
-                                        <tr>
-                                            <td colSpan={6} className="px-3 py-6 text-[calc(13px*var(--erp-ui))] text-[#94A3B8]">
-                                                No overworked hours in {formatMonthLabel(monthKey)}.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                        <CardPageBar
-                            page={overworkPageSafe}
-                            pageCount={overworkPageCount}
-                            total={overworkedRows.length}
-                            onPage={setOverworkPage}
                         />
                     </section>
 
@@ -6102,7 +6036,7 @@ export function AttendanceProfileCalendar({ forEmployeeId = '', className = '' }
             visibleFrom: (() => {
                 const open = joiningMonthOpenDate(calendarPay?.joinKey, processingStartDate);
                 if (open.startsWith(monthKey) && open > `${monthKey}-01`) return open;
-                return calendarPay?.joinKey || '';
+                return '';
             })(),
             pendingRequests: [],
         });

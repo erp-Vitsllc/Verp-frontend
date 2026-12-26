@@ -290,7 +290,7 @@ function lateReasonFromSchedule(reason, timeIn, week, dateKey) {
 function markForNonWorkingDay(mark, timeIn, timeOut, dayBaseline) {
     if (!dayBaseline) return mark;
     const key = String(mark?.key || '').trim();
-    const leave = ['sick_leave', 'on_leave', 'authorized_leave', 'compoff_leave', 'work_from_home', 'suspended'].includes(key);
+    const leave = ['sick_leave', 'on_leave', 'authorized_leave', 'compoff_leave', 'work_from_home', 'suspended', 'not_registered'].includes(key);
     if (leave) return mark;
     if (dayBaseline === 'holiday') {
         return { ...(mark || {}), key: 'holiday', label: 'Holiday', reason: mark?.reason || 'Holiday' };
@@ -448,6 +448,7 @@ function statusChipClass(mark, label) {
     const key = String(mark?.key || '').trim();
     if (label === 'Present (On time)') return 'text-emerald-700 bg-emerald-50';
     if (key === 'suspended' || label === 'Suspended') return 'text-slate-700 bg-slate-100';
+    if (key === 'not_registered' || label === 'Not Registered') return 'text-[#6B7280] bg-[#D1D5DB]';
     if (/\(Approved\)/i.test(label) || label === 'Present (Early Go)' || label === 'Present (Late Arrival)') {
         return 'text-amber-800 bg-amber-50';
     }
@@ -511,7 +512,7 @@ function recordWithMissingCheckout(record, todayKey) {
     };
 }
 
-function applyDayRecordsToState(employees, records) {
+function applyDayRecordsToState(employees, records, dateKey = '') {
     const todayKey = dubaiDateKey();
     const byId = new Map();
     for (const record of Array.isArray(records) ? records : []) {
@@ -530,6 +531,15 @@ function applyDayRecordsToState(employees, records) {
                 label: 'Suspended',
                 reason: note,
                 date: '',
+            };
+            return { ...e, timeIn: '—', timeOut: '—' };
+        }
+        if (e.attendanceRegisteredFrom && dateKey && dateKey < e.attendanceRegisteredFrom) {
+            nextMarks[e.id] = {
+                key: 'not_registered',
+                label: 'Not Registered',
+                reason: '',
+                date: dateKey,
             };
             return { ...e, timeIn: '—', timeOut: '—' };
         }
@@ -921,6 +931,7 @@ function mapActiveEmployee(emp) {
         timeIn: '—',
         timeOut: '—',
         attendanceSuspended: Boolean(emp?.attendanceSuspended),
+        attendanceRegisteredFrom: String(emp?.attendanceRegisteredFrom || '').trim(),
         attendanceSuspensionNote: String(
             emp?.attendanceSuspension?.description || emp?.attendanceSuspensionNote || '',
         ),
@@ -2186,7 +2197,7 @@ export default function MarkAttendanceTable({
                     : [];
                 dayRecordsRef.current = records;
                 // Roster is already filtered by staffType from API
-                const { nextEmployees, nextMarks } = applyDayRecordsToState(allEmployees, records);
+                const { nextEmployees, nextMarks } = applyDayRecordsToState(allEmployees, records, dateKey);
                 const mergedMarks = withAttendanceOverlays(nextMarks, pendingChanges, approvalHistory, {
                     dateKey,
                     employeeIds: new Set(nextEmployees.map((row) => row.id)),
@@ -2430,7 +2441,10 @@ export default function MarkAttendanceTable({
             }
             : option,
     );
-    const rowIsActionLocked = (employee) => dayMode === 'locked' || Boolean(employee?.attendanceSuspended);
+    const rowIsActionLocked = (employee) =>
+        dayMode === 'locked' ||
+        Boolean(employee?.attendanceSuspended) ||
+        Boolean(employee?.attendanceRegisteredFrom && dateKey && dateKey < employee.attendanceRegisteredFrom);
     const filteredEmployees = useMemo(
         () => employees.filter((employee) =>
             (blinkEmployeeId && String(employee.id) === String(blinkEmployeeId)) ||
@@ -2549,7 +2563,7 @@ export default function MarkAttendanceTable({
         });
 
         const marksPayload = employeesRef.current
-            .filter((e) => idSet.has(e.id) && !e.attendanceSuspended)
+            .filter((e) => idSet.has(e.id) && !e.attendanceSuspended && !(e.attendanceRegisteredFrom && dateKey < e.attendanceRegisteredFrom))
             .map((e) => ({
                 employeeMongoId: e.id,
                 employeeId: e.empNo,
@@ -2603,6 +2617,7 @@ export default function MarkAttendanceTable({
             const { nextEmployees, nextMarks } = applyDayRecordsToState(
                 employeesRef.current,
                 dayRecords,
+                dateKey,
             );
             setEmployees(nextEmployees);
             setMarks(withAttendanceOverlays(nextMarks, pendingChanges, approvalHistory, {
@@ -2633,6 +2648,7 @@ export default function MarkAttendanceTable({
                 const { nextEmployees, nextMarks } = applyDayRecordsToState(
                     employeesRef.current,
                     records,
+                    dateKey,
                 );
                 setEmployees(nextEmployees);
                 setMarks(withAttendanceOverlays(nextMarks, pendingChanges, approvalHistory, {
@@ -3202,6 +3218,8 @@ export default function MarkAttendanceTable({
                                 actionTitle={
                                     employee.attendanceSuspended
                                         ? 'Suspended account. Attendance cannot be marked.'
+                                        : employee.attendanceRegisteredFrom && dateKey < employee.attendanceRegisteredFrom
+                                            ? 'Not Registered'
                                         : dayMode === 'locked'
                                             ? HR_ONLY_MARK_TITLE
                                             : ''

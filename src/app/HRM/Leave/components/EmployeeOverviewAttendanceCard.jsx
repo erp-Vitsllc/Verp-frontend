@@ -50,6 +50,10 @@ const TONE = {
         cell: 'bg-white border-[#E6EAF0] text-[#64748B]',
         label: '',
     },
+    notRegistered: {
+        cell: 'bg-[#D1D5DB] border-[#D1D5DB] text-[#6B7280]',
+        label: 'Not Registered',
+    },
 };
 
 const LEGEND = [
@@ -59,6 +63,7 @@ const LEGEND = [
     { key: 'wfh', label: 'WFH', dot: 'bg-[#007AFF]' },
     { key: 'miss', label: 'Miss punch', dot: 'bg-[#FF3B30]' },
     { key: 'weekend', label: 'Weekend', dot: 'bg-[#C7CDD6]' },
+    { key: 'notRegistered', label: 'Not Registered', dot: 'bg-[#D1D5DB]' },
 ];
 
 const LEAVE_CHIPS = {
@@ -153,6 +158,7 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [salaryLock, setSalaryLock] = useState(EMPTY_SALARY_LOCK);
+    const [processingStartDate, setProcessingStartDate] = useState('');
     const salaryLocked = salaryLock.locked;
 
     useEffect(() => {
@@ -201,13 +207,16 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
             );
             const lock = salaryLockFromAttendancePayload(response.data);
             setSalaryLock(lock);
+            setProcessingStartDate(String(response.data?.processingStartDate || '').trim());
         } catch (err) {
             setRecordsByDate({});
             if (err?.response?.data?.salaryEnrolled === false || err?.response?.data?.attendanceLocked) {
                 setSalaryLock(salaryLockFromAttendancePayload(err.response.data));
+                setProcessingStartDate(String(err.response.data?.processingStartDate || '').trim());
                 setError('');
             } else {
                 setSalaryLock(EMPTY_SALARY_LOCK);
+                setProcessingStartDate('');
                 setError(err?.response?.data?.message || 'Could not load attendance.');
             }
         } finally {
@@ -402,9 +411,15 @@ export default function EmployeeOverviewAttendanceCard({ employeeMongoId, year }
                                     !isHoliday &&
                                     (record?.statusKey === 'weekly_off' || offWeekdays.has(weekdayKey));
                                 const isFuture = dateKey > todayKey;
+                                const notRegistered =
+                                    Boolean(processingStartDate) &&
+                                    dateKey.slice(0, 7) === processingStartDate.slice(0, 7) &&
+                                    dateKey < processingStartDate;
                                 const tone = salaryLocked
                                     ? { ...TONE.empty, chipText: '', label: '' }
-                                    : dayTone(record, { isFuture, isHoliday, isWeeklyOff });
+                                    : notRegistered
+                                      ? { ...TONE.notRegistered, chipText: '' }
+                                      : dayTone(record, { isFuture, isHoliday, isWeeklyOff });
                                 const pending = !salaryLocked && record?.leaveRequestStatus === 'pending';
                                 const title = [
                                     format(day, 'd MMM yyyy'),

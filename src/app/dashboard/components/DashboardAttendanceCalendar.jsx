@@ -66,6 +66,7 @@ const TONE = {
     authorizedLeave: 'bg-[#2563EB] text-white',
     absent: 'bg-[#F97316] text-black',
     yellow: 'bg-[#F1C40F] text-black',
+    notRegistered: 'bg-[#D1D5DB] text-[#6B7280]',
 };
 
 const TONE_FILL = {
@@ -371,10 +372,15 @@ function dayTone({
     processingStartDate,
     dateKey,
 }) {
-    if (processingStartDate && dateKey && dateKey < processingStartDate) {
+    if (
+        processingStartDate &&
+        dateKey &&
+        dateKey.slice(0, 7) === processingStartDate.slice(0, 7) &&
+        dateKey < processingStartDate
+    ) {
         return {
-            cell: TONE.future,
-            label: 'Before attendance start',
+            cell: TONE.notRegistered,
+            label: 'Not Registered',
         };
     }
     if (isHoliday || isWeeklyOff || (record && OFF_DAY_KEYS.has(record.statusKey))) {

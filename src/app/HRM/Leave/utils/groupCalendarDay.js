@@ -5,13 +5,13 @@ export function groupCalendarDayKind(
     { isFuture = false, isToday = false, isHoliday = false, isWeeklyOff = false, beforeStart = false } = {},
 ) {
     const key = String(statusKey || '');
+    if (beforeStart || key === 'not_registered') return 'notRegistered';
     if (key === 'on_office' || key === 'work_from_home') return 'present';
     if (key === 'late_arrived' || key === 'early_go' || key === 'mispunch') return 'attention';
     if (key === 'sick_leave') return 'sick';
     if (key === 'authorized_leave') return 'authorized';
     if (key === 'on_leave') return 'annual';
     if (key === 'compoff_leave') return 'compoff';
-    if (beforeStart) return 'empty';
     if (key === 'holiday' || isHoliday) return 'holiday';
     if (key === 'weekly_off' || isWeeklyOff) return 'weekend';
     // Pending or unmarked future leave is not unauthorized. That color is for past days only.
@@ -35,6 +35,7 @@ export const GROUP_CALENDAR_DAY_STYLE = {
     empty: 'bg-[#F8FAFC] text-[#CBD5E1]',
     future: 'bg-[#F8FAFC] text-[#94A3B8]',
     outside: 'bg-[#F1F5F9] text-[#94A3B8]',
+    notRegistered: 'bg-[#D1D5DB] text-[#6B7280]',
 };
 
 export const GROUP_CALENDAR_LEGEND = [
@@ -47,6 +48,7 @@ export const GROUP_CALENDAR_LEGEND = [
     { key: 'compoff', label: 'Comp Off', swatch: 'bg-[#2DD4BF]' },
     { key: 'holiday', label: 'Holiday', swatch: 'bg-[#FDBA74]' },
     { key: 'weekend', label: 'Weekly Off', swatch: 'bg-[#CBD5E1]' },
+    { key: 'notRegistered', label: 'Not Registered', swatch: 'bg-[#D1D5DB]' },
 ];
 
 export function groupCalendarDayLabel(kind) {

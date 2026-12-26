@@ -704,6 +704,11 @@ function ProfileHeader({
                                                 Active
                                             </span>
                                         )}
+                                        {isEmployeeLeftUser(employee) && (
+                                            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                                                Inactive
+                                            </span>
+                                        )}
                                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${displayWorkStatus === 'Probation' ? 'bg-[#3B82F6]/15 text-[#1D4ED8]' :
                                             displayWorkStatus === 'Permanent' ? 'bg-[#10B981]/15 text-[#065F46]' :
                                                 displayWorkStatus === 'Temporary' ? 'bg-[#F59E0B]/15 text-[#92400E]' :
@@ -747,6 +752,11 @@ function ProfileHeader({
                                                 {profileActivated && (
                                                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">
                                                         Active
+                                                    </span>
+                                                )}
+                                                {isEmployeeLeftUser(employee) && (
+                                                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                                                        Inactive
                                                     </span>
                                                 )}
                                                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${displayWorkStatus === 'Probation' ? 'bg-[#3B82F6]/15 text-[#1D4ED8]' :

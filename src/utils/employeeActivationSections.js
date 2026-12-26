@@ -211,8 +211,9 @@ export function hasEmployeeProfileEverBeenActivated(employee) {
     return workflow.some((step) => String(step?.status || '').toLowerCase() === 'active');
 }
 
-/** Show Active tag / live-profile UX — not tied to progress bar completion %. */
+/** Show Active tag / live-profile UX — not tied to progress bar completion %. Left User is inactive. */
 export function isEmployeeProfileActivated(employee) {
+    if (String(employee?.status || '').trim() === 'Left User') return false;
     return hasEmployeeProfileEverBeenActivated(employee);
 }
 

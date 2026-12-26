@@ -1,15 +1,16 @@
 /**
  * Overworked hours on the HR employee profile.
  *
- * Site staff: a day longer than 10 hours adds the extra time (12:00 → 2:00, 10:30 → 0:30).
- * Office staff: time after that day's HR working-time checkout until the real checkout
- * (checkout 6:00, out at 7:10 → 1:10).
+ * Worked hours minus hours already given as comp off, then minus the day length:
+ * site staff 10 hours, everyone else that day's scheduled hours.
+ * A week off or holiday has no scheduled hours, so the remaining worked time is overworked.
  */
 
-import { isNextDayCheckout } from '../../Attendance/utils/nextDayCheckout.logic.mjs';
+import { leaveDatesTakenByOvertime } from './weeklySalaryAddition.js';
 
 export const SITE_DAY_MINUTES = 10 * 60;
-export const DEFAULT_OFFICE_CHECKOUT_MINUTES = 18 * 60;
+export const DEFAULT_OFFICE_DAY_MINUTES = 9 * 60;
+export const COMP_OFF_DAY_MINUTES = 10 * 60;
 
 const WEEKDAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -21,14 +22,6 @@ export function clockToMinutes(value) {
     const match = String(value || '').trim().match(/^(\d{1,2}):(\d{2})/);
     if (!match) return null;
     return Number(match[1]) * 60 + Number(match[2]);
-}
-
-export function minutesToClock(totalMinutes) {
-    if (totalMinutes == null || !Number.isFinite(Number(totalMinutes))) return '';
-    const wrapped = ((Math.round(Number(totalMinutes)) % (24 * 60)) + 24 * 60) % (24 * 60);
-    const hours = Math.floor(wrapped / 60);
-    const mins = wrapped % 60;
-    return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
 export function isSiteStaffType(staffType) {
@@ -47,14 +40,58 @@ function dayPartToMinutes(day, which) {
     return hour * 60 + minute;
 }
 
-/** That weekday's checkout from the HR working-time schedule. Missing days fall back to 6:00 PM. */
-export function scheduledCheckoutMinutes(week, dateKey) {
-    if (!week || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) {
-        return DEFAULT_OFFICE_CHECKOUT_MINUTES;
-    }
-    const day = week[WEEKDAY_KEYS[new Date(`${dateKey}T12:00:00Z`).getUTCDay()]];
+function weekdayKey(dateKey) {
+    return WEEKDAY_KEYS[new Date(`${dateKey}T12:00:00Z`).getUTCDay()];
+}
+
+function isFlexibleWeek(week) {
+    return String(week?.timingMode || '').toLowerCase() === 'flexible';
+}
+
+function flexibleDayMinutes(week, dateKey) {
+    if (!isFlexibleWeek(week) || !week || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return 0;
+    const day = week[weekdayKey(dateKey)];
+    if (!day || day.isOffDay) return 0;
+    const hours = Number(day.workingHours);
+    if (Number.isFinite(hours) && hours > 0) return Math.round(Math.min(24, hours) * 60);
+    const weekHours = Number(week.hoursPerDay);
+    if (Number.isFinite(weekHours) && weekHours > 0) return Math.round(Math.min(24, weekHours) * 60);
+    return DEFAULT_OFFICE_DAY_MINUTES;
+}
+
+function scheduledShiftMinutes(week, dateKey) {
+    if (!week || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return DEFAULT_OFFICE_DAY_MINUTES;
+    const day = week[weekdayKey(dateKey)];
+    if (!day) return DEFAULT_OFFICE_DAY_MINUTES;
+    if (day.isOffDay) return 0;
+    if (isFlexibleWeek(week)) return flexibleDayMinutes(week, dateKey);
+    const start = dayPartToMinutes(day, 'start');
     const end = dayPartToMinutes(day, 'end');
-    return end == null ? DEFAULT_OFFICE_CHECKOUT_MINUTES : end;
+    if (start == null || end == null) return DEFAULT_OFFICE_DAY_MINUTES;
+    let diff = end - start;
+    if (diff <= 0) diff += 24 * 60;
+    return diff;
+}
+
+function isWeeklyOffDate(dateKey, scheduleWeek, offWeekdays) {
+    const key = weekdayKey(dateKey);
+    if (offWeekdays && typeof offWeekdays.has === 'function' && offWeekdays.has(key)) return true;
+    const day = scheduleWeek?.[key];
+    return Boolean(day?.isOffDay);
+}
+
+/** Site staff always use 10 hours. Other staff use that day's scheduled hours, or 0 on a week off or holiday. */
+export function scheduledDayMinutes(dateKey, {
+    staffType = 'office',
+    scheduleWeek = null,
+    holidayDates = null,
+    offWeekdays = null,
+} = {}) {
+    if (isSiteStaffType(staffType)) return SITE_DAY_MINUTES;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return DEFAULT_OFFICE_DAY_MINUTES;
+    if (holidayDates && typeof holidayDates.has === 'function' && holidayDates.has(dateKey)) return 0;
+    if (isWeeklyOffDate(dateKey, scheduleWeek, offWeekdays)) return 0;
+    return scheduledShiftMinutes(scheduleWeek, dateKey);
 }
 
 function spanWorkedMinutes(date, span) {
@@ -101,42 +138,6 @@ export function recordWorkedMinutes(record) {
     return hours > 0 ? Math.round(hours * 60) : null;
 }
 
-function punchSpans(record) {
-    return [
-        ...(Array.isArray(record?.punchSessions) ? record.punchSessions : []),
-        { timeIn: record?.timeIn, timeOut: record?.timeOut, timeOutDate: record?.timeOutDate },
-    ];
-}
-
-/** Latest real checkout on the day, including a checkout that landed after midnight. */
-export function lastCheckout(record) {
-    const date = String(record?.date || '').trim();
-    let best = null;
-    punchSpans(record).forEach((span) => {
-        const out = String(span?.timeOut || '').trim();
-        if (!out || out === 'OT') return;
-        const minutes = clockToMinutes(out);
-        if (minutes == null) return;
-        const nextDay = isNextDayCheckout({
-            date,
-            timeIn: span?.timeIn,
-            timeOut: out,
-            timeOutDate: span?.timeOutDate,
-        });
-        const absolute = minutes + (nextDay ? 24 * 60 : 0);
-        if (!best || absolute >= best.absolute) {
-            best = {
-                timeOut: out,
-                timeOutDate: String(span?.timeOutDate || '').trim(),
-                minutes,
-                nextDay,
-                absolute,
-            };
-        }
-    });
-    return best;
-}
-
 function hasRealPunch(record) {
     const inn = String(record?.timeIn || '').trim();
     const out = String(record?.timeOut || '').trim();
@@ -153,21 +154,50 @@ function punchRowRank(row) {
     return inn && inn !== 'OT' ? 1 : 0;
 }
 
+function hoursToMinutes(hours) {
+    return Math.max(0, Math.round((Number(hours) || 0) * 60));
+}
+
 /**
- * Minutes past the site 10-hour day, or minutes after the office checkout.
+ * Hours from this day that already cover another day as comp off.
+ * A whole-day placement takes the extra worked time, or the approved hours, whichever is larger.
+ */
+export function compOffMinutesTaken(record, uses = [], note = null, workedMinutes = 0, baselineMinutes = 0) {
+    let minutes = 0;
+    let whole = Boolean(String(record?.flexibleOtNextDayDate || '').trim())
+        || Boolean(String(note?.givenTo || '').trim());
+    (uses || []).forEach((use) => {
+        const hours = Number(use?.hours) || 0;
+        if (hours > 0) minutes += hoursToMinutes(hours);
+        else whole = true;
+    });
+    if (whole) {
+        const approved = hoursToMinutes(record?.flexibleOtApprovedHours);
+        const extra = Math.max(0, (Number(workedMinutes) || 0) - (Number(baselineMinutes) || 0));
+        minutes = Math.max(minutes, approved, extra);
+        if (!(minutes > 0)) minutes = COMP_OFF_DAY_MINUTES;
+    }
+    return Math.min(Math.max(0, Number(workedMinutes) || 0), minutes);
+}
+
+/**
+ * Minutes past the day length after comp-off hours are removed from worked time.
  * Returns 0 when the day is not overworked.
  */
-export function overworkedMinutesForRecord(record, { staffType = 'office', scheduleWeek = null } = {}) {
+export function overworkedMinutesForRecord(record, {
+    staffType = 'office',
+    scheduleWeek = null,
+    holidayDates = null,
+    offWeekdays = null,
+    uses = [],
+    note = null,
+} = {}) {
     if (!record || !hasRealPunch(record)) return 0;
-    if (isSiteStaffType(staffType)) {
-        const worked = recordWorkedMinutes(record);
-        if (worked == null || worked <= SITE_DAY_MINUTES) return 0;
-        return worked - SITE_DAY_MINUTES;
-    }
-    const checkout = lastCheckout(record);
-    if (!checkout) return 0;
-    const scheduled = scheduledCheckoutMinutes(scheduleWeek, record.date);
-    return Math.max(0, checkout.absolute - scheduled);
+    const worked = recordWorkedMinutes(record);
+    if (worked == null) return 0;
+    const baseline = scheduledDayMinutes(record.date, { staffType, scheduleWeek, holidayDates, offWeekdays });
+    const taken = compOffMinutesTaken(record, uses, note, worked, baseline);
+    return Math.max(0, worked - taken - baseline);
 }
 
 export function overworkedHoursAmount(totalHours, dailyRate) {
@@ -181,6 +211,9 @@ export function buildOverworkedHourRows(records, monthKey, {
     staffType = 'office',
     scheduleWeek = null,
     countTo = '',
+    holidayDates = null,
+    offWeekdays = null,
+    notesByDate = null,
 } = {}) {
     const prefix = String(monthKey || '');
     const byDate = new Map();
@@ -192,27 +225,36 @@ export function buildOverworkedHourRows(records, monthKey, {
         if (!current || punchRowRank(row) >= punchRowRank(current)) byDate.set(date, row);
     });
 
-    const site = isSiteStaffType(staffType);
+    const taken = leaveDatesTakenByOvertime(records, monthKey);
     return [...byDate.values()]
         .map((row) => {
-            const overworkedMinutes = overworkedMinutesForRecord(row, { staffType, scheduleWeek });
+            const overworkedMinutes = overworkedMinutesForRecord(row, {
+                staffType,
+                scheduleWeek,
+                holidayDates,
+                offWeekdays,
+                uses: taken.get(row.date) || [],
+                note: notesByDate?.[row.date] || null,
+            });
             if (!(overworkedMinutes > 0)) return null;
             const workedMinutes = recordWorkedMinutes(row);
-            const checkout = lastCheckout(row);
-            const scheduledMinutes = site ? SITE_DAY_MINUTES : scheduledCheckoutMinutes(scheduleWeek, row.date);
+            const scheduledMinutes = scheduledDayMinutes(row.date, {
+                staffType,
+                scheduleWeek,
+                holidayDates,
+                offWeekdays,
+            });
             return {
                 id: String(row._id || row.date),
                 date: row.date,
                 timeIn: row.timeIn || '',
-                timeOut: checkout?.timeOut || row.timeOut || '',
-                timeOutDate: checkout?.timeOutDate || row.timeOutDate || '',
-                timeOutNextDay: Boolean(checkout?.nextDay),
+                timeOut: row.timeOut || '',
+                timeOutDate: row.timeOutDate || '',
                 workedMinutes,
                 overworkedMinutes,
                 overworkedHours: overworkedMinutes / 60,
                 scheduledMinutes,
-                scheduledClock: minutesToClock(scheduledMinutes),
-                rule: site ? 'site' : 'office',
+                rule: isSiteStaffType(staffType) ? 'site' : 'scheduled',
             };
         })
         .filter(Boolean)

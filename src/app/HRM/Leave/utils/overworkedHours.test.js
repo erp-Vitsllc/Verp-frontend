@@ -4,7 +4,7 @@ import {
     buildOverworkedHourRows,
     overworkedHoursAmount,
     overworkedMinutesForRecord,
-    scheduledCheckoutMinutes,
+    scheduledDayMinutes,
 } from './overworkedHours.js';
 
 const OFFICE_WEEK = {
@@ -26,10 +26,37 @@ const OFFICE_WEEK = {
         endMinute: '30',
         endMeridiem: 'PM',
     },
+    wednesday: {
+        isOffDay: false,
+        startHour: '09',
+        startMinute: '00',
+        startMeridiem: 'AM',
+        endHour: '06',
+        endMinute: '00',
+        endMeridiem: 'PM',
+    },
+    saturday: {
+        isOffDay: true,
+        startHour: '09',
+        startMinute: '00',
+        startMeridiem: 'AM',
+        endHour: '06',
+        endMinute: '00',
+        endMeridiem: 'PM',
+    },
+    sunday: {
+        isOffDay: true,
+        startHour: '09',
+        startMinute: '00',
+        startMeridiem: 'AM',
+        endHour: '06',
+        endMinute: '00',
+        endMeridiem: 'PM',
+    },
 };
 
 describe('overworked hours', () => {
-    it('counts site hours past 10, including a half hour', () => {
+    it('counts site hours past 10 after worked time, including a half hour', () => {
         assert.equal(overworkedMinutesForRecord({
             date: '2026-12-01',
             timeIn: '07:00',
@@ -49,8 +76,8 @@ describe('overworked hours', () => {
         }, { staffType: 'site' }), 0);
     });
 
-    it('counts office time from the HR checkout until the real checkout', () => {
-        assert.equal(scheduledCheckoutMinutes(OFFICE_WEEK, '2026-12-07'), 18 * 60);
+    it('counts office hours past that day of the HR schedule, using worked time', () => {
+        assert.equal(scheduledDayMinutes('2026-12-07', { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 9 * 60);
         assert.equal(overworkedMinutesForRecord({
             date: '2026-12-07',
             timeIn: '09:00',
@@ -64,7 +91,21 @@ describe('overworked hours', () => {
         }, { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 30);
     });
 
-    it('uses 6:00 PM when the office schedule has no checkout', () => {
+    it('does not treat a late arrival that leaves after checkout as extra scheduled time', () => {
+        assert.equal(overworkedMinutesForRecord({
+            date: '2026-12-07',
+            timeIn: '09:14',
+            timeOut: '18:06',
+        }, { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 0);
+
+        assert.equal(overworkedMinutesForRecord({
+            date: '2026-12-07',
+            timeIn: '09:05',
+            timeOut: '19:01',
+        }, { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 56);
+    });
+
+    it('uses 9 hours when the office schedule has no day length', () => {
         assert.equal(overworkedMinutesForRecord({
             date: '2026-12-07',
             timeIn: '09:00',
@@ -72,13 +113,43 @@ describe('overworked hours', () => {
         }, { staffType: 'office' }), 70);
     });
 
-    it('counts an office checkout after midnight from the scheduled checkout', () => {
+    it('counts a next-day checkout from the hours actually worked', () => {
         assert.equal(overworkedMinutesForRecord({
             date: '2026-12-07',
             timeIn: '09:00',
             timeOut: '01:00',
             timeOutDate: '2026-12-08',
         }, { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 7 * 60);
+    });
+
+    it('treats a week off as no scheduled hours', () => {
+        assert.equal(scheduledDayMinutes('2026-12-06', { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 0);
+        assert.equal(overworkedMinutesForRecord({
+            date: '2026-12-06',
+            timeIn: '09:00',
+            timeOut: '13:00',
+        }, { staffType: 'office', scheduleWeek: OFFICE_WEEK }), 4 * 60);
+    });
+
+    it('subtracts hours already given as comp off from the worked time', () => {
+        assert.equal(overworkedMinutesForRecord({
+            date: '2026-12-07',
+            timeIn: '09:00',
+            timeOut: '21:00',
+            flexibleOtApprovedHours: 3,
+        }, {
+            staffType: 'office',
+            scheduleWeek: OFFICE_WEEK,
+            uses: [{ date: '2026-12-10', hours: 2 }],
+        }), 60);
+
+        assert.equal(overworkedMinutesForRecord({
+            date: '2026-12-07',
+            timeIn: '07:00',
+            timeOut: '19:00',
+            flexibleOtNextDayDate: '2026-12-08',
+            flexibleOtApprovedHours: 2,
+        }, { staffType: 'site' }), 0);
     });
 
     it('adds every overworked day in the month and prices it at the hourly rate', () => {

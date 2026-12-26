@@ -126,14 +126,8 @@ function toMonthStartDate(value) {
 
 function attendanceOpenDate(verpStartDate, joiningDate) {
     if (!ISO.test(verpStartDate)) return '';
-    if (
-        ISO.test(joiningDate) &&
-        verpStartDate.slice(0, 7) === joiningDate.slice(0, 7) &&
-        verpStartDate >= joiningDate
-    ) {
-        return verpStartDate;
-    }
-    return toMonthStartDate(verpStartDate);
+    if (ISO.test(joiningDate) && joiningDate > verpStartDate) return joiningDate;
+    return verpStartDate;
 }
 
 function nextMonthStartDate(value) {
@@ -3877,18 +3871,19 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
     const isHrAssignee = Boolean(permissions.isHrAssignee);
     const pendingHr = workflowStatus === 'pending_hr' || Boolean(data?.approvalSent);
     const enrolled = Boolean(data?.enrolled) || workflowStatus === 'locked';
-    const processingReached = Boolean(data?.liveAttendance?.processingMonthReached);
     const canSeeMolCodes = Boolean(permissions.canViewPayrollCodes ?? canSeePayrollCodes);
     const canEditEnrolled = Boolean(
-        permissions.canEditEnrolled ?? (isHrAssignee && (enrolled || processingReached) && !pendingHr),
+        permissions.canEditEnrolled ?? (isHrAssignee && enrolled && !pendingHr),
     );
     const canToggleSalarySlip = Boolean(
-        !pendingHr && (enrolled || processingReached ? canEditEnrolled : hrEdit),
+        !pendingHr && (enrolled ? canEditEnrolled : hrEdit),
     );
     const canResetEnrollment = Boolean(permissions.canResetEnrollment);
+    // Processing can already have started while enrollment is still pending.
+    // Keep the setup editable until the employee is actually enrolled.
     const locked =
         pendingHr ||
-        (enrolled || processingReached
+        (enrolled
             ? !canEditEnrolled
             : !hrEdit || !permissions.canEdit);
     const canManagePayments = !locked;
@@ -3958,7 +3953,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
         ],
     );
     const hasUnsavedChanges = Boolean(savedSnapshot) && currentSnapshot !== savedSnapshot;
-    const canUpdateCreated = (enrolled || processingReached) && canEditEnrolled && !pendingHr;
+    const canUpdateCreated = enrolled && canEditEnrolled && !pendingHr;
     const updateDisabled = saving || !canUpdateCreated || !hasUnsavedChanges;
     const readiness = data?.readiness;
     const emp = data?.employee;
@@ -4757,7 +4752,7 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
                                                     <FieldLabel required>Contract joining date</FieldLabel>
                                                     <div className="relative">
                                                         {permissions.canChangeJoiningDate ||
-                                                        ((enrolled || processingReached) &&
+                                                        (enrolled &&
                                                             canEditEnrolled &&
                                                             !pendingHr) ? (
                                                             <DatePicker
