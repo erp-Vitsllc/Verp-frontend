@@ -388,6 +388,31 @@ function resolveCostShares(amount, companyShare, employeeShare, warranty) {
     return { company: money(amount), employee: 0 };
 }
 
+function companyPaysFullAmount(total, companyShare) {
+    const approved = money(total);
+    const company = money(companyShare);
+    return approved > 0 && company + 0.009 >= approved;
+}
+
+function clearEmployeePaidAmounts(rows) {
+    const list = Array.isArray(rows) && rows.length
+        ? rows
+        : [{ employeeId: '', employeeName: '', paidAmount: '' }];
+    return list.map((row) => ({
+        ...row,
+        paidAmount: '',
+    }));
+}
+
+function companyOnlyAllocation(total, rows) {
+    const approved = money(total);
+    return {
+        companyShare: approved > 0 ? String(roundMoney2(approved)) : '',
+        employeeShare: '',
+        accountsEmployeeRows: clearEmployeePaidAmounts(rows),
+    };
+}
+
 function shareAmountInput(value) {
     return money(value) > 0 ? value : '';
 }
@@ -406,7 +431,9 @@ function shareAllocationProblem(company, employee, rows) {
     const companyAmount = money(company);
     const employeeAmount = money(employee);
     const paidRows = (Array.isArray(rows) ? rows : []).filter((row) => money(row?.paidAmount) > 0);
-    const employeeChosen = (Array.isArray(rows) ? rows : []).some((row) => String(row?.employeeId || '').trim());
+    const employeeChosen = (Array.isArray(rows) ? rows : []).some(
+        (row) => String(row?.employeeId || '').trim() && money(row?.paidAmount) > 0,
+    );
     if (!(companyAmount > 0) && !(employeeAmount > 0)) {
         return 'Enter a company share, an employee share, or both.';
     }
@@ -782,12 +809,23 @@ export default function VehicleServiceFlowBoard({
             remark.estimatedServiceCost ??
             remark.estimatedCost ??
             service?.value;
-        const defaultShares = resolveCostShares(
+        const payableCompanyShare = remark.companyShare ?? remark.hrReviewCompanyPay ?? remark.companyPayAmount;
+        const payableApprovedAmount = [
+            remark.hrReviewApprovedAmount,
+            remark.estimatedServiceCost,
+            remark.estimatedCost,
             payableAmount,
-            remark.companyShare,
-            remark.employeeShare,
-            String(remark.amountMode || '').toLowerCase() === 'warranty',
-        );
+            service?.value,
+        ].map(money).find((value) => value > 0) || 0;
+        const companyPaysInvoice = companyPaysFullAmount(payableApprovedAmount, payableCompanyShare);
+        const defaultShares = companyPaysInvoice
+            ? { company: money(payableAmount) || money(payableCompanyShare), employee: 0 }
+            : resolveCostShares(
+                payableAmount,
+                remark.companyShare,
+                remark.employeeShare,
+                String(remark.amountMode || '').toLowerCase() === 'warranty',
+            );
         const namedEmployeeRows = (() => {
             const employeeAmount = remark.employeeShare ?? remark.hrReviewEmployeePay ?? remark.employeePayAmount;
             const namedRows = accountsEmployeeRowsFromRemark(remark);
@@ -836,14 +874,28 @@ export default function VehicleServiceFlowBoard({
         const initialHrShares = hrStillOpen && hrInitAmount > 0
             ? hrApprovalSharesFromPayment(remark, hrInitAmount, { accountsEmployeeRows: namedEmployeeRows }, serviceType)
             : null;
+        const savedApprovedAmount = [
+            remark.hrReviewApprovedAmount,
+            chosenHrQuoteAmount,
+            remark.estimatedServiceCost,
+            remark.estimatedCost,
+            service?.value,
+        ].map(money).find((value) => value > 0) || hrInitAmount;
         const savedHrCompany = remark.hrReviewCompanyPay ?? remark.companyShare ?? remark.companyPayAmount;
         const savedHrEmployee = remark.hrReviewEmployeePay ?? remark.employeeShare ?? remark.employeePayAmount;
+        const savedCompanyShare = remark.companyShare ?? remark.hrReviewCompanyPay ?? remark.companyPayAmount ?? '';
+        const companyPaidFull = !hrStillOpen && companyPaysFullAmount(savedApprovedAmount, savedCompanyShare);
+        const companyFullShares = companyPaidFull
+            ? companyOnlyAllocation(savedApprovedAmount, namedEmployeeRows)
+            : null;
         const hrVisibility = initialHrShares
             ? hrShareVisibility(initialHrShares)
-            : {
-                hrCompanyActive: money(savedHrCompany) > 0 || !(money(savedHrEmployee) > 0),
-                hrEmployeeActive: money(savedHrEmployee) > 0,
-            };
+            : companyPaidFull
+                ? { hrCompanyActive: true, hrEmployeeActive: false }
+                : {
+                    hrCompanyActive: money(savedHrCompany) > 0 || !(money(savedHrEmployee) > 0),
+                    hrEmployeeActive: money(savedHrEmployee) > 0,
+                };
         const nextForm = {
 
             problem: remark.problemDescription || remark.serviceIssue || service?.description || '',
@@ -861,9 +913,9 @@ export default function VehicleServiceFlowBoard({
             hrCompanyId: remark.hrCompanyPayPartyId || remark.companyPayPartyId || remark.companyId || '',
             hrCompanyActive: hrVisibility.hrCompanyActive,
             hrEmployeeActive: hrVisibility.hrEmployeeActive,
-            companyShare: initialHrShares?.companyShare ?? remark.companyShare ?? remark.hrReviewCompanyPay ?? remark.companyPayAmount ?? '',
-            employeeShare: initialHrShares?.employeeShare ?? remark.employeeShare ?? remark.hrReviewEmployeePay ?? remark.employeePayAmount ?? '',
-            accountsEmployeeRows: initialHrShares?.accountsEmployeeRows || namedEmployeeRows,
+            companyShare: initialHrShares?.companyShare ?? companyFullShares?.companyShare ?? remark.companyShare ?? remark.hrReviewCompanyPay ?? remark.companyPayAmount ?? '',
+            employeeShare: initialHrShares?.employeeShare ?? companyFullShares?.employeeShare ?? remark.employeeShare ?? remark.hrReviewEmployeePay ?? remark.employeePayAmount ?? '',
+            accountsEmployeeRows: initialHrShares?.accountsEmployeeRows || companyFullShares?.accountsEmployeeRows || namedEmployeeRows,
             hrRemarks: remark.hrRemarks || '',
             approvedQuotationChoice: remark.approvedQuotationChoice || '',
             accountsRemarks: remark.accountsRemarks || '',
@@ -904,12 +956,16 @@ export default function VehicleServiceFlowBoard({
             ),
             paymentStatus: remark.paymentStatus || 'Pending',
             paymentReference: remark.paymentReference || '',
-            companyLiability: remark.finalCompanyLiability != null && remark.finalCompanyLiability !== ''
-                ? remark.finalCompanyLiability
-                : defaultShares.company,
-            employeeLiability: remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
-                ? remark.finalEmployeeLiability
-                : defaultShares.employee,
+            companyLiability: companyPaysInvoice
+                ? (money(payableAmount) || defaultShares.company)
+                : remark.finalCompanyLiability != null && remark.finalCompanyLiability !== ''
+                    ? remark.finalCompanyLiability
+                    : defaultShares.company,
+            employeeLiability: companyPaysInvoice
+                ? 0
+                : remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
+                    ? remark.finalEmployeeLiability
+                    : defaultShares.employee,
             paymentEmployeeRows: (() => {
                 const saved = Array.isArray(remark.employeeLiabilityRows) && remark.employeeLiabilityRows.length
                     ? remark.employeeLiabilityRows
@@ -918,17 +974,21 @@ export default function VehicleServiceFlowBoard({
                     return saved.map((row) => ({
                         employeeId: String(row.employeeId || '').trim(),
                         employeeName: String(row.employeeName || row.name || '').trim(),
-                        paidAmount: row.paidAmount != null && row.paidAmount !== '' ? String(row.paidAmount) : '',
+                        paidAmount: companyPaysInvoice
+                            ? ''
+                            : row.paidAmount != null && row.paidAmount !== '' ? String(row.paidAmount) : '',
                     }));
                 }
                 return [{
                     employeeId: String(remark.vehicleDrivenById || remark.carDrivenByEmployeeId || '').trim(),
                     employeeName: String(remark.vehicleDrivenByName || '').trim(),
-                    paidAmount: String(
-                        remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
-                            ? remark.finalEmployeeLiability
-                            : defaultShares.employee,
-                    ),
+                    paidAmount: companyPaysInvoice
+                        ? ''
+                        : String(
+                            remark.finalEmployeeLiability != null && remark.finalEmployeeLiability !== ''
+                                ? remark.finalEmployeeLiability
+                                : defaultShares.employee,
+                        ),
                 }];
             })(),
             thirdParty: remark.finalThirdParty != null && remark.finalThirdParty !== ''
@@ -1034,7 +1094,16 @@ export default function VehicleServiceFlowBoard({
     const estimate = money(form.estimatedCost);
     const actualInvoice = money(form.invoiceAmount || form.actualCost);
     const variance = estimate - actualInvoice;
-    const approvedEmployee = money(remark.employeeShare ?? remark.hrReviewEmployeePay);
+    const approvedCompanyShare = money(remark.companyShare ?? remark.hrReviewCompanyPay ?? remark.companyPayAmount);
+    const approvedShareTotal = [
+        remark.hrReviewApprovedAmount,
+        remark.estimatedServiceCost,
+        remark.estimatedCost,
+        service?.value,
+    ].map(money).find((value) => value > 0) || 0;
+    const approvedEmployee = companyPaysFullAmount(approvedShareTotal, approvedCompanyShare)
+        ? 0
+        : money(remark.employeeShare ?? remark.hrReviewEmployeePay);
     const accidentQuote = (key) =>
         (Array.isArray(remark.accidentGarageQuotes) ? remark.accidentGarageQuotes : []).find(
             (row) => String(row?.key || '').toLowerCase() === key,
@@ -1702,7 +1771,14 @@ export default function VehicleServiceFlowBoard({
                     });
                     return;
                 }
-                const balanced = balanceAccountsShares(approvedTotal, form.companyShare, accountsEmployeeRows);
+                const companyPaidFull = companyPaysFullAmount(approvedTotal, form.companyShare)
+                    || (!(form.hrEmployeeActive === true || money(form.employeeShare) > 0) && money(form.companyShare) > 0);
+                const shareRows = companyPaidFull
+                    ? clearEmployeePaidAmounts(accountsEmployeeRows)
+                    : accountsEmployeeRows;
+                const balanced = companyPaidFull
+                    ? companyOnlyAllocation(approvedTotal, shareRows)
+                    : balanceAccountsShares(approvedTotal, form.companyShare, shareRows);
                 const employeeRows = payableEmployeeRows(balanced.accountsEmployeeRows, employeeRowName);
                 const employeeAmount = employeeRows.length
                     ? sumAccountsEmployeeRows(employeeRows)
@@ -1796,7 +1872,13 @@ export default function VehicleServiceFlowBoard({
             const warrantyPay = String(remark.amountMode || form.amountMode || '').toLowerCase() === 'warranty';
             const chosenMethod = warrantyPay ? '' : (form.paymentMethod || remark.paymentMethod || 'cash');
             const approvedTotal = accountsApprovedAmount;
-            const balanced = balanceAccountsShares(approvedTotal, form.companyShare, accountsEmployeeRows);
+            const companyPaidFull = companyPaysFullAmount(approvedTotal, form.companyShare);
+            const shareRows = companyPaidFull
+                ? clearEmployeePaidAmounts(accountsEmployeeRows)
+                : accountsEmployeeRows;
+            const balanced = companyPaidFull
+                ? companyOnlyAllocation(approvedTotal, shareRows)
+                : balanceAccountsShares(approvedTotal, form.companyShare, shareRows);
             const employeeRows = payableEmployeeRows(balanced.accountsEmployeeRows, employeeRowName);
             const employeeAmount = employeeRows.length
                 ? sumAccountsEmployeeRows(employeeRows)
@@ -3780,17 +3862,20 @@ function HrServiceApprovalPanel({
     const rows = Array.isArray(employeeRows) && employeeRows.length
         ? employeeRows
         : [{ employeeId: '', employeeName: '', paidAmount: employeeShare || '' }];
-    const employeeTotal = Array.isArray(employeeRows) && employeeRows.length
-        ? sumAccountsEmployeeRows(employeeRows)
-        : money(employeeShare);
-    const shares = resolveCostShares(selectedAmount, companyShare, employeeTotal, warranty);
+    const companyPaysAll = companyPaysFullAmount(selectedAmount, companyShare);
+    const employeeTotal = companyPaysAll
+        ? 0
+        : Array.isArray(employeeRows) && employeeRows.length
+            ? sumAccountsEmployeeRows(employeeRows)
+            : money(employeeShare);
+    const shares = resolveCostShares(selectedAmount, companyPaysAll ? selectedAmount : companyShare, employeeTotal, warranty);
     const allocated = money(shares.company) + money(shares.employee);
     const allocatedMatches = selectedAmount > 0 && Math.abs(allocated - money(selectedAmount)) <= 0.02;
     const base = allocated;
     const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
     const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
-    const showCompanyShare = Boolean(companyActive);
-    const showEmployeeShare = Boolean(employeeActive);
+    const showCompanyShare = Boolean(companyActive) || companyPaysAll;
+    const showEmployeeShare = Boolean(employeeActive) && !companyPaysAll;
     const fieldClass = 'h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 disabled:bg-slate-50 disabled:text-slate-500';
     return (
         <div className="space-y-4 text-sm text-slate-800">
@@ -4063,16 +4148,19 @@ function AccountsApprovalSummaryPanel({
     const rows = Array.isArray(employeeRows) && employeeRows.length
         ? employeeRows
         : [{ employeeId: '', employeeName: '', paidAmount: employeeShare || '' }];
-    const employeeTotal = Array.isArray(employeeRows) && employeeRows.length
-        ? sumAccountsEmployeeRows(employeeRows)
-        : money(employeeShare);
-    const shares = resolveCostShares(amount, companyShare, employeeTotal, warranty);
+    const companyPaysAll = companyPaysFullAmount(amount, companyShare);
+    const employeeTotal = companyPaysAll
+        ? 0
+        : Array.isArray(employeeRows) && employeeRows.length
+            ? sumAccountsEmployeeRows(employeeRows)
+            : money(employeeShare);
+    const shares = resolveCostShares(amount, companyPaysAll ? amount : companyShare, employeeTotal, warranty);
     const base = money(shares.company) + money(shares.employee);
     const companyPct = base > 0 ? (money(shares.company) / base) * 100 : 0;
     const employeePct = base > 0 ? (money(shares.employee) / base) * 100 : 0;
     const approved = quotes.find((row) => row.key && row.key === chosenKey) || quotes.find((row) => row.url || row.name);
     const namedRows = rows.filter((row) => String(row.employeeId || '').trim() || String(row.employeeName || '').trim() || money(row.paidAmount) > 0);
-    const showEmployeeBreakdown = namedRows.length > 1;
+    const showEmployeeBreakdown = !companyPaysAll && namedRows.length > 1;
     return (
         <div className="space-y-4 text-sm text-slate-800">
             <div className="grid gap-2 sm:grid-cols-2">
@@ -4211,10 +4299,13 @@ function AccountsApprovalPanel({
     const rows = Array.isArray(employeeRows) && employeeRows.length
         ? employeeRows
         : [{ employeeId: '', employeeName: '', paidAmount: employeeShare || '' }];
-    const employeeTotal = Array.isArray(employeeRows) && employeeRows.length
-        ? sumAccountsEmployeeRows(employeeRows)
-        : money(employeeShare);
-    const shares = resolveCostShares(amount, companyShare, employeeTotal, warranty);
+    const companyPaysAll = companyPaysFullAmount(amount, companyShare);
+    const employeeTotal = companyPaysAll
+        ? 0
+        : Array.isArray(employeeRows) && employeeRows.length
+            ? sumAccountsEmployeeRows(employeeRows)
+            : money(employeeShare);
+    const shares = resolveCostShares(amount, companyPaysAll ? amount : companyShare, employeeTotal, warranty);
     const allocated = money(shares.company) + money(shares.employee);
     const allocatedMatches = Math.abs(allocated - money(amount)) <= 0.02;
     const base = allocated;

@@ -257,6 +257,19 @@ function normalizeAssetListStatusFilter(raw) {
 
 const ASSET_LIST_PER_PAGE_OPTIONS = [10, 50, 100];
 
+const ASSET_LIST_TH_PAD = '!px-1.5 sm:!px-2 lg:!px-2.5 !py-2 !whitespace-normal';
+const ASSET_LIST_WRAP_CELL = 'whitespace-normal break-words';
+
+function AssetListColGroup({ widths }) {
+    return (
+        <colgroup>
+            {widths.map((width, index) => (
+                <col key={`${width}-${index}`} style={{ width }} />
+            ))}
+        </colgroup>
+    );
+}
+
 function parseAssetListPerPage(raw) {
     const parsed = parseInt(raw || '10', 10);
     return ASSET_LIST_PER_PAGE_OPTIONS.includes(parsed) ? parsed : 10;
@@ -1962,7 +1975,7 @@ function AssetPageContent() {
 
                     <Navbar />
 
-                    <div className="p-3 sm:p-5 lg:p-8 w-full max-w-full overflow-x-hidden" style={{ backgroundColor: '#F2F6F9' }}>
+                    <div className="p-3 sm:p-4 lg:p-5 w-full max-w-full overflow-x-hidden" style={{ backgroundColor: '#F2F6F9' }}>
 
                         <AssetListSummaryPanels
                             leftCards={toolsSummaryLeftCards}
@@ -2654,13 +2667,21 @@ function AssetPageContent() {
 
                         <div className="bg-white rounded-lg shadow-sm overflow-hidden w-full max-w-full">
 
-                            <div className="overflow-x-auto w-full max-w-full">
+                            <div className="w-full max-w-full overflow-x-auto lg:overflow-x-hidden">
 
-                                <table className="w-full min-w-[720px] sm:min-w-[900px] lg:min-w-0 table-auto text-xs sm:text-sm">
+                                <table className="w-full min-w-[640px] lg:min-w-0 table-fixed text-xs sm:text-sm">
 
                                     {activeTab === 'asset' ? (
 
                                         <>
+
+                                            <AssetListColGroup
+                                                widths={
+                                                    selectionMode
+                                                        ? ['3%', '5.5%', '11%', '9.5%', '10.5%', '12%', '7.5%', '10%', '7.5%', '8.5%', '12%', '3%']
+                                                        : ['5.5%', '11.5%', '10%', '11.5%', '12.5%', '8%', '10%', '8%', '9.5%', '10.5%', '3%']
+                                                }
+                                            />
 
                                             <thead className="bg-gray-50 border-b border-gray-200">
 
@@ -2668,7 +2689,7 @@ function AssetPageContent() {
 
                                                     {selectionMode && (
 
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left">
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left">
 
                                                             <button
 
@@ -2706,18 +2727,18 @@ function AssetPageContent() {
 
                                                     )}
 
-                                                    <SortableTh label="SL NO" sortKey="slNo" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="ID" sortKey="assetId" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="TYPE" sortKey="type" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="CATEGORY" sortKey="category" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="NAME" sortKey="name" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="VALUE" sortKey="value" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="PURCHASE DATE" sortKey="purchaseDate" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="INVOICE" sortKey="invoice" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="ACCESSORIES" sortKey="accessories" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
-                                                    <SortableTh label="STATUS" sortKey="status" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className="lg:py-4" />
+                                                    <SortableTh label="SL NO" sortKey="slNo" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="ID" sortKey="assetId" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="TYPE" sortKey="type" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="CATEGORY" sortKey="category" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="NAME" sortKey="name" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="VALUE" sortKey="value" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="PURCHASE DATE" sortKey="purchaseDate" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={`${ASSET_LIST_TH_PAD} whitespace-normal`} />
+                                                    <SortableTh label="INVOICE" sortKey="invoice" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
+                                                    <SortableTh label="ACCESSORIES" sortKey="accessories" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={`${ASSET_LIST_TH_PAD} whitespace-normal`} />
+                                                    <SortableTh label="STATUS" sortKey="status" activeKey={sortKey} direction={sortDirection} onSort={handleAssetListSort} className={ASSET_LIST_TH_PAD} />
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
 
                                                 </tr>
 
@@ -2770,7 +2791,7 @@ function AssetPageContent() {
 
                                                             {selectionMode && (
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap">
 
                                                                     {assignmentMode === 'bulk' && ['Unassigned', 'Returned'].includes(item.status) ? (
 
@@ -2810,37 +2831,37 @@ function AssetPageContent() {
 
                                                             )}
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                 <div className="relative z-10 pointer-events-none">{assetListPagination.startIndex + index + 1}</div>
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700 font-medium text-blue-600 hover:underline">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700 font-medium text-blue-600 hover:underline">
                                                                 <div className="relative z-10 pointer-events-none">{item.assetId}</div>
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                            <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 ${ASSET_LIST_WRAP_CELL}`}>
                                                                 <div className="relative z-10 pointer-events-none">{item.type}</div>
                                                             </td>
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                            <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 ${ASSET_LIST_WRAP_CELL}`}>
                                                                 <div className="relative z-10 pointer-events-none">{item.category}</div>
                                                             </td>
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700 font-semibold">
+                                                            <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 font-semibold ${ASSET_LIST_WRAP_CELL}`}>
                                                                 <div className="relative z-10 pointer-events-none">{item.name || '-'}</div>
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
 
                                                                 {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'AED' }).format(getToolsAssetTotalValue(item))}
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
 
                                                                 {item.purchaseDate ? new Date(item.purchaseDate).toLocaleDateString('en-GB') : '-'}
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap">
 
                                                                 {item.invoiceFile ? (
 
@@ -2865,7 +2886,7 @@ function AssetPageContent() {
 
                                                                         }}
 
-                                                                        className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors"
+                                                                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors"
 
                                                                     >
 
@@ -2883,7 +2904,7 @@ function AssetPageContent() {
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
 
                                                                 <button
 
@@ -2897,7 +2918,7 @@ function AssetPageContent() {
 
                                                                     }}
 
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors border border-blue-100"
+                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors border border-blue-100"
 
                                                                     title="View Accessories"
 
@@ -2911,23 +2932,23 @@ function AssetPageContent() {
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                            <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 ${ASSET_LIST_WRAP_CELL}`}>
 
-                                                                <div className="flex flex-col items-start gap-0.5">
+                                                                <div className="flex min-w-0 flex-col items-start gap-0.5">
                                                                     {assetListShouldShowWaitingBadge(item) ? (
                                                                         <>
-                                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${getAssetStatusBadgeClass(item.status, item)}`}>
+                                                                            <span className={`inline-flex max-w-full items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-normal break-words ${getAssetStatusBadgeClass(item.status, item)}`}>
                                                                                 {getAssetDetailsPrimaryStatusLabel(item)}
                                                                             </span>
                                                                             <span
-                                                                                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap text-amber-600 bg-amber-50 border border-amber-100"
+                                                                                className="inline-flex max-w-full items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-normal break-words text-amber-600 bg-amber-50 border border-amber-100"
                                                                                 title={getAssetListWaitingLabel(item)}
                                                                             >
                                                                                 {getAssetListWaitingLabel(item)}
                                                                             </span>
                                                                         </>
                                                                     ) : (
-                                                                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-nowrap ${getAssetStatusBadgeClass(item.status, item)}`}>
+                                                                        <span className={`inline-flex max-w-full items-center px-1.5 py-0.5 rounded-full text-[calc(9px*var(--erp-ui))] font-bold uppercase tracking-wide whitespace-normal break-words ${getAssetStatusBadgeClass(item.status, item)}`}>
                                                                             {(() => {
                                                                                 const statusStr = String(item.status || '');
                                                                                 const isPoolStatus =
@@ -2961,7 +2982,7 @@ function AssetPageContent() {
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-right">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-right">
                                                                 <div className="relative z-20 flex items-center justify-end gap-2">
 
 
@@ -3015,25 +3036,27 @@ function AssetPageContent() {
 
                                         <>
 
+                                            <AssetListColGroup widths={['6%', '22%', '16%', '16%', '10%', '10%', '10%', '10%']} />
+
                                             <thead className="bg-gray-50 border-b border-gray-200">
 
                                                 <tr>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGN</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGN</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGN</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGN</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
 
                                                 </tr>
 
@@ -3138,11 +3161,11 @@ function AssetPageContent() {
                                                             className="hover:bg-gray-50 transition-colors cursor-pointer"
                                                         >
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">{index + 1}</td>
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">{index + 1}</td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm">
+                                                            <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm ${ASSET_LIST_WRAP_CELL}`}>
 
-                                                                <div className="flex items-center gap-3">
+                                                                <div className="flex min-w-0 items-center gap-3">
 
                                                                     <div className="w-10 h-10 rounded-lg overflow-hidden border border-gray-100 bg-gray-50 flex-shrink-0">
 
@@ -3162,27 +3185,27 @@ function AssetPageContent() {
 
                                                                     </div>
 
-                                                                    <span className="font-bold text-gray-900">{cat.name}</span>
+                                                                    <span className="min-w-0 font-bold text-gray-900 break-words">{cat.name}</span>
 
                                                                 </div>
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500 font-mono">{cat.categoryId || '-'}</td>
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-500 font-mono">{cat.categoryId || '-'}</td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-xs sm:text-sm text-gray-600 font-normal">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-600 font-normal">
 
                                                                 {cat.type || '-'}
 
                                                             </td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-mono">{cat.assetCount}</td>
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-mono">{cat.assetCount}</td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">{cat.assignedTotal}</td>
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600">{cat.assignedTotal}</td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">{cat.unassignedTotal}</td>
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600">{cat.unassignedTotal}</td>
 
-                                                            <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-right text-xs sm:text-sm">
+                                                            <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-right text-xs sm:text-sm">
 
                                                                 <div
                                                                     className="flex items-center justify-end gap-1"
@@ -3250,27 +3273,29 @@ function AssetPageContent() {
 
                                         <>
 
+                                            <AssetListColGroup widths={['6%', '14%', '20%', '10%', '14%', '12%', '16%', '8%']} />
+
                                             <thead className="bg-gray-50 border-b border-gray-200">
 
                                                 <tr>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
 
 
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
 
                                                 </tr>
 
@@ -3315,19 +3340,19 @@ function AssetPageContent() {
                                                                 }}
                                                             >
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">{index + 1}</td>
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500 font-mono">{row.accessoryCatalogId || '—'}</td>
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">{index + 1}</td>
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-500 font-mono">{row.accessoryCatalogId || '—'}</td>
 
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-xs sm:text-sm font-medium text-gray-900">{row.name}</td>
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-gray-900">{row.name}</td>
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600">
 
                                                                     {Number(row.price || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
 
                                                                 </td>
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-xs sm:text-sm text-gray-600 max-w-md">
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-600 max-w-md">
                                                                     {catalogRowStatus(row) === 'Attached'
                                                                         ? (() => {
                                                                             const directAssetId = row?.assetItemId?.assetId || row?.assetId;
@@ -3342,7 +3367,7 @@ function AssetPageContent() {
                                                                         : ''}
                                                                 </td>
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm">
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm">
                                                                     <span
                                                                         className={`px-2 py-0.5 rounded-full text-[calc(10px*var(--erp-ui))] font-bold uppercase ${catalogRowStatus(row) === 'Pending'
                                                                             ? 'bg-amber-50 text-amber-600 border border-amber-100'
@@ -3361,14 +3386,14 @@ function AssetPageContent() {
                                                                     </span>
                                                                 </td>
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-xs sm:text-sm text-gray-700 max-w-[14rem]">
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 max-w-[14rem]">
                                                                     {isCatalogTerminalStatus(row)
                                                                         ? ''
                                                                         : (row.ownedByDisplay || '').trim() || '—'}
                                                                 </td>
 
 
-                                                                <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-right text-xs sm:text-sm">
+                                                                <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-right text-xs sm:text-sm">
 
                                                                     {isAdmin() && !isCatalogTerminalStatus(row) && (
 
@@ -3399,7 +3424,7 @@ function AssetPageContent() {
                                                             </ListTableRowLink>
                                                             {expandedAccessoryCatalogId === row._id && (
                                                                 <tr className="bg-slate-50/60">
-                                                                    <td colSpan="8" className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4">
+                                                                    <td colSpan="8" className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5">
                                                                         <div className="rounded-xl border border-slate-200 bg-white p-4">
                                                                             <p className="text-xs font-semibold text-slate-500 mb-3">
                                                                                 <span className="text-slate-700">Details: </span>
@@ -3496,19 +3521,20 @@ function AssetPageContent() {
                                     ) : activeTab === 'lossDamage' ? (
                                         lossDamageSubTab === 'assets' ? (
                                             <>
+                                                <AssetListColGroup widths={['4%', '11.5%', '10%', '11%', '13%', '8%', '9%', '10%', '8%', '11%', '4.5%']} />
                                                 <thead className="bg-gray-50 border-b border-gray-200">
                                                     <tr>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">VALUE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">LOST DATE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ACCESSORIES</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">VALUE</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">LOST DATE</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ACCESSORIES</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-white divide-y divide-gray-200">
@@ -3538,30 +3564,30 @@ function AssetPageContent() {
                                                                     id={buildAssetFocusElementId({ assetId: item._id })}
                                                                     className="hover:bg-rose-50/40 transition-colors cursor-pointer"
                                                                 >
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                         <div className="relative z-10 pointer-events-none">{index + 1}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm font-medium text-blue-600 hover:underline">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm font-medium text-blue-600 hover:underline">
                                                                         <div className="relative z-10 pointer-events-none">{displayId}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 ${ASSET_LIST_WRAP_CELL}`}>
                                                                         <div className="relative z-10 pointer-events-none">{item.type}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 ${ASSET_LIST_WRAP_CELL}`}>
                                                                         <div className="relative z-10 pointer-events-none">{item.category}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 font-semibold">
+                                                                    <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-900 font-semibold ${ASSET_LIST_WRAP_CELL}`}>
                                                                         <div className="relative z-10 pointer-events-none">{displayName}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                         <div className="relative z-10 pointer-events-none">
                                                                             {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'AED' }).format(getToolsAssetTotalValue(item))}
                                                                         </div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                         <div className="relative z-10 pointer-events-none">{formatLostDate(row)}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-500">
                                                                         {isEol ? (
                                                                             <span className="text-blue-600 font-semibold">View Asset</span>
                                                                         ) : fineIdForRow ? (
@@ -3576,26 +3602,26 @@ function AssetPageContent() {
                                                                             <span className="text-gray-400 pointer-events-none">Pending</span>
                                                                         )}
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap">
                                                                         <button
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setSelectedAssetForAccessories(item);
                                                                                 setAccessoriesModalOpen(true);
                                                                             }}
-                                                                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors border border-blue-100"
+                                                                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors border border-blue-100"
                                                                             title="View Accessories"
                                                                         >
                                                                             <Eye size={12} />
                                                                             View
                                                                         </button>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap">
                                                                         <span className="px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase bg-amber-50 text-amber-800 border border-amber-100 pointer-events-none">
                                                                             {displayStatus}
                                                                         </span>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-right">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-right">
                                                                         {isAdmin() && (
                                                                             <button
                                                                                 type="button"
@@ -3625,17 +3651,18 @@ function AssetPageContent() {
                                             </>
                                         ) : (
                                             <>
+                                                <AssetListColGroup widths={['5%', '13%', '18%', '9%', '12%', '11%', '10%', '14%', '8%']} />
                                                 <thead className="bg-gray-50 border-b border-gray-200">
                                                     <tr>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
-                                                        <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Accessories ID</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">NAME</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">PRICE</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSET ID</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">FINE LINK</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">STATUS</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">Owned by</th>
+                                                        <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"> </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-white divide-y divide-gray-200">
@@ -3675,13 +3702,13 @@ function AssetPageContent() {
                                                                     })}
                                                                     className="hover:bg-rose-50/40 transition-colors cursor-pointer"
                                                                 >
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                         <div className="relative z-10 pointer-events-none">{index + 1}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm font-medium text-blue-600 hover:underline">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm font-medium text-blue-600 hover:underline">
                                                                         <div className="relative z-10 pointer-events-none">{displayId}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-xs sm:text-sm text-gray-900 font-semibold">
+                                                                    <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-900 font-semibold ${ASSET_LIST_WRAP_CELL}`}>
                                                                         <div className="relative z-10 pointer-events-none flex flex-col">
                                                                             <span>{displayName}</span>
                                                                             <span className="text-[calc(11px*var(--erp-ui))] text-slate-500 font-medium">
@@ -3689,15 +3716,15 @@ function AssetPageContent() {
                                                                             </span>
                                                                         </div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                         <div className="relative z-10 pointer-events-none">
                                                                             {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'AED' }).format(acc?.amount || 0)}
                                                                         </div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600">
                                                                         <div className="relative z-10 pointer-events-none">{item.assetId}</div>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-500">
                                                                         {isEol ? (
                                                                             <span className="text-blue-600 font-semibold">View Asset</span>
                                                                         ) : fineIdForRow ? (
@@ -3712,15 +3739,15 @@ function AssetPageContent() {
                                                                             <span className="text-gray-400 pointer-events-none">Pending</span>
                                                                         )}
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap">
                                                                         <span className="px-2.5 py-1 rounded-full text-[calc(10px*var(--erp-ui))] font-black uppercase bg-amber-50 text-amber-800 border border-amber-100 pointer-events-none">
                                                                             {displayStatus}
                                                                         </span>
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">
                                                                         {resolveAssetListAssigneeStr(item) || '—'}
                                                                     </td>
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-right">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-right">
                                                                         {isAdmin() && (
                                                                             <button
                                                                                 type="button"
@@ -3754,25 +3781,27 @@ function AssetPageContent() {
 
                                         <>
 
+                                            <AssetListColGroup widths={['6%', '22%', '16%', '16%', '10%', '10%', '12%', '8%']} />
+
                                             <thead className="bg-gray-50 border-b border-gray-200">
 
                                                 <tr>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">SL NO</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">TYPE</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">CATEGORY</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSETS</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSETS</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGNED</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">ASSIGNED</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGNED</th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-left text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider">UNASSIGNED</th>
 
-                                                    <th className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
+                                                    <th className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 text-right text-[calc(10px*var(--erp-ui))] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider"></th>
 
                                                 </tr>
 
@@ -3840,11 +3869,11 @@ function AssetPageContent() {
                                                                     className="hover:bg-gray-50 transition-colors cursor-pointer"
                                                                 >
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">{index + 1}</td>
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-700">{index + 1}</td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
+                                                                    <td className={`px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 ${ASSET_LIST_WRAP_CELL}`}>
 
-                                                                        <div className="flex items-center gap-3">
+                                                                        <div className="flex min-w-0 items-center gap-3">
 
                                                                             <div className="w-10 h-10 rounded-lg overflow-hidden border border-gray-100 bg-gray-50 flex-shrink-0">
 
@@ -3864,23 +3893,23 @@ function AssetPageContent() {
 
                                                                             </div>
 
-                                                                            <span className="font-bold text-gray-900">{type.type}</span>
+                                                                            <span className="min-w-0 font-bold text-gray-900 break-words">{type.type}</span>
 
                                                                         </div>
 
                                                                     </td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-500 font-mono">{type.assetId}</td>
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-500 font-mono">{type.assetId}</td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-mono">{type.categoryCount || 0}</td>
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-mono">{type.categoryCount || 0}</td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-mono">{stats.count}</td>
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-mono">{stats.count}</td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-medium">{stats.assigned}</td>
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-medium">{stats.assigned}</td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-medium">{stats.unassigned}</td>
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-xs sm:text-sm text-gray-600 font-medium">{stats.unassigned}</td>
 
-                                                                    <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap text-right">
+                                                                    <td className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 whitespace-nowrap text-right">
 
                                                                         <div
                                                                             className="flex items-center justify-end gap-1"
@@ -3956,7 +3985,7 @@ function AssetPageContent() {
                             {/* Pagination Footer */}
 
                             {activeTab === 'asset' && assetListPagination.totalItems > 0 && (
-                                <div className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 border-t border-gray-200 flex items-center justify-between flex-wrap gap-2 sm:gap-3 lg:gap-4">
+                                <div className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 border-t border-gray-200 flex items-center justify-between flex-wrap gap-2 sm:gap-3 lg:gap-4">
                                     <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 flex-wrap">
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm text-gray-600">Show</span>
@@ -4040,7 +4069,7 @@ function AssetPageContent() {
                                     ? lossDamageListRows.length
                                     : assetTypes.length) > 0) && (
 
-                                    <div className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 border-t border-gray-200">
+                                    <div className="px-1.5 sm:px-2 lg:px-2.5 py-2 sm:py-2.5 border-t border-gray-200">
 
                                         <p className="text-sm text-gray-500">
 

@@ -47,11 +47,15 @@ const PAGE_SIZE_OPTIONS = [
 ];
 const SCOPES = ['My Task', 'All Task'];
 const TASK_BOARDS = [
-    { id: 'mine', label: 'My Task' },
-    { id: 'requests', label: 'My Requests' },
-    { id: 'review', label: 'Review Pending' },
-    { id: 'completed', label: 'My Completed Tasks' },
-    { id: 'all', label: 'All Task' },
+    { id: 'mine', label: 'My Tasks' },
+    { id: 'requests', label: 'Created by Me' },
+    { id: 'reassigned', label: 'Reassigned Tasks' },
+    { id: 'review', label: 'Pending Approval' },
+    { id: 'acceptance', label: 'Pending Acceptance' },
+    { id: 'overdue', label: 'Overdue Tasks' },
+    { id: 'completed', label: 'Completed Tasks' },
+    { id: 'cancelled', label: 'Cancelled Tasks' },
+    { id: 'all', label: 'All Tasks' },
 ];
 const DATE_RANGES = [
     { id: 'all', label: 'All Days' },
@@ -199,7 +203,7 @@ function readTaskListFilters(params) {
     const defaultStatus = typeFilter === 'Project Task' ? 'All Status' : 'Pending';
     const stateFallback = typeFilter === 'Project Task'
         ? 'all'
-        : (board === 'completed' ? 'closed' : board === 'all' ? 'all' : 'open');
+        : (board === 'completed' || board === 'cancelled' ? 'closed' : board === 'all' ? 'all' : 'open');
     return {
         board,
         stateFilter: oneOf(paramValue(params, 'state', stateFallback), ['open', 'closed', 'all'], stateFallback),
@@ -392,7 +396,18 @@ function rowForViewer(task, viewer) {
 
 function taskInBoard(task, board, viewer) {
     if (board === 'all') return true;
-    if (board === 'completed') return assignedToViewer(task, viewer) && taskIsCompleted(task);
+    if (board === 'completed') return taskIsCompleted(task);
+    if (board === 'cancelled') {
+        const shown = listStatus(task);
+        return shown === 'Cancelled' || shown === 'Rejected';
+    }
+    if (board === 'overdue') return listStatus(task) === 'Overdue' && taskIsOpenState(task);
+    if (board === 'reassigned') {
+        return taskHasReassignee(task) && viewerIsOriginalAssignee(task, viewer) && taskIsOpenState(task);
+    }
+    if (board === 'acceptance') {
+        return Boolean(task.reviewPending) && displayTaskType(task.taskCategory) === 'General Task';
+    }
     const tabs = openTaskTabs(task, tabRole(task, viewer));
     if (board === 'mine') return tabs.mine && isOpenPending(listStatus(task)) && !ownWorkDone(task, viewer);
     // Card totals match the Open list: pending only. Closed, completed, and rejected stay out.
@@ -410,13 +425,16 @@ function taskInBoard(task, board, viewer) {
 
 /** Tab membership plus the Open / Closed filter. Review Pending has no state filter. */
 function taskOnBoard(task, board, viewer, stateFilter) {
-    if (board === 'review') return taskInBoard(task, board, viewer);
+    if (board === 'review' || board === 'acceptance' || board === 'overdue' || board === 'reassigned') {
+        return taskInBoard(task, board, viewer);
+    }
     const closed = stateFilter === 'closed';
     if (board === 'all') {
         if (stateFilter === 'open') return taskIsOpenState(task);
         if (stateFilter === 'closed') return taskIsClosedState(task);
         return true;
     }
+    if (board === 'completed' || board === 'cancelled') return taskInBoard(task, board, viewer);
     if (board === 'requests') {
         if (taskWaitingOnRequester(task)) return false;
         const requesterDone = finishedRoles(task, viewer).includes('requester');
@@ -1239,8 +1257,27 @@ function TaskManagerContent() {
     const load = useCallback(async () => {
         setError('');
         try {
-            const res = await axiosInstance.get('/Employee/task-manager/notifications', { skipToast: true });
-            setTasks(Array.isArray(res.data?.tasks) ? res.data.tasks : []);
+            const openRes = await axiosInstance.get('/Employee/task-manager/notifications', {
+                params: { scope: 'open' },
+                skipToast: true,
+            });
+            const openTasks = Array.isArray(openRes.data?.tasks) ? openRes.data.tasks : [];
+            setTasks(openTasks);
+            setLoading(false);
+            try {
+                const closedRes = await axiosInstance.get('/Employee/task-manager/notifications', {
+                    params: { scope: 'closed' },
+                    skipToast: true,
+                });
+                const closedTasks = Array.isArray(closedRes.data?.tasks) ? closedRes.data.tasks : [];
+                const seen = new Set(openTasks.map((task) => String(task.actionId || task.taskNumber || '')));
+                setTasks([
+                    ...openTasks,
+                    ...closedTasks.filter((task) => !seen.has(String(task.actionId || task.taskNumber || ''))),
+                ]);
+            } catch {
+                /* Open tasks are already on the page. Closed folders fill in on the next refresh. */
+            }
         } catch (err) {
             setError(err?.response?.data?.message || 'Could not load notifications.');
         } finally {
@@ -1350,8 +1387,36 @@ function TaskManagerContent() {
             projectPending: projectTasks.filter((task) => projectTaskBucket(task) === 'pending').length,
             projectApproval: projectTasks.filter((task) => projectTaskBucket(task) === 'approval').length,
             projectCompleted: projectTasks.filter((task) => projectTaskBucket(task) === 'completed').length,
+            overdue: tasks.filter((task) => taskInBoard(task, 'overdue', viewer)).length,
+            completed: tasks.filter((task) => taskIsCompleted(task)).length,
+            open: tasks.filter((task) => taskIsOpenState(task)).length,
         };
     }, [tasks, viewer, typeFilter, scope]);
+
+    const categorySummary = useMemo(() => (
+        ['System Task', 'Workflow Task', 'General Task', 'Project Task'].map((type) => {
+            const rows = tasks.filter((task) => displayTaskType(task.taskCategory) === type || (type === 'Project Task' && isProjectTask(task)));
+            return {
+                type,
+                open: rows.filter((task) => taskIsOpenState(task)).length,
+                closed: rows.filter((task) => taskIsClosedState(task)).length,
+            };
+        })
+    ), [tasks]);
+
+    const workload = useMemo(() => {
+        const byPerson = new Map();
+        for (const task of tasks) {
+            if (!taskIsOpenState(task)) continue;
+            const name = employeeListName(task.reassignedAssigneeName || task.assigneeName || task.mainAssigneeName || '') || 'Unassigned';
+            const current = byPerson.get(name) || { name, total: 0, System: 0, Workflow: 0, General: 0, Project: 0 };
+            const type = isProjectTask(task) ? 'Project' : displayTaskType(task.taskCategory).replace(' Task', '');
+            current.total += 1;
+            if (current[type] != null) current[type] += 1;
+            byPerson.set(name, current);
+        }
+        return [...byPerson.values()].sort((a, b) => b.total - a.total).slice(0, 8);
+    }, [tasks]);
 
     const workOrderNumbers = useMemo(() => workOrderDisplayNumbers(tasks), [tasks]);
 
@@ -1489,9 +1554,9 @@ function TaskManagerContent() {
         setPage(1);
         setSortKey('listDate');
         setSortDirection('desc');
-        if (next === 'completed') setStateFilter('closed');
+        if (next === 'completed' || next === 'cancelled') setStateFilter('closed');
         else if (next === 'all') setStateFilter('all');
-        else if (next !== 'review') setStateFilter('open');
+        else if (next !== 'review' && next !== 'acceptance' && next !== 'overdue' && next !== 'reassigned') setStateFilter('open');
         setProjectBucket('');
         setTypeFilter('All Types');
         setAllGroupsOpen(false);
@@ -1643,7 +1708,7 @@ function TaskManagerContent() {
                         {formatDisplayDate(rowDate(task, board, viewer)) || '—'}
                     </td>
                     <td className="px-3 py-3.5">
-                        <PersonCell name={task.requesterName} photo={task.requesterPhoto} />
+                        <PersonCell name={task.taskOwnerName || task.requesterName} photo={task.requesterPhoto} />
                     </td>
                     <td className="px-3 py-3.5">
                         <AssigneeCell task={task} />
@@ -1799,9 +1864,49 @@ function TaskManagerContent() {
                     </div>
                     </div>
 
+                    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        {categorySummary.map((item) => (
+                            <button
+                                key={item.type}
+                                type="button"
+                                onClick={() => {
+                                    if (item.type === 'Project Task') showProjectTasks('');
+                                    else {
+                                        selectBoard('all');
+                                        setTypeFilter(item.type);
+                                    }
+                                }}
+                                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm hover:border-blue-200"
+                            >
+                                <p className="text-sm font-semibold text-slate-800">{item.type === 'System Task' ? 'System Tasks' : item.type === 'Workflow Task' ? 'Workflow Tasks' : item.type === 'General Task' ? 'General Tasks' : 'Project Tasks'}</p>
+                                <p className="mt-1 text-xs text-slate-500">{item.open} open · {item.closed} closed</p>
+                            </button>
+                        ))}
+                    </div>
+
+                    {workload.length ? (
+                        <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <p className="text-sm font-semibold text-slate-800">Pending Tasks by Employee</p>
+                            <p className="mt-1 text-xs text-slate-500">Counted against the person currently responsible for the next action.</p>
+                            <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
+                                {workload.map((row) => (
+                                    <div key={row.name} className="rounded-xl border border-slate-100 px-3 py-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="truncate text-sm font-semibold text-slate-700">{row.name}</p>
+                                            <span className="text-sm font-bold text-slate-900">{row.total}</span>
+                                        </div>
+                                        <p className="mt-1 text-[calc(11px*var(--erp-ui))] text-slate-500">
+                                            System {row.System} · Workflow {row.Workflow} · General {row.General} · Project {row.Project}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null}
+
                     <div className="mb-4 flex flex-wrap items-center gap-3">
                         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Task lists">
-                            {TASK_BOARDS.filter((item) => item.id !== 'completed').map((item) => {
+                            {TASK_BOARDS.map((item) => {
                                 const active = board === item.id && typeFilter !== 'Project Task';
                                 return (
                                     <button
@@ -1844,7 +1949,7 @@ function TaskManagerContent() {
                                     className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
                                 />
                             </div>
-                            {board !== 'review' && board !== 'completed' ? (
+                            {board !== 'review' && board !== 'completed' && board !== 'cancelled' && board !== 'acceptance' && board !== 'overdue' && board !== 'reassigned' ? (
                                 <select
                                     value={stateFilter}
                                     onChange={(event) => {
@@ -2050,7 +2155,7 @@ function TaskManagerContent() {
                                             <SortableTh label="Task Type" columnKey="type" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         )}
                                         <SortableTh label={dateColumnLabel(board)} columnKey="listDate" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
-                                        <SortableTh label="Requester" columnKey="requester" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
+                                        <SortableTh label="Task Owner" columnKey="requester" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         <SortableTh label="Assignee" columnKey="assignee" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         <SortableTh label="Completion Date" columnKey="completionDate" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         <SortableTh label="Priority" columnKey="priority" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />

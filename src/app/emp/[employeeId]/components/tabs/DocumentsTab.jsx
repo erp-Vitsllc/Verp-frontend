@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { FileText, Download, Edit2, RotateCcw, Trash2, Plus, Upload, Ban } from 'lucide-react';
+import { FileText, Download, Edit2, RotateCcw, Trash2, Plus, Upload, Ban, Bell } from 'lucide-react';
+import axiosInstance from '@/utils/axios';
 import { crudAccess, getUserPermissions, isAdmin as isAdminUser } from '@/utils/permissions';
 import { canShowEmployeeRenewNotRenew, canDeleteEmployeeCard, canDeleteEmployeeOldDocumentRow } from '@/utils/employeeActivationSections';
 import { isEmployeeLeftUser } from '@/utils/employeeWorkStatus';
@@ -348,6 +349,7 @@ export default function DocumentsTab({
     const ROWS_PER_SECTION = 10;
     const [sectionPages, setSectionPages] = useState({});
     const [sectionExpanded, setSectionExpanded] = useState({});
+    const [expiryTasks, setExpiryTasks] = useState([]);
 
     const accDocLive = crudAccess('hrm_employees_view_documents_live');
     const accDocOld = crudAccess('hrm_employees_view_documents_old');
@@ -369,6 +371,52 @@ export default function DocumentsTab({
         if (tab === 'live' && !canDocLive) return 'old';
         return tab;
     }, [searchParams, canDocLive, canDocOld]);
+
+    useEffect(() => {
+        const employeeId = String(employee?._id || '').trim();
+        const employeeCode = String(employee?.employeeId || '').trim();
+        if (!employeeId && !employeeCode) {
+            setExpiryTasks([]);
+            return undefined;
+        }
+        let cancelled = false;
+        axiosInstance.get('/Employee/task-manager/expiry-tasks', {
+            params: { employeeId, employeeCode },
+            skipToast: true,
+        }).then((res) => {
+            if (!cancelled) setExpiryTasks(Array.isArray(res.data?.tasks) ? res.data.tasks : []);
+        }).catch(() => {
+            if (!cancelled) setExpiryTasks([]);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [employee?._id, employee?.employeeId]);
+
+    const expiryTaskForDoc = (doc) => {
+        const type = String(doc?.type || '').trim().toLowerCase();
+        if (!type) return null;
+        return expiryTasks.find((task) => {
+            const label = String(task.label || '').toLowerCase();
+            return label.includes(type) || type.split(/\s+/).some((part) => part.length > 3 && label.includes(part));
+        }) || null;
+    };
+
+    const renderExpiryTaskBell = (doc) => {
+        if (docStatusTab !== 'live') return null;
+        const task = expiryTaskForDoc(doc);
+        if (!task?.actionId) return null;
+        return (
+            <button
+                type="button"
+                title={task.taskNumber ? `Open task ${task.taskNumber}` : 'Open expiry task'}
+                onClick={() => router.push(`/task-manager/${encodeURIComponent(task.actionId)}`)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100"
+            >
+                <Bell size={14} />
+            </button>
+        );
+    };
 
     useEffect(() => {
         const ref = documentsTabBackRef;
@@ -1058,6 +1106,7 @@ export default function DocumentsTab({
                                                     <div className="flex flex-col">
                                                         <div className="flex items-center gap-2">
                                                             <span className="font-semibold text-gray-700 text-sm">{doc.type}</span>
+                                                            {renderExpiryTaskBell(doc)}
                                                             {doc.isQueued && docStatusTab === 'live' && (
                                                                 <span
                                                                     className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"
@@ -1398,6 +1447,7 @@ export default function DocumentsTab({
                                                 <div className="flex flex-col">
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-sm font-medium text-gray-700">{doc.type}</span>
+                                                        {renderExpiryTaskBell(doc)}
                                                         {doc.isQueued && docStatusTab === 'live' && (
                                                             <span
                                                                 className="inline-flex items-center justify-center w-4 h-4 bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold rounded-full cursor-help animate-pulse"

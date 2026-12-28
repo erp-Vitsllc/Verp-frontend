@@ -652,7 +652,7 @@ function TaskDetailsPage() {
             );
             setTask(res.data?.task || null);
             setTab('updates');
-            toast({ title: 'Approved', description: res.data?.message || 'The assignee stays on this task.' });
+            toast({ title: 'Closed', description: res.data?.message || 'The completion was accepted and the task is closed.' });
         } catch (err) {
             const pending = pendingFromError(err, task?.accessPath);
             if (pending) setSourceBlock(pending);
@@ -696,7 +696,7 @@ function TaskDetailsPage() {
 
     const notes = task.notifications || { workUpdate: true, comment: true };
     const workOrderTask = Boolean(String(task.workOrderNo || '').trim()) || /^Work Order\b/i.test(String(task.requestType || ''));
-    const generalTask = !workOrderTask && (task.taskCategory === 'General Task' || task.taskCategory === 'Project Task');
+    const generalTask = !workOrderTask && task.taskCategory === 'General Task';
     const sourceApplies = !generalTask && (
         task.taskCategory === 'Workflow Task'
         || task.taskCategory === 'Work Flow Task'
@@ -840,7 +840,7 @@ function TaskDetailsPage() {
                                     onClick={approveGeneral}
                                     className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
                                 >
-                                    <Check size={14} /> Approve
+                                    <Check size={14} /> Accept & Close
                                 </button>
                             )}
                             {task.canRejectGeneral && (
@@ -1012,9 +1012,10 @@ function TaskDetailsPage() {
                         <Fact label="Task Status" value={statusText} pill={statusTone} />
                     </div>
                     <div className="mt-[clamp(0.65rem,1.6cqw,1rem)] grid grid-cols-2 gap-[clamp(0.5rem,1.6cqw,1rem)] @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
-                        <PersonFact label="Requester Name" name={task.requesterName} role={task.requesterRole} photo={task.requesterPhoto} />
+                        <PersonFact label="Task Owner" name={task.taskOwnerName || task.requesterName} role={task.requesterRole} photo={task.requesterPhoto} />
+                        <PersonFact label="Original Assignee" name={task.originalAssigneeName || task.mainAssigneeName || task.assigneeName} role="Original assignee" photo={task.mainAssigneePhoto || task.assigneePhoto} />
                         <PersonFact
-                            label="Assignee Name"
+                            label="Current Assignee"
                             name={pinned?.name || (waitingForRequester ? '' : (task.mainAssigneeName || task.assigneeName))}
                             role={pinned ? pinned.role : (waitingForRequester ? '' : (task.reassignedAssigneeName ? (task.mainAssigneeRole || 'Assignee') : task.assigneeRole))}
                             photo={pinned ? pinned.photo : (waitingForRequester ? '' : (task.reassignedAssigneeName ? task.mainAssigneePhoto : (task.mainAssigneePhoto || task.assigneePhoto)))}
