@@ -5,8 +5,43 @@ import { createPortal } from 'react-dom';
 import { ExternalLink, LocateFixed, MapPin, Search } from 'lucide-react';
 
 const LEAFLET_STYLESHEET = '/vendor/leaflet/leaflet.css';
+const LEAFLET_SCRIPT = '/vendor/leaflet/leaflet.js';
 
 const DUBAI = { lat: 25.2048, lng: 55.2708 };
+
+function loadLeafletScript() {
+    if (typeof window === 'undefined') {
+        return Promise.reject(new Error('The map could not be loaded.'));
+    }
+    if (window.L) return Promise.resolve(window.L);
+
+    const existing = document.querySelector(`script[src="${LEAFLET_SCRIPT}"]`);
+    if (existing) {
+        return new Promise((resolve, reject) => {
+            if (window.L) {
+                resolve(window.L);
+                return;
+            }
+            existing.addEventListener('load', () => {
+                if (window.L) resolve(window.L);
+                else reject(new Error('The map could not be loaded.'));
+            }, { once: true });
+            existing.addEventListener('error', () => reject(new Error('The map could not be loaded.')), { once: true });
+        });
+    }
+
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = LEAFLET_SCRIPT;
+        script.async = true;
+        script.onload = () => {
+            if (window.L) resolve(window.L);
+            else reject(new Error('The map could not be loaded.'));
+        };
+        script.onerror = () => reject(new Error('The map could not be loaded.'));
+        document.head.appendChild(script);
+    });
+}
 
 function mapsLinkFor(lat, lng) {
     const latitude = Number(lat).toFixed(6);
@@ -151,9 +186,8 @@ export default function GarageLocationField({ location = '', mapLink = '', onCha
 
         (async () => {
             try {
-                const mod = await import('leaflet');
+                const L = await loadLeafletScript();
                 if (disposed || !mapNodeRef.current) return;
-                const L = mod.default || mod;
                 leafletRef.current = L;
                 if (mapNodeRef.current._leaflet_id) {
                     mapNodeRef.current._leaflet_id = undefined;
