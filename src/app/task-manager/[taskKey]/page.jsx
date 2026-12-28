@@ -1970,7 +1970,7 @@ function EmailPreview({ mode, task, number, item, statusText }) {
 
 export default function TaskDetailsRoute() {
     return (
-        <PermissionGuard moduleId="hrm" permissionType="view">
+        <PermissionGuard moduleIds={['task_manager', 'hrm']} permissionType="view">
             <TaskDetailsPage />
         </PermissionGuard>
     );

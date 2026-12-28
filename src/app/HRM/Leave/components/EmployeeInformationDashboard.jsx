@@ -4102,54 +4102,108 @@ export default function EmployeeInformationDashboard({
             to: countTo,
         });
         const offDayCount = rangeDates.filter((date) => {
-            if (enclosedOff.has(date)) return false;
             const info = dayInfo(date);
             if (!info.holiday && !info.weeklyOff) return false;
             return earnsOffDayPay(recordsByDate[date], calendarNotes[date]);
         }).length;
         const policy = profile?.leavePolicy || {};
+        const daily = salaryBasis.daily;
+        const authTimes = policy.authorizedDeductionDays == null ? 1 : n(policy.authorizedDeductionDays);
         const unauthTimes = policy.unauthorizedDeductionDays == null ? 2 : n(policy.unauthorizedDeductionDays);
+        const paidDates = new Set(
+            (pay.workedRows || [])
+                .filter((row) => dayInfo(row.date).required)
+                .map((row) => row.date),
+        );
+        compOffWorkedRows(pay).forEach((row) => {
+            if (range.has(row.date)) paidDates.add(row.date);
+        });
+        const mispunchAmounts = mispunchDayAmounts(
+            monthRecords.filter((row) => {
+                const date = String(row?.date || '');
+                return (!countFrom || date >= countFrom) && (!countTo || date <= countTo) && deductionKind(row) === 'mispunch';
+            }),
+            policy,
+            daily,
+        );
         let lossHours = 0;
         let cancelledLossHours = 0;
-        let authorizedHours = 0;
-        let unauthorizedHours = 0;
-        const hourCap = (date) => {
-            const scheduled = isFlexibleWeek(scheduleWeek)
-                ? flexibleDayHours(scheduleWeek, date)
-                : dayHoursOf(scheduleWeek, date);
-            const hours = Number(scheduled) || 10;
-            return hours > 10 ? 10 : hours;
-        };
-        monthRecords.forEach((row) => {
-            const date = String(row?.date || '');
-            if (!range.has(date)) return;
-            if (row?.deductionWaived === true || hoursForgiven(row)) return;
-            const key = deductionKind(row);
+        let restoredDays = 0;
+        let authorizedDays = 0;
+        let authorizedShareDays = 0;
+        let unauthorizedDays = 0;
+        let unauthorizedApprovedDays = 0;
+        let annualDays = 0;
+        let unpaidSickDays = 0;
+        let sandwichDays = 0;
+        let suspendedDays = 0;
+        let missedPunchAmount = 0;
+        rangeDates.forEach((date) => {
+            if (enclosedOff.has(date)) sandwichDays += 1;
+        });
+        rangeDates.forEach((date) => {
+            if (!dayInfo(date).required) return;
+            const row = recordsByDate[date] || null;
+            const paid = paidDates.has(date);
+            if (!paid) restoredDays += 1;
+            if (!row) {
+                unauthorizedDays += 1;
+                return;
+            }
+            if (row.deductionWaived === true || hoursForgiven(row) || compOffCoversRecord(row, calendarNotes[date])) return;
+            const key = shownDeductionKind(row);
             if (key === 'late_arrived' || key === 'early_go') {
                 const hours = deductionLossHours(row, scheduleWeek);
-                if (row?.deductionWaived === true) cancelledLossHours += hours;
+                if (row.deductionWaived === true) cancelledLossHours += hours;
                 else lossHours += hours;
+                return;
+            }
+            if (key === 'mispunch') {
+                missedPunchAmount = money2(missedPunchAmount + (Number(mispunchAmounts.get(date)) || 0));
+                return;
+            }
+            if (key === 'sick_leave') {
+                if (String(row.leavePayType || '').toLowerCase() === 'unpaid') unpaidSickDays += 1;
+                return;
+            }
+            if (key === 'on_leave') {
+                annualDays += 1;
+                return;
+            }
+            if (key === 'suspended') {
+                suspendedDays += 1;
                 return;
             }
             if (key === 'authorized_leave') {
                 const share = explicitAuthorizedHourShare(row);
                 if (share != null) {
-                    authorizedHours += share * (n(row.hoursTaken) || hourCap(date));
+                    authorizedShareDays += share;
                     return;
                 }
-                const times = policy.authorizedDeductionDays == null ? 1 : n(policy.authorizedDeductionDays);
-                authorizedHours += leaveDayWeight(row, true) * times * hourCap(date);
+                authorizedDays += leaveDayWeight(row, true);
                 return;
             }
-            const punched = Boolean(String(row?.timeIn || '').trim() || String(row?.timeOut || '').trim());
-            const unmarked = (key === 'not_marked' || key === 'absent' || key === '') && !punched;
-            if (key === 'unauthorized_leave' || unmarked) {
-                const hours = String(row?.hourAdjustStatus || '') === 'approved'
-                    ? n(row.hoursApproved)
-                    : (key === 'unauthorized_leave' ? leaveDayWeight(row, false) : 1) * hourCap(date);
-                unauthorizedHours += hours;
+            if (key === 'unauthorized_leave' && String(row.hourAdjustStatus || '') === 'approved') {
+                const dayHours = dayHoursOf(scheduleWeek, date) || 8;
+                unauthorizedApprovedDays += dayHours > 0 ? n(row.hoursApproved) / dayHours : 0;
+                return;
             }
+            const punched = Boolean(String(row.timeIn || '').trim() || String(row.timeOut || '').trim());
+            const unmarked = (key === 'not_marked' || key === 'absent' || key === '' || key === 'unauthorized_leave') && (key === 'unauthorized_leave' || !punched);
+            if (key === 'unauthorized_leave') unauthorizedDays += leaveDayWeight(row, false);
+            else if (unmarked) unauthorizedDays += 1;
         });
+        const leaveCharges = [
+            { description: 'Authorized Leave', days: authorizedDays, times: authTimes },
+            { description: 'Authorized Leave Hours', days: authorizedShareDays, times: 1 },
+            { description: 'Unauthorized Leave', days: unauthorizedDays, times: unauthTimes },
+            { description: 'Unauthorized Leave Hours', days: unauthorizedApprovedDays, times: 1 },
+            { description: 'Annual Leave', days: annualDays, times: 1 },
+            { description: 'Sick Leave', days: unpaidSickDays, times: 1 },
+            { description: 'Sandwich Leave', days: sandwichDays, times: 1 },
+            { description: 'Suspended', days: suspendedDays, times: 1 },
+            { description: 'Missed Punch', days: missedPunchAmount > 0 ? 1 : 0, amount: missedPunchAmount },
+        ];
         const statement = buildAmountToPayStatement({
             monthlySalary,
             calendarDays: days.length,
@@ -4157,11 +4211,10 @@ export default function EmployeeInformationDashboard({
             compOffDays: pay.compOffDays,
             otHours,
             offDays: offDayCount,
+            restoredDays,
+            leaveCharges,
             lossHours,
             cancelledLossHours,
-            authorizedHours,
-            unauthorizedHours,
-            unauthorizedTimes: unauthTimes,
         });
         return {
             report: selected || emptyWeeklySalaryAddition(),

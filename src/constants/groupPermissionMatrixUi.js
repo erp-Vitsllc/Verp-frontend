@@ -96,7 +96,11 @@ export function isGroupPermissionCheckboxDisabled(
         return true;
     }
 
+    const taskManagerViewOnly = String(module?.id || '').startsWith('task_manager')
+        ? ['isCreate', 'isEdit', 'isDelete', 'isDownload']
+        : null;
     const branchDisabled =
+        taskManagerViewOnly ||
         getEmployeeBranchDisabledPermTypes(module) ||
         getCompanyBranchDisabledPermTypes(module) ||
         getVehicleBranchDisabledPermTypes(module) ||

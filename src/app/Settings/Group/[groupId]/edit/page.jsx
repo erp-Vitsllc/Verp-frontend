@@ -19,6 +19,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { HRM_MODULE } from '@/constants/hrmModulePermissions';
+import { TASK_MANAGER_MODULE } from '@/constants/taskManagerModulePermissions';
 import { INVENTORY_MODULE } from '@/constants/inventoryModulePermissions';
 import {
     applyDisabledGroupPermissionClamp,
@@ -29,6 +30,7 @@ import {
 
 const MODULES = [
     HRM_MODULE,
+    TASK_MANAGER_MODULE,
     INVENTORY_MODULE,
     { id: 'crm', label: 'CRM', parent: null, hasDownload: false },
     { id: 'purchases', label: 'Accounts (Vendors / Bills / Expenses / Payments Made)', parent: null, hasDownload: true },
@@ -88,6 +90,16 @@ const normalizeLoadedGroupPermissions = (permissions, modulesRoot) => {
             merged[m.id] = emptyModulePermission();
         }
     });
+    const taskManagerSaved = Boolean(permissions.task_manager)
+        || Object.keys(permissions).some((key) => key.startsWith('task_manager_'));
+    const hrmAlreadyOpen = permissions.hrm?.isView === true
+        || permissions.hrm?.isActive === true
+        || Object.keys(permissions).some((key) => key.startsWith('hrm_') && (permissions[key]?.isView === true || permissions[key]?.isActive === true));
+    if (!taskManagerSaved && hrmAlreadyOpen) {
+        flat.filter((m) => m.id === 'task_manager' || String(m.id).startsWith('task_manager_')).forEach((m) => {
+            merged[m.id] = { ...merged[m.id], isView: true };
+        });
+    }
     flat.forEach((m) => {
         if (!merged[m.id]?.isView) return;
         let pid = m.parent;

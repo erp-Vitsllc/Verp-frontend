@@ -62,9 +62,7 @@ describe('amount to pay statement', () => {
             otHours: 10,
             offDays: 3,
             cancelledLossHours: 7.33,
-            authorizedHours: 4,
-            unauthorizedHours: 3.33,
-            unauthorizedTimes: 2,
+            lossHours: 4,
         });
         assert.equal(statement.perDay, 72.58);
         assert.equal(statement.earnings.find((row) => row.description === 'Worked Days').amount, 1161.28);
@@ -72,9 +70,35 @@ describe('amount to pay statement', () => {
         assert.equal(statement.earnings.find((row) => row.description === 'Overtime (OT)').amount, 72.58);
         assert.equal(statement.earnings.find((row) => row.description === 'Holiday / Weekly Off').amount, 217.74);
         assert.equal(statement.totalSalary, 1814.5);
-        assert.equal(statement.totalDeduction, 77.37);
-        assert.equal(statement.actual, 1737.13);
+        assert.equal(statement.totalDeduction, 29.03);
+        assert.equal(statement.actual, 1785.47);
         assert.equal(statement.deductions.find((row) => row.description === 'Loss Hours (Cancelled)').amount, 53.2);
+        assert.equal(statement.deductions.some((row) => row.description === 'Authorized'), false);
+    });
+
+    it('settles leave once in the first section and deducts only late or early loss hours', () => {
+        const statement = buildAmountToPayStatement({
+            monthlySalary: 3000,
+            calendarDays: 31,
+            workedDays: 18,
+            compOffDays: 0,
+            otHours: 0,
+            offDays: 6,
+            restoredDays: 3,
+            leaveCharges: [
+                { description: 'Authorized Leave', days: 1, times: 1 },
+                { description: 'Unauthorized Leave', days: 2, times: 2 },
+            ],
+            lossHours: 0.42,
+        });
+        assert.equal(statement.perDay, 96.77);
+        assert.equal(statement.earnings.find((row) => row.description === 'Leave / Absent Days').amount, 290.31);
+        assert.equal(statement.earnings.find((row) => row.description === 'Authorized Leave').amount, -96.77);
+        assert.equal(statement.earnings.find((row) => row.description === 'Unauthorized Leave').amount, -387.08);
+        assert.equal(statement.totalSalary, 2128.94);
+        assert.equal(statement.totalDeduction, 4.06);
+        assert.equal(statement.actual, 2124.88);
+        assert.deepEqual(statement.deductions.map((row) => row.description), ['Loss Hours']);
     });
 });
 

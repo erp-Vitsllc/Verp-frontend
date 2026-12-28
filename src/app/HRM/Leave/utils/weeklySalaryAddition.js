@@ -1111,7 +1111,9 @@ function rateText(value) {
 /**
  * Salary statement for the amount-to-pay window.
  * Worked days, comp off, and week offs or holidays pay the day rate.
- * Overtime pays the hour rate. Cancelled loss hours are shown and left out of the deduction.
+ * Leave, sick, absent, sandwich, suspended, and missed punch are settled once
+ * in that first section. Loss hours only deduct late-in and early-out time.
+ * Cancelled loss hours are shown and left out of the deduction.
  */
 export function buildAmountToPayStatement({
     monthlySalary = 0,
@@ -1120,17 +1122,15 @@ export function buildAmountToPayStatement({
     compOffDays = 0,
     otHours = 0,
     offDays = 0,
+    restoredDays = 0,
+    leaveCharges = [],
     lossHours = 0,
     cancelledLossHours = 0,
-    authorizedHours = 0,
-    unauthorizedHours = 0,
-    unauthorizedTimes = 2,
 } = {}) {
     const salary = Math.max(0, Number(monthlySalary) || 0);
     const days = Math.max(0, Number(calendarDays) || 0);
     const perDay = days > 0 ? money2(salary / days) : 0;
     const perHour = money2(perDay / 10);
-    const times = Number(unauthorizedTimes) > 0 ? Number(unauthorizedTimes) : 2;
     const line = (description, count, rate, amount, calculation) => ({
         description,
         calculation: calculation || '',
@@ -1142,21 +1142,35 @@ export function buildAmountToPayStatement({
     const compOff = line('Comp Off', compOffDays, perDay, compOffDays * perDay, `${qtyText(compOffDays)} × ${rateText(perDay)}`);
     const overtime = line('Overtime (OT)', otHours, perHour, (Number(otHours) || 0) * perDay / 10, `${formatHourMeasure(otHours)} × ${rateText(perHour)}`);
     const off = line('Holiday / Weekly Off', offDays, perDay, offDays * perDay, `${qtyText(offDays)} × ${rateText(perDay)}`);
+    const restored = line(
+        'Leave / Absent Days',
+        restoredDays,
+        perDay,
+        (Number(restoredDays) || 0) * perDay,
+        `${qtyText(restoredDays)} × ${rateText(perDay)}`,
+    );
+    const chargeLines = (Array.isArray(leaveCharges) ? leaveCharges : [])
+        .map((charge) => {
+            const count = Number(charge?.days) || 0;
+            const times = Number(charge?.times) > 0 ? Number(charge.times) : 1;
+            const fixed = Number(charge?.amount);
+            const amount = Number.isFinite(fixed) ? -Math.abs(fixed) : -(count * times * perDay);
+            const calculation = Number.isFinite(fixed)
+                ? rateText(Math.abs(fixed))
+                : times === 1
+                    ? `${qtyText(count)} × ${rateText(perDay)}`
+                    : `${qtyText(count)} × ${rateText(perDay)} × ${qtyText(times)}`;
+            return line(String(charge?.description || 'Leave'), count, perDay, amount, calculation);
+        })
+        .filter((row) => row.count > 0 || row.amount < 0);
     const earnings = [worked, compOff, overtime, off];
+    if (restored.count > 0 || restored.amount > 0) earnings.push(restored);
+    earnings.push(...chargeLines);
     const totalSalary = money2(earnings.reduce((sum, row) => sum + row.amount, 0));
     const loss = line('Loss Hours', lossHours, perHour, (Number(lossHours) || 0) * perDay / 10, `${qtyText(lossHours)} × ${rateText(perHour)}`);
     const cancelled = line('Loss Hours (Cancelled)', cancelledLossHours, perHour, (Number(cancelledLossHours) || 0) * perDay / 10, `${qtyText(cancelledLossHours)} × ${rateText(perHour)}`);
-    const authorized = line('Authorized', authorizedHours, perHour, (Number(authorizedHours) || 0) * perDay / 10, `${qtyText(authorizedHours)} × ${rateText(perHour)}`);
-    const unauthorizedAmount = (Number(unauthorizedHours) || 0) * perDay / 10 * times;
-    const unauthorized = line(
-        'Unauthorized',
-        unauthorizedHours,
-        perHour,
-        unauthorizedAmount,
-        `${qtyText(unauthorizedHours)} × (${rateText(perHour)} × ${qtyText(times)})`,
-    );
-    const deductions = [loss, cancelled, authorized, unauthorized].filter((row) => row.count > 0 || row.amount > 0);
-    const totalDeduction = money2(loss.amount + authorized.amount + unauthorized.amount);
+    const deductions = [loss, cancelled].filter((row) => row.count > 0 || row.amount > 0);
+    const totalDeduction = money2(loss.amount);
     const actual = money2(totalSalary - totalDeduction);
     return {
         perDay,

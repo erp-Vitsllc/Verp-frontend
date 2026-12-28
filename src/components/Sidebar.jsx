@@ -15,6 +15,13 @@ import {
     Banknote,
     ClipboardList,
     ListTodo,
+    UserRound,
+    Layers,
+    Send,
+    Hourglass,
+    CircleCheck,
+    CircleX,
+    Briefcase,
     FileWarning,
     HandCoins,
     Award,
@@ -43,6 +50,10 @@ import {
     Bell,
 } from 'lucide-react';
 import { hasAnyPermission, isAdmin, getUserPermissions, canViewWhatsAppInbox } from '@/utils/permissions';
+import {
+    canOpenTaskManager,
+    canViewTaskFolder,
+} from '@/app/task-manager/taskManagerAccess';
 import {
     canAccessAssetModuleViaFlowchart,
     ensureAssetFlowchartRoleMeta,
@@ -161,7 +172,24 @@ function SidebarNavIcon({ icon: Icon, active, size = 18, className = '' }) {
 // Menu items with their permission mappings
 const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, permissionModule: 'dashboard', href: '/dashboard' },
-    { id: 'task-manager', label: 'Task Manager', icon: ListTodo, permissionModule: 'hrm', href: '/task-manager' },
+    {
+        id: 'task-manager',
+        label: 'Task Manager',
+        icon: ListTodo,
+        permissionModule: 'task_manager',
+        href: '/task-manager',
+        submenu: [
+            { label: 'My Task', icon: ClipboardList, href: '/task-manager', permissionModule: 'task_manager_mine', taskFolder: 'mine' },
+            { label: 'All Task', icon: Layers, href: '/task-manager?board=all', permissionModule: 'task_manager_all', taskFolder: 'all' },
+            { label: 'Created by Me', icon: Send, href: '/task-manager?board=requests', permissionModule: 'task_manager_created', taskFolder: 'requests' },
+            { label: 'Pending Approval', icon: Hourglass, href: '/task-manager?board=review', permissionModule: 'task_manager_approval', taskFolder: 'review' },
+            { label: 'Pending for Acceptance', icon: UserRound, href: '/task-manager?board=acceptance', permissionModule: 'task_manager_acceptance', taskFolder: 'acceptance' },
+            { label: 'Overdue Tasks', icon: CalendarX2, href: '/task-manager?board=overdue', permissionModule: 'task_manager_overdue', taskFolder: 'overdue' },
+            { label: 'Completed Task', icon: CircleCheck, href: '/task-manager?board=completed', permissionModule: 'task_manager_completed', taskFolder: 'completed' },
+            { label: 'Cancelled Task', icon: CircleX, href: '/task-manager?board=cancelled', permissionModule: 'task_manager_cancelled', taskFolder: 'cancelled' },
+            { label: 'Project Task', icon: Briefcase, href: '/task-manager?board=all&type=Project%20Task', permissionModule: 'task_manager_project', taskFolder: 'project' },
+        ],
+    },
     {
         id: 'HRM',
         label: 'HRM',
@@ -794,7 +822,7 @@ export default function Sidebar() {
             // setOpenMenu('dashboard'); 
         }
         else if (pathname === '/task-manager' || pathname.startsWith('/task-manager/')) {
-            setOpenMenu((prev) => (prev ? '' : prev));
+            setOpenMenu((prev) => (prev === 'task-manager' ? prev : 'task-manager'));
         }
         else if (pathname === '/inventory' || pathname.startsWith('/inventory/')) {
             setOpenMenu((prev) => (prev === 'inventory' ? prev : 'inventory'));
@@ -921,7 +949,25 @@ export default function Sidebar() {
     };
 
     // Determine if a subsection is active based on pathname
+    const taskManagerSearch = () => {
+        if (!mounted || typeof window === 'undefined') return '';
+        return window.location.search || '';
+    };
+
+    const isTaskFolderActive = (folderId) => {
+        if (pathname !== '/task-manager') return false;
+        const params = new URLSearchParams(taskManagerSearch());
+        const type = params.get('type') || '';
+        const board = params.get('board') || (params.get('scope') === 'All Task' ? 'all' : 'mine');
+        if (folderId === 'project') return type === 'Project Task';
+        if (type === 'Project Task') return false;
+        return board === folderId;
+    };
+
     const isSubmenuActive = (parentId, subItem) => {
+        if (parentId === 'task-manager' && subItem?.taskFolder) {
+            return isTaskFolderActive(subItem.taskFolder);
+        }
         if (subItem?.href && (pathname === subItem.href || pathname?.startsWith(`${subItem.href}/`))) {
             return true;
         }
@@ -1047,6 +1093,10 @@ export default function Sidebar() {
             return true;
         }
 
+        if (item.id === 'task-manager') {
+            return canOpenTaskManager();
+        }
+
         // Check if user has isView permission for this module
         if (item.permissionModule) {
             const permissions = getUserPermissions();
@@ -1119,6 +1169,9 @@ export default function Sidebar() {
         // Groups often grant only child keys (hrm_company_*) without a row for the parent hrm_company.
         // Flowchart Asset Controller / Admin Officer bypass Vehicle + Tools group perms.
         if (subItem.permissionModule) {
+            if (String(subItem.permissionModule).startsWith('task_manager')) {
+                return canViewTaskFolder(subItem.permissionModule);
+            }
             return canAccessAssetModuleViaFlowchart(
                 subItem.permissionModule,
                 hasAnyPermission(subItem.permissionModule),
@@ -1255,6 +1308,11 @@ export default function Sidebar() {
                                                     <Icon size={20} strokeWidth={SIDEBAR_ICON_STROKE} className={`shrink-0 ${finalIsActive ? '!text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
                                                     <span className={`ml-3 text-sm font-medium flex-1 text-left ${finalIsActive ? '!text-white' : ''}`}>{item.label}</span>
                                                 </Link>
+                                                {item.id === 'task-manager' && taskManagerCount > 0 && (
+                                                    <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
+                                                        {taskManagerCount > 99 ? '99+' : taskManagerCount}
+                                                    </span>
+                                                )}
                                                 {item.id === 'inventory' && inventoryTotalBadgeCount > 0 && (
                                                     <span className="mr-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[calc(10px*var(--erp-ui))] font-bold flex items-center justify-center ring-2 ring-[#141622] tabular-nums">
                                                         {inventoryTotalBadgeCount > 99 ? '99+' : inventoryTotalBadgeCount}
