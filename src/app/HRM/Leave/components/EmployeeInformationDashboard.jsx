@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isNextDayCheckout, NextDayCheckoutTime } from '@/app/HRM/Attendance/utils/nextDayCheckout';
-import { aedEquivalent, formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { aedEquivalent, aedForLocalAmount, formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -2661,7 +2661,19 @@ function GroupEmployeeCalendar({ employee, payload, holidayRows, leavePolicy, on
         });
         return {
             ...built,
-            formatMoney: (value, digits = 2) => formatPayMoney(value, payCurrencyCode(employee), payRates, digits),
+            formatMoney: (value, digits = 2) => formatPayMoney(
+                value,
+                payCurrencyCode(employee),
+                payRates,
+                digits,
+                aedForLocalAmount(
+                    value,
+                    payCurrencyCode(employee),
+                    payRates,
+                    employee?.salary?.monthlySalaryAed || employee?.monthlySalaryAed,
+                    employee?.salary?.monthlySalary || employee?.monthlySalary,
+                ),
+            ),
         };
     }, [employee, holidayRows, leavePolicy, monthKey, payload, payRates]);
     const anchor = useMemo(() => new Date(`${monthKey}-01T12:00:00`), [monthKey]);
@@ -3437,7 +3449,19 @@ export default function EmployeeInformationDashboard({
     const currentMonth = todayKey.slice(0, 7);
     const employee = profile?.employee || {};
     const payRates = useAedRates();
-    const payMoney = (value, digits = 2) => formatPayMoney(value, payCurrencyCode(employee), payRates, digits);
+    const payMoney = (value, digits = 2) => formatPayMoney(
+        value,
+        payCurrencyCode(employee),
+        payRates,
+        digits,
+        aedForLocalAmount(
+            value,
+            payCurrencyCode(employee),
+            payRates,
+            profile?.salary?.monthlySalaryAed || employee?.monthlySalaryAed,
+            profile?.salary?.monthlySalary || employee?.monthlySalary,
+        ),
+    );
     const joinKey = String(employee.dateOfJoining || '').trim();
     const [period, setPeriod] = useState('month');
     const monthFromUrl = String(searchParams.get('month') || '').trim();
@@ -6049,7 +6073,19 @@ export function AttendanceProfileCalendar({ forEmployeeId = '', className = '' }
                 monthKey,
                 employeeName,
             }),
-            formatMoney: (value, digits = 2) => formatPayMoney(value, payCurrencyCode(payEmployee), payRates, digits),
+            formatMoney: (value, digits = 2) => formatPayMoney(
+                value,
+                payCurrencyCode(payEmployee),
+                payRates,
+                digits,
+                aedForLocalAmount(
+                    value,
+                    payCurrencyCode(payEmployee),
+                    payRates,
+                    calendarPay?.salary?.monthlySalaryAed || payEmployee?.monthlySalaryAed,
+                    calendarPay?.salary?.monthlySalary || payEmployee?.monthlySalary,
+                ),
+            ),
         };
     }, [calendarPay, employeeName, holidayRows, monthKey, offWeekdays, payEmployee, payRates, processingStartDate, records, salaryLock, scheduleWeek, staffType, todayKey]);
 

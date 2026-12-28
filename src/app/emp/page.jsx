@@ -2018,7 +2018,10 @@ function EmployeeContent() {
                                                         </td>
                                                         <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 lg:py-4 whitespace-nowrap">
                                                             <div className="flex items-center justify-end gap-3">
-                                                                {mounted && (employee.profileStatus || 'inactive').toLowerCase() === 'inactive' && (isAdmin() || hasPermission('hrm_employees_list', 'isEdit')) && (
+                                                                {mounted && String(employee.status || '').trim() !== 'Left User' && (
+                                                                    isAdmin() ||
+                                                                    ((employee.profileStatus || 'inactive').toLowerCase() !== 'active' && hasPermission('hrm_employees_list', 'isEdit'))
+                                                                ) && (
                                                                     <Link
                                                                         href={`/emp/add-employee/${employee._id}`}
                                                                         className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"

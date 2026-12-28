@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback, Suspense } from 'react';
 import dynamic from 'next/dynamic';
-import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { aedEquivalent, formatPayMoney, localAmountFromAed, payCurrencyCode, resolvedMonthlySalaryAed, useAedRates } from '@/utils/workPayLocation';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -774,6 +774,7 @@ function EmployeeProfilePageContent() {
         fuelAllowance: '',
         otherAllowance: '',
         totalSalary: '',
+        monthlySalaryAed: '',
         zohoAccountOrganizationId: '',
         zohoAccountId: '',
         zohoAccountName: '',
@@ -5263,6 +5264,9 @@ function EmployeeProfilePageContent() {
                 vehicleAllowance: vehicleAllowance ? String(vehicleAllowance) : '',
                 fuelAllowance: fuelAllowance ? String(fuelAllowance) : '',
                 otherAllowance: employee.otherAllowance ? String(employee.otherAllowance) : '',
+                monthlySalaryAed: (activeSalaryEntry?.monthlySalaryAed || employee.monthlySalaryAed)
+                    ? Number(activeSalaryEntry?.monthlySalaryAed || employee.monthlySalaryAed).toFixed(2)
+                    : '',
                 zohoAccountOrganizationId: String(activeSalaryEntry?.zohoAccountOrganizationId || employee.zohoAccountOrganizationId || '').trim(),
                 zohoAccountId: String(activeSalaryEntry?.zohoAccountId || employee.zohoAccountId || '').trim(),
                 zohoAccountName: String(activeSalaryEntry?.zohoAccountName || employee.zohoAccountName || '').trim(),
@@ -5306,6 +5310,7 @@ function EmployeeProfilePageContent() {
                 fuelAllowance: '',
                 otherAllowance: '',
                 totalSalary: '0.00',
+                monthlySalaryAed: '',
                 zohoAccountOrganizationId: '',
                 zohoAccountId: '',
                 zohoAccountName: '',
@@ -5344,6 +5349,7 @@ function EmployeeProfilePageContent() {
                 fuelAllowance: '',
                 otherAllowance: '',
                 totalSalary: '0.00',
+                monthlySalaryAed: '',
                 zohoAccountOrganizationId: String(activeSalaryEntry?.zohoAccountOrganizationId || employee.zohoAccountOrganizationId || '').trim(),
                 zohoAccountId: String(activeSalaryEntry?.zohoAccountId || employee.zohoAccountId || '').trim(),
                 zohoAccountName: String(activeSalaryEntry?.zohoAccountName || employee.zohoAccountName || '').trim(),
@@ -5384,6 +5390,7 @@ function EmployeeProfilePageContent() {
                 fuelAllowance: '',
                 otherAllowance: '',
                 totalSalary: '0.00',
+                monthlySalaryAed: '',
                 zohoAccountOrganizationId: '',
                 zohoAccountId: '',
                 zohoAccountName: '',
@@ -5542,6 +5549,29 @@ function EmployeeProfilePageContent() {
                 updatedForm.totalSalary = total;
             }
             // If totalSalary is being manually edited, keep the manual value
+            const converted = aedEquivalent(updatedForm.totalSalary, payCurrencyCode(employee), payRates);
+            updatedForm.monthlySalaryAed = converted == null ? '' : converted.toFixed(2);
+        } else if (field === 'monthlySalaryAed') {
+            const numericValue = String(value || '').replace(/[^0-9.]/g, '');
+            const parts = numericValue.split('.');
+            const sanitizedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
+            updatedForm.monthlySalaryAed = sanitizedValue;
+            const localTotal = localAmountFromAed(sanitizedValue, payCurrencyCode(employee), payRates);
+            if (localTotal != null && sanitizedValue !== '') {
+                const currentTotal = parseFloat(updatedForm.totalSalary) || 0;
+                if (currentTotal > 0) {
+                    const ratio = localTotal / currentTotal;
+                    const scale = (amount) => ((parseFloat(amount) || 0) * ratio).toFixed(2);
+                    updatedForm.basic = scale(updatedForm.basic);
+                    updatedForm.houseRentAllowance = scale(updatedForm.houseRentAllowance);
+                    updatedForm.vehicleAllowance = scale(updatedForm.vehicleAllowance);
+                    updatedForm.fuelAllowance = scale(updatedForm.fuelAllowance);
+                    updatedForm.otherAllowance = scale(updatedForm.otherAllowance);
+                } else {
+                    updatedForm.basic = localTotal.toFixed(2);
+                }
+                updatedForm.totalSalary = localTotal.toFixed(2);
+            }
         }
 
         setSalaryForm(updatedForm);
@@ -5734,6 +5764,12 @@ function EmployeeProfilePageContent() {
             const otherAllowance = otherStr && otherStr.trim() !== '' ? parseFloat(otherStr) : 0;
             // Always recalculate totalSalary to ensure it includes all components (including fuel allowance)
             const totalSalary = parseFloat(calculateTotalSalary(basicStr, hraStr, vehicleStr, fuelStr, otherStr));
+            const monthlySalaryAed = resolvedMonthlySalaryAed(
+                totalSalary,
+                payCurrencyCode(employee),
+                payRates,
+                salaryForm.monthlySalaryAed,
+            );
 
             // Prepare salary history
             let salaryHistory = employee?.salaryHistory ? [...employee.salaryHistory] : [];
@@ -5799,6 +5835,7 @@ function EmployeeProfilePageContent() {
                     fuelAllowance: fuelAllowance,
                     otherAllowance: otherAllowance,
                     totalSalary: totalSalary,
+                    monthlySalaryAed,
                     zohoAccountOrganizationId: String(salaryForm.zohoAccountOrganizationId || '').trim(),
                     zohoAccountId: String(salaryForm.zohoAccountId || '').trim(),
                     zohoAccountName: String(salaryForm.zohoAccountName || '').trim(),
@@ -5885,6 +5922,7 @@ function EmployeeProfilePageContent() {
                         fuelAllowance: fuelAllowance,
                         otherAllowance: otherAllowance,
                         totalSalary: totalSalary,
+                        monthlySalaryAed,
                         zohoAccountOrganizationId: String(salaryForm.zohoAccountOrganizationId || '').trim(),
                         zohoAccountId: String(salaryForm.zohoAccountId || '').trim(),
                         zohoAccountName: String(salaryForm.zohoAccountName || '').trim(),
@@ -5912,6 +5950,7 @@ function EmployeeProfilePageContent() {
                         fuelAllowance,
                         otherAllowance,
                         totalSalary,
+                        monthlySalaryAed,
                         zohoAccountOrganizationId: String(salaryForm.zohoAccountOrganizationId || '').trim(),
                         zohoAccountId: String(salaryForm.zohoAccountId || '').trim(),
                         zohoAccountName: String(salaryForm.zohoAccountName || '').trim(),
@@ -5997,6 +6036,7 @@ function EmployeeProfilePageContent() {
                         fuelAllowance,
                         otherAllowance,
                         totalSalary,
+                        monthlySalaryAed,
                         zohoAccountOrganizationId: String(salaryForm.zohoAccountOrganizationId || '').trim(),
                         zohoAccountId: String(salaryForm.zohoAccountId || '').trim(),
                         zohoAccountName: String(salaryForm.zohoAccountName || '').trim(),
@@ -6040,6 +6080,7 @@ function EmployeeProfilePageContent() {
                 otherAllowance: latestActiveEntry?.otherAllowance ?? otherAllowance,
                 monthlySalary: latestActiveEntry?.totalSalary ?? totalSalary,
                 totalSalary: latestActiveEntry?.totalSalary ?? totalSalary,
+                monthlySalaryAed: latestActiveEntry?.monthlySalaryAed ?? monthlySalaryAed,
                 zohoAccountOrganizationId: String(latestActiveEntry?.zohoAccountOrganizationId || salaryForm.zohoAccountOrganizationId || '').trim(),
                 zohoAccountId: String(latestActiveEntry?.zohoAccountId || salaryForm.zohoAccountId || '').trim(),
                 zohoAccountName: String(latestActiveEntry?.zohoAccountName || salaryForm.zohoAccountName || '').trim(),
@@ -6091,6 +6132,7 @@ function EmployeeProfilePageContent() {
                     otherAllowance: latestActiveEntry?.otherAllowance ?? otherAllowance,
                     monthlySalary: latestActiveEntry?.totalSalary ?? totalSalary,
                     totalSalary: latestActiveEntry?.totalSalary ?? totalSalary,
+                    monthlySalaryAed: latestActiveEntry?.monthlySalaryAed ?? monthlySalaryAed,
                     salaryHistory: normalizeSalaryHistoryForSave(salaryHistory),
                     ...(payload.offerLetter ? { offerLetter: payload.offerLetter } : {}),
                 });
@@ -9297,7 +9339,7 @@ function EmployeeProfilePageContent() {
 
         statusItems.push({
             type: 'salary',
-            text: `Last Salary: ${formatPayMoney(activeSalary, payCurrencyCode(employee), payRates, 2)}`
+            text: `Last Salary: ${formatPayMoney(activeSalary, payCurrencyCode(employee), payRates, 2, employee?.monthlySalaryAed)}`
         });
 
         // 2. Total Fines
@@ -9793,6 +9835,7 @@ function EmployeeProfilePageContent() {
                                                     vehicleAllowance: entry.vehicleAllowance ? String(entry.vehicleAllowance) : '',
                                                     fuelAllowance: entryFuelAllowance ? String(entryFuelAllowance) : '',
                                                     otherAllowance: entry.otherAllowance ? String(entry.otherAllowance) : '',
+                                                    monthlySalaryAed: entry.monthlySalaryAed ? Number(entry.monthlySalaryAed).toFixed(2) : '',
                                                     zohoAccountOrganizationId: String(entry.zohoAccountOrganizationId || '').trim(),
                                                     zohoAccountId: String(entry.zohoAccountId || '').trim(),
                                                     zohoAccountName: String(entry.zohoAccountName || '').trim(),

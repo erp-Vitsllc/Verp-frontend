@@ -268,6 +268,7 @@ export function salaryEntryToFormValues(entry) {
             fuelAllowance: '',
             otherAllowance: '',
             totalSalary: '0.00',
+            monthlySalaryAed: '',
             zohoAccountOrganizationId: '',
             zohoAccountId: '',
             zohoAccountName: '',
@@ -304,6 +305,9 @@ export function salaryEntryToFormValues(entry) {
         fuelAllowance: fuel,
         otherAllowance: other,
         totalSalary: total,
+        monthlySalaryAed: entry.monthlySalaryAed != null && Number(entry.monthlySalaryAed) > 0
+            ? Number(entry.monthlySalaryAed).toFixed(2)
+            : '',
         zohoAccountOrganizationId: String(entry.zohoAccountOrganizationId || '').trim(),
         zohoAccountId: String(entry.zohoAccountId || '').trim(),
         zohoAccountName: String(entry.zohoAccountName || '').trim(),

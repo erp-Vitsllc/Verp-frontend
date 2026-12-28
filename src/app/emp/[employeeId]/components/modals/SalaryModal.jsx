@@ -14,6 +14,12 @@ import {
     startOfMonth,
 } from '@/utils/salaryHistoryUtils';
 import { ERP_PDF_ACCEPT } from '@/utils/uploadFileTypes';
+import SalaryAedAmountInput from '@/components/SalaryAedAmountInput';
+import {
+    localAmountFromAed,
+    payCurrencyCode,
+    useAedRates,
+} from '@/utils/workPayLocation';
 
 export default function SalaryModal({
     isOpen,
@@ -37,6 +43,17 @@ export default function SalaryModal({
 }) {
     const { toast } = useToast();
     const offerLetterFileRef = useRef(null);
+    const payCode = payCurrencyCode(employee);
+    const aedRates = useAedRates();
+    const applyAedAmount = (field, rawAed) => {
+        if (rawAed === '') {
+            onSalaryChange(field, '');
+            return;
+        }
+        const local = localAmountFromAed(rawAed, payCode, aedRates);
+        if (local == null) return;
+        onSalaryChange(field, local.toFixed(2));
+    };
     const salaryCompany = employee?.company;
     const salaryCompanyId = typeof salaryCompany === 'object'
         ? String(salaryCompany?._id || salaryCompany?.id || '')
@@ -186,6 +203,13 @@ export default function SalaryModal({
                                     placeholder="Enter basic salary"
                                     disabled={savingSalary || uploadingDocument}
                                 />
+                                <SalaryAedAmountInput
+                                    localAmount={salaryForm.basic}
+                                    currency={payCode}
+                                    rates={aedRates}
+                                    disabled={savingSalary || uploadingDocument}
+                                    onAedChange={(value) => applyAedAmount('basic', value)}
+                                />
                                 {salaryFormErrors.basic && (
                                     <span className="text-xs text-red-500 mt-1">
                                         {salaryFormErrors.basic}
@@ -217,6 +241,13 @@ export default function SalaryModal({
                                         }`}
                                     placeholder="Enter house rent allowance"
                                     disabled={savingSalary || uploadingDocument}
+                                />
+                                <SalaryAedAmountInput
+                                    localAmount={salaryForm.houseRentAllowance}
+                                    currency={payCode}
+                                    rates={aedRates}
+                                    disabled={savingSalary || uploadingDocument}
+                                    onAedChange={(value) => applyAedAmount('houseRentAllowance', value)}
                                 />
                                 {salaryFormErrors.houseRentAllowance && (
                                     <span className="text-xs text-red-500 mt-1">
@@ -250,6 +281,13 @@ export default function SalaryModal({
                                     placeholder="Enter vehicle allowance"
                                     disabled={savingSalary || uploadingDocument}
                                 />
+                                <SalaryAedAmountInput
+                                    localAmount={salaryForm.vehicleAllowance}
+                                    currency={payCode}
+                                    rates={aedRates}
+                                    disabled={savingSalary || uploadingDocument}
+                                    onAedChange={(value) => applyAedAmount('vehicleAllowance', value)}
+                                />
                                 {salaryFormErrors.vehicleAllowance && (
                                     <span className="text-xs text-red-500 mt-1">
                                         {salaryFormErrors.vehicleAllowance}
@@ -281,6 +319,13 @@ export default function SalaryModal({
                                         }`}
                                     placeholder="Enter fuel allowance"
                                     disabled={savingSalary || uploadingDocument}
+                                />
+                                <SalaryAedAmountInput
+                                    localAmount={salaryForm.fuelAllowance}
+                                    currency={payCode}
+                                    rates={aedRates}
+                                    disabled={savingSalary || uploadingDocument}
+                                    onAedChange={(value) => applyAedAmount('fuelAllowance', value)}
                                 />
                                 {salaryFormErrors.fuelAllowance && (
                                     <span className="text-xs text-red-500 mt-1">
@@ -314,6 +359,13 @@ export default function SalaryModal({
                                     placeholder="Enter other allowance"
                                     disabled={savingSalary || uploadingDocument}
                                 />
+                                <SalaryAedAmountInput
+                                    localAmount={salaryForm.otherAllowance}
+                                    currency={payCode}
+                                    rates={aedRates}
+                                    disabled={savingSalary || uploadingDocument}
+                                    onAedChange={(value) => applyAedAmount('otherAllowance', value)}
+                                />
                                 {salaryFormErrors.otherAllowance && (
                                     <span className="text-xs text-red-500 mt-1">
                                         {salaryFormErrors.otherAllowance}
@@ -333,6 +385,14 @@ export default function SalaryModal({
                                     value={salaryForm.totalSalary || '0.00'}
                                     readOnly
                                     className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-gray-100 text-gray-800 cursor-not-allowed"
+                                />
+                                <SalaryAedAmountInput
+                                    localAmount={salaryForm.totalSalary}
+                                    aedValue={salaryForm.monthlySalaryAed}
+                                    currency={payCode}
+                                    rates={aedRates}
+                                    disabled={savingSalary || uploadingDocument}
+                                    onAedChange={(value) => onSalaryChange('monthlySalaryAed', value)}
                                 />
                             </div>
                         </div>

@@ -11,7 +11,7 @@ import { isOldestSalaryHistoryEntry } from '@/utils/employeeSalaryValidation';
 import { formatSalaryMonthYear, salaryHistoryToDateLabel, sortSalaryHistoryDesc } from '@/utils/salaryHistoryUtils';
 import { monthKeyFromDate } from '@/utils/employeeSalaryValidation';
 import { getActiveSalaryOfferLetter } from '../../utils/salaryDisplay';
-import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { aedForLocalAmount, formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
 import Select from 'react-select';
 // Import cards directly to test if DynamicCards re-exports are causing issues
 import SalaryDetailsCard from '../cards/SalaryDetailsCard';
@@ -342,7 +342,19 @@ export default function SalaryTab({
     const [salaryValuesVisible, setSalaryValuesVisible] = useState(false);
     const toggleSalaryValues = () => setSalaryValuesVisible((visible) => !visible);
     const payRates = useAedRates();
-    const payMoney = (amount, digits = 2) => formatPayMoney(amount, payCurrencyCode(employee), payRates, digits);
+    const payMoney = (amount, digits = 2) => formatPayMoney(
+        amount,
+        payCurrencyCode(employee),
+        payRates,
+        digits,
+        aedForLocalAmount(
+            amount,
+            payCurrencyCode(employee),
+            payRates,
+            employee?.monthlySalaryAed,
+            employee?.totalSalary || employee?.monthlySalary,
+        ),
+    );
     const salaryHistoryMoney = (amount, digits = 2) => (
         salaryValuesVisible ? payMoney(amount, digits) : SALARY_MASK
     );

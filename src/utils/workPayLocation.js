@@ -146,7 +146,15 @@ export function payCurrencyCode(employee) {
     return String(employee?.salaryCurrency || 'AED').trim().toUpperCase() || 'AED';
 }
 
-export function formatPayMoney(amount, currency = 'AED', rates, digits = 2) {
+export function aedForLocalAmount(localAmount, currency, rates, storedMonthlyAed, localMonthly) {
+    const saved = Number(storedMonthlyAed);
+    const total = Number(localMonthly);
+    const amount = Number(localAmount) || 0;
+    if (saved > 0 && total > 0) return (amount * saved) / total;
+    return aedEquivalent(amount, currency, rates);
+}
+
+export function formatPayMoney(amount, currency = 'AED', rates, digits = 2, storedAed) {
     const code = String(currency || 'AED').trim().toUpperCase() || 'AED';
     const number = Number(amount) || 0;
     const local = `${code} ${number.toLocaleString('en-US', {
@@ -154,9 +162,12 @@ export function formatPayMoney(amount, currency = 'AED', rates, digits = 2) {
         maximumFractionDigits: digits,
     })}`;
     if (code === 'AED') return local;
+    const saved = Number(storedAed);
     const perAed = Number(rates?.[code]);
-    if (!perAed) return local;
-    const aed = number / perAed;
+    const aed = Number.isFinite(saved) && saved > 0
+        ? saved
+        : (perAed ? number / perAed : null);
+    if (aed == null) return local;
     const converted = aed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${local} (AED ${converted})`;
 }
@@ -168,6 +179,35 @@ export function aedEquivalent(amount, currency, rates) {
     const number = Number(amount);
     if (!perAed || !Number.isFinite(number)) return null;
     return number / perAed;
+}
+
+/** AED → work-country currency. Rate is units of that currency for 1 AED. */
+export function localAmountFromAed(amount, currency, rates) {
+    const code = String(currency || 'AED').trim().toUpperCase();
+    const number = Number(amount);
+    if (!Number.isFinite(number)) return null;
+    if (!code || code === 'AED') return number;
+    const perAed = Number(rates?.[code]);
+    if (!perAed) return null;
+    return number * perAed;
+}
+
+export function aedInputValue(amount, currency, rates, storedAed) {
+    const saved = Number(storedAed);
+    if (Number.isFinite(saved) && saved > 0) return saved.toFixed(2);
+    const converted = aedEquivalent(amount, currency, rates);
+    if (converted == null) return '';
+    return converted.toFixed(2);
+}
+
+export function resolvedMonthlySalaryAed(localTotal, currency, rates, typedAed) {
+    const typed = Number(typedAed);
+    if (Number.isFinite(typed) && typed > 0) return Number(typed.toFixed(2));
+    const code = String(currency || 'AED').trim().toUpperCase();
+    const local = Number(localTotal) || 0;
+    if (!code || code === 'AED') return local;
+    const converted = aedEquivalent(local, code, rates);
+    return converted == null ? 0 : Number(converted.toFixed(2));
 }
 
 let ratesCache = null;

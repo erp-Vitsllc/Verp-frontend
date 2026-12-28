@@ -4,7 +4,7 @@ import { employeeProfileCardCrudAccess, EMPLOYEE_SALARY_CARD_MODULES } from '@/u
 import { getEffectiveSalaryFields, getActiveSalaryOfferLetter } from '../../utils/salaryDisplay';
 import { isSalaryDetailsPending } from '@/utils/employeeActivationSections';
 import { resolveEmployeeCardCanEdit } from '@/utils/employeeWorkStatus';
-import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { aedForLocalAmount, formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
 import SalaryPrivacyEye, { maskSalaryValue } from '../SalaryPrivacyEye';
 
 const SALARY_PERM = EMPLOYEE_SALARY_CARD_MODULES.salary;
@@ -25,7 +25,21 @@ export default function SalaryDetailsCard({
     const canEdit = resolveEmployeeCardCanEdit(employee, undefined, access.edit);
     const rates = useAedRates();
     const currency = payCurrencyCode(employee);
-    const money = (amount, digits = 2) => formatPayMoney(amount, currency, rates, digits);
+    const salaryFieldsPreview = getEffectiveSalaryFields(employee);
+    const localTotal = Number(salaryFieldsPreview.totalSalary) || (
+        (Number(salaryFieldsPreview.basic) || 0) +
+        (Number(salaryFieldsPreview.houseRentAllowance) || 0) +
+        (Number(salaryFieldsPreview.vehicleAllowance) || 0) +
+        (Number(salaryFieldsPreview.fuelAllowance) || 0) +
+        (Number(salaryFieldsPreview.otherAllowance) || 0)
+    );
+    const money = (amount, digits = 2) => formatPayMoney(
+        amount,
+        currency,
+        rates,
+        digits,
+        aedForLocalAmount(amount, currency, rates, salaryFieldsPreview.monthlySalaryAed, localTotal),
+    );
 
     if (!access.view) {
         return null;

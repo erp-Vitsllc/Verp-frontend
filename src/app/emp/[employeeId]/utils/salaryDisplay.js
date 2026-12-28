@@ -49,6 +49,8 @@ export function getEffectiveSalaryFields(employee) {
             fuelAllowance: Number(fuelAllowance) || 0,
             otherAllowance: Number(employee.otherAllowance) || 0,
             additionalAllowances: employee.additionalAllowances || [],
+            monthlySalaryAed: Number(employee.monthlySalaryAed) || Number(getActiveSalaryHistoryEntry(employee)?.monthlySalaryAed) || 0,
+            totalSalary: Number(employee.totalSalary) || Number(employee.monthlySalary) || 0,
             zohoAccountName: zohoAccountLabel(employee, getActiveSalaryHistoryEntry(employee)),
         };
     }
@@ -62,6 +64,8 @@ export function getEffectiveSalaryFields(employee) {
             fuelAllowance: 0,
             otherAllowance: 0,
             additionalAllowances: [],
+            monthlySalaryAed: 0,
+            totalSalary: 0,
             zohoAccountName: zohoAccountLabel(employee, null),
         };
     }
@@ -82,6 +86,8 @@ export function getEffectiveSalaryFields(employee) {
         fuelAllowance: Number(fuelAllowance) || 0,
         otherAllowance: Number(active.otherAllowance) || 0,
         additionalAllowances: active.additionalAllowances || [],
+        monthlySalaryAed: Number(active.monthlySalaryAed) || Number(employee?.monthlySalaryAed) || 0,
+        totalSalary: Number(active.totalSalary) || Number(employee?.totalSalary) || Number(employee?.monthlySalary) || 0,
         zohoAccountName: zohoAccountLabel(employee, active),
     };
 }

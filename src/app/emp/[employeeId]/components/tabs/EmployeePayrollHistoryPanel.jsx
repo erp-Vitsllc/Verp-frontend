@@ -6,7 +6,7 @@ import { ChevronDown } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { crudAccess } from '@/utils/permissions';
 import { navigateFromList } from '@/utils/listReturnNavigation';
-import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { aedForLocalAmount, formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
 import { maskSalaryValue } from '../SalaryPrivacyEye';
 
 const COLUMNS = [
@@ -28,7 +28,19 @@ export default function EmployeePayrollHistoryPanel({
     const payRates = useAedRates();
     const payMoney = (amount) => maskSalaryValue(
         salaryValuesVisible,
-        formatPayMoney(amount, payCurrencyCode(employee), payRates, 2),
+        formatPayMoney(
+            amount,
+            payCurrencyCode(employee),
+            payRates,
+            2,
+            aedForLocalAmount(
+                amount,
+                payCurrencyCode(employee),
+                payRates,
+                employee?.monthlySalaryAed,
+                employee?.totalSalary || employee?.monthlySalary,
+            ),
+        ),
     );
     const [months, setMonths] = useState([]);
     const [years, setYears] = useState([]);

@@ -31,7 +31,7 @@ import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid } from 'date-fns';
 import { hasPermission } from '@/utils/permissions';
-import { formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
+import { aedForLocalAmount, formatPayMoney, payCurrencyCode, useAedRates } from '@/utils/workPayLocation';
 import {
     addDays,
     calculateAnnualLeaveEntitlement,
@@ -3861,7 +3861,19 @@ export default function HistoricalSalarySetupView({ employeeId, embedded = false
     const leaveSalaryPaid = cycleLeaveSalaryPaid(paymentCycles);
     const ticketPaid = cycleTicketPaid(paymentCycles);
     const leaveSalaryPayable = Number(leaveSalaryEntitlement.totalLeaveSalary) || 0;
-    const payMoney = (value) => formatPayMoney(value, payCurrencyCode(data?.employee), payRates, 2);
+    const payMoney = (value) => formatPayMoney(
+        value,
+        payCurrencyCode(data?.employee),
+        payRates,
+        2,
+        aedForLocalAmount(
+            value,
+            payCurrencyCode(data?.employee),
+            payRates,
+            data?.employee?.monthlySalaryAed,
+            data?.employee?.totalSalary || data?.employee?.monthlySalary,
+        ),
+    );
     const ticketPayable = Number(leaveSalaryEntitlement.totalTicketAmount) || 0;
     const leaveSalaryBalance = payableBalance(leaveSalaryPayable, leaveSalaryPaid);
     const ticketBalance = payableBalance(ticketPayable, ticketPaid);

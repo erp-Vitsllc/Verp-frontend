@@ -9,10 +9,13 @@ import {
     UAE_PAY,
     aedEquivalent,
     countryPay,
+    localAmountFromAed,
+    resolvedMonthlySalaryAed,
     useAedRates,
     workingFromOptions,
     formatPayMoney,
 } from '@/utils/workPayLocation';
+import SalaryAedAmountInput from '@/components/SalaryAedAmountInput';
 
 const normalizeForSort = (value = '') => (value || '').toLowerCase().replace(/[^a-z0-9]/gi, '');
 // const generateEmployeeId = () => Math.floor(10000 + Math.random() * 90000).toString();
@@ -46,16 +49,6 @@ const getSelectedCountry = (countryVal) => {
 };
 
 const workingCountryOptions = workingFromOptions();
-
-function AedHint({ amount, currency, rates }) {
-    const aed = aedEquivalent(amount, currency, rates);
-    if (aed == null) return null;
-    return (
-        <p className="mt-1 text-xs font-medium text-slate-500 tabular-nums">
-            AED {aed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-        </p>
-    );
-}
 
 const getCountryCode = (countryVal) => {
     const found = getSelectedCountry(countryVal);
@@ -140,6 +133,7 @@ export default function AddEmployee({ id }) {
     const [currentStep, setCurrentStep] = useState(1);
     const [showAddMoreModal, setShowAddMoreModal] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [existingStatus, setExistingStatus] = useState('');
 
     useEffect(() => {
         if (!canAccessAddEmployee()) {
@@ -186,6 +180,16 @@ export default function AddEmployee({ id }) {
     const payCode = basicDetails.workLocation === 'outside_uae'
         ? (basicDetails.salaryCurrency || 'AED')
         : 'AED';
+
+    useEffect(() => {
+        if (payCode === 'AED' || !aedRates) return;
+        setSalaryDetails((prev) => {
+            if (prev.monthlySalaryAed || !prev.monthlySalary) return prev;
+            const converted = aedEquivalent(prev.monthlySalary, payCode, aedRates);
+            if (converted == null) return prev;
+            return { ...prev, monthlySalaryAed: converted.toFixed(2) };
+        });
+    }, [aedRates, payCode]);
 
     const fetchNextId = async () => {
         // if (!basicDetails.company) {
@@ -235,6 +239,18 @@ export default function AddEmployee({ id }) {
                 const emp = response.data?.employee || response.data;
                 if (emp) {
                     // Set Basic Details
+                    setExistingStatus(String(emp.status || '').trim());
+                    const extraAllowances = Array.isArray(emp.additionalAllowances) ? emp.additionalAllowances : [];
+                    const allowanceAmount = (matcher) => {
+                        const row = extraAllowances.find((item) => matcher(String(item?.type || '').toLowerCase()));
+                        return row?.amount != null ? String(row.amount) : '';
+                    };
+                    const vehicleAmount = emp.vehicleAllowance != null && emp.vehicleAllowance !== ''
+                        ? String(emp.vehicleAllowance)
+                        : allowanceAmount((type) => type.includes('vehicle'));
+                    const fuelAmount = emp.fuelAllowance != null && emp.fuelAllowance !== ''
+                        ? String(emp.fuelAllowance)
+                        : allowanceAmount((type) => type.includes('fuel'));
                     setBasicDetails({
                         firstName: emp.firstName || '',
                         lastName: emp.lastName || '',
@@ -260,8 +276,8 @@ export default function AddEmployee({ id }) {
 
                     // Set Salary Details
                     const houseRent = parseFloat(emp.houseRentAllowance) > 0;
-                    const vehicle = parseFloat(emp.vehicleAllowance) > 0;
-                    const fuel = parseFloat(emp.fuelAllowance) > 0;
+                    const vehicle = parseFloat(vehicleAmount) > 0;
+                    const fuel = parseFloat(fuelAmount) > 0;
                     setVisibleAllowances({
                         houseRent,
                         vehicle,
@@ -275,16 +291,17 @@ export default function AddEmployee({ id }) {
 
                     setSalaryDetails({
                         monthlySalary: emp.monthlySalary?.toString() || emp.totalSalary?.toString() || '',
+                        monthlySalaryAed: emp.monthlySalaryAed ? Number(emp.monthlySalaryAed).toFixed(2) : '',
                         basic: emp.basic?.toString() || '',
                         basicPercentage: emp.basicPercentage || 50,
                         houseRentAllowance: emp.houseRentAllowance?.toString() || '',
                         houseRentPercentage: emp.houseRentPercentage?.toString() || '',
-                        vehicleAllowance: emp.vehicleAllowance?.toString() || '',
+                        vehicleAllowance: vehicleAmount,
                         vehiclePercentage: emp.vehiclePercentage?.toString() || '',
-                        fuelAllowance: emp.fuelAllowance?.toString() || '',
+                        fuelAllowance: fuelAmount,
                         fuelPercentage: emp.fuelPercentage?.toString() || '',
                         otherAllowance: emp.otherAllowance?.toString() || '',
-                        otherPercentage: emp.otherPercentage || 50,
+                        otherPercentage: emp.otherPercentage || emp.otherAllowancePercentage || 50,
                         additionalAllowances: additional,
                     });
 
@@ -349,6 +366,7 @@ export default function AddEmployee({ id }) {
     // Step 2: Salary Details
     const [salaryDetails, setSalaryDetails] = useState({
         monthlySalary: '', // This equals total salary
+        monthlySalaryAed: '',
         basic: '',
         basicPercentage: 50, // Default 50%
         houseRentAllowance: '',
@@ -648,10 +666,35 @@ export default function AddEmployee({ id }) {
         }
     };
 
-    const handleSalaryChange = (field, value) => {
+    const applyMonthlyAed = (rawAed) => {
+        setSalaryDetails((prev) => ({ ...prev, monthlySalaryAed: rawAed }));
+        if (rawAed === '') {
+            handleSalaryChange('monthlySalary', '', { keepAed: true });
+            return;
+        }
+        const local = localAmountFromAed(rawAed, payCode, aedRates);
+        if (local == null) return;
+        handleSalaryChange('monthlySalary', String(Math.round(local)), { keepAed: true });
+    };
+
+    const applyComponentAed = (field, rawAed) => {
+        if (rawAed === '') {
+            handleSalaryChange(field, '');
+            return;
+        }
+        const local = localAmountFromAed(rawAed, payCode, aedRates);
+        if (local == null) return;
+        handleSalaryChange(field, String(Math.round(local)));
+    };
+
+    const handleSalaryChange = (field, value, options = {}) => {
         // Allow empty string to clear the field
         if (value === '') {
-            setSalaryDetails(prev => ({ ...prev, [field]: '' }));
+            setSalaryDetails(prev => ({
+                ...prev,
+                [field]: '',
+                ...(field === 'monthlySalary' && !options.keepAed ? { monthlySalaryAed: '' } : {}),
+            }));
             setFieldErrors(prev => ({
                 ...prev,
                 salary: { ...prev.salary, [field]: '' }
@@ -706,6 +749,10 @@ export default function AddEmployee({ id }) {
                 const numValue = parseFloat(value) || 0;
                 const rounded = roundToNatural(numValue);
                 updated.monthlySalary = rounded.toString();
+                if (!options.keepAed) {
+                    const converted = aedEquivalent(rounded, payCode, aedRates);
+                    updated.monthlySalaryAed = converted == null ? '' : converted.toFixed(2);
+                }
 
                 if (rounded > 0) {
                     // Recalculate all amounts based on current percentages
@@ -1340,10 +1387,16 @@ export default function AddEmployee({ id }) {
                     contractJoiningDate: undefined,
                     employeeId: String(basicDetails.employeeId || '').replace(/\s+/g, '').toUpperCase(),
                     email: String(basicDetails.email || '').trim().toLowerCase(),
-                    status: initialStatus,
+                    status: id && existingStatus ? existingStatus : initialStatus,
                     contactNumber: formattedContactNumber,
                     whatsappNumber: formattedWhatsappNumber,
                     ...finalSalaryDetails,
+                    monthlySalaryAed: resolvedMonthlySalaryAed(
+                        calculateTotal(),
+                        payCode,
+                        aedRates,
+                        finalSalaryDetails.monthlySalaryAed,
+                    ),
                     additionalAllowances: finalAdditionalAllowances, // Use the built array with vehicle and fuel
                     ...personalDetailsWithoutAge, // Don't send age, backend calculates it
                 });
@@ -1503,52 +1556,62 @@ export default function AddEmployee({ id }) {
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
                                             Salary (Monthly)
                                         </label>
-                                        <div className="relative flex items-center">
-                                            <span className="absolute left-4 text-gray-500 text-sm pointer-events-none" style={{ lineHeight: '2.5rem' }}>{payCode}</span>
-                                            <input
-                                                type="number"
-                                                step="1"
-                                                min="0"
-                                                value={salaryDetails.monthlySalary}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    // Only allow whole numbers
-                                                    if (value === '' || /^\d+$/.test(value)) {
-                                                        handleSalaryChange('monthlySalary', value);
-                                                    }
-                                                    // Clear error when user starts typing
-                                                    if (fieldErrors.salary.monthlySalary) {
-                                                        setFieldErrors(prev => ({
-                                                            ...prev,
-                                                            salary: {
-                                                                ...prev.salary,
-                                                                monthlySalary: ''
-                                                            }
-                                                        }));
-                                                    }
-                                                }}
-                                                onBlur={(e) => {
-                                                    // Round to nearest whole number on blur
-                                                    const value = e.target.value;
-                                                    if (value) {
-                                                        const rounded = Math.round(parseFloat(value) || 0);
-                                                        if (rounded.toString() !== value) {
-                                                            handleSalaryChange('monthlySalary', rounded.toString());
+                                        <div className={`grid gap-3 ${payCode !== 'AED' ? 'sm:grid-cols-2' : ''}`}>
+                                            <div className="relative">
+                                                <span className="absolute left-4 text-gray-500 text-sm pointer-events-none" style={{ lineHeight: '2.5rem' }}>{payCode}</span>
+                                                <input
+                                                    type="number"
+                                                    step="1"
+                                                    min="0"
+                                                    value={salaryDetails.monthlySalary}
+                                                    onChange={(e) => {
+                                                        const value = e.target.value;
+                                                        // Only allow whole numbers
+                                                        if (value === '' || /^\d+$/.test(value)) {
+                                                            handleSalaryChange('monthlySalary', value);
                                                         }
-                                                    }
-                                                }}
-                                                className={`w-full pl-16 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${fieldErrors.salary.monthlySalary
-                                                    ? 'border-red-500 focus:ring-red-500'
-                                                    : 'border-gray-300 focus:ring-blue-500'
-                                                    }`}
-                                                placeholder="0"
-                                            />
-                                            <AedHint amount={salaryDetails.monthlySalary} currency={payCode} rates={aedRates} />
-                                            <div className="min-h-[20px] mt-1">
-                                                {fieldErrors.salary.monthlySalary && (
-                                                    <p className="text-xs text-red-500">{fieldErrors.salary.monthlySalary}</p>
-                                                )}
+                                                        // Clear error when user starts typing
+                                                        if (fieldErrors.salary.monthlySalary) {
+                                                            setFieldErrors(prev => ({
+                                                                ...prev,
+                                                                salary: {
+                                                                    ...prev.salary,
+                                                                    monthlySalary: ''
+                                                                }
+                                                            }));
+                                                        }
+                                                    }}
+                                                    onBlur={(e) => {
+                                                        // Round to nearest whole number on blur
+                                                        const value = e.target.value;
+                                                        if (value) {
+                                                            const rounded = Math.round(parseFloat(value) || 0);
+                                                            if (rounded.toString() !== value) {
+                                                                handleSalaryChange('monthlySalary', rounded.toString());
+                                                            }
+                                                        }
+                                                    }}
+                                                    className={`w-full pl-16 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${fieldErrors.salary.monthlySalary
+                                                        ? 'border-red-500 focus:ring-red-500'
+                                                        : 'border-gray-300 focus:ring-blue-500'
+                                                        }`}
+                                                    placeholder="0"
+                                                />
                                             </div>
+                                            {payCode !== 'AED' && (
+                                                <SalaryAedAmountInput
+                                                    localAmount={salaryDetails.monthlySalary}
+                                                    aedValue={salaryDetails.monthlySalaryAed}
+                                                    currency={payCode}
+                                                    rates={aedRates}
+                                                    onAedChange={applyMonthlyAed}
+                                                />
+                                            )}
+                                        </div>
+                                        <div className="min-h-[20px] mt-1">
+                                            {fieldErrors.salary.monthlySalary && (
+                                                <p className="text-xs text-red-500">{fieldErrors.salary.monthlySalary}</p>
+                                            )}
                                         </div>
                                     </div>
 
@@ -1647,7 +1710,16 @@ export default function AddEmployee({ id }) {
                                                             className="w-full pl-16 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="0"
                                                         />
-                                                        <AedHint amount={salaryDetails.basic} currency={payCode} rates={aedRates} />
+                                                        {payCode !== 'AED' && (
+                                                            <div className="mt-2">
+                                                                <SalaryAedAmountInput
+                                                                    localAmount={salaryDetails.basic}
+                                                                    currency={payCode}
+                                                                    rates={aedRates}
+                                                                    onAedChange={(value) => applyComponentAed('basic', value)}
+                                                                />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                                 {fieldErrors.salary.basic && (
@@ -1748,7 +1820,16 @@ export default function AddEmployee({ id }) {
                                                                 className="w-full pl-16 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                                 placeholder="0"
                                                             />
-                                                            <AedHint amount={salaryDetails.otherAllowance} currency={payCode} rates={aedRates} />
+                                                            {payCode !== 'AED' && (
+                                                                <div className="mt-2">
+                                                                    <SalaryAedAmountInput
+                                                                        localAmount={salaryDetails.otherAllowance}
+                                                                        currency={payCode}
+                                                                        rates={aedRates}
+                                                                        onAedChange={(value) => applyComponentAed('otherAllowance', value)}
+                                                                    />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1847,7 +1928,16 @@ export default function AddEmployee({ id }) {
                                                                 className="w-full pl-16 pr-12 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                                 placeholder="0"
                                                             />
-                                                            <AedHint amount={salaryDetails.houseRentAllowance} currency={payCode} rates={aedRates} />
+                                                            {payCode !== 'AED' && (
+                                                                <div className="mt-2">
+                                                                    <SalaryAedAmountInput
+                                                                        localAmount={salaryDetails.houseRentAllowance}
+                                                                        currency={payCode}
+                                                                        rates={aedRates}
+                                                                        onAedChange={(value) => applyComponentAed('houseRentAllowance', value)}
+                                                                    />
+                                                                </div>
+                                                            )}
                                                             <button
                                                                 onClick={() => {
                                                                     setVisibleAllowances(prev => ({ ...prev, houseRent: false }));
@@ -1955,7 +2045,16 @@ export default function AddEmployee({ id }) {
                                                                 className="w-full pl-16 pr-12 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                                 placeholder="0"
                                                             />
-                                                            <AedHint amount={salaryDetails.vehicleAllowance} currency={payCode} rates={aedRates} />
+                                                            {payCode !== 'AED' && (
+                                                                <div className="mt-2">
+                                                                    <SalaryAedAmountInput
+                                                                        localAmount={salaryDetails.vehicleAllowance}
+                                                                        currency={payCode}
+                                                                        rates={aedRates}
+                                                                        onAedChange={(value) => applyComponentAed('vehicleAllowance', value)}
+                                                                    />
+                                                                </div>
+                                                            )}
                                                             <button
                                                                 onClick={() => {
                                                                     setVisibleAllowances(prev => ({ ...prev, vehicle: false }));
@@ -2063,7 +2162,16 @@ export default function AddEmployee({ id }) {
                                                                 className="w-full pl-16 pr-12 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                                 placeholder="0"
                                                             />
-                                                            <AedHint amount={salaryDetails.fuelAllowance} currency={payCode} rates={aedRates} />
+                                                            {payCode !== 'AED' && (
+                                                                <div className="mt-2">
+                                                                    <SalaryAedAmountInput
+                                                                        localAmount={salaryDetails.fuelAllowance}
+                                                                        currency={payCode}
+                                                                        rates={aedRates}
+                                                                        onAedChange={(value) => applyComponentAed('fuelAllowance', value)}
+                                                                    />
+                                                                </div>
+                                                            )}
                                                             <button
                                                                 onClick={() => {
                                                                     setVisibleAllowances(prev => ({ ...prev, fuel: false }));
@@ -2125,7 +2233,27 @@ export default function AddEmployee({ id }) {
                                                                 className="w-full pl-16 pr-12 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                                 placeholder="0.00"
                                                             />
-                                                            <AedHint amount={allowance.amount} currency={payCode} rates={aedRates} />
+                                                            {payCode !== 'AED' && (
+                                                                <div className="mt-2">
+                                                                    <SalaryAedAmountInput
+                                                                        localAmount={allowance.amount}
+                                                                        currency={payCode}
+                                                                        rates={aedRates}
+                                                                        onAedChange={(rawAed) => {
+                                                                            const local = rawAed === '' ? 0 : localAmountFromAed(rawAed, payCode, aedRates);
+                                                                            if (rawAed !== '' && local == null) return;
+                                                                            const newAllowances = [...salaryDetails.additionalAllowances];
+                                                                            const amount = rawAed === '' ? 0 : Math.round(local);
+                                                                            const monthly = parseFloat(salaryDetails.monthlySalary) || 0;
+                                                                            newAllowances[index].amount = amount;
+                                                                            if (monthly > 0) {
+                                                                                newAllowances[index].percentage = ((amount / monthly) * 100).toFixed(2);
+                                                                            }
+                                                                            setSalaryDetails(prev => ({ ...prev, additionalAllowances: newAllowances }));
+                                                                        }}
+                                                                    />
+                                                                </div>
+                                                            )}
                                                             <button
                                                                 onClick={() => {
                                                                     const newAllowances = salaryDetails.additionalAllowances.filter((_, i) => i !== index);
@@ -2244,7 +2372,13 @@ export default function AddEmployee({ id }) {
                                             <div className="flex justify-between items-center">
                                                 <span className="text-lg font-semibold text-gray-700">Total:</span>
                                                 <span className="text-2xl font-bold text-gray-800">
-                                                    {formatPayMoney(calculateTotal(), payCode, aedRates, 2)}
+                                                    {formatPayMoney(
+                                                        calculateTotal(),
+                                                        payCode,
+                                                        aedRates,
+                                                        2,
+                                                        resolvedMonthlySalaryAed(calculateTotal(), payCode, aedRates, salaryDetails.monthlySalaryAed),
+                                                    )}
                                                 </span>
                                             </div>
                                         </div>
