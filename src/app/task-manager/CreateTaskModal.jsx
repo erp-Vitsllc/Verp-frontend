@@ -108,7 +108,7 @@ function toDateInput(value) {
     }).format(date);
 }
 
-export default function CreateTaskModal({ open, onClose, onCreated, initialTask = null, mode = '' }) {
+export default function CreateTaskModal({ open, onClose, onCreated, initialTask = null, mode = '', parentTask = null }) {
     const { toast } = useToast();
     const fileRef = useRef(null);
     const pickerRef = useRef(null);
@@ -186,7 +186,8 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
     };
 
     const assigning = mode === 'assign';
-    const assigneeLocked = !assigning && Boolean(initialTask) && initialTask.canReassign === false;
+    const creatingSubtask = mode === 'subtask';
+    const assigneeLocked = !assigning && mode === 'edit' && initialTask?.canEdit === false;
     const assigneeOptions = [...employees];
     if (
         initialTask?.assigneeId &&
@@ -259,7 +260,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
             );
             const priority = form.priority;
             const payload = {
-                taskType: manualTaskType(form.taskType),
+                taskType: creatingSubtask ? 'General Task' : manualTaskType(form.taskType),
                 priority,
                 taskName: form.taskName.trim(),
                 description: form.description.trim(),
@@ -267,16 +268,19 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                 completionDate: form.completionDate,
                 attachments,
                 ...(assigning ? { assign: true } : {}),
+                ...(creatingSubtask && parentTask?.actionId ? { parentTaskKey: parentTask.actionId } : {}),
             };
             const editing = Boolean(initialTask?.actionId);
             const res = editing
                 ? await axiosInstance.patch(`/Employee/task-manager/tasks/${encodeURIComponent(initialTask.actionId)}`, payload, { skipToast: true })
                 : await axiosInstance.post('/Employee/task-manager/tasks', payload, { skipToast: true });
             toast({
-                title: assigning ? 'Task assigned' : editing ? 'Task updated' : 'Task created',
+                title: assigning ? 'Task assigned' : editing ? 'Task updated' : creatingSubtask ? 'Subtask created' : 'Task created',
                 description: assigning
                     ? `${form.taskName.trim()} was assigned.`
-                    : `${form.taskName.trim()} is listed under ${priority} priority.`,
+                    : creatingSubtask
+                        ? `${form.taskName.trim()} was added under this task.`
+                        : `${form.taskName.trim()} is listed under ${priority} priority.`,
             });
             onCreated?.(res.data?.task || {
                 actionId: initialTask?.actionId,
@@ -299,7 +303,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                 className="flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
             >
                 <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
-                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">{assigning ? 'Assign Task' : initialTask ? 'Edit Task' : 'Create New Task'}</h2>
+                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">{assigning ? 'Assign Task' : creatingSubtask ? 'Create Subtask' : initialTask ? 'Edit Task' : 'Create New Task'}</h2>
                     <button
                         type="button"
                         onClick={onClose}
@@ -315,11 +319,12 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                         <label>
                             <FieldLabel required>Task Type</FieldLabel>
                             <select
-                                value={manualTaskType(form.taskType)}
+                                value={creatingSubtask ? 'General Task' : manualTaskType(form.taskType)}
                                 onChange={(event) => setField('taskType', event.target.value)}
-                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500"
+                                disabled={creatingSubtask}
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-500"
                             >
-                                {(form.taskType === 'Project Task' ? ['Project Task'] : TASK_TYPES).map((item) => (
+                                {(creatingSubtask ? ['General Task'] : form.taskType === 'Project Task' ? ['Project Task'] : TASK_TYPES).map((item) => (
                                     <option key={item}>{item}</option>
                                 ))}
                             </select>

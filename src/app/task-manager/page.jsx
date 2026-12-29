@@ -20,7 +20,6 @@ import {
     Send,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
-import ReassignTaskModal from '@/app/task-manager/ReassignTaskModal';
 import ListTableRowLink from '@/components/ListTableRowLink';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
@@ -1013,19 +1012,36 @@ function PrioritySummaryCard({ counts, activePriority, onSelect }) {
     );
 }
 
-function StatCard({ label, value, change, goodWhenUp, icon: Icon, wrap, bubble, figure, active, onClick }) {
+function headerCount(value) {
+    const count = Number(value) || 0;
+    return count < 10 ? String(count).padStart(2, '0') : String(count);
+}
+
+function HeaderCountCard({ label, value, tone, active, onClick }) {
     return (
-        <button type="button" onClick={onClick} className={`@container flex h-full w-full min-w-0 flex-col rounded-2xl px-[clamp(0.6rem,5cqw,1.25rem)] py-[clamp(0.55rem,4.5cqw,1rem)] text-left ring-2 ${active ? 'ring-blue-500' : 'ring-transparent'} ${wrap}`}>
-            <div className="flex items-center gap-[clamp(0.35rem,3cqw,0.75rem)]">
-                <span className={`flex size-[clamp(1.7rem,16cqw,2.75rem)] shrink-0 items-center justify-center rounded-full ${bubble}`}>
-                    <Icon className="size-[clamp(0.85rem,7cqw,1.25rem)]" />
-                </span>
-                <div className="min-w-0">
-                    <p className="wrap-normal text-[clamp(10px,6.2cqw,13px)] font-medium leading-tight text-slate-500">{label}</p>
-                    <p className={`mt-0.5 text-[clamp(1.05rem,12cqw,1.75rem)] font-bold leading-none tabular-nums ${figure}`}>{value}</p>
-                </div>
-            </div>
-            <ChangePill value={change} goodWhenUp={goodWhenUp} />
+        <button
+            type="button"
+            onClick={onClick}
+            className={`rounded-xl border bg-white px-4 py-4 text-left shadow-sm ${active ? 'border-blue-400 ring-2 ring-blue-100' : 'border-slate-200'}`}
+        >
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className={`mt-2 text-[32px] font-semibold leading-none tabular-nums ${tone}`}>{headerCount(value)}</p>
+        </button>
+    );
+}
+
+function TypeHeaderCard({ label, open, accent, valueTone, active, onClick }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={`flex items-stretch gap-3 rounded-xl border bg-white px-4 py-3 text-left shadow-sm ${active ? 'border-blue-400 ring-2 ring-blue-100' : 'border-slate-200'}`}
+        >
+            <span className={`w-1 shrink-0 rounded-full ${accent}`} />
+            <span className="min-w-0">
+                <p className="text-sm text-slate-600">{label}</p>
+                <p className={`mt-1 text-lg font-semibold leading-none ${valueTone}`}>{open} Open</p>
+            </span>
         </button>
     );
 }
@@ -1190,7 +1206,6 @@ function TaskManagerContent() {
     const [createOpen, setCreateOpen] = useState(false);
     const [editTask, setEditTask] = useState(null);
     const [assignTask, setAssignTask] = useState(null);
-    const [reassignTask, setReassignTask] = useState(null);
     const [deleteTask, setDeleteTask] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
@@ -1413,6 +1428,7 @@ function TaskManagerContent() {
             overdue: tasks.filter((task) => taskInBoard(task, 'overdue', viewer)).length,
             completed: tasks.filter((task) => taskIsCompleted(task)).length,
             open: tasks.filter((task) => taskIsOpenState(task)).length,
+            pendingActions: tasks.filter((task) => taskInBoard(task, 'mine', viewer)).length,
         };
     }, [tasks, viewer, typeFilter, scope]);
 
@@ -1761,93 +1777,61 @@ function TaskManagerContent() {
                         </button>
                     </div>
 
-                    <div className="@container mb-4">
-                    <div className="grid grid-cols-1 gap-[clamp(0.5rem,1vw,1rem)] @min-[36rem]:grid-cols-2 @min-[54rem]:grid-cols-3 @min-[68rem]:grid-cols-6">
-                        <StatCard
-                            label="My Task"
-                            value={boardSummary.mine}
-                            change={boardSummary.mineChange}
-                            goodWhenUp
-                            icon={ClipboardList}
-                            wrap="bg-[#EAF3FF]"
-                            bubble="bg-[#3B82F6] text-white"
-                            figure="text-[#2563EB]"
-                            active={board === 'mine' && priority === 'All Priority'}
-                            onClick={() => {
-                                selectBoard('mine');
-                                setPriority('All Priority');
-                            }}
+                    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <HeaderCountCard
+                            label="My Pending Actions"
+                            value={boardSummary.pendingActions}
+                            tone="text-[#2563EB]"
+                            active={board === 'mine' && typeFilter !== 'Project Task'}
+                            onClick={() => selectBoard('mine')}
                         />
-                        <StatCard
-                            label="My Requests"
-                            value={boardSummary.requests}
-                            change={boardSummary.requestsChange}
-                            goodWhenUp
-                            icon={Send}
-                            wrap="bg-[#F3E8FF]"
-                            bubble="bg-[#8B5CF6] text-white"
-                            figure="text-[#7C3AED]"
-                            active={board === 'requests'}
-                            onClick={() => selectBoard('requests')}
+                        <HeaderCountCard
+                            label="Open Tasks"
+                            value={boardSummary.open}
+                            tone="text-[#7C3AED]"
+                            active={board === 'all' && stateFilter === 'open' && typeFilter !== 'Project Task'}
+                            onClick={() => router.push('/task-manager?board=all&state=open')}
                         />
-                        <StatCard
-                            label="Review Pending"
-                            value={boardSummary.review}
-                            change={boardSummary.reviewChange}
-                            goodWhenUp={false}
-                            icon={Hourglass}
-                            wrap="bg-[#FFF6E8]"
-                            bubble="bg-[#F59E0B] text-white"
-                            figure="text-[#D97706]"
-                            active={board === 'review'}
-                            onClick={() => selectBoard('review')}
+                        <HeaderCountCard
+                            label="Overdue"
+                            value={boardSummary.overdue}
+                            tone="text-[#DC2626]"
+                            active={board === 'overdue'}
+                            onClick={() => selectBoard('overdue')}
                         />
-                        <StatCard
-                            label="All Task"
-                            value={boardSummary.all}
-                            change={boardSummary.allChange}
-                            goodWhenUp
-                            icon={Layers}
-                            wrap="bg-[#EAF3FF]"
-                            bubble="bg-[#2563EB] text-white"
-                            figure="text-[#1D4ED8]"
-                            active={board === 'all' && typeFilter !== 'Project Task'}
-                            onClick={() => selectBoard('all')}
+                        <HeaderCountCard
+                            label="Completed"
+                            value={boardSummary.completed}
+                            tone="text-[#16A34A]"
+                            active={board === 'completed'}
+                            onClick={() => selectBoard('completed')}
                         />
-                        <ProjectSummaryCard
-                            counts={{
-                                pending: boardSummary.projectPending,
-                                approval: boardSummary.projectApproval,
-                                completed: boardSummary.projectCompleted,
-                            }}
-                            active={typeFilter === 'Project Task'}
-                            activeBucket={typeFilter === 'Project Task' ? projectBucket : ''}
-                            onOpen={() => showProjectTasks('')}
-                            onSelect={showProjectTasks}
-                        />
-                        <PrioritySummaryCard
-                            counts={{ High: boardSummary.high, Medium: boardSummary.medium, Low: boardSummary.low }}
-                            activePriority={board === 'mine' && priority !== 'All Priority' ? priority : ''}
-                            onSelect={showMyPriority}
-                        />
-                    </div>
                     </div>
 
-                    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        {categorySummary.map((item) => (
-                            <button
-                                key={item.type}
-                                type="button"
-                                onClick={() => {
-                                    if (item.type === 'Project Task') showProjectTasks('');
-                                    else router.push(taskManagerListHref({ board: 'all', type: item.type }));
-                                }}
-                                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm hover:border-blue-200"
-                            >
-                                <p className="text-sm font-semibold text-slate-800">{item.type === 'System Task' ? 'System Tasks' : item.type === 'Workflow Task' ? 'Workflow Tasks' : item.type === 'General Task' ? 'General Tasks' : 'Project Tasks'}</p>
-                                <p className="mt-1 text-xs text-slate-500">{item.open} open · {item.closed} closed</p>
-                            </button>
-                        ))}
+                    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        {categorySummary.map((item) => {
+                            const tone = item.type === 'System Task'
+                                ? { accent: 'bg-[#2563EB]', value: 'text-[#2563EB]', label: 'System Tasks' }
+                                : item.type === 'Workflow Task'
+                                    ? { accent: 'bg-[#7C3AED]', value: 'text-[#7C3AED]', label: 'Workflow Tasks' }
+                                    : item.type === 'General Task'
+                                        ? { accent: 'bg-[#D97706]', value: 'text-[#D97706]', label: 'General Tasks' }
+                                        : { accent: 'bg-[#16A34A]', value: 'text-[#16A34A]', label: 'Project Tasks' };
+                            return (
+                                <TypeHeaderCard
+                                    key={item.type}
+                                    label={tone.label}
+                                    open={item.open}
+                                    accent={tone.accent}
+                                    valueTone={tone.value}
+                                    active={item.type === 'Project Task' ? typeFilter === 'Project Task' : typeFilter === item.type}
+                                    onClick={() => {
+                                        if (item.type === 'Project Task') showProjectTasks('');
+                                        else router.push(taskManagerListHref({ board: 'all', type: item.type }));
+                                    }}
+                                />
+                            );
+                        })}
                     </div>
 
                     <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -2194,14 +2178,12 @@ function TaskManagerContent() {
                         { id: 'return', label: 'Return to assignee' },
                         { id: 'edit', label: 'Edit' },
                         { id: 'assign', label: 'Assign' },
-                        { id: 'reassign', label: 'Reassign' },
                         { id: 'workflow', label: 'Workflow' },
                     ].map((item) => {
                         const task = tasks.find((row) => row.actionId === openMenu.id);
                         if (item.id === 'return' && !task?.canReturn) return null;
                         if (item.id === 'edit' && !task?.canEdit) return null;
                         if (item.id === 'assign' && !task?.canAssign) return null;
-                        if (item.id === 'reassign' && !task?.canReassign) return null;
                         return (
                             <button
                                 key={item.id}
@@ -2216,8 +2198,6 @@ function TaskManagerContent() {
                                     } else if (item.id === 'return') {
                                         const href = taskDetailsHref(task);
                                         router.push(href.includes('?') ? `${href}&return=1` : `${href}?return=1`);
-                                    } else if (item.id === 'reassign') {
-                                        setReassignTask(task);
                                     } else {
                                         openDetails(task, 'workflow');
                                     }
@@ -2288,17 +2268,6 @@ function TaskManagerContent() {
                         </div>
                     </div>
                 </div>
-            )}
-            {reassignTask && (
-                <ReassignTaskModal
-                    task={reassignTask}
-                    onClose={() => setReassignTask(null)}
-                    onDone={(result) => {
-                        setReassignTask(null);
-                        toast({ title: 'Task reassigned', description: result?.message || 'The new assignee was updated.' });
-                        load();
-                    }}
-                />
             )}
         </div>
     );

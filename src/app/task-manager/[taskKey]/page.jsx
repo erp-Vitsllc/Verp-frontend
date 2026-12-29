@@ -16,7 +16,6 @@ import {
     X,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
-import ReassignTaskModal from '@/app/task-manager/ReassignTaskModal';
 import { WorkflowBoard } from '@/app/task-manager/WorkflowProcessModal';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
@@ -37,6 +36,7 @@ import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 
 const TABS = [
     { id: 'overview', label: 'Overview' },
+    { id: 'subtasks', label: 'Subtasks' },
     { id: 'workflow', label: 'Workflow' },
     { id: 'updates', label: 'Work Updates' },
     { id: 'email', label: 'Emails' },
@@ -263,7 +263,7 @@ function TaskDetailsPage() {
     const [error, setError] = useState('');
     const [editOpen, setEditOpen] = useState(false);
     const [assignOpen, setAssignOpen] = useState(false);
-    const [reassignOpen, setReassignOpen] = useState(false);
+    const [subtaskOpen, setSubtaskOpen] = useState(false);
     const [noteAction, setNoteAction] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const [updateText, setUpdateText] = useState('');
@@ -317,6 +317,10 @@ function TaskDetailsPage() {
         const query = new URLSearchParams(window.location.search);
         if (query.get('return') === '1') setNoteAction('return');
     }, [task]);
+
+    useEffect(() => {
+        if (task?.parentTaskKey && tab === 'subtasks') setTab('overview');
+    }, [task?.parentTaskKey, tab]);
 
     useEffect(() => {
         let cancelled = false;
@@ -726,7 +730,9 @@ function TaskDetailsPage() {
         || task.status === 'Cancelled'
         || task.status === 'Rejected';
     const showEdit = Boolean(task.canEdit) && !actionLocked;
-    const showReassign = Boolean(task.canReassign) && !actionLocked;
+    const isSubtask = Boolean(String(task.parentTaskKey || '').trim());
+    const showSubtask = !actionLocked && !isSubtask;
+    const visibleTabs = TABS.filter((item) => item.id !== 'subtasks' || !isSubtask);
     const showAssign = Boolean(task.canAssign) && !actionLocked;
     const pinned = pinnedAssignee(task);
     const updates = Array.isArray(task.updates) ? task.updates : [];
@@ -770,6 +776,15 @@ function TaskDetailsPage() {
                             {nameLines.slice(1).map((line) => (
                                 <p key={line} className="wrap-normal text-[clamp(11px,2cqw,14px)] leading-snug text-slate-500">{line}</p>
                             ))}
+                            {task.parentTaskKey ? (
+                                <button
+                                    type="button"
+                                    onClick={() => router.push(`/task-manager/${encodeURIComponent(task.parentTaskKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`)}
+                                    className="mt-1 text-sm font-semibold text-[#2563EB]"
+                                >
+                                    Parent task {task.parentTaskNumber || task.parentTaskName || ''}
+                                </button>
+                            ) : null}
                             {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
                             {sourceNotice ? (
                                 <div className="mt-2">
@@ -943,14 +958,14 @@ function TaskDetailsPage() {
                                     <UserRound size={14} /> Assign
                                 </button>
                             )}
-                            {showReassign && (
+                            {showSubtask && (
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => setReassignOpen(true)}
+                                    onClick={() => setSubtaskOpen(true)}
                                     className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                                 >
-                                    <RefreshCw size={14} /> Reassign
+                                    Create subtask
                                 </button>
                             )}
                             {showEdit && (
@@ -1029,7 +1044,7 @@ function TaskDetailsPage() {
                     </div>
 
                     <div className="mt-[clamp(1rem,2.4cqw,1.5rem)] flex gap-1 overflow-x-auto border-b border-slate-200">
-                        {TABS.map((item) => (
+                        {visibleTabs.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
@@ -1038,11 +1053,41 @@ function TaskDetailsPage() {
                             >
                                 {item.label}
                                 {item.id === 'attachments' ? ` (${(task.attachments || []).length})` : ''}
+                                {item.id === 'subtasks' ? ` (${(task.subtasks || []).length})` : ''}
                             </button>
                         ))}
                     </div>
 
                     <div className="pt-4">
+                        {tab === 'subtasks' && (
+                            <div className="space-y-3">
+                                {(task.subtasks || []).length === 0 && (
+                                    <p className="text-sm text-slate-500">No subtasks yet.</p>
+                                )}
+                                {(task.subtasks || []).map((item) => (
+                                    <button
+                                        key={item.actionId}
+                                        type="button"
+                                        onClick={() => router.push(`/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`)}
+                                        className="block w-full rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-blue-200"
+                                    >
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="text-base font-bold text-slate-900">{item.taskNumber || 'Subtask'}</p>
+                                            <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span>
+                                        </div>
+                                        <p className="mt-2 text-lg font-bold text-slate-900">{item.taskName}</p>
+                                        <p className="mt-1 text-sm text-slate-500">{item.assigneeName || 'Unassigned'}</p>
+                                        <div className="mt-4 grid grid-cols-2 gap-3 @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
+                                            <p><span className="block text-xs text-slate-400">Task Type</span><span className="mt-1 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">General Task</span></p>
+                                            <p><span className="block text-xs text-slate-400">Task Priority</span><span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${PRIORITY_STYLE[item.priority] || 'bg-slate-100 text-slate-700'}`}>{item.priority || '—'}</span></p>
+                                            <p><span className="block text-xs text-slate-400">Request Date</span><span className="mt-1 block text-sm text-slate-700">{item.createdAt ? formatWhen(item.createdAt) : '—'}</span></p>
+                                            <p><span className="block text-xs text-slate-400">Task Completion Date</span><span className="mt-1 block text-sm text-slate-700">{item.completionDate ? formatDay(item.completionDate) : '—'}</span></p>
+                                            <p><span className="block text-xs text-slate-400">Task Status</span><span className="mt-1 inline-flex rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span></p>
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                         {tab === 'overview' && (
                             <div className="rounded-xl border border-slate-200 p-[clamp(0.75rem,2cqw,1rem)] text-[clamp(12px,1.7cqw,14px)] text-slate-700">
                                 <p className="font-semibold text-slate-800">Description</p>
@@ -1308,26 +1353,19 @@ function TaskDetailsPage() {
                     </div>
                 </div>
             )}
-            {(editOpen || assignOpen) && (
+            {(editOpen || assignOpen || subtaskOpen) && (
                 <CreateTaskModal
                     open
-                    mode={assignOpen ? 'assign' : 'edit'}
-                    initialTask={task}
+                    mode={subtaskOpen ? 'subtask' : assignOpen ? 'assign' : 'edit'}
+                    initialTask={subtaskOpen ? null : task}
+                    parentTask={subtaskOpen ? task : null}
                     onClose={() => {
                         setEditOpen(false);
                         setAssignOpen(false);
+                        setSubtaskOpen(false);
                     }}
-                    onCreated={() => load()}
-                />
-            )}
-            {reassignOpen && (
-                <ReassignTaskModal
-                    task={{ ...task, taskNumber: number }}
-                    onClose={() => setReassignOpen(false)}
-                    onDone={(result) => {
-                        setReassignOpen(false);
-                        setTab('updates');
-                        toast({ title: 'Task reassigned', description: result?.message || 'The assignee was updated.' });
+                    onCreated={() => {
+                        if (subtaskOpen) setTab('subtasks');
                         load();
                     }}
                 />
