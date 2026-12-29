@@ -179,15 +179,32 @@ const menuItems = [
         permissionModule: 'task_manager',
         href: '/task-manager',
         submenu: [
-            { label: 'My Task', icon: ClipboardList, href: '/task-manager', permissionModule: 'task_manager_mine', taskFolder: 'mine' },
-            { label: 'All Task', icon: Layers, href: '/task-manager?board=all', permissionModule: 'task_manager_all', taskFolder: 'all' },
-            { label: 'Created by Me', icon: Send, href: '/task-manager?board=requests', permissionModule: 'task_manager_created', taskFolder: 'requests' },
-            { label: 'Pending Approval', icon: Hourglass, href: '/task-manager?board=review', permissionModule: 'task_manager_approval', taskFolder: 'review' },
-            { label: 'Pending for Acceptance', icon: UserRound, href: '/task-manager?board=acceptance', permissionModule: 'task_manager_acceptance', taskFolder: 'acceptance' },
-            { label: 'Overdue Tasks', icon: CalendarX2, href: '/task-manager?board=overdue', permissionModule: 'task_manager_overdue', taskFolder: 'overdue' },
-            { label: 'Completed Task', icon: CircleCheck, href: '/task-manager?board=completed', permissionModule: 'task_manager_completed', taskFolder: 'completed' },
-            { label: 'Cancelled Task', icon: CircleX, href: '/task-manager?board=cancelled', permissionModule: 'task_manager_cancelled', taskFolder: 'cancelled' },
-            { label: 'Project Task', icon: Briefcase, href: '/task-manager?board=all&type=Project%20Task', permissionModule: 'task_manager_project', taskFolder: 'project' },
+            {
+                label: 'My Open Task',
+                icon: ClipboardList,
+                href: '/task-manager',
+                permissionModule: 'task_manager_mine',
+                taskFolder: 'mine',
+                children: [
+                    { label: 'Due Today', icon: CalendarClock, href: '/task-manager?board=today', permissionModule: 'task_manager_mine', taskFolder: 'today' },
+                    { label: 'Over Due', icon: CalendarX2, href: '/task-manager?board=overdue', permissionModule: 'task_manager_overdue', taskFolder: 'overdue' },
+                    { label: 'Awaiting Approval', icon: Hourglass, href: '/task-manager?board=review', permissionModule: 'task_manager_approval', taskFolder: 'review' },
+                    { label: 'Completed Task', icon: CircleCheck, href: '/task-manager?board=completed', permissionModule: 'task_manager_completed', taskFolder: 'completed' },
+                ],
+            },
+            {
+                label: 'All Task',
+                icon: Layers,
+                href: '/task-manager?board=all',
+                permissionModule: 'task_manager_all',
+                taskFolder: 'all',
+                children: [
+                    { label: 'Group Task', icon: GitBranch, href: '/task-manager?board=group', permissionModule: 'task_manager_all', taskFolder: 'group' },
+                    { label: 'Project Task', icon: Briefcase, href: '/task-manager?board=all&type=Project%20Task', permissionModule: 'task_manager_project', taskFolder: 'project' },
+                    { label: 'Completed Tasks', icon: CircleCheck, href: '/task-manager?board=allcompleted', permissionModule: 'task_manager_completed', taskFolder: 'allcompleted' },
+                    { label: 'Cancelled Task', icon: CircleX, href: '/task-manager?board=cancelled', permissionModule: 'task_manager_cancelled', taskFolder: 'cancelled' },
+                ],
+            },
         ],
     },
     {
@@ -340,6 +357,10 @@ function isDashboardParentSidebarItem(label) {
     return isAssetParentSidebarItem(label) || isPayrollParentSidebarItem(label);
 }
 
+function isTaskFolderParentSidebarItem(parentId, subItem) {
+    return parentId === 'task-manager' && Array.isArray(subItem?.children) && subItem.children.length > 0;
+}
+
 const ASSET_DASHBOARD_HREF = '/HRM/Asset/dashboard';
 const PAYROLL_DASHBOARD_HREF = '/HRM/Payroll';
 
@@ -352,6 +373,7 @@ function getSidebarSubmenuHref(parentId, subItem) {
     if (subItem.label === 'Logout') return null;
     if (parentId === 'HRM' && isAssetParentSidebarItem(subItem.label)) return ASSET_DASHBOARD_HREF;
     if (parentId === 'HRM' && isPayrollParentSidebarItem(subItem.label)) return PAYROLL_DASHBOARD_HREF;
+    if (isTaskFolderParentSidebarItem(parentId, subItem) && subItem.href) return subItem.href;
     if (Array.isArray(subItem.children) && subItem.children.length > 0) return null;
     if (subItem.href) return subItem.href;
 
@@ -823,6 +845,13 @@ export default function Sidebar() {
         }
         else if (pathname === '/task-manager' || pathname.startsWith('/task-manager/')) {
             setOpenMenu((prev) => (prev === 'task-manager' ? prev : 'task-manager'));
+            if (pathname === '/task-manager' && typeof window !== 'undefined') {
+                const params = new URLSearchParams(window.location.search || '');
+                const type = params.get('type') || '';
+                const board = params.get('board') || (params.get('scope') === 'All Task' ? 'all' : 'mine');
+                const underAll = type === 'Project Task' || ['all', 'group', 'allcompleted', 'cancelled'].includes(board);
+                setOpenSubmenu(underAll ? 'task-manager-All Task' : 'task-manager-My Open Task');
+            }
         }
         else if (pathname === '/inventory' || pathname.startsWith('/inventory/')) {
             setOpenMenu((prev) => (prev === 'inventory' ? prev : 'inventory'));
@@ -961,12 +990,15 @@ export default function Sidebar() {
         const board = params.get('board') || (params.get('scope') === 'All Task' ? 'all' : 'mine');
         if (folderId === 'project') return type === 'Project Task';
         if (type === 'Project Task') return false;
+        if (folderId === 'review') return board === 'review' || board === 'acceptance';
+        if (folderId === 'mine') return board === 'mine' || board === 'requests';
         return board === folderId;
     };
 
     const isSubmenuActive = (parentId, subItem) => {
         if (parentId === 'task-manager' && subItem?.taskFolder) {
-            return isTaskFolderActive(subItem.taskFolder);
+            if (isTaskFolderActive(subItem.taskFolder)) return true;
+            return Boolean(subItem.children?.some((child) => isSubmenuActive(parentId, child)));
         }
         if (subItem?.href && (pathname === subItem.href || pathname?.startsWith(`${subItem.href}/`))) {
             return true;
@@ -1154,6 +1186,11 @@ export default function Sidebar() {
             (subItem.permissionModule === 'hrm_asset' || subItem.label === 'Payroll')
         ) {
             return subItem.children.some((child) => isSubmenuItemVisible(child));
+        }
+
+        if (subItem.taskFolder && subItem.children) {
+            return canViewTaskFolder(subItem.permissionModule)
+                || subItem.children.some((child) => isSubmenuItemVisible(child));
         }
 
         if (subItem.children) {
@@ -1417,8 +1454,8 @@ export default function Sidebar() {
                                                         }`;
 
                                                     const isDashboardParent =
-                                                        item.id === 'HRM' &&
-                                                        isDashboardParentSidebarItem(subItem.label);
+                                                        (item.id === 'HRM' && isDashboardParentSidebarItem(subItem.label))
+                                                        || isTaskFolderParentSidebarItem(item.id, subItem);
                                                     const subHref = hasChildren && !isDashboardParent
                                                         ? null
                                                         : getSidebarSubmenuHref(item.id, subItem);

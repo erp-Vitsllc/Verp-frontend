@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
     AlertTriangle,
+    Briefcase,
     Building2,
     Calendar,
     Check,
@@ -12,18 +13,21 @@ import {
     Clock,
     ExternalLink,
     FileText,
-    Link2,
+    Flag,
+    IdCard,
+    LayoutGrid,
+    List,
     Mail,
     MoreHorizontal,
     Paperclip,
     Pencil,
     RefreshCw,
+    Tag,
     UserRound,
     X,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
 import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
-import { WorkflowBoard } from '@/app/task-manager/WorkflowProcessModal';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import PermissionGuard from '@/components/PermissionGuard';
@@ -40,14 +44,12 @@ import { pinnedAssignee, taskWaitingOnRequester, viewerRequestedTask } from '@/a
 import { deletedTaskToastDescription, refreshAfterTaskDelete } from '@/app/task-manager/refreshAfterTaskDelete';
 import { isSystemSuperUser } from '@/utils/permissions';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
+import { buildEmployeeProfileHref } from '@/utils/employeeProfileHref';
 
 const TABS = [
     { id: 'overview', label: 'Overview' },
-    { id: 'workflow', label: 'Workflow' },
     { id: 'updates', label: 'Work Updates' },
     { id: 'email', label: 'Emails' },
-    { id: 'attachments', label: 'Attachments' },
-    { id: 'history', label: 'History' },
 ];
 
 const PENDING_STYLE = 'bg-yellow-100 text-yellow-800';
@@ -122,6 +124,19 @@ function formatClock(value) {
     }).format(date);
 }
 
+function formatStamp(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    const day = new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Dubai',
+    }).format(date);
+    return `${day}, ${formatClock(value)}`;
+}
+
 function Avatar({ name, photo, size = 'h-9 w-9' }) {
     const [failed, setFailed] = useState(false);
     const initials = String(name || '?').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
@@ -130,6 +145,11 @@ function Avatar({ name, photo, size = 'h-9 w-9' }) {
         return <img src={src} alt="" onError={() => setFailed(true)} className={`${size} rounded-full object-cover`} />;
     }
     return <span className={`flex ${size} items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700`}>{initials}</span>;
+}
+
+function UpdateAvatar({ name }) {
+    const initials = String(name || 'SY').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'SY';
+    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-semibold text-blue-700">{initials}</span>;
 }
 
 function Toggle({ checked, onChange, label, disabled }) {
@@ -147,28 +167,6 @@ function Toggle({ checked, onChange, label, disabled }) {
         </button>
     );
 }
-
-function EmailChips({ item }) {
-    return (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-500">Email notifications sent to</span>
-            {item.assigneeName && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-medium text-emerald-700">
-                    <Check size={12} /> Assignee ({item.assigneeName})
-                </span>
-            )}
-            {item.requesterName && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-medium text-emerald-700">
-                    <Check size={12} /> Requester ({item.requesterName})
-                </span>
-            )}
-            <span className={`ml-auto text-[calc(11px*var(--erp-ui))] font-semibold ${item.emailSent ? 'text-emerald-600' : 'text-slate-400'}`}>
-                {item.emailSent ? `Email Sent ${formatClock(item.createdAt)}` : 'Not sent'}
-            </span>
-        </div>
-    );
-}
-
 
 function SourcePendingNotice({ notice, onNavigate, title }) {
     if (!notice?.message) return null;
@@ -204,50 +202,58 @@ function descriptionParts(text) {
     return { intro, rows };
 }
 
-function viewerOwnsSubtask(item, viewer) {
-    if (!item || !viewer) return false;
-    const ids = [viewer.employeeObjectId, viewer.empObjectId, viewer._id, viewer.id, viewer.userId]
-        .map((value) => String(value || ''))
-        .filter(Boolean);
-    if (item.assigneeId && ids.includes(String(item.assigneeId))) return true;
-    const codes = [viewer.employeeId, viewer.empId]
-        .map((value) => String(value || '').trim().toLowerCase())
-        .filter(Boolean);
-    if (item.assigneeEmpId && codes.includes(String(item.assigneeEmpId).trim().toLowerCase())) return true;
-    const names = [viewer.name, viewer.username, viewer.fullName]
-        .map((value) => String(value || '').trim().toLowerCase())
-        .filter(Boolean);
-    const assignee = String(item.assigneeName || '').trim().toLowerCase();
-    return Boolean(assignee && names.includes(assignee));
+function overviewDescriptionText(view, rawDescription) {
+    const whatToDo = view.rows.find((row) => row.label === 'What to do');
+    if (whatToDo?.value) return whatToDo.value;
+    if (view.intro.length) return view.intro.join(' ');
+    if (!view.rows.length) return String(rawDescription || '').trim();
+    return '';
 }
 
-function TaskBox({ item, tone, onOpen }) {
-    const boxClass = tone === 'main'
-        ? 'border-blue-300 bg-blue-50'
-        : tone === 'mine'
-            ? 'border-emerald-300 bg-emerald-50'
-            : 'border-slate-200 bg-white';
-    return (
-        <button
-            type="button"
-            onClick={onOpen}
-            className={`block w-full rounded-2xl border p-4 text-left shadow-sm hover:border-blue-200 ${boxClass}`}
-        >
-            <div className="flex flex-wrap items-center gap-2">
-                <p className="text-base font-bold text-slate-900">{item.taskNumber || 'Task'}</p>
-                <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span>
-            </div>
-            <p className="mt-2 text-lg font-bold text-slate-900">{item.taskName}</p>
-            <p className="mt-1 text-sm text-slate-500">{item.assigneeName || 'Unassigned'}</p>
-            <div className="mt-4 grid grid-cols-2 gap-3 @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
-                <p><span className="block text-xs text-slate-400">Task Type</span><span className="mt-1 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{item.taskType || 'General Task'}</span></p>
-                <p><span className="block text-xs text-slate-400">Task Priority</span><span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${PRIORITY_STYLE[item.priority] || 'bg-slate-100 text-slate-700'}`}>{item.priority || '—'}</span></p>
-                <p><span className="block text-xs text-slate-400">Request Date</span><span className="mt-1 block text-sm text-slate-700">{item.createdAt || item.requestDate ? formatWhen(item.createdAt || item.requestDate) : '—'}</span></p>
-                <p><span className="block text-xs text-slate-400">Task Completion Date</span><span className="mt-1 block text-sm text-slate-700">{item.completionDate ? formatDay(item.completionDate) : '—'}</span></p>
-                <p><span className="block text-xs text-slate-400">Task Status</span><span className="mt-1 inline-flex rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span></p>
-            </div>
-        </button>
-    );
+function overviewLabel(label, task) {
+    if (/^change requested$/i.test(label)) return 'Changes requested';
+    const profileTask = /profile activation/i.test(`${task?.requestType || ''} ${task?.taskName || ''}`);
+    if (label === 'Reason' && profileTask) return 'Reason for Reactivation';
+    return label;
+}
+
+function overviewRowIcon(label) {
+    const key = String(label || '').toLowerCase();
+    if (key.includes('employee id') || key.includes('company id') || key.includes('account')) return IdCard;
+    if (key.includes('department') || key === 'company') return Building2;
+    if (key.includes('designation')) return Briefcase;
+    if (key.includes('change') || key.includes('item')) return List;
+    if (key.includes('employee') || key.includes('request') || key.includes('assignee') || key.includes('owner')) return UserRound;
+    if (key.includes('date') || key.includes('expiry') || key === 'from' || key === 'to') return Calendar;
+    return FileText;
+}
+
+function overviewEmployeeHref(rows, task) {
+    const idRow = rows.find((row) => /employee id/i.test(row.label));
+    const nameRow = rows.find((row) => /^employee$/i.test(row.label) || /employee name/i.test(row.label));
+    if (idRow?.value) {
+        return buildEmployeeProfileHref({ employeeId: idRow.value, name: nameRow?.value || '' });
+    }
+    const path = String(task?.accessPath || '');
+    return path.startsWith('/emp/') ? path : '';
+}
+
+function overviewDetailRows(view, task, assigneeLabel) {
+    const rows = view.rows
+        .filter((row) => row.label !== 'What to do')
+        .map((row) => ({
+            label: overviewLabel(row.label, task),
+            value: row.value,
+        }));
+    if (rows.length) return rows;
+    return [
+        { label: 'Task Name', value: task.taskName || '' },
+        { label: 'Requested by', value: task.requesterName || task.taskOwnerName || '' },
+        { label: 'Assignee', value: assigneeLabel || '' },
+        { label: 'Department', value: task.department || '' },
+        { label: 'Priority', value: task.priority || '' },
+        { label: 'Completion Date', value: formatDay(task.completionDate) },
+    ].filter((row) => row.value && row.value !== '—');
 }
 
 function pendingFromError(err, fallbackPath) {
@@ -457,15 +463,15 @@ function TaskDetailsPage() {
     const [taskNumber, setTaskNumber] = useState('');
     const [listedNumber, setListedNumber] = useState('');
     const [tab, setTab] = useState('overview');
-    const [showAllSubtasks, setShowAllSubtasks] = useState(false);
     const [task, setTask] = useState(null);
     const [error, setError] = useState('');
     const [editOpen, setEditOpen] = useState(false);
-    const [assignOpen, setAssignOpen] = useState(false);
     const [subtaskOpen, setSubtaskOpen] = useState(false);
     const [noteAction, setNoteAction] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const [updateText, setUpdateText] = useState('');
+    const [updateFile, setUpdateFile] = useState(null);
+    const updateFileRef = useRef(null);
     const [people, setPeople] = useState([]);
     const [mentionIds, setMentionIds] = useState([]);
     const [busy, setBusy] = useState(false);
@@ -501,7 +507,8 @@ function TaskDetailsPage() {
         if (requested === 'comments') setTab('updates');
         else if (requested === 'subtasks') setTab('overview');
         else if (TABS.some((item) => item.id === requested)) setTab(requested);
-    }, []);
+        else setTab('overview');
+    }, [taskKey]);
 
     useEffect(() => {
         const saved = String(task?.taskNumber || '').trim();
@@ -518,10 +525,6 @@ function TaskDetailsPage() {
         const query = new URLSearchParams(window.location.search);
         if (query.get('return') === '1') setNoteAction('return');
     }, [task]);
-
-    useEffect(() => {
-        setShowAllSubtasks(false);
-    }, [taskKey]);
 
     useEffect(() => {
         let cancelled = false;
@@ -581,13 +584,18 @@ function TaskDetailsPage() {
         const mentions = [...new Set([...mentionIds, ...mentioned])];
         setBusy(true);
         try {
+            const attachments = updateFile
+                ? [{ name: updateFile.name, data: await fileToDataUrl(updateFile) }]
+                : [];
             const res = await axiosInstance.post(
                 `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/updates`,
-                { text: updateText.trim(), mentions },
+                { text: updateText.trim(), mentions, attachments },
                 { skipToast: true },
             );
             setTask(res.data?.task || null);
             setUpdateText('');
+            setUpdateFile(null);
+            if (updateFileRef.current) updateFileRef.current.value = '';
             setMentionIds([]);
             toast({
                 title: 'Work update added',
@@ -925,7 +933,8 @@ function TaskDetailsPage() {
 
     const notes = task.notifications || { workUpdate: true, comment: true };
     const workOrderTask = Boolean(String(task.workOrderNo || '').trim()) || /^Work Order\b/i.test(String(task.requestType || ''));
-    const generalTask = !workOrderTask && task.taskCategory === 'General Task';
+    const isSubtask = Boolean(String(task.parentTaskKey || '').trim());
+    const generalTask = !workOrderTask && (isSubtask || task.taskCategory === 'General Task');
     const sourceApplies = !generalTask && (
         task.taskCategory === 'Workflow Task'
         || task.taskCategory === 'Work Flow Task'
@@ -955,15 +964,17 @@ function TaskDetailsPage() {
         || task.status === 'Cancelled'
         || task.status === 'Rejected';
     const showEdit = Boolean(task.canEdit) && !actionLocked;
-    const isSubtask = Boolean(String(task.parentTaskKey || '').trim());
     const viewerIds = [viewer?.employeeObjectId, viewer?.empObjectId, viewer?._id, viewer?.id, viewer?.userId].map((value) => String(value || '')).filter(Boolean);
     const viewerIsMainAssignee = viewerIds.includes(String(task.assigneeId || task.mainAssigneeId || ''))
         || String(viewer?.name || '').trim().toLowerCase() === String(task.mainAssigneeName || task.assigneeName || '').trim().toLowerCase();
     const showSubtask = !actionLocked && !isSubtask && (isSystemSuperUser() || viewerIsMainAssignee);
     const visibleTabs = TABS;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
-    const visibleSubtasks = showAllSubtasks ? subtasks : subtasks.slice(0, 1);
-    const showAssign = Boolean(task.canAssign) && !actionLocked;
+    const showSubtaskTabs = subtasks.length > 0;
+    const mainTabName = isSubtask
+        ? (String(task.parentTaskName || '').trim() || task.parentTaskNumber || 'Main task')
+        : (nameLines[0] || 'Task');
+    const mainTabKey = isSubtask ? String(task.parentTaskKey || '') : String(task.actionId || taskKey);
     const pinned = pinnedAssignee(task);
     const updates = Array.isArray(task.updates) ? task.updates : [];
     const comments = Array.isArray(task.comments) ? task.comments : [];
@@ -977,8 +988,10 @@ function TaskDetailsPage() {
         ...comments.filter((item) => item.emailSent).map((item) => ({ ...item, channel: 'New comment' })),
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     const descriptionView = descriptionParts(task.description);
-    const timeline = [...(task.history || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    const overviewText = overviewDescriptionText(descriptionView, task.description);
     const assigneeLabel = pinned?.name || (waitingForRequester ? '' : (task.mainAssigneeName || task.assigneeName || ''));
+    const overviewRows = overviewDetailRows(descriptionView, task, assigneeLabel);
+    const employeeRecordHref = overviewEmployeeHref(overviewRows, task);
     const headerClose = generalTask && task.canCloseUnassigned ? closeUnassigned : null;
     const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral);
     const workflowTitle = task.taskCategory === 'System Task' || task.taskCategory === 'Workflow Task' || task.taskCategory === 'Work Flow Task'
@@ -987,7 +1000,7 @@ function TaskDetailsPage() {
 
     return (
         <Shell>
-            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                 <button type="button" onClick={handleBackToList} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
                     <ChevronLeft size={16} /> Task Manager
                 </button>
@@ -996,50 +1009,50 @@ function TaskDetailsPage() {
                 <span>›</span>
                 <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3">
                 <section className="@container min-w-0">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="flex min-w-0 items-start gap-3">
-                            <span className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white">
-                                <FileText size={20} />
-                            </span>
-                            <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-500">{shownNumber || 'Task'}</p>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                                    <h1 className="wrap-normal text-[clamp(1.25rem,3cqw,1.65rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</h1>
-                                    <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
-                                        {statusText}
-                                    </span>
-                                    {assigneeLabel ? (
-                                        <span className="inline-flex items-center gap-1 text-sm text-slate-600">
-                                            <UserRound size={14} /> {assigneeLabel}
-                                        </span>
-                                    ) : null}
-                                </div>
-                                {showProject ? <p className="mt-1 text-sm text-slate-500">{projectName}</p> : null}
-                                {nameLines.slice(1).map((line) => (
-                                    <p key={line} className="text-sm text-slate-500">{line}</p>
-                                ))}
-                                {task.parentTaskKey ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => router.push(`/task-manager/${encodeURIComponent(task.parentTaskKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`)}
-                                        className="mt-1 text-sm font-semibold text-[#2563EB]"
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h1 className="wrap-normal text-[clamp(1.15rem,2.6cqw,1.45rem)] font-bold leading-tight text-slate-900">
+                                    {shownNumber ? `${shownNumber} | ` : ''}{nameLines[0]}
+                                </h1>
+                                <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
+                                    {statusText}
+                                </span>
+                                {task.accessPath && !generalTask ? (
+                                    <a
+                                        href={task.accessPath}
+                                        onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
+                                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
                                     >
-                                        Under {task.parentTaskNumber || task.parentTaskName || 'main task'}
-                                    </button>
+                                        <ExternalLink size={13} /> Open task
+                                    </a>
                                 ) : null}
-                                {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
                             </div>
+                            {showProject ? <p className="mt-1 text-sm text-slate-500">{projectName}</p> : null}
+                            {nameLines.length > 1 ? (
+                                <p className="mt-1 text-sm text-slate-500">{nameLines.slice(1).join(' · ')}</p>
+                            ) : null}
+                            {task.parentTaskKey ? (
+                                <button
+                                    type="button"
+                                    onClick={() => router.push(`/task-manager/${encodeURIComponent(task.parentTaskKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`)}
+                                    className="mt-1 text-sm font-semibold text-[#2563EB]"
+                                >
+                                    Under {task.parentTaskNumber || task.parentTaskName || 'main task'}
+                                </button>
+                            ) : null}
+                            {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
                         </div>
-                        <div className="task-action-bar flex flex-wrap items-center justify-end gap-2">
+                        <div className="task-action-bar ml-auto flex flex-wrap items-center gap-2">
                             {task.canChangeCompletionDate ? (
                                 <button
                                     type="button"
                                     onClick={() => setDateOpen(true)}
                                     className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
                                 >
-                                    <Calendar size={14} /> Change date
+                                    <Calendar size={14} /> Change date: {formatDay(task.completionDate)}
                                 </button>
                             ) : null}
                             {showSubtask ? (
@@ -1084,12 +1097,39 @@ function TaskDetailsPage() {
                             ) : null}
                         </div>
                     </div>
+                    {showSubtaskTabs ? (
+                        <div className="mt-2 flex gap-1 overflow-x-auto border-b border-slate-200">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (!isSubtask || !mainTabKey) return;
+                                    router.push(`/task-manager/${encodeURIComponent(mainTabKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`);
+                                }}
+                                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${!isSubtask ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
+                            >
+                                {mainTabName}
+                            </button>
+                            {subtasks.map((item) => {
+                                const active = String(item.actionId || '') === String(task.actionId || taskKey);
+                                return (
+                                    <button
+                                        key={item.actionId}
+                                        type="button"
+                                        onClick={() => router.push(`/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`)}
+                                        className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${active ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
+                                    >
+                                        {item.taskName || item.taskNumber || 'Subtask'}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ) : null}
                     {sourceNotice ? (
-                        <div className="mt-4">
+                        <div className="mt-3">
                             <SourcePendingNotice notice={sourceNotice} onNavigate={openSource} title={workflowTitle} />
                         </div>
                     ) : null}
-                    <div className="mt-3">
+                    <div className="mt-2">
                         <div className="min-w-0">
                             {task.dateChangePending && task.dateChangeProposal ? (
                                 <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
@@ -1198,16 +1238,6 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {showAssign && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setAssignOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                    <UserRound size={14} /> Assign
-                                </button>
-                            )}
                             {task.canHandBackToOriginal && (
                                 <button
                                     type="button"
@@ -1244,9 +1274,7 @@ function TaskDetailsPage() {
                         </div>
                     </div>
 
-                    <div className="mt-5 grid items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
-                    <div className="min-w-0">
-                    <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
+                    <div className="mt-3 flex gap-1 overflow-x-auto border-b border-slate-200">
                         {visibleTabs.map((item) => (
                             <button
                                 key={item.id}
@@ -1255,91 +1283,113 @@ function TaskDetailsPage() {
                                 className={`whitespace-nowrap border-b-2 px-[clamp(0.5rem,1.4cqw,0.75rem)] py-2 text-[clamp(12px,1.7cqw,14px)] font-semibold ${tab === item.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
                             >
                                 {item.label}
-                                {item.id === 'attachments' ? ` (${(task.attachments || []).length})` : ''}
                             </button>
                         ))}
                     </div>
 
-                    <div className="pt-4">
-                        {tab === 'overview' && !isSubtask && subtasks.length > 0 ? (
-                            <div className="mb-4 space-y-3">
-                                <TaskBox
-                                    tone="main"
-                                    item={{
-                                        taskNumber: shownNumber,
-                                        taskName: nameLines[0],
-                                        status: statusText,
-                                        assigneeName: assigneeLabel,
-                                        taskType: task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory,
-                                        priority: task.priority,
-                                        requestDate: task.requestDate,
-                                        completionDate: task.completionDate,
-                                    }}
-                                    onOpen={() => {}}
-                                />
-                                {visibleSubtasks.map((item) => (
-                                    <TaskBox
-                                        key={item.actionId}
-                                        tone={viewerOwnsSubtask(item, viewer) ? 'mine' : 'other'}
-                                        item={item}
-                                        onOpen={() => router.push(`/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`)}
-                                    />
-                                ))}
-                                {subtasks.length > 1 && !showAllSubtasks ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowAllSubtasks(true)}
-                                        className="text-sm font-semibold text-[#2563EB]"
-                                    >
-                                        More
-                                    </button>
-                                ) : null}
-                            </div>
-                        ) : null}
+                    <div className={`mt-3 grid items-start gap-4 ${tab === 'overview' ? '@min-[46rem]:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.75fr)]' : ''}`}>
+                    <div className="min-w-0">
+                    <div>
                         {tab === 'overview' && (
-                            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
-                                <p className="flex items-center gap-2 font-semibold text-slate-800">
-                                    <FileText size={16} className="text-[#2563EB]" /> Task Description
+                            <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
+                                <p className="flex items-center gap-2 text-base font-semibold text-slate-800">
+                                    <FileText size={16} className="text-[#2563EB]" />
+                                    Task Description
                                 </p>
-                                {descriptionView.intro.length ? (
-                                    <div className="mt-3 space-y-1">
-                                        {descriptionView.intro.map((line) => (
-                                            <LinkedText key={line} text={line} className="block leading-6 text-slate-700" />
-                                        ))}
+                                {overviewText ? (
+                                    <LinkedText text={overviewText} className="mt-2 block font-semibold leading-6 text-slate-800" />
+                                ) : (
+                                    <p className="mt-2 leading-6 text-slate-500">No description.</p>
+                                )}
+                                {overviewRows.length ? (
+                                    <div className="mt-3 border-t border-slate-200">
+                                        {overviewRows.map((row) => {
+                                            const Icon = overviewRowIcon(row.label);
+                                            const employeeName = /^employee$/i.test(row.label) || /employee name/i.test(row.label);
+                                            return (
+                                                <div
+                                                    key={`${row.label}-${row.value}`}
+                                                    className="grid grid-cols-[minmax(140px,0.72fr)_minmax(0,1.28fr)] items-center gap-3 border-b border-slate-200 py-3"
+                                                >
+                                                    <p className="flex items-center gap-2 text-slate-600">
+                                                        <Icon size={15} className="shrink-0 text-slate-400" />
+                                                        {row.label}
+                                                    </p>
+                                                    {employeeName && employeeRecordHref ? (
+                                                        <a
+                                                            href={employeeRecordHref}
+                                                            onClick={(event) => handleNavigateFromTaskSectionClick(event, router, employeeRecordHref)}
+                                                            className="font-semibold text-[#2563EB]"
+                                                        >
+                                                            {row.value}
+                                                        </a>
+                                                    ) : (
+                                                        <LinkedText
+                                                            text={row.value}
+                                                            className={employeeName ? 'font-semibold text-[#2563EB]' : 'font-medium text-slate-800'}
+                                                        />
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                        {employeeRecordHref ? (
+                                            <a
+                                                href={employeeRecordHref}
+                                                onClick={(event) => handleNavigateFromTaskSectionClick(event, router, employeeRecordHref)}
+                                                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]"
+                                            >
+                                                <ExternalLink size={14} />
+                                                Open employee record
+                                            </a>
+                                        ) : null}
                                     </div>
-                                ) : null}
-                                {!descriptionView.intro.length && !descriptionView.rows.length ? (
-                                    <p className="mt-3 leading-6">No description.</p>
-                                ) : null}
-                                {descriptionView.rows.length ? (
-                                    <div className="mt-3 divide-y divide-slate-100">
-                                        {descriptionView.rows.map((row) => (
-                                            <div key={`${row.label}-${row.value}`} className="grid grid-cols-[minmax(140px,0.8fr)_minmax(0,1.2fr)] items-center gap-3 py-2.5">
-                                                <p className="flex items-center gap-2 text-slate-500">
-                                                    <FileText size={14} className="text-slate-400" /> {row.label}
-                                                </p>
-                                                <LinkedText text={row.value} className="font-medium text-slate-800" />
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : null}
-                                {task.accessPath && !generalTask ? (
-                                    <a
-                                        href={task.accessPath}
-                                        onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
-                                        className="mt-3 inline-flex items-center gap-1.5 font-semibold text-[#2563EB]"
-                                    >
-                                        <ExternalLink size={14} /> Open this section
-                                    </a>
                                 ) : null}
                             </div>
                         )}
-                        {tab === 'workflow' && <WorkflowBoard actionId={task.actionId} />}
                         {tab === 'updates' && (
-                            <div>
-                                <h3 className="mb-3 text-base font-semibold text-slate-800">Work Updates</h3>
-                                <div className={`mb-4 rounded-xl border border-slate-200 p-3 ${updatesLocked ? 'opacity-60' : ''}`}>
-                                    <textarea value={updateText} onChange={(event) => setUpdateText(event.target.value)} rows={3} disabled={updatesLocked} placeholder={updatesLocked ? 'This task is closed. An admin super user can reopen it. The requester of a general task can reopen it with a reason.' : 'Write the work update. Type @ and a name to email that person.'} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:bg-slate-50" />
+                            <div className="grid items-stretch gap-4 lg:grid-cols-2">
+                                <section className="flex max-h-[calc(100vh-240px)] min-h-[320px] flex-col rounded-xl border border-slate-200 bg-white p-4">
+                                    <h3 className="mb-3 shrink-0 text-base font-semibold text-slate-800">Work Updates ({updates.length})</h3>
+                                    {updates.length === 0 ? (
+                                        <p className="text-sm text-slate-500">No work updates yet.</p>
+                                    ) : (
+                                        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+                                            {updates.map((item, index) => (
+                                                <article key={`${item.createdAt}-${index}`} className="flex items-start gap-3 rounded-lg border border-slate-200 px-3 py-2.5">
+                                                    <UpdateAvatar name={item.authorName} />
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                                            <p className="text-sm font-semibold text-slate-800">{item.authorName || 'System'}</p>
+                                                            <p className="text-xs text-slate-400">{formatStamp(item.createdAt)}</p>
+                                                        </div>
+                                                        <LinkedText text={item.text} className="mt-1 whitespace-pre-wrap text-sm text-slate-700" />
+                                                        {(item.attachments || []).map((file, fileIndex) => (
+                                                            <a
+                                                                key={`${file.fileName}-${fileIndex}`}
+                                                                href={file.url || undefined}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB]"
+                                                            >
+                                                                <Paperclip size={12} /> {file.fileName || 'Attachment'}
+                                                            </a>
+                                                        ))}
+                                                    </div>
+                                                </article>
+                                            ))}
+                                        </div>
+                                    )}
+                                </section>
+                                <section className={`rounded-xl border border-slate-200 bg-white p-4 ${updatesLocked ? 'opacity-60' : ''}`}>
+                                    <h3 className="mb-3 text-base font-semibold text-slate-800">Add Work Update</h3>
+                                    <textarea
+                                        value={updateText}
+                                        onChange={(event) => setUpdateText(event.target.value)}
+                                        rows={5}
+                                        disabled={updatesLocked}
+                                        placeholder={updatesLocked ? 'This task is closed. An admin super user can reopen it. The requester of a general task can reopen it with a reason.' : 'Enter an update or remarks...'}
+                                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:bg-slate-50"
+                                    />
                                     {mentionChoices.length > 0 && (
                                         <div className="mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white">
                                             {mentionChoices.map((person) => (
@@ -1355,169 +1405,76 @@ function TaskDetailsPage() {
                                         </div>
                                     )}
                                     <p className="mt-1 text-xs text-slate-500">Type @Name to email that person. With no @, the email goes to the current assignee.</p>
-                                    <div className="mt-2 flex justify-end">
-                                        <button type="button" disabled={updatesLocked || busy || !updateText.trim()} onClick={addUpdate} className="h-8 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:opacity-60">Post update</button>
+                                    <input
+                                        ref={updateFileRef}
+                                        type="file"
+                                        accept={ERP_ATTACHMENT_ACCEPT}
+                                        className="hidden"
+                                        disabled={updatesLocked}
+                                        onChange={(event) => {
+                                            const next = event.target.files?.[0];
+                                            if (!next) return;
+                                            const check = validateErpUploadFile(next);
+                                            if (!check.ok) {
+                                                toast({ title: 'Could not attach the file', description: check.message });
+                                                event.target.value = '';
+                                                return;
+                                            }
+                                            setUpdateFile(next);
+                                        }}
+                                    />
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={updatesLocked}
+                                            onClick={() => updateFileRef.current?.click()}
+                                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 disabled:opacity-60"
+                                        >
+                                            <Paperclip size={14} /> {updateFile ? updateFile.name : 'Attach file (optional)'}
+                                        </button>
+                                        <button type="button" disabled={updatesLocked || busy || !updateText.trim()} onClick={addUpdate} className="h-9 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white disabled:opacity-60">Post update</button>
                                     </div>
-                                </div>
-                                <div className="space-y-4">
-                                    {updates.length === 0 && <p className="text-sm text-slate-500">No work updates yet.</p>}
-                                    {updates.map((item, index) => (
-                                        <article key={`${item.createdAt}-${index}`} className="grid grid-cols-[88px_16px_minmax(0,1fr)] gap-3">
-                                            <div className="text-right text-xs text-slate-400">
-                                                <p>{formatDay(item.createdAt)}</p>
-                                                <p>{formatClock(item.createdAt)}</p>
-                                            </div>
-                                            <div className="flex flex-col items-center">
-                                                <span className="mt-1 h-3 w-3 rounded-full bg-emerald-500" />
-                                                {index < updates.length - 1 && <span className="mt-1 w-px flex-1 bg-sky-200" />}
-                                            </div>
-                                            <div className="rounded-xl border border-slate-200 p-3">
-                                                <div className="flex items-start gap-2">
-                                                    <Avatar name={item.authorName} />
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <p className="text-sm font-semibold text-slate-800">{item.authorName}</p>
-                                                            <span className={`rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${item.kind === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>{item.kind || 'Work Update'}</span>
-                                                            {item.badge && item.badge !== item.kind ? (
-                                                                <span className={`rounded-full px-2 py-0.5 text-[calc(11px*var(--erp-ui))] font-semibold ${item.badge === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700'}`}>{item.badge}</span>
-                                                            ) : null}
-                                                        </div>
-                                                        <p className="text-xs text-slate-500">{item.authorRole || '—'}</p>
-                                                        <LinkedText text={item.text} className="mt-1 whitespace-pre-wrap text-sm text-slate-700" />
-                                                        <EmailChips item={item} />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    ))}
-                                </div>
+                                </section>
                             </div>
                         )}
                         {tab === 'email' && (
-                            <div>
-                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                    <h3 className="inline-flex items-center gap-2 text-base font-semibold text-slate-800"><Mail size={16} /> Emails for this task</h3>
-                                    {task.accessPath && !generalTask ? (
-                                        <a href={task.accessPath} onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)} className="text-sm font-semibold text-[#2563EB]">Open the related page</a>
-                                    ) : null}
-                                </div>
-                                <EmailInbox
-                                    sentEmails={sentEmails}
-                                    updateMails={updateMails}
-                                    task={task}
-                                    number={number}
-                                    statusText={statusText}
-                                />
-                            </div>
-                        )}
-                        {tab === 'attachments' && (
-                            <div className="space-y-2">
-                                {(task.attachments || []).length === 0 && <p className="text-sm text-slate-500">No attachments.</p>}
-                                {(task.attachments || []).map((file, index) => (
-                                    <a key={`${file.fileName}-${index}`} href={file.url || undefined} target="_blank" rel="noreferrer" className="block rounded-lg border border-slate-200 px-3 py-2 text-sm text-blue-700">
-                                        {file.fileName || 'Attachment'}
-                                    </a>
-                                ))}
-                            </div>
-                        )}
-                        {tab === 'history' && (
-                            <div className="space-y-3">
-                                {(task.history || []).length === 0 && <p className="text-sm text-slate-500">No history yet.</p>}
-                                {(task.history || []).map((item, index) => (
-                                    <div key={`${item.createdAt}-${index}`} className="border-l-2 border-blue-200 pl-3">
-                                        <p className="text-sm font-semibold text-slate-800">{item.event}</p>
-                                        <p className="text-sm text-slate-600">{item.detail}</p>
-                                        <p className="text-xs text-slate-400">{item.actorName} · {formatWhen(item.createdAt)}</p>
-                                    </div>
-                                ))}
-                            </div>
+                            <EmailInbox
+                                sentEmails={sentEmails}
+                                updateMails={updateMails}
+                                task={task}
+                                number={shownNumber || number}
+                                statusText={statusText}
+                                statusTone={statusTone}
+                                accessPath={task.accessPath && !generalTask ? task.accessPath : ''}
+                                onOpenRelated={(event, path) => handleNavigateFromTaskSectionClick(event, router, path)}
+                            />
                         )}
                     </div>
                     </div>
+                    {tab === 'overview' ? (
                     <aside className="space-y-4">
                         <div className="rounded-xl border border-slate-200 bg-white p-4">
                             <p className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
                                 <FileText size={16} className="text-[#2563EB]" /> Task Details
                             </p>
-                            <DetailRow icon={FileText} label="Task Type" value={task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory} />
-                            <DetailRow icon={AlertTriangle} label="Priority" value={task.priority} />
+                            <DetailRow icon={FileText} label="Task Type" value={isSubtask ? 'General Task' : (task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory)} />
+                            <DetailRow
+                                icon={Flag}
+                                label="Priority"
+                                value={task.priority}
+                                pill={PRIORITY_STYLE[task.priority] || 'bg-slate-100 text-slate-600'}
+                            />
                             <DetailRow icon={UserRound} label="Requester" value={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} />
                             <DetailRow icon={UserRound} label="Assignee" value={assigneeLabel || '—'} />
-                            <DetailRow icon={Building2} label="Department" value={task.department || '—'} />
-                            <DetailRow icon={Link2} label="Related To" value={task.relatedTo || task.moduleLabel || '—'} />
-                            <DetailRow icon={Calendar} label="Request Date" value={formatWhen(task.requestDate)} />
-                            <DetailRow icon={Calendar} label="Due Date" value={formatDay(task.completionDate)} />
-                            <DetailRow icon={Clock} label="Last Update" value={formatWhen(task.updatedAt || task.requestDate)} />
-                        </div>
-                        <div className="rounded-xl border border-slate-200 bg-white p-4">
-                            <p className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
-                                <Clock size={16} className="text-[#2563EB]" /> Activity Timeline
-                            </p>
-                            {timeline.length === 0 ? (
-                                <p className="text-sm text-slate-500">No activity yet.</p>
-                            ) : (
-                                <div className="space-y-4">
-                                    {timeline.map((item, index) => (
-                                        <div key={`${item.createdAt}-${index}`} className="grid grid-cols-[12px_minmax(0,1fr)_auto] gap-3">
-                                            <span className="mt-1.5 h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-semibold text-slate-800">{item.event || 'Updated'}</p>
-                                                <p className="text-xs text-slate-500">{item.detail || (item.actorName ? `by ${item.actorName}` : '')}</p>
-                                            </div>
-                                            <p className="whitespace-nowrap text-xs text-slate-400">{formatWhen(item.createdAt)}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
+                            <DetailRow icon={Tag} label="Category" value={task.department || '—'} />
+                            <DetailRow icon={LayoutGrid} label="Module" value={task.moduleLabel || task.relatedTo || '—'} />
+                            <DetailRow icon={Calendar} label="Change Date" value={formatDay(task.completionDate)} />
+                            <DetailRow icon={Clock} label="Last Updated" value={formatWhen(task.updatedAt || task.requestDate)} />
                         </div>
                     </aside>
+                    ) : null}
                     </div>
 
-                    <div className="mt-4 grid gap-3 @min-[40rem]:grid-cols-2">
-                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-[clamp(0.75rem,3cqw,1rem)]">
-                        <div className="flex gap-2">
-                            <Mail className="mt-0.5 text-emerald-600" size={18} />
-                            <div>
-                                <p className="wrap-normal text-[clamp(12px,4.2cqw,14px)] font-semibold leading-snug text-emerald-800">Automatic email notification on every work update</p>
-                                <p className="mt-1 wrap-normal text-[clamp(11px,3.6cqw,12px)] leading-snug text-emerald-700">A mentioned person receives the email. If nobody is mentioned, the current assignee receives it, with the task link.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="rounded-2xl bg-white p-[clamp(0.75rem,3cqw,1rem)] shadow-sm">
-                        <h3 className="wrap-normal text-[clamp(12px,4.2cqw,14px)] font-semibold text-slate-800">Notification Settings</h3>
-                        <SettingRow
-                            title="Send email on work update"
-                            hint="Notify a mentioned person, or the assignee"
-                            checked={notes.workUpdate !== false}
-                            disabled={taskFinished}
-                            onChange={(workUpdate) => { if (!taskFinished) saveNotifications({ ...notes, workUpdate }); }}
-                        />
-                        <h3 className="mb-2 mt-4 wrap-normal text-[clamp(12px,4.2cqw,14px)] font-semibold text-slate-800">Notification Recipients</h3>
-                        <Recipient
-                            name={task.requesterBaseName || String(task.requesterName || '').replace(/\s*\([^)]*\)\s*$/, '').trim()}
-                            role="Requester"
-                            email={task.requesterEmail}
-                            photo={task.requesterPhoto}
-                            active={notes.workUpdate !== false || notes.comment !== false}
-                        />
-                        {(Array.isArray(task.handoff) && task.handoff.length ? task.handoff : [{
-                            personName: task.assigneeName,
-                            personRole: 'Assignee',
-                            role: 'Assignee',
-                            personPhoto: task.assigneePhoto,
-                            current: true,
-                        }]).map((person, index) => (
-                            <Recipient
-                                key={`${person.personName || person.role}-${index}`}
-                                name={person.personName}
-                                role={person.role || person.personRole || 'Assignee'}
-                                email={person.email || (person.current ? task.assigneeEmail : '')}
-                                photo={person.personPhoto}
-                                active={Boolean(person.current) && (notes.workUpdate !== false || notes.comment !== false)}
-                            />
-                        ))}
-                    </div>
-                    </div>
                 </section>
             </div>
             {dateReviewOpen && task?.dateChangeProposal ? (
@@ -1618,15 +1575,14 @@ function TaskDetailsPage() {
                     </div>
                 </div>
             )}
-            {(editOpen || assignOpen || subtaskOpen) && (
+            {(editOpen || subtaskOpen) && (
                 <CreateTaskModal
                     open
-                    mode={subtaskOpen ? 'subtask' : assignOpen ? 'assign' : 'edit'}
+                    mode={subtaskOpen ? 'subtask' : 'edit'}
                     initialTask={subtaskOpen ? null : task}
                     parentTask={subtaskOpen ? task : null}
                     onClose={() => {
                         setEditOpen(false);
-                        setAssignOpen(false);
                         setSubtaskOpen(false);
                     }}
                     onCreated={() => {
@@ -1753,14 +1709,18 @@ function Shell({ children }) {
     );
 }
 
-function DetailRow({ icon: Icon, label, value }) {
+function DetailRow({ icon: Icon, label, value, pill }) {
     return (
-        <div className="grid grid-cols-[minmax(90px,0.9fr)_minmax(0,1.1fr)] items-center gap-2 py-1.5 text-sm">
-            <p className="text-slate-500">{label}</p>
-            <p className="flex min-w-0 items-center gap-1.5 font-medium text-slate-800">
+        <div className="grid grid-cols-[minmax(110px,0.95fr)_minmax(0,1.05fr)] items-center gap-2 py-1.5 text-sm">
+            <p className="flex items-center gap-1.5 text-slate-500">
                 {Icon ? <Icon size={14} className="shrink-0 text-slate-400" /> : null}
-                <span className="min-w-0 wrap-normal">{value || '—'}</span>
+                {label}
             </p>
+            {pill ? (
+                <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${pill}`}>{value || '—'}</span>
+            ) : (
+                <p className="min-w-0 wrap-normal font-medium text-slate-800">{value || '—'}</p>
+            )}
         </div>
     );
 }
@@ -2068,15 +2028,6 @@ function Recipient({ name, role, email, photo, active }) {
     );
 }
 
-function senderLabel(from) {
-    const raw = String(from || '').trim();
-    if (!raw) return 'VeRP';
-    const named = raw.match(/^\s*"?([^"<]+)"?\s*</);
-    if (named?.[1]?.trim()) return named[1].trim();
-    if (/verp|vitsllc|vegadigital|no-?reply/i.test(raw)) return 'VeRP';
-    return raw;
-}
-
 function emailPlain(value) {
     return String(value || '')
         .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -2090,207 +2041,169 @@ function emailPlain(value) {
         .replace(/&gt;/gi, '>')
         .replace(/&#39;|&apos;/gi, "'")
         .replace(/&quot;/gi, '"')
+        .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
         .replace(/[ \t]+\n/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
 
-function emailSnippet(value, limit = 120) {
-    const text = String(value || '')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/&nbsp;/gi, ' ')
-        .replace(/&amp;/gi, '&')
-        .replace(/&lt;/gi, '<')
-        .replace(/&gt;/gi, '>')
-        .replace(/&#39;|&apos;/gi, "'")
-        .replace(/&quot;/gi, '"')
-        .replace(/\s+/g, ' ')
-        .trim();
-    if (!text || text.length <= limit) return text;
-    return `${text.slice(0, limit).trim()}…`;
+function namedEmail(address, task) {
+    const email = String(address || '').trim();
+    if (!email) return '';
+    const lower = email.toLowerCase();
+    const assigneeEmail = String(task?.assigneeEmail || '').trim().toLowerCase();
+    const requesterEmail = String(task?.requesterEmail || '').trim().toLowerCase();
+    if (assigneeEmail && lower === assigneeEmail && task.assigneeName) return `${task.assigneeName} (${email})`;
+    const requesterName = task.requesterBaseName || task.requesterName || task.taskOwnerName;
+    if (requesterEmail && lower === requesterEmail && requesterName) return `${requesterName} (${email})`;
+    return email;
 }
 
-function formatListTime(value) {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    const dayKey = (input) => new Intl.DateTimeFormat('en-CA', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        timeZone: 'Asia/Dubai',
-    }).format(input);
-    if (dayKey(date) === dayKey(new Date())) return formatClock(value);
-    const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Dubai' }).format(date);
-    const thisYear = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Dubai' }).format(new Date());
-    const options = { month: 'short', day: 'numeric', timeZone: 'Asia/Dubai' };
-    if (year !== thisYear) options.year = 'numeric';
-    return new Intl.DateTimeFormat('en-US', options).format(date);
+function shortRecipient(address, task) {
+    const named = namedEmail(address, task);
+    return named.replace(/\s*\([^)]*@[^)]*\)\s*$/, '').trim() || named;
 }
 
-function EmailInbox({ sentEmails, updateMails, task, number, statusText }) {
+function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusTone, accessPath, onOpenRelated }) {
     const [openKey, setOpenKey] = useState(null);
+    const inboxRef = useRef(null);
+    const [inboxHeight, setInboxHeight] = useState(null);
     const rows = [
         ...sentEmails.map((item, index) => ({
             key: String(item.id || `sent-${item.subject || 'email'}-${item.sentAt || index}`),
             kind: 'sent',
-            from: senderLabel(item.from),
             subject: item.subject || 'Email',
-            preview: emailSnippet(item.html) || item.emailType || '',
+            to: (item.to || []).filter(Boolean),
+            cc: (item.cc || []).filter(Boolean),
             when: item.sentAt,
+            failed: Boolean(item.failed),
+            message: emailPlain(item.html) || item.emailType || '',
             item,
         })),
         ...updateMails.map((item, index) => ({
             key: `preview-${item.createdAt || index}-${index}`,
             kind: 'preview',
-            from: 'VeRP',
             subject: item.channel === 'New comment'
                 ? `New Comment: ${number || task.taskName}`
                 : `Task Updated: ${number || task.taskName}`,
-            preview: emailSnippet(item.text),
+            to: [task.assigneeEmail, task.requesterEmail].filter(Boolean),
+            cc: [],
             when: item.createdAt,
+            failed: !item.emailSent,
+            message: String(item.text || '').trim(),
             item,
-            mode: item.channel === 'New comment' ? 'comment' : 'update',
         })),
     ].sort((a, b) => new Date(b.when || 0) - new Date(a.when || 0));
 
-    if (rows.length === 0) {
-        return <p className="text-sm text-slate-500">No emails have been sent for this task yet.</p>;
-    }
+    useEffect(() => {
+        const place = () => {
+            const top = inboxRef.current?.getBoundingClientRect().top || 0;
+            if (!top) return;
+            setInboxHeight(Math.max(320, Math.round(window.innerHeight - top - 16)));
+        };
+        place();
+        const frame = requestAnimationFrame(place);
+        window.addEventListener('resize', place);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('resize', place);
+        };
+    }, [rows.length]);
 
-    const open = rows.find((row) => row.key === openKey);
-    if (open) {
+    const selectedKey = rows.some((row) => row.key === openKey) ? openKey : rows[0]?.key;
+    const open = rows.find((row) => row.key === selectedKey);
+    const taskTitle = taskNameLines(task)[0] || task.taskName || '—';
+    const requester = task.requesterBaseName || task.requesterName || task.taskOwnerName || '—';
+    const assignee = task.mainAssigneeName || task.assigneeName || '—';
+    const erpHref = accessPath || (typeof window !== 'undefined' ? window.location.pathname + window.location.search : '');
+
+    if (rows.length === 0) {
         return (
-            <div>
-                <button
-                    type="button"
-                    onClick={() => setOpenKey(null)}
-                    className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-[#2563EB]"
-                >
-                    <ChevronLeft size={16} /> All emails
-                </button>
-                {open.kind === 'sent' ? (
-                    <SentEmailBlock email={open.item} />
-                ) : (
-                    <EmailPreview mode={open.mode} task={task} number={number} item={open.item} statusText={statusText} />
-                )}
+            <div
+                ref={inboxRef}
+                style={inboxHeight ? { height: inboxHeight } : undefined}
+                className="grid items-stretch gap-4 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.2fr)]"
+            >
+                <section className="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 className="mb-3 text-base font-semibold text-slate-800">Emails (0)</h3>
+                    <p className="text-sm text-slate-500">No emails have been sent for this task yet.</p>
+                </section>
+                <section className="overflow-y-auto rounded-xl border border-slate-200 bg-white p-4">
+                    <p className="text-sm text-slate-500">Select an email to read it.</p>
+                </section>
             </div>
         );
     }
 
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-            {rows.map((row) => (
-                <button
-                    key={row.key}
-                    type="button"
-                    onClick={() => setOpenKey(row.key)}
-                    className="flex w-full items-center gap-3 border-b border-slate-100 px-3 py-3 text-left last:border-b-0 hover:bg-slate-50"
-                >
-                    <span className="hidden w-28 shrink-0 truncate text-sm font-semibold text-slate-800 sm:block">{row.from}</span>
-                    <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline gap-2 sm:hidden">
-                            <span className="truncate text-sm font-semibold text-slate-800">{row.from}</span>
-                            <span className="ml-auto shrink-0 text-xs text-slate-500">{formatListTime(row.when)}</span>
-                        </span>
-                        <span className="block truncate text-sm text-slate-800">
-                            <span className="font-medium">{row.subject}</span>
-                            {row.preview ? <span className="font-normal text-slate-500"> — {row.preview}</span> : null}
-                        </span>
-                    </span>
-                    <span className="hidden shrink-0 text-xs font-medium text-slate-500 sm:block">{formatListTime(row.when)}</span>
-                </button>
-            ))}
-        </div>
-    );
-}
-
-function emailSrcDoc(html) {
-    const body = String(html || '');
-    if (/<html[\s>]/i.test(body)) return body;
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"></head><body style="margin:16px;font-family:Segoe UI,Tahoma,sans-serif;font-size:14px;line-height:1.5;color:#1e293b;">${body}</body></html>`;
-}
-
-function SentEmailFrame({ title, html }) {
-    const frameRef = useRef(null);
-    const fit = () => {
-        const frame = frameRef.current;
-        const height = frame?.contentDocument?.documentElement?.scrollHeight;
-        if (height) frame.style.height = `${height}px`;
-    };
-    return (
-        <iframe
-            ref={frameRef}
-            title={title || 'Sent email'}
-            sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"
-            srcDoc={emailSrcDoc(html)}
-            onLoad={fit}
-            className="w-full border-0 bg-white"
-            style={{ height: '8rem' }}
-        />
-    );
-}
-
-function SentEmailBlock({ email }) {
-    const to = (email.to || []).filter(Boolean).join(', ') || '—';
-    const cc = (email.cc || []).filter(Boolean).join(', ');
-    return (
-        <article className="overflow-hidden rounded-xl border border-slate-200">
-            <div className="border-b border-slate-100 px-4 py-3">
-                <p className="text-sm font-semibold text-slate-800">{email.subject || 'Email'}</p>
-                {email.emailType ? <p className="text-xs text-slate-500">{email.emailType}</p> : null}
-            </div>
-            <div className="space-y-1 px-4 py-3 text-sm text-slate-600">
-                <p><span className="text-slate-400">From:</span> {email.from || 'VeRP Notifications'}</p>
-                <p><span className="text-slate-400">To:</span> {to}</p>
-                {cc ? <p><span className="text-slate-400">Cc:</span> {cc}</p> : null}
-                <p><span className="text-slate-400">Date:</span> {formatWhen(email.sentAt)}</p>
-            </div>
-            {email.html ? (
-                <div className="border-t border-slate-100 bg-white">
-                    <SentEmailFrame title={email.subject || 'Sent email'} html={email.html} />
+        <div
+            ref={inboxRef}
+            style={inboxHeight ? { height: inboxHeight } : undefined}
+            className="grid items-stretch gap-4 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.2fr)]"
+        >
+            <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <h3 className="shrink-0 border-b border-slate-100 px-4 py-3 text-base font-semibold text-slate-800">Emails ({rows.length})</h3>
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                    {rows.map((row) => {
+                        const selected = row.key === selectedKey;
+                        const toLabel = row.to.map((address) => shortRecipient(address, task)).filter(Boolean).join(', ') || '—';
+                        return (
+                            <button
+                                key={row.key}
+                                type="button"
+                                onClick={() => setOpenKey(row.key)}
+                                className={`flex w-full items-start gap-3 border-b border-slate-100 px-4 py-3 text-left last:border-b-0 ${selected ? 'border-l-4 border-l-[#2563EB] bg-sky-50' : 'border-l-4 border-l-transparent hover:bg-slate-50'}`}
+                            >
+                                <Mail size={16} className="mt-0.5 shrink-0 text-slate-400" />
+                                <span className="min-w-0 flex-1">
+                                    <span className="block text-xs text-slate-400">{formatStamp(row.when)}</span>
+                                    <span className="mt-0.5 block truncate text-sm font-semibold text-slate-800">{row.subject}</span>
+                                    <span className="mt-0.5 block truncate text-xs text-slate-500">To: {toLabel}</span>
+                                </span>
+                                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.failed ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
+                                    {row.failed ? 'Failed' : 'Sent'}
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
-            ) : (
-                <p className="px-4 pb-4 text-sm text-slate-500">This email was sent before the message copy was saved. The subject and recipients above are the record of it.</p>
-            )}
-        </article>
-    );
-}
-
-function EmailPreview({ mode, task, number, item, statusText }) {
-    const to = [task.assigneeEmail, task.requesterEmail].filter(Boolean).join(', ') || 'No company email on file';
-    const nameLines = taskNameLines(task);
-    const body = item?.text ? String(item.text).replace(/<[^>]+>/g, '') : 'No update has been posted yet.';
-    return (
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-            <div className="border-b border-slate-100 px-4 py-3">
-                <p className="text-sm font-semibold text-slate-800">{mode === 'update' ? `Task Updated: ${number || task.taskName}` : `New Comment: ${number || task.taskName}`}</p>
-                <p className="text-sm text-slate-500">{nameLines.join(' · ')}</p>
-            </div>
-            <div className="space-y-1 px-4 py-3 text-sm text-slate-600">
-                <p><span className="text-slate-400">From:</span> no-reply@vegadigital.ae</p>
-                <p><span className="text-slate-400">To:</span> {to}</p>
-                <p><span className="text-slate-400">Date:</span> {formatWhen(item?.createdAt || task.updatedAt)}</p>
-            </div>
-            <div className="px-4 pb-4 text-sm text-slate-700">
-                <p>Hi,</p>
-                <p className="mt-2">{mode === 'update' ? 'The following task has been updated:' : 'A new comment was added:'}</p>
-                <dl className="mt-3 grid grid-cols-[140px_1fr] gap-y-1">
-                    <dt className="text-slate-400">Task Number</dt><dd>{number || '—'}</dd>
-                    <dt className="text-slate-400">Task Name</dt><dd>{nameLines.map((line) => <span key={line} className="block">{line}</span>)}</dd>
-                    <dt className="text-slate-400">{mode === 'update' ? 'Update By' : 'Comment By'}</dt><dd>{item?.authorName || '—'}</dd>
-                    <dt className="text-slate-400">{mode === 'update' ? 'Update Details' : 'Comment'}</dt><dd>{body}</dd>
-                    <dt className="text-slate-400">Current Status</dt><dd>{statusText}</dd>
-                    <dt className="text-slate-400">Updated On</dt><dd>{formatWhen(item?.createdAt || task.updatedAt)}</dd>
-                </dl>
-                <p className="mt-4 text-xs text-slate-400">This is an automated notification from the Vega Digital Task Management System.</p>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <p className="text-sm font-bold text-[#1D4ED8]">VEGA DIGITAL</p>
-                    <p className="text-xs text-slate-400">Your Trusted Technology Partner</p>
-                </div>
-            </div>
+            </section>
+            <section className="h-full min-h-0 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4">
+                {open ? (
+                    <>
+                        <h3 className="text-base font-semibold text-slate-900">{open.subject}</h3>
+                        <div className="mt-3 space-y-1 text-sm text-slate-600">
+                            <p><span className="inline-block w-10 text-slate-400">To:</span> {open.to.map((address) => namedEmail(address, task)).filter(Boolean).join(', ') || '—'}</p>
+                            <p><span className="inline-block w-10 text-slate-400">CC:</span> {open.cc.map((address) => namedEmail(address, task)).filter(Boolean).join(', ') || '—'}</p>
+                            <p><span className="inline-block w-10 text-slate-400">Sent:</span> {formatStamp(open.when)}</p>
+                        </div>
+                        <dl className="mt-4 grid grid-cols-[120px_12px_minmax(0,1fr)] gap-y-1.5 text-sm">
+                            <dt className="text-slate-500">Task Number</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{number || '—'}</dd>
+                            <dt className="text-slate-500">Task Title</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{taskTitle}</dd>
+                            <dt className="text-slate-500">Requester</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{requester}</dd>
+                            <dt className="text-slate-500">Assignee</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{assignee}</dd>
+                            <dt className="text-slate-500">Status</dt><dd className="text-slate-400">:</dd>
+                            <dd><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone || 'bg-yellow-100 text-yellow-800'}`}>{statusText}</span></dd>
+                            <dt className="self-start text-slate-500">Message</dt><dd className="self-start text-slate-400">:</dd>
+                            <dd className="whitespace-pre-wrap text-slate-700">{open.message || 'No message copy was saved for this email.'}</dd>
+                        </dl>
+                        {erpHref ? (
+                            <a
+                                href={erpHref}
+                                onClick={(event) => {
+                                    if (accessPath) onOpenRelated?.(event, accessPath);
+                                }}
+                                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]"
+                            >
+                                <ExternalLink size={14} /> Open in ERP
+                            </a>
+                        ) : null}
+                    </>
+                ) : (
+                    <p className="text-sm text-slate-500">Select an email to read it.</p>
+                )}
+            </section>
         </div>
     );
 }
