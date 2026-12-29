@@ -3,19 +3,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
+    AlertTriangle,
     Building2,
     Calendar,
     Check,
     ChevronLeft,
+    CircleCheck,
+    Clock,
+    ExternalLink,
+    FileText,
     Link2,
     Mail,
     MoreHorizontal,
+    Paperclip,
     Pencil,
     RefreshCw,
     UserRound,
     X,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
+import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
 import { WorkflowBoard } from '@/app/task-manager/WorkflowProcessModal';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
@@ -36,7 +43,6 @@ import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 
 const TABS = [
     { id: 'overview', label: 'Overview' },
-    { id: 'subtasks', label: 'Subtasks' },
     { id: 'workflow', label: 'Workflow' },
     { id: 'updates', label: 'Work Updates' },
     { id: 'email', label: 'Emails' },
@@ -164,21 +170,83 @@ function EmailChips({ item }) {
 }
 
 
-function SourcePendingNotice({ notice, onNavigate }) {
+function SourcePendingNotice({ notice, onNavigate, title }) {
     if (!notice?.message) return null;
     return (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-            <p>{notice.message}</p>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-[#FFF8E8] px-4 py-3 text-sm text-amber-950">
+            <AlertTriangle className="shrink-0 text-amber-500" size={18} />
+            <div className="min-w-0 flex-1">
+                {title ? <p className="font-semibold text-slate-800">{title}</p> : null}
+                <p className={title ? 'mt-0.5 text-amber-900' : ''}>{notice.message}</p>
+            </div>
             {notice.link ? (
                 <a
                     href={notice.link}
                     onClick={(event) => onNavigate?.(event, notice.link)}
-                    className="mt-1 inline-flex font-semibold text-[#2563EB]"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white"
                 >
-                    Open the task
+                    <ExternalLink size={14} /> Open task
                 </a>
             ) : null}
         </div>
+    );
+}
+
+function descriptionParts(text) {
+    const lines = String(text || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const intro = [];
+    const rows = [];
+    lines.forEach((line) => {
+        const match = line.match(/^([^:]{1,40}):\s*(.+)$/);
+        if (match) rows.push({ label: match[1].trim(), value: match[2].trim() });
+        else intro.push(line);
+    });
+    return { intro, rows };
+}
+
+function viewerOwnsSubtask(item, viewer) {
+    if (!item || !viewer) return false;
+    const ids = [viewer.employeeObjectId, viewer.empObjectId, viewer._id, viewer.id, viewer.userId]
+        .map((value) => String(value || ''))
+        .filter(Boolean);
+    if (item.assigneeId && ids.includes(String(item.assigneeId))) return true;
+    const codes = [viewer.employeeId, viewer.empId]
+        .map((value) => String(value || '').trim().toLowerCase())
+        .filter(Boolean);
+    if (item.assigneeEmpId && codes.includes(String(item.assigneeEmpId).trim().toLowerCase())) return true;
+    const names = [viewer.name, viewer.username, viewer.fullName]
+        .map((value) => String(value || '').trim().toLowerCase())
+        .filter(Boolean);
+    const assignee = String(item.assigneeName || '').trim().toLowerCase();
+    return Boolean(assignee && names.includes(assignee));
+}
+
+function TaskBox({ item, tone, onOpen }) {
+    const boxClass = tone === 'main'
+        ? 'border-blue-300 bg-blue-50'
+        : tone === 'mine'
+            ? 'border-emerald-300 bg-emerald-50'
+            : 'border-slate-200 bg-white';
+    return (
+        <button
+            type="button"
+            onClick={onOpen}
+            className={`block w-full rounded-2xl border p-4 text-left shadow-sm hover:border-blue-200 ${boxClass}`}
+        >
+            <div className="flex flex-wrap items-center gap-2">
+                <p className="text-base font-bold text-slate-900">{item.taskNumber || 'Task'}</p>
+                <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span>
+            </div>
+            <p className="mt-2 text-lg font-bold text-slate-900">{item.taskName}</p>
+            <p className="mt-1 text-sm text-slate-500">{item.assigneeName || 'Unassigned'}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
+                <p><span className="block text-xs text-slate-400">Task Type</span><span className="mt-1 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{item.taskType || 'General Task'}</span></p>
+                <p><span className="block text-xs text-slate-400">Task Priority</span><span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${PRIORITY_STYLE[item.priority] || 'bg-slate-100 text-slate-700'}`}>{item.priority || '—'}</span></p>
+                <p><span className="block text-xs text-slate-400">Request Date</span><span className="mt-1 block text-sm text-slate-700">{item.createdAt || item.requestDate ? formatWhen(item.createdAt || item.requestDate) : '—'}</span></p>
+                <p><span className="block text-xs text-slate-400">Task Completion Date</span><span className="mt-1 block text-sm text-slate-700">{item.completionDate ? formatDay(item.completionDate) : '—'}</span></p>
+                <p><span className="block text-xs text-slate-400">Task Status</span><span className="mt-1 inline-flex rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span></p>
+            </div>
+        </button>
     );
 }
 
@@ -189,6 +257,136 @@ function pendingFromError(err, fallbackPath) {
         message: data.message || 'This task is already on Pending. You can go to the task.',
         link: data.sourceLink || fallbackPath || '',
     };
+}
+
+function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the file.'));
+        reader.readAsDataURL(file);
+    });
+}
+
+function assigneeCloseLabel(task, fallbackName) {
+    const name = String(fallbackName || task?.assigneeName || '').trim();
+    const empId = String(task?.assigneeEmpId || '').trim();
+    if (name && empId && !name.includes(`(${empId})`)) return `${name} (${empId})`;
+    return name || '—';
+}
+
+function RequestTaskClosureModal({ task, number, statusText, statusTone, assigneeName, busy, onClose, onSubmit }) {
+    const fileRef = useRef(null);
+    const [remarks, setRemarks] = useState('');
+    const [file, setFile] = useState(null);
+    const [error, setError] = useState('');
+    const taskLabel = [number, task?.taskName].filter(Boolean).join(' : ') || 'Task';
+
+    const pickFile = (list) => {
+        const next = Array.from(list || [])[0];
+        if (!next) return;
+        const check = validateErpUploadFile(next);
+        if (!check.ok) {
+            setError(check.message);
+            return;
+        }
+        setFile(next);
+        setError('');
+    };
+
+    const submit = async (event) => {
+        event.preventDefault();
+        if (!remarks.trim()) {
+            setError('Completion remarks are required.');
+            return;
+        }
+        const attachments = file
+            ? [{ name: file.name, data: await fileToDataUrl(file) }]
+            : [];
+        onSubmit(remarks.trim(), attachments);
+    };
+
+    return (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 p-4" onClick={(event) => {
+            if (event.target === event.currentTarget && !busy) onClose();
+        }}>
+            <form
+                onSubmit={submit}
+                className="w-full max-w-[520px] overflow-hidden rounded-lg bg-white shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                    <h2 className="text-[16px] font-semibold text-slate-900">Request Task Closure</h2>
+                    <button type="button" aria-label="Close" disabled={busy} onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700 disabled:opacity-60">
+                        <X size={18} />
+                    </button>
+                </div>
+                <div className="space-y-3 px-5 py-4">
+                    <div className="grid grid-cols-[140px_minmax(0,1fr)] items-center gap-2 text-sm">
+                        <p className="text-slate-500">Current Task</p>
+                        <p className="font-medium text-slate-800">{taskLabel}</p>
+                    </div>
+                    <div className="grid grid-cols-[140px_minmax(0,1fr)] items-center gap-2 text-sm">
+                        <p className="text-slate-500">Current Assignee</p>
+                        <p className="font-medium text-slate-800">{assigneeName}</p>
+                    </div>
+                    <div className="grid grid-cols-[140px_minmax(0,1fr)] items-center gap-2 text-sm">
+                        <p className="text-slate-500">Status</p>
+                        <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone}`}>{statusText}</span>
+                    </div>
+                    <label className="block pt-1">
+                        <span className="mb-1.5 block text-sm font-semibold text-slate-800">
+                            Completion Remarks <span className="text-rose-500">*</span>
+                        </span>
+                        <textarea
+                            value={remarks}
+                            maxLength={500}
+                            disabled={busy}
+                            rows={3}
+                            placeholder="Enter completion remarks"
+                            onChange={(event) => {
+                                setRemarks(event.target.value);
+                                setError('');
+                            }}
+                            className="w-full resize-none rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500"
+                        />
+                    </label>
+                    <div>
+                        <p className="mb-1.5 text-sm font-semibold text-slate-800">Supporting Attachment (Optional)</p>
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => fileRef.current?.click()}
+                            className="flex h-10 w-full items-center gap-2 rounded-md border border-slate-200 px-3 text-left text-sm text-slate-600 disabled:opacity-60"
+                        >
+                            <Paperclip size={14} className="shrink-0 text-slate-400" />
+                            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">Choose File</span>
+                            <span className="truncate text-slate-400">{file ? file.name : 'No file chosen'}</span>
+                        </button>
+                        <input
+                            ref={fileRef}
+                            type="file"
+                            accept={ERP_ATTACHMENT_ACCEPT}
+                            className="hidden"
+                            onChange={(event) => {
+                                pickFile(event.target.files);
+                                event.target.value = '';
+                            }}
+                        />
+                    </div>
+                    {error ? <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p> : null}
+                </div>
+                <div className="flex justify-end gap-3 px-5 py-4">
+                    <button type="button" onClick={onClose} disabled={busy} className="h-9 rounded-md border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                        Cancel
+                    </button>
+                    <button type="submit" disabled={busy} className="h-9 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60">
+                        {busy ? 'Submitting...' : 'Submit Closing Request'}
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
 }
 
 function NoteModal({ title, hint, submitLabel, busy, onClose, onSubmit, fieldLabel = 'Description', notice, onNavigate }) {
@@ -259,6 +457,7 @@ function TaskDetailsPage() {
     const [taskNumber, setTaskNumber] = useState('');
     const [listedNumber, setListedNumber] = useState('');
     const [tab, setTab] = useState('overview');
+    const [showAllSubtasks, setShowAllSubtasks] = useState(false);
     const [task, setTask] = useState(null);
     const [error, setError] = useState('');
     const [editOpen, setEditOpen] = useState(false);
@@ -276,6 +475,7 @@ function TaskDetailsPage() {
     const [dateReviewOpen, setDateReviewOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
+    const [closureOpen, setClosureOpen] = useState(false);
     const [viewer, setViewer] = useState(null);
 
     useEffect(() => {
@@ -299,6 +499,7 @@ function TaskDetailsPage() {
         setListedNumber(query.get('label') || '');
         const requested = query.get('tab');
         if (requested === 'comments') setTab('updates');
+        else if (requested === 'subtasks') setTab('overview');
         else if (TABS.some((item) => item.id === requested)) setTab(requested);
     }, []);
 
@@ -319,8 +520,8 @@ function TaskDetailsPage() {
     }, [task]);
 
     useEffect(() => {
-        if (task?.parentTaskKey && tab === 'subtasks') setTab('overview');
-    }, [task?.parentTaskKey, tab]);
+        setShowAllSubtasks(false);
+    }, [taskKey]);
 
     useEffect(() => {
         let cancelled = false;
@@ -419,6 +620,30 @@ function TaskDetailsPage() {
             });
         } catch (err) {
             toast({ title: 'Could not close the request', description: err?.response?.data?.message || 'Try again.' });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const submitClosureRequest = async (description, attachments = []) => {
+        setBusy(true);
+        try {
+            const res = await axiosInstance.post(
+                `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/completion`,
+                { description, attachments },
+                { skipToast: true },
+            );
+            setTask(res.data?.task || null);
+            setClosureOpen(false);
+            setTab('updates');
+            toast({
+                title: 'Closing request submitted',
+                description: res.data?.message || 'The requester was asked to review this task.',
+            });
+        } catch (err) {
+            const pending = pendingFromError(err, task?.accessPath);
+            if (pending) setSourceBlock(pending);
+            toast({ title: 'Could not submit the closing request', description: err?.response?.data?.message || 'Try again.' });
         } finally {
             setBusy(false);
         }
@@ -731,8 +956,13 @@ function TaskDetailsPage() {
         || task.status === 'Rejected';
     const showEdit = Boolean(task.canEdit) && !actionLocked;
     const isSubtask = Boolean(String(task.parentTaskKey || '').trim());
-    const showSubtask = !actionLocked && !isSubtask;
-    const visibleTabs = TABS.filter((item) => item.id !== 'subtasks' || !isSubtask);
+    const viewerIds = [viewer?.employeeObjectId, viewer?.empObjectId, viewer?._id, viewer?.id, viewer?.userId].map((value) => String(value || '')).filter(Boolean);
+    const viewerIsMainAssignee = viewerIds.includes(String(task.assigneeId || task.mainAssigneeId || ''))
+        || String(viewer?.name || '').trim().toLowerCase() === String(task.mainAssigneeName || task.assigneeName || '').trim().toLowerCase();
+    const showSubtask = !actionLocked && !isSubtask && (isSystemSuperUser() || viewerIsMainAssignee);
+    const visibleTabs = TABS;
+    const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+    const visibleSubtasks = showAllSubtasks ? subtasks : subtasks.slice(0, 1);
     const showAssign = Boolean(task.canAssign) && !actionLocked;
     const pinned = pinnedAssignee(task);
     const updates = Array.isArray(task.updates) ? task.updates : [];
@@ -746,51 +976,121 @@ function TaskDetailsPage() {
         ...updates.filter((item) => item.emailSent).map((item) => ({ ...item, channel: 'Task updated' })),
         ...comments.filter((item) => item.emailSent).map((item) => ({ ...item, channel: 'New comment' })),
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const descriptionView = descriptionParts(task.description);
+    const timeline = [...(task.history || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    const assigneeLabel = pinned?.name || (waitingForRequester ? '' : (task.mainAssigneeName || task.assigneeName || ''));
+    const headerClose = generalTask && task.canCloseUnassigned ? closeUnassigned : null;
+    const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral);
+    const workflowTitle = task.taskCategory === 'System Task' || task.taskCategory === 'Workflow Task' || task.taskCategory === 'Work Flow Task'
+        ? `Linked Workflow: ${nameLines[0] || 'Task'}`
+        : '';
 
     return (
         <Shell>
-            <button type="button" onClick={handleBackToList} className="mb-3 text-sm font-semibold text-[#2563EB]">
-                Task Manager
-            </button>
-            <div className="grid items-start gap-[clamp(0.75rem,1.5cqw,1rem)] @min-[58rem]:grid-cols-[minmax(0,1fr)_clamp(190px,22cqw,300px)]">
-                <section className="@container relative min-w-0 rounded-2xl bg-white p-[clamp(0.75rem,2.4cqw,1.25rem)] shadow-sm">
-                    {task.canChangeCompletionDate ? (
-                        <button
-                            type="button"
-                            onClick={() => setDateOpen(true)}
-                            className="task-action-bar absolute right-[clamp(0.75rem,2.4cqw,1.25rem)] top-[clamp(0.75rem,2.4cqw,1.25rem)] inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] font-semibold text-white shadow-sm hover:bg-blue-700"
-                        >
-                            <Calendar size={14} /> Change date
-                        </button>
-                    ) : null}
-                    <div className={`flex flex-wrap items-start justify-between gap-[clamp(0.5rem,1.5cqw,0.75rem)] ${task.canChangeCompletionDate ? 'pr-[clamp(6.5rem,18cqw,10rem)]' : ''}`}>
-                        <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="wrap-normal text-[clamp(0.95rem,2.4cqw,1.125rem)] font-bold text-slate-900">{shownNumber || 'Task'}</h1>
-                                <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-[clamp(10px,1.6cqw,12px)] font-semibold leading-5 ${statusTone}`}>
-                                    {statusText}
-                                </span>
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                <button type="button" onClick={handleBackToList} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
+                    <ChevronLeft size={16} /> Task Manager
+                </button>
+                <span>›</span>
+                <span>Tasks</span>
+                <span>›</span>
+                <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
+            </div>
+            <div className="space-y-4">
+                <section className="@container min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex min-w-0 items-start gap-3">
+                            <span className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white">
+                                <FileText size={20} />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-slate-500">{shownNumber || 'Task'}</p>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                                    <h1 className="wrap-normal text-[clamp(1.25rem,3cqw,1.65rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</h1>
+                                    <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
+                                        {statusText}
+                                    </span>
+                                    {assigneeLabel ? (
+                                        <span className="inline-flex items-center gap-1 text-sm text-slate-600">
+                                            <UserRound size={14} /> {assigneeLabel}
+                                        </span>
+                                    ) : null}
+                                </div>
+                                {showProject ? <p className="mt-1 text-sm text-slate-500">{projectName}</p> : null}
+                                {nameLines.slice(1).map((line) => (
+                                    <p key={line} className="text-sm text-slate-500">{line}</p>
+                                ))}
+                                {task.parentTaskKey ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => router.push(`/task-manager/${encodeURIComponent(task.parentTaskKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`)}
+                                        className="mt-1 text-sm font-semibold text-[#2563EB]"
+                                    >
+                                        Under {task.parentTaskNumber || task.parentTaskName || 'main task'}
+                                    </button>
+                                ) : null}
+                                {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
                             </div>
-                            <h2 className="mt-1 wrap-normal text-[clamp(1.15rem,3cqw,1.5rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</h2>
-                            {showProject ? <p className="wrap-normal text-[clamp(11px,2cqw,14px)] leading-snug text-slate-500">{projectName}</p> : null}
-                            {nameLines.slice(1).map((line) => (
-                                <p key={line} className="wrap-normal text-[clamp(11px,2cqw,14px)] leading-snug text-slate-500">{line}</p>
-                            ))}
-                            {task.parentTaskKey ? (
+                        </div>
+                        <div className="task-action-bar flex flex-wrap items-center justify-end gap-2">
+                            {task.canChangeCompletionDate ? (
                                 <button
                                     type="button"
-                                    onClick={() => router.push(`/task-manager/${encodeURIComponent(task.parentTaskKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`)}
-                                    className="mt-1 text-sm font-semibold text-[#2563EB]"
+                                    onClick={() => setDateOpen(true)}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
                                 >
-                                    Parent task {task.parentTaskNumber || task.parentTaskName || ''}
+                                    <Calendar size={14} /> Change date
                                 </button>
                             ) : null}
-                            {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
-                            {sourceNotice ? (
-                                <div className="mt-2">
-                                    <SourcePendingNotice notice={sourceNotice} onNavigate={openSource} />
-                                </div>
+                            {showSubtask ? (
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => setSubtaskOpen(true)}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <UserRound size={14} /> Create subtask
+                                </button>
                             ) : null}
+                            {showEdit ? (
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => setEditOpen(true)}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <Pencil size={14} /> Edit
+                                </button>
+                            ) : null}
+                            {showClosureRequest ? (
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => setClosureOpen(true)}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2563EB] bg-white px-3 text-sm font-semibold text-[#2563EB] disabled:opacity-40"
+                                >
+                                    <CircleCheck size={14} /> Request Task Closure
+                                </button>
+                            ) : null}
+                            {headerClose ? (
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={headerClose}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2563EB] bg-white px-3 text-sm font-semibold text-[#2563EB] disabled:opacity-40"
+                                >
+                                    <CircleCheck size={14} /> Close task
+                                </button>
+                            ) : null}
+                        </div>
+                    </div>
+                    {sourceNotice ? (
+                        <div className="mt-4">
+                            <SourcePendingNotice notice={sourceNotice} onNavigate={openSource} title={workflowTitle} />
+                        </div>
+                    ) : null}
+                    <div className="mt-3">
+                        <div className="min-w-0">
                             {task.dateChangePending && task.dateChangeProposal ? (
                                 <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
                                     <p className="font-semibold">
@@ -816,7 +1116,7 @@ function TaskDetailsPage() {
                                 </div>
                             ) : null}
                         </div>
-                        <div className="task-action-bar flex flex-wrap items-center gap-[clamp(0.35rem,1cqw,0.5rem)]">
+                        <div className="task-action-bar mt-3 flex flex-wrap items-center gap-[clamp(0.35rem,1cqw,0.5rem)] empty:hidden">
                             {task.canReopen && (
                                 <button
                                     type="button"
@@ -836,16 +1136,6 @@ function TaskDetailsPage() {
                                     className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:opacity-40"
                                 >
                                     <RefreshCw size={14} /> Return to assignee
-                                </button>
-                            )}
-                            {task.canCompleteGeneral && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setNoteAction('general-complete')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
-                                >
-                                    <Check size={14} /> Complete
                                 </button>
                             )}
                             {task.canApproveGeneral && (
@@ -908,46 +1198,6 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.canCloseUnassigned && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={closeUnassigned}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
-                                >
-                                    <Check size={14} /> {generalTask ? 'Close task' : 'Close'}
-                                </button>
-                            )}
-                            {task.canCloseNow && !generalTask && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setConfirmCloseOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
-                                >
-                                    <Check size={14} /> Close task
-                                </button>
-                            )}
-                            {task.canRequestClose && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => closeRequest('request')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
-                                >
-                                    <Check size={14} /> Close Request
-                                </button>
-                            )}
-                            {task.canFinishClose && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => closeRequest('finish')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
-                                >
-                                    <Check size={14} /> Close this request
-                                </button>
-                            )}
                             {showAssign && (
                                 <button
                                     type="button"
@@ -956,26 +1206,6 @@ function TaskDetailsPage() {
                                     className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     <UserRound size={14} /> Assign
-                                </button>
-                            )}
-                            {showSubtask && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setSubtaskOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                    Create subtask
-                                </button>
-                            )}
-                            {showEdit && (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setEditOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                    <Pencil size={14} /> Edit
                                 </button>
                             )}
                             {task.canHandBackToOriginal && (
@@ -1014,36 +1244,9 @@ function TaskDetailsPage() {
                         </div>
                     </div>
 
-                    <div className="mt-[clamp(0.75rem,2cqw,1.25rem)] grid grid-cols-2 gap-[clamp(0.5rem,1.6cqw,1rem)] @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
-                        <Fact label="Task Type" value={task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory} pill="bg-violet-50 text-violet-700" />
-                        <Fact label="Task Priority" value={task.priority} pill={PRIORITY_STYLE[task.priority]} />
-                        <Fact label="Request Date" value={formatWhen(task.requestDate)} icon={Calendar} />
-                        <Fact
-                            label="Task Completion Date"
-                            value={formatDay(task.completionDate)}
-                            icon={Calendar}
-                            note={task.originalCompletionDate ? `Original ${formatDay(task.originalCompletionDate)}` : ''}
-                        />
-                        <Fact label="Task Status" value={statusText} pill={statusTone} />
-                    </div>
-                    <div className="mt-[clamp(0.65rem,1.6cqw,1rem)] grid grid-cols-2 gap-[clamp(0.5rem,1.6cqw,1rem)] @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
-                        <PersonFact label="Task Owner" name={task.taskOwnerName || task.requesterName} role={task.requesterRole} photo={task.requesterPhoto} />
-                        <PersonFact label="Original Assignee" name={task.originalAssigneeName || task.mainAssigneeName || task.assigneeName} role="Original assignee" photo={task.mainAssigneePhoto || task.assigneePhoto} />
-                        <PersonFact
-                            label="Current Assignee"
-                            name={pinned?.name || (waitingForRequester ? '' : (task.mainAssigneeName || task.assigneeName))}
-                            role={pinned ? pinned.role : (waitingForRequester ? '' : (task.reassignedAssigneeName ? (task.mainAssigneeRole || 'Assignee') : task.assigneeRole))}
-                            photo={pinned ? pinned.photo : (waitingForRequester ? '' : (task.reassignedAssigneeName ? task.mainAssigneePhoto : (task.mainAssigneePhoto || task.assigneePhoto)))}
-                            extraName={pinned || waitingForRequester ? '' : task.reassignedAssigneeName}
-                            extraPhoto={pinned || waitingForRequester ? '' : task.reassignedAssigneePhoto}
-                            extraRole={pinned || waitingForRequester ? '' : (task.reassignedAssigneeName ? task.assigneeRole : '')}
-                        />
-                        <Fact label="Department" value={task.department || '—'} icon={Building2} />
-                        <Fact label="Related To" value={task.relatedTo || task.moduleLabel || '—'} icon={Link2} />
-                        <Fact label="Last Updated" value={`${formatWhen(task.updatedAt || task.requestDate)}${task.lastUpdatedBy ? ` by ${task.lastUpdatedBy}` : ''}`} icon={Calendar} />
-                    </div>
-
-                    <div className="mt-[clamp(1rem,2.4cqw,1.5rem)] flex gap-1 overflow-x-auto border-b border-slate-200">
+                    <div className="mt-5 grid items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
+                    <div className="min-w-0">
+                    <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
                         {visibleTabs.map((item) => (
                             <button
                                 key={item.id}
@@ -1053,59 +1256,82 @@ function TaskDetailsPage() {
                             >
                                 {item.label}
                                 {item.id === 'attachments' ? ` (${(task.attachments || []).length})` : ''}
-                                {item.id === 'subtasks' ? ` (${(task.subtasks || []).length})` : ''}
                             </button>
                         ))}
                     </div>
 
                     <div className="pt-4">
-                        {tab === 'subtasks' && (
-                            <div className="space-y-3">
-                                {(task.subtasks || []).length === 0 && (
-                                    <p className="text-sm text-slate-500">No subtasks yet.</p>
-                                )}
-                                {(task.subtasks || []).map((item) => (
-                                    <button
+                        {tab === 'overview' && !isSubtask && subtasks.length > 0 ? (
+                            <div className="mb-4 space-y-3">
+                                <TaskBox
+                                    tone="main"
+                                    item={{
+                                        taskNumber: shownNumber,
+                                        taskName: nameLines[0],
+                                        status: statusText,
+                                        assigneeName: assigneeLabel,
+                                        taskType: task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory,
+                                        priority: task.priority,
+                                        requestDate: task.requestDate,
+                                        completionDate: task.completionDate,
+                                    }}
+                                    onOpen={() => {}}
+                                />
+                                {visibleSubtasks.map((item) => (
+                                    <TaskBox
                                         key={item.actionId}
-                                        type="button"
-                                        onClick={() => router.push(`/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`)}
-                                        className="block w-full rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-blue-200"
-                                    >
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <p className="text-base font-bold text-slate-900">{item.taskNumber || 'Subtask'}</p>
-                                            <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span>
-                                        </div>
-                                        <p className="mt-2 text-lg font-bold text-slate-900">{item.taskName}</p>
-                                        <p className="mt-1 text-sm text-slate-500">{item.assigneeName || 'Unassigned'}</p>
-                                        <div className="mt-4 grid grid-cols-2 gap-3 @min-[34rem]:grid-cols-3 @min-[52rem]:grid-cols-5">
-                                            <p><span className="block text-xs text-slate-400">Task Type</span><span className="mt-1 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">General Task</span></p>
-                                            <p><span className="block text-xs text-slate-400">Task Priority</span><span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${PRIORITY_STYLE[item.priority] || 'bg-slate-100 text-slate-700'}`}>{item.priority || '—'}</span></p>
-                                            <p><span className="block text-xs text-slate-400">Request Date</span><span className="mt-1 block text-sm text-slate-700">{item.createdAt ? formatWhen(item.createdAt) : '—'}</span></p>
-                                            <p><span className="block text-xs text-slate-400">Task Completion Date</span><span className="mt-1 block text-sm text-slate-700">{item.completionDate ? formatDay(item.completionDate) : '—'}</span></p>
-                                            <p><span className="block text-xs text-slate-400">Task Status</span><span className="mt-1 inline-flex rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">{item.status || 'Pending'}</span></p>
-                                        </div>
-                                    </button>
+                                        tone={viewerOwnsSubtask(item, viewer) ? 'mine' : 'other'}
+                                        item={item}
+                                        onOpen={() => router.push(`/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`)}
+                                    />
                                 ))}
+                                {subtasks.length > 1 && !showAllSubtasks ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAllSubtasks(true)}
+                                        className="text-sm font-semibold text-[#2563EB]"
+                                    >
+                                        More
+                                    </button>
+                                ) : null}
                             </div>
-                        )}
+                        ) : null}
                         {tab === 'overview' && (
-                            <div className="rounded-xl border border-slate-200 p-[clamp(0.75rem,2cqw,1rem)] text-[clamp(12px,1.7cqw,14px)] text-slate-700">
-                                <p className="font-semibold text-slate-800">Description</p>
-                                {task.description ? (
-                                    <LinkedText text={task.description} className="mt-2 whitespace-pre-wrap leading-6 text-slate-700" />
-                                ) : (
-                                    <p className="mt-2 leading-6">No description.</p>
-                                )}
+                            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+                                <p className="flex items-center gap-2 font-semibold text-slate-800">
+                                    <FileText size={16} className="text-[#2563EB]" /> Task Description
+                                </p>
+                                {descriptionView.intro.length ? (
+                                    <div className="mt-3 space-y-1">
+                                        {descriptionView.intro.map((line) => (
+                                            <LinkedText key={line} text={line} className="block leading-6 text-slate-700" />
+                                        ))}
+                                    </div>
+                                ) : null}
+                                {!descriptionView.intro.length && !descriptionView.rows.length ? (
+                                    <p className="mt-3 leading-6">No description.</p>
+                                ) : null}
+                                {descriptionView.rows.length ? (
+                                    <div className="mt-3 divide-y divide-slate-100">
+                                        {descriptionView.rows.map((row) => (
+                                            <div key={`${row.label}-${row.value}`} className="grid grid-cols-[minmax(140px,0.8fr)_minmax(0,1.2fr)] items-center gap-3 py-2.5">
+                                                <p className="flex items-center gap-2 text-slate-500">
+                                                    <FileText size={14} className="text-slate-400" /> {row.label}
+                                                </p>
+                                                <LinkedText text={row.value} className="font-medium text-slate-800" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : null}
                                 {task.accessPath && !generalTask ? (
                                     <a
                                         href={task.accessPath}
                                         onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
-                                        className="mt-3 inline-flex font-semibold text-[#2563EB]"
+                                        className="mt-3 inline-flex items-center gap-1.5 font-semibold text-[#2563EB]"
                                     >
-                                        Open this section
+                                        <ExternalLink size={14} /> Open this section
                                     </a>
                                 ) : null}
-                                <p className="mt-3 text-slate-500">Workflow is the history of this task: who requested it, who it was assigned or reassigned to, and who accepted or rejected it. Work Updates keep the notes, and Emails shows each message sent for this task.</p>
                             </div>
                         )}
                         {tab === 'workflow' && <WorkflowBoard actionId={task.actionId} />}
@@ -1207,9 +1433,47 @@ function TaskDetailsPage() {
                             </div>
                         )}
                     </div>
-                </section>
+                    </div>
+                    <aside className="space-y-4">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4">
+                            <p className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
+                                <FileText size={16} className="text-[#2563EB]" /> Task Details
+                            </p>
+                            <DetailRow icon={FileText} label="Task Type" value={task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory} />
+                            <DetailRow icon={AlertTriangle} label="Priority" value={task.priority} />
+                            <DetailRow icon={UserRound} label="Requester" value={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} />
+                            <DetailRow icon={UserRound} label="Assignee" value={assigneeLabel || '—'} />
+                            <DetailRow icon={Building2} label="Department" value={task.department || '—'} />
+                            <DetailRow icon={Link2} label="Related To" value={task.relatedTo || task.moduleLabel || '—'} />
+                            <DetailRow icon={Calendar} label="Request Date" value={formatWhen(task.requestDate)} />
+                            <DetailRow icon={Calendar} label="Due Date" value={formatDay(task.completionDate)} />
+                            <DetailRow icon={Clock} label="Last Update" value={formatWhen(task.updatedAt || task.requestDate)} />
+                        </div>
+                        <div className="rounded-xl border border-slate-200 bg-white p-4">
+                            <p className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
+                                <Clock size={16} className="text-[#2563EB]" /> Activity Timeline
+                            </p>
+                            {timeline.length === 0 ? (
+                                <p className="text-sm text-slate-500">No activity yet.</p>
+                            ) : (
+                                <div className="space-y-4">
+                                    {timeline.map((item, index) => (
+                                        <div key={`${item.createdAt}-${index}`} className="grid grid-cols-[12px_minmax(0,1fr)_auto] gap-3">
+                                            <span className="mt-1.5 h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-semibold text-slate-800">{item.event || 'Updated'}</p>
+                                                <p className="text-xs text-slate-500">{item.detail || (item.actorName ? `by ${item.actorName}` : '')}</p>
+                                            </div>
+                                            <p className="whitespace-nowrap text-xs text-slate-400">{formatWhen(item.createdAt)}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </aside>
+                    </div>
 
-                <aside className="@container min-w-0 space-y-[clamp(0.65rem,2cqw,1rem)]">
+                    <div className="mt-4 grid gap-3 @min-[40rem]:grid-cols-2">
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-[clamp(0.75rem,3cqw,1rem)]">
                         <div className="flex gap-2">
                             <Mail className="mt-0.5 text-emerald-600" size={18} />
@@ -1253,7 +1517,8 @@ function TaskDetailsPage() {
                             />
                         ))}
                     </div>
-                </aside>
+                    </div>
+                </section>
             </div>
             {dateReviewOpen && task?.dateChangeProposal ? (
                 <DateChangeApprovalModal
@@ -1365,11 +1630,23 @@ function TaskDetailsPage() {
                         setSubtaskOpen(false);
                     }}
                     onCreated={() => {
-                        if (subtaskOpen) setTab('subtasks');
+                        if (subtaskOpen) setTab('overview');
                         load();
                     }}
                 />
             )}
+            {closureOpen && generalTask ? (
+                <RequestTaskClosureModal
+                    task={task}
+                    number={shownNumber}
+                    statusText={statusText}
+                    statusTone={statusTone}
+                    assigneeName={assigneeCloseLabel(task, assigneeLabel)}
+                    busy={busy}
+                    onClose={() => { if (!busy) setClosureOpen(false); }}
+                    onSubmit={submitClosureRequest}
+                />
+            ) : null}
             {confirmCloseOpen && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4" onClick={(event) => {
                     if (event.target === event.currentTarget && !busy) setConfirmCloseOpen(false);
@@ -1472,6 +1749,18 @@ function Shell({ children }) {
                 <Navbar />
                 <div className="@container px-[clamp(0.75rem,2cqw,2rem)] py-[clamp(0.75rem,1.6cqw,1.25rem)]">{children}</div>
             </div>
+        </div>
+    );
+}
+
+function DetailRow({ icon: Icon, label, value }) {
+    return (
+        <div className="grid grid-cols-[minmax(90px,0.9fr)_minmax(0,1.1fr)] items-center gap-2 py-1.5 text-sm">
+            <p className="text-slate-500">{label}</p>
+            <p className="flex min-w-0 items-center gap-1.5 font-medium text-slate-800">
+                {Icon ? <Icon size={14} className="shrink-0 text-slate-400" /> : null}
+                <span className="min-w-0 wrap-normal">{value || '—'}</span>
+            </p>
         </div>
     );
 }

@@ -1696,7 +1696,7 @@ function TaskManagerContent() {
                         {formatDisplayDate(rowDate(task, board, viewer)) || '—'}
                     </td>
                     <td className="px-3 py-3.5">
-                        <PersonCell name={task.taskOwnerName || task.requesterName} photo={task.requesterPhoto} />
+                        <PersonCell name={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} photo={task.requesterPhoto} />
                     </td>
                     <td className="px-3 py-3.5">
                         <AssigneeCell task={task} />
@@ -1773,7 +1773,7 @@ function TaskManagerContent() {
                             className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                         >
                             <Plus size={16} />
-                            Create New Task
+                            Create General Task
                         </button>
                     </div>
 

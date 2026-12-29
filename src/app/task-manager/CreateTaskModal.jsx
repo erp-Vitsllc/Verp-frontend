@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Paperclip, Search, User, X } from 'lucide-react';
+import { Info, Paperclip, Search, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
 import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
@@ -15,7 +15,12 @@ function manualTaskType(value) {
     if (type === 'Project Task') return 'Project Task';
     return TASK_TYPES.includes(type) ? type : TASK_TYPE;
 }
-const PRIORITIES = ['High', 'Medium', 'Low'];
+const PRIORITIES = ['Low', 'Medium', 'High'];
+const PRIORITY_DOT = {
+    Low: 'accent-emerald-600',
+    Medium: 'accent-amber-500',
+    High: 'accent-rose-500',
+};
 
 const EMPTY_FORM = {
     taskType: TASK_TYPE,
@@ -35,7 +40,7 @@ function fileToDataUrl(file) {
     });
 }
 
-const DESCRIPTION_PLACEHOLDER = 'Request for new system access for the employee. Provide required details and approval.';
+const DESCRIPTION_PLACEHOLDER = 'Enter task description';
 
 function DescriptionField({ value, onChange }) {
     const [editing, setEditing] = useState(false);
@@ -48,7 +53,7 @@ function DescriptionField({ value, onChange }) {
     const edit = () => setEditing(true);
 
     return (
-        <div className={`w-full rounded-lg border px-3 py-2 text-sm text-slate-800 ${editing ? 'border-blue-500' : 'border-slate-200'}`}>
+        <div className={`w-full rounded-md border px-3 py-2 text-sm text-slate-800 ${editing ? 'border-blue-500' : 'border-slate-200'}`}>
             {editing ? (
                 <textarea
                     ref={areaRef}
@@ -89,7 +94,7 @@ function DescriptionField({ value, onChange }) {
 
 function FieldLabel({ children, required }) {
     return (
-        <span className="mb-1.5 block text-[calc(13px*var(--erp-ui))] font-semibold text-slate-800">
+        <span className="mb-1.5 block text-[13px] font-semibold text-slate-800">
             {children}
             {required ? <span className="text-rose-500"> *</span> : null}
         </span>
@@ -296,25 +301,53 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
         }
     };
 
+    const modalTitle = assigning ? 'Assign Task' : creatingSubtask ? 'Create Subtask' : initialTask ? 'Edit Task' : 'Create General Task';
+    const fieldClass = 'h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-500';
+
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-4">
             <form
                 onSubmit={handleSubmit}
-                className="flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+                className="flex max-h-[92dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-lg bg-white shadow-2xl"
             >
-                <div className="flex items-center justify-between bg-[#2563EB] px-5 py-3.5 text-white">
-                    <h2 className="text-[calc(16px*var(--erp-ui))] font-semibold">{assigning ? 'Assign Task' : creatingSubtask ? 'Create Subtask' : initialTask ? 'Edit Task' : 'Create New Task'}</h2>
+                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                    <h2 className="text-[16px] font-semibold text-slate-900">{modalTitle}</h2>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className="rounded-md p-1 hover:bg-white/15"
+                        className="rounded-md p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
                 <div className="space-y-4 overflow-y-auto px-5 py-4">
+                    <label className="block">
+                        <FieldLabel required>Task Name</FieldLabel>
+                        <input
+                            value={form.taskName}
+                            onChange={(event) => setField('taskName', event.target.value)}
+                            placeholder="Enter task name"
+                            className={fieldClass}
+                        />
+                    </label>
+
+                    <div className="block">
+                        <FieldLabel>Task Description</FieldLabel>
+                        {initialTask ? (
+                            <DescriptionField value={form.description} onChange={(next) => setField('description', next)} />
+                        ) : (
+                            <textarea
+                                value={form.description}
+                                onChange={(event) => setField('description', event.target.value)}
+                                rows={3}
+                                placeholder={DESCRIPTION_PLACEHOLDER}
+                                className="w-full resize-none rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500"
+                            />
+                        )}
+                    </div>
+
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label>
                             <FieldLabel required>Task Type</FieldLabel>
@@ -322,47 +355,16 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                                 value={creatingSubtask ? 'General Task' : manualTaskType(form.taskType)}
                                 onChange={(event) => setField('taskType', event.target.value)}
                                 disabled={creatingSubtask}
-                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-500"
+                                className={fieldClass}
                             >
                                 {(creatingSubtask ? ['General Task'] : form.taskType === 'Project Task' ? ['Project Task'] : TASK_TYPES).map((item) => (
                                     <option key={item}>{item}</option>
                                 ))}
                             </select>
                         </label>
-                        <label>
-                            <FieldLabel required>Task Priority</FieldLabel>
-                            <select
-                                value={form.priority}
-                                onChange={(event) => setField('priority', event.target.value)}
-                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500"
-                            >
-                                {PRIORITIES.map((item) => (
-                                    <option key={item}>{item}</option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
-
-                    <label className="block">
-                        <FieldLabel required>Task Name</FieldLabel>
-                        <input
-                            value={form.taskName}
-                            onChange={(event) => setField('taskName', event.target.value)}
-                            placeholder="System Access Request"
-                            className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500"
-                        />
-                    </label>
-
-                    <div className="block">
-                        <FieldLabel>Description</FieldLabel>
-                        <DescriptionField value={form.description} onChange={(next) => setField('description', next)} />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <FieldLabel required>Assignee</FieldLabel>
                             <div className="relative" ref={pickerRef}>
-                                <User size={15} className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400" />
                                 <button
                                     type="button"
                                     disabled={loadingPeople || assigneeLocked}
@@ -373,18 +375,18 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                                         }
                                         setPickerOpen((open) => !open);
                                     }}
-                                    className="flex h-10 w-full items-center rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-left text-sm outline-none focus:border-blue-500 disabled:bg-slate-50"
+                                    className={`${fieldClass} text-left`}
                                 >
                                     <span className={selectedEmployee ? 'truncate text-slate-800' : 'truncate text-slate-400'}>
                                         {loadingPeople
                                             ? 'Loading users...'
                                             : selectedEmployee
                                               ? `${selectedEmployee.name}${selectedEmployee.employeeId ? ` (${selectedEmployee.employeeId})` : ''}`
-                                              : 'Select User'}
+                                              : 'Select assignee'}
                                     </span>
                                 </button>
                                 {pickerOpen && !assigneeLocked ? (
-                                    <div className="absolute bottom-full z-30 mb-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                                    <div className="absolute bottom-full z-30 mb-1 w-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg">
                                         <div className="relative border-b border-slate-100 p-2">
                                             <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                                             <input
@@ -424,19 +426,40 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                                 <p className="mt-1 text-xs text-slate-500">Only the current assignee or admin super user can change the assignee.</p>
                             ) : null}
                         </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <FieldLabel required>Priority</FieldLabel>
+                            <div className="flex h-10 flex-wrap items-center gap-3">
+                                {PRIORITIES.map((item) => (
+                                    <label key={item} className="inline-flex items-center gap-1.5 text-sm text-slate-700">
+                                        <input
+                                            type="radio"
+                                            name="task-priority"
+                                            value={item}
+                                            checked={form.priority === item}
+                                            onChange={() => setField('priority', item)}
+                                            className={PRIORITY_DOT[item]}
+                                        />
+                                        {item}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
                         <label>
                             <FieldLabel required>Completion Date</FieldLabel>
                             <input
                                 type="date"
                                 value={form.completionDate}
                                 onChange={(event) => setField('completionDate', event.target.value)}
-                                className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-700 outline-none focus:border-blue-500"
+                                className={fieldClass}
                             />
                         </label>
                     </div>
 
                     <div>
-                        <FieldLabel>Attachments</FieldLabel>
+                        <FieldLabel>Attachment (Optional)</FieldLabel>
                         <button
                             type="button"
                             onClick={() => fileRef.current?.click()}
@@ -450,12 +473,13 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                                 setDragging(false);
                                 addFiles(event.dataTransfer.files);
                             }}
-                            className={`flex w-full flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-sm ${
-                                dragging ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-500'
+                            className={`flex h-10 w-full items-center gap-2 rounded-md border px-3 text-left text-sm ${
+                                dragging ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600'
                             }`}
                         >
-                            <Paperclip size={18} className="mb-2" />
-                            Drag & drop files here or click to upload
+                            <Paperclip size={14} className="shrink-0 text-slate-400" />
+                            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">Choose File</span>
+                            <span className="truncate text-slate-400">{files.length ? `${files.length} file${files.length === 1 ? '' : 's'} selected` : 'No file chosen'}</span>
                         </button>
                         <input
                             ref={fileRef}
@@ -471,7 +495,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                         {files.length > 0 && (
                             <ul className="mt-2 space-y-1">
                                 {files.map((file, index) => (
-                                    <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[calc(13px*var(--erp-ui))] text-slate-600">
+                                    <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[13px] text-slate-600">
                                         <span className="truncate">{file.name}</span>
                                         <button
                                             type="button"
@@ -487,24 +511,29 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                         )}
                     </div>
 
+                    <p className="flex items-start gap-1.5 text-xs text-slate-500">
+                        <Info size={13} className="mt-0.5 shrink-0" />
+                        System and Workflow tasks are created automatically by ERP.
+                    </p>
+
                     {error && (
-                        <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>
+                        <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>
                     )}
                 </div>
 
-                <div className="flex justify-end gap-3 border-t border-slate-100 px-5 py-4">
+                <div className="flex justify-end gap-3 px-5 py-4">
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="h-10 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        className="h-9 rounded-md border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="h-10 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+                        className="h-9 rounded-md bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                     >
                         {submitting ? (assigning ? 'Assigning...' : 'Saving...') : assigning ? 'Assign' : initialTask ? 'Save Task' : 'Create Task'}
                     </button>
