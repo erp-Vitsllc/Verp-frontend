@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
     LayoutDashboard,
     Users2,
@@ -404,7 +404,7 @@ function getSidebarSubmenuHref(parentId, subItem) {
     if (parentId === 'Accounts' && label === 'Payments') return '/Accounts/Payments';
 }
 
-export default function Sidebar() {
+function SidebarContent() {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -1711,5 +1711,13 @@ export default function Sidebar() {
             {/* Content spacer. On phones the open menu overlays instead of pushing the page off-screen. */}
             <div className={`erp-sidebar-spacer shrink-0 transition-all duration-300 ${isOpen ? 'ml-72 w-0' : 'ml-0 w-16'}`} />
         </>
+    );
+}
+
+export default function Sidebar() {
+    return (
+        <Suspense fallback={<div className="erp-sidebar-spacer shrink-0 ml-72 w-0" />}>
+            <SidebarContent />
+        </Suspense>
     );
 }
