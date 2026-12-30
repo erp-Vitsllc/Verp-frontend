@@ -1081,7 +1081,7 @@ function TaskDetailsPage() {
     const showSubtask = !actionLocked && !isSubtask && (isSystemSuperUser() || viewerIsMainAssignee);
     const visibleTabs = TABS;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
-    const showSubtaskTabs = subtasks.length > 0;
+    const showSubtaskTabs = isSubtask ? Boolean(String(task.parentTaskKey || '').trim()) : subtasks.length > 0;
     const detachableSubtasks = subtasks.filter((item) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(item.status || '')));
     const blockedByOpenSubtasks = !isSubtask && detachableSubtasks.length > 0;
     const showDetach = Boolean(task.canDetach) && !actionLocked && detachableSubtasks.length > 0;
@@ -1092,22 +1092,27 @@ function TaskDetailsPage() {
     const mainTabNumber = isSubtask
         ? (String(task.parentTaskNumber || '').trim() || '')
         : (listedNumber || listedTaskNumber({ ...task, taskNumber: task.taskNumber || taskNumber }) || task.taskNumber || taskNumber || '');
-    const taskBoxes = showSubtaskTabs ? [
-        {
-            key: mainTabKey,
-            number: mainTabNumber,
-            name: mainTabName,
-            active: !isSubtask,
-            href: `/task-manager/${encodeURIComponent(mainTabKey)}${mainTabNumber ? `?no=${encodeURIComponent(mainTabNumber)}` : ''}`,
-        },
-        ...subtasks.map((item) => ({
-            key: item.actionId,
-            number: item.taskNumber || '',
-            name: item.taskName || item.taskNumber || 'Subtask',
-            active: String(item.actionId || '') === String(task.actionId || taskKey),
-            href: `/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`,
-        })),
-    ] : [];
+    const mainTaskBox = {
+        key: mainTabKey,
+        number: mainTabNumber,
+        name: mainTabName,
+        active: !isSubtask,
+        href: `/task-manager/${encodeURIComponent(mainTabKey)}${mainTabNumber ? `?no=${encodeURIComponent(mainTabNumber)}` : ''}`,
+    };
+    const taskBoxes = !showSubtaskTabs
+        ? []
+        : isSubtask
+            ? [mainTaskBox]
+            : [
+                mainTaskBox,
+                ...subtasks.map((item) => ({
+                    key: item.actionId,
+                    number: item.taskNumber || '',
+                    name: item.taskName || item.taskNumber || 'Subtask',
+                    active: String(item.actionId || '') === String(task.actionId || taskKey),
+                    href: `/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`,
+                })),
+            ];
     const visibleTaskBoxes = taskBoxesOpen || taskBoxes.length <= 4 ? taskBoxes : taskBoxes.slice(0, 4);
     const hiddenTaskBoxCount = Math.max(0, taskBoxes.length - visibleTaskBoxes.length);
     const pinned = pinnedAssignee(task);

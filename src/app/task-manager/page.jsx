@@ -54,11 +54,6 @@ const PAGE_SIZE_OPTIONS = [
     { id: 'all', label: 'All' },
 ];
 const SCOPES = ['My Task', 'All Task'];
-const LIST_TABS = [
-    { id: 'mine', label: 'My Tasks' },
-    { id: 'all', label: 'All Tasks' },
-    { id: 'requested', label: 'Requested by Me' },
-];
 const TASK_BOARDS = [
     { id: 'mine', label: 'My Open Task' },
     { id: 'today', label: 'Due Today' },
@@ -245,7 +240,6 @@ function readTaskListFilters(params) {
             : 'mine';
     const typeFilter = oneOf(paramValue(params, 'type', 'All Types'), TYPE_FILTERS, 'All Types');
     const defaultScope = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task';
-    const defaultTab = defaultScope === 'All Task' ? 'all' : 'mine';
     const defaultStatus = 'All Status';
     const stateFallback = typeFilter === 'Project Task'
         ? 'all'
@@ -254,7 +248,6 @@ function readTaskListFilters(params) {
         board,
         stateFilter: oneOf(paramValue(params, 'state', stateFallback), ['open', 'closed', 'all'], stateFallback),
         scope: oneOf(paramValue(params, 'scope', defaultScope), SCOPES, defaultScope),
-        listTab: oneOf(paramValue(params, 'list', defaultTab), LIST_TABS.map((item) => item.id), defaultTab),
         typeFilter,
         query: paramValue(params, 'q'),
         requesterQuery: personKey(paramValue(params, 'requester')),
@@ -1403,7 +1396,6 @@ function TaskManagerContent() {
     const [viewMode, setViewMode] = useState(filtersFromUrl.view);
     const [stateFilter, setStateFilter] = useState(filtersFromUrl.stateFilter);
     const [scope, setScope] = useState(filtersFromUrl.scope);
-    const [listTab, setListTab] = useState(filtersFromUrl.listTab);
     const [typeFilter, setTypeFilter] = useState(filtersFromUrl.typeFilter);
     const [query, setQuery] = useState(filtersFromUrl.query);
     const [requesterQuery, setRequesterQuery] = useState(filtersFromUrl.requesterQuery);
@@ -1440,7 +1432,6 @@ function TaskManagerContent() {
         setViewMode(filtersFromUrl.view);
         setStateFilter(filtersFromUrl.stateFilter);
         setScope(filtersFromUrl.scope);
-        setListTab(filtersFromUrl.listTab);
         setTypeFilter(filtersFromUrl.typeFilter);
         setQuery(filtersFromUrl.query);
         setRequesterQuery(filtersFromUrl.requesterQuery);
@@ -1459,7 +1450,6 @@ function TaskManagerContent() {
         board: board !== 'mine' ? board : '',
         state: board === 'completed' || stateFilter !== 'open' ? stateFilter : '',
         scope: scope !== (typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task') ? scope : '',
-        list: listTab !== ((typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board)) ? 'all' : 'mine') ? listTab : '',
         type: typeFilter !== 'All Types' ? typeFilter : '',
         q: query || '',
         employee: '',
@@ -1479,7 +1469,6 @@ function TaskManagerContent() {
         viewMode,
         stateFilter,
         scope,
-        listTab,
         typeFilter,
         query,
         requesterQuery,
@@ -1503,7 +1492,6 @@ function TaskManagerContent() {
             setViewMode(next.view);
             setStateFilter(next.stateFilter);
             setScope(next.scope);
-        setListTab(next.listTab);
             setTypeFilter(next.typeFilter);
             setQuery(next.query);
             setRequesterQuery(next.requesterQuery);
@@ -1617,11 +1605,9 @@ function TaskManagerContent() {
         priority,
     ]);
 
-    const canSeeAllTasks = canViewTaskFolder('task_manager_all');
-    const effectiveListTab = listTab === 'all' && !canSeeAllTasks ? 'mine' : listTab;
-    const folderListTab = MINE_FAMILY_BOARDS.includes(board) && effectiveListTab === 'all' ? 'mine' : effectiveListTab;
+    const folderListTab = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'all' : 'mine';
     const peopleScope = folderListTab === 'mine' ? 'My Task' : 'All Task';
-    const showRequester = folderListTab !== 'requested';
+    const showRequester = true;
     const showAssignee = folderListTab !== 'mine';
     const listColSpan = (typeFilter === 'Project Task' ? 6 : 7) + (showRequester ? 1 : 0) + (showAssignee ? 1 : 0);
 
@@ -1642,15 +1628,37 @@ function TaskManagerContent() {
         [tasks, listFilter, peopleScope],
     );
 
+    const categorySummary = useMemo(() => (
+        ['System Task', 'Workflow Task', 'General Task', 'Project Task'].map((type) => {
+            const rows = tasks.filter((task) => displayTaskType(task.taskCategory) === type || (type === 'Project Task' && isProjectTask(task)));
+            return {
+                type,
+                open: rows.filter((task) => taskIsOpenState(task)).length,
+                closed: rows.filter((task) => taskIsClosedState(task)).length,
+            };
+        })
+    ), [tasks]);
+
+    const workOrderNumbers = useMemo(() => workOrderDisplayNumbers(tasks), [tasks]);
     const boardSummary = useMemo(() => {
-        const otherTasks = tasks.filter((task) => !isProjectTask(task));
+        const summaryFilters = {
+            ...listFilter,
+            scope: 'All Task',
+            includeStatus: true,
+            workOrderNumbers,
+        };
+        const matchesSummary = (task) => taskMatchesListFilters(rowForViewer(task, viewer), summaryFilters);
+        const otherTasks = tasks.filter((task) => !isProjectTask(task) && matchesSummary(task));
         const mine = otherTasks.filter((task) => taskInBoard(task, 'mine', viewer));
         const requests = otherTasks.filter((task) => taskInBoard(task, 'requests', viewer));
-        const review = tasks.filter((task) => taskInBoard(task, 'review', viewer));
+        const review = tasks.filter((task) => taskInBoard(task, 'review', viewer) && matchesSummary(task));
         const projectScope = typeFilter === 'Project Task' ? scope : 'My Task';
         const projectTasks = tasks.filter((task) => (
-            isProjectTask(task) && (projectScope === 'All Task' || taskIsMine(task, viewer))
+            isProjectTask(task) && (projectScope === 'All Task' || taskIsMine(task, viewer)) && matchesSummary(task)
         ));
+        const counted = (boardId, state) => tasks.filter((task) => (
+            taskOnBoardForTab(task, boardId, viewer, state, folderListTab) && matchesSummary(task)
+        )).length;
         return {
             mine: mine.length,
             requests: requests.length,
@@ -1666,27 +1674,14 @@ function TaskManagerContent() {
             projectPending: projectTasks.filter((task) => projectTaskBucket(task) === 'pending').length,
             projectApproval: projectTasks.filter((task) => projectTaskBucket(task) === 'approval').length,
             projectCompleted: projectTasks.filter((task) => projectTaskBucket(task) === 'completed').length,
-            overdue: tasks.filter((task) => taskInBoard(task, 'overdue', viewer)).length,
-            completed: tasks.filter((task) => taskInBoard(task, 'completed', viewer)).length,
-            dueToday: tasks.filter((task) => taskInBoard(task, 'today', viewer)).length,
-            waiting: tasks.filter((task) => taskInBoard(task, 'review', viewer)).length,
-            open: tasks.filter((task) => taskIsOpenState(task)).length,
-            pendingActions: tasks.filter((task) => taskInBoard(task, 'mine', viewer)).length,
+            overdue: counted('overdue', 'open'),
+            completed: counted('completed', 'closed'),
+            dueToday: counted('today', 'open'),
+            waiting: counted('review', 'open'),
+            open: tasks.filter((task) => taskIsOpenState(task) && matchesSummary(task)).length,
+            pendingActions: counted('mine', 'open'),
         };
-    }, [tasks, viewer, typeFilter, scope]);
-
-    const categorySummary = useMemo(() => (
-        ['System Task', 'Workflow Task', 'General Task', 'Project Task'].map((type) => {
-            const rows = tasks.filter((task) => displayTaskType(task.taskCategory) === type || (type === 'Project Task' && isProjectTask(task)));
-            return {
-                type,
-                open: rows.filter((task) => taskIsOpenState(task)).length,
-                closed: rows.filter((task) => taskIsClosedState(task)).length,
-            };
-        })
-    ), [tasks]);
-
-    const workOrderNumbers = useMemo(() => workOrderDisplayNumbers(tasks), [tasks]);
+    }, [tasks, viewer, typeFilter, scope, listFilter, folderListTab, workOrderNumbers]);
     const parentsWithSubtasks = useMemo(() => parentTaskKeys(tasks), [tasks]);
     const filtered = useMemo(() => {
         const listState = status === 'Completed' || status === 'Rejected' ? 'closed' : stateFilter;
@@ -1810,24 +1805,18 @@ function TaskManagerContent() {
         router.push(taskManagerListHref({ board: 'mine', priority: level }));
     };
 
-    const selectListTab = (next) => {
-        setListTab(next);
-        setScope(next === 'all' ? 'All Task' : 'My Task');
-        if (next === 'mine') setAssigneeQuery('');
-        if (next === 'requested') setRequesterQuery('');
-        setPage(1);
-        const params = new URLSearchParams(window.location.search);
-        const defaultTab = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'all' : 'mine';
-        if (next === defaultTab) params.delete('list');
-        else params.set('list', next);
-        if (next === 'all') params.set('scope', 'All Task');
-        else params.delete('scope');
-        const query = params.toString();
-        router.replace(query ? `/task-manager?${query}` : '/task-manager');
-    };
-
     const selectBoard = (next) => {
-        router.push(taskManagerListHref({ board: next, view: viewMode }));
+        const params = new URLSearchParams();
+        if (next && next !== 'mine') params.set('board', next);
+        if (typeFilter === 'Project Task') {
+            params.set('board', 'all');
+            params.set('type', 'Project Task');
+        } else if (typeFilter && typeFilter !== 'All Types') {
+            params.set('type', typeFilter);
+        }
+        if (viewMode === 'board') params.set('view', 'board');
+        const query = params.toString();
+        router.push(query ? `/task-manager?${query}` : '/task-manager');
     };
 
     const selectViewMode = (next) => {
@@ -1865,36 +1854,19 @@ function TaskManagerContent() {
 
     const boardColumns = useMemo(() => {
         const mineView = folderListTab === 'mine';
-        const requestedView = folderListTab === 'requested';
         const inViewerScope = (task) => {
             if (folderListTab === 'all') return true;
-            if (requestedView) return requestedByViewer(task, viewer);
             return myOpenTaskForViewer(task, viewer);
         };
         const openInScope = (task) => taskIsOpenState(task) && inViewerScope(task);
         const columns = [];
-        if (!requestedView) {
-            columns.push({
-                id: 'mine',
-                label: mineView ? 'My Open Task' : 'Open Tasks',
-                tasks: boardTasks.filter((task) => (
-                    mineView ? taskInBoard(task, 'mine', viewer) : openInScope(task)
-                )),
-            });
-        }
-        if (mineView) {
-            columns.push({
-                id: 'requested',
-                label: 'Requested by Me',
-                tasks: boardTasks.filter((task) => taskInBoard(task, 'requests', viewer)),
-            });
-        } else if (requestedView) {
-            columns.push({
-                id: 'requested',
-                label: 'Requested by Me',
-                tasks: boardTasks.filter((task) => openInScope(task)),
-            });
-        }
+        columns.push({
+            id: 'mine',
+            label: mineView ? 'My Open Task' : 'Open Tasks',
+            tasks: boardTasks.filter((task) => (
+                mineView ? taskInBoard(task, 'mine', viewer) : openInScope(task)
+            )),
+        });
         columns.push(
             {
                 id: 'today',
@@ -1942,7 +1914,6 @@ function TaskManagerContent() {
     const resetFilters = () => {
         const onProject = typeFilter === 'Project Task';
         setScope('All Task');
-        setListTab(onProject || ALL_USER_BOARDS.includes(board) ? 'all' : 'mine');
         setStateFilter(onProject ? 'all' : 'open');
         if (!onProject) setTypeFilter('All Types');
         setPageSizeChoice('10');
@@ -2219,19 +2190,6 @@ function TaskManagerContent() {
                             active={board === 'completed'}
                             onClick={() => selectBoard('completed')}
                         />
-                    </div>
-
-                    <div className="mb-4 flex gap-6 border-b border-slate-200">
-                        {LIST_TABS.filter((tab) => tab.id !== 'all' || canSeeAllTasks).map((tab) => (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                onClick={() => selectListTab(tab.id)}
-                                className={`-mb-px border-b-2 px-1 pb-2.5 text-sm font-semibold ${effectiveListTab === tab.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
-                            >
-                                {tab.label}
-                            </button>
-                        ))}
                     </div>
 
                     <div className="mb-4 flex flex-wrap items-end gap-3">
@@ -2544,16 +2502,15 @@ function TaskManagerContent() {
                 onCreated={(created) => {
                     if (!editTask && !assignTask && !subtaskParent) {
                         setScope('My Task');
-                        setListTab('mine');
-                        setTypeFilter(displayTaskType(created?.taskType || created?.taskCategory) || 'All Types');
+                        setTypeFilter('All Types');
                         setQuery('');
                         setRequesterQuery('');
                         setAssigneeQuery('');
                         setDatePreset('all');
                         setFromDate('');
                         setToDate('');
-                        setStatus('Pending');
-                        setPriority(created?.priority || 'All Priority');
+                        setStatus('All Status');
+                        setPriority('All Priority');
                     }
                     setPage(1);
                     load();
