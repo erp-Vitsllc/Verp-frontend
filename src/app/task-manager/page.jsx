@@ -281,7 +281,9 @@ function viewerNameHits(names, value) {
     if (!raw) return false;
     if (names.includes(raw)) return true;
     const base = basePersonName(value).toLowerCase();
-    return Boolean(base && names.includes(base));
+    if (base && names.includes(base)) return true;
+    const listed = employeeListName(value).toLowerCase();
+    return Boolean(listed && names.some((name) => employeeListName(name).toLowerCase() === listed));
 }
 
 function isMyTask(task, viewer) {
@@ -395,7 +397,10 @@ function dateColumnLabel(board) {
 }
 
 function requestedByViewer(task, viewer) {
-    return viewerRequestedTask(task, viewer);
+    if (viewerRequestedTask(task, viewer)) return true;
+    if (!viewer || !task) return false;
+    const { names } = viewerIdentity(viewer);
+    return viewerNameHits(names, task.taskOwnerName) || viewerNameHits(names, task.requesterName);
 }
 
 function taskIsCompleted(task) {
@@ -431,11 +436,34 @@ function taskDueKey(task) {
     return dateKey(task?.completionDate);
 }
 
-function taskRelatedToViewer(task, viewer) {
-    return taskIsMine(task, viewer)
-        || assignedToViewer(task, viewer)
-        || requestedByViewer(task, viewer)
-        || viewerIsCurrentHolder(task, viewerIdentity(viewer));
+/** Current assignee of the task. A previous assignee after reassignment is not the current holder. */
+function currentAssigneeIsViewer(task, viewer) {
+    if (!viewer || !task) return false;
+    const { ids, codes, names } = viewerIdentity(viewer);
+    if (taskWaitingOnRequester(task)) {
+        const pinned = pinnedAssignee(task);
+        return Boolean(pinned?.name && viewerNameHits(names, pinned.name));
+    }
+    if (taskHasReassignee(task)) {
+        const reassignedId = String(task.reassignedAssigneeId || '');
+        if (reassignedId && ids.includes(reassignedId)) return true;
+        return viewerNameHits(names, task.reassignedAssigneeName);
+    }
+    const assigneeIds = [task.assigneeId, task.listedAssigneeId, task.mainAssigneeId]
+        .map((value) => String(value || ''))
+        .filter(Boolean);
+    if (assigneeIds.some((id) => ids.includes(id))) return true;
+    const assigneeCodes = [task.assigneeEmpId, task.listedAssigneeEmpId]
+        .map((value) => String(value || '').trim().toLowerCase())
+        .filter(Boolean);
+    if (assigneeCodes.some((code) => codes.includes(code))) return true;
+    return [task.assigneeName, task.mainAssigneeName, task.listedAssigneeName]
+        .some((value) => viewerNameHits(names, value));
+}
+
+/** My Open Task folders: assigned to the signed-in user, or requested by that user. */
+function myOpenTaskForViewer(task, viewer) {
+    return currentAssigneeIsViewer(task, viewer) || requestedByViewer(task, viewer);
 }
 
 function taskAwaitingStage(task) {
@@ -457,35 +485,38 @@ function taskOverdueByDate(task) {
 
 function taskInBoard(task, board, viewer) {
     if (board === 'all' || board === 'group') return taskIsOpenState(task);
-    if (board === 'completed') return taskIsCompleted(task) && taskRelatedToViewer(task, viewer);
+    if (board === 'completed') return taskIsCompleted(task) && myOpenTaskForViewer(task, viewer);
     if (board === 'allcompleted') return taskIsCompleted(task);
     if (board === 'cancelled') {
         const shown = listStatus(task);
         return shown === 'Cancelled' || shown === 'Rejected';
     }
     if (board === 'today') {
-        return taskIsOpenState(task) && taskRelatedToViewer(task, viewer) && taskDueToday(task);
+        return taskIsOpenState(task) && myOpenTaskForViewer(task, viewer) && taskDueToday(task);
     }
     if (board === 'overdue') {
-        return taskIsOpenState(task) && taskRelatedToViewer(task, viewer) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue');
+        return taskIsOpenState(task) && myOpenTaskForViewer(task, viewer) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue');
     }
     if (board === 'reassigned') {
         return taskHasReassignee(task) && viewerIsOriginalAssignee(task, viewer) && taskIsOpenState(task);
     }
     if (board === 'acceptance') {
-        return Boolean(task.reviewPending) && displayTaskType(task.taskCategory) === 'General Task' && taskRelatedToViewer(task, viewer);
+        return Boolean(task.reviewPending) && displayTaskType(task.taskCategory) === 'General Task' && myOpenTaskForViewer(task, viewer);
     }
     const tabs = openTaskTabs(task, tabRole(task, viewer));
-    if (board === 'mine') return tabs.mine && isOpenPending(listStatus(task)) && !ownWorkDone(task, viewer);
+    if (board === 'mine') {
+        if (!myOpenTaskForViewer(task, viewer) || !isOpenPending(listStatus(task))) return false;
+        return requestedByViewer(task, viewer) || !ownWorkDone(task, viewer);
+    }
     // Card totals match the Open list: pending only. Closed, completed, and rejected stay out.
     if (board === 'requests') {
         return tabs.requests && taskIsOpenState(task) && !finishedRoles(task, viewer).includes('requester');
     }
     if (board === 'review') {
-        return taskIsOpenState(task) && taskRelatedToViewer(task, viewer) && (
+        return taskIsOpenState(task) && myOpenTaskForViewer(task, viewer) && (
             taskAwaitingStage(task)
             || tabs.review
-            || (projectTaskBucket(task) === 'approval' && viewerIsCurrentHolder(task, viewerIdentity(viewer)))
+            || projectTaskBucket(task) === 'approval'
         );
     }
     return false;
@@ -511,12 +542,11 @@ function taskOnBoard(task, board, viewer, stateFilter) {
         return openTaskTabs(task, tabRole(task, viewer)).requests && taskIsOpenState(task);
     }
     if (board === 'mine') {
-        const tabs = openTaskTabs(task, tabRole(task, viewer));
-        if (taskWaitingOnRequester(task) && !tabs.mine) return false;
+        if (!myOpenTaskForViewer(task, viewer)) return false;
         const done = ownWorkDone(task, viewer);
-        if (closed) return done || (assignedToViewer(task, viewer) && taskIsClosedState(task));
-        if (done) return false;
-        return tabs.mine && taskIsOpenState(task);
+        if (closed) return done || taskIsClosedState(task);
+        if (done && !requestedByViewer(task, viewer)) return false;
+        return taskIsOpenState(task);
     }
     return false;
 }
@@ -947,7 +977,7 @@ function taskMatchesListFilters(task, options) {
         includeStatus,
     } = options;
     const shown = listStatus(task);
-    if (scope === 'My Task' && !taskIsMine(task, viewer)) return false;
+    if (scope === 'My Task' && !myOpenTaskForViewer(task, viewer)) return false;
     if (typeFilter === 'Project Task') {
         if (!isProjectTask(task)) return false;
     } else if (isProjectTask(task)) {

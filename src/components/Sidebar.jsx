@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
     LayoutDashboard,
@@ -410,6 +410,9 @@ function getSidebarSubmenuHref(parentId, subItem) {
 export default function Sidebar() {
     const router = useRouter();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const taskSearchKey = searchParams?.toString() || '';
+    const [pendingTaskFolder, setPendingTaskFolder] = useState('');
     const [isOpen, setIsOpen] = useState(true);
     const [openMenu, setOpenMenu] = useState('');
     const [openSubmenu, setOpenSubmenu] = useState('');
@@ -845,13 +848,6 @@ export default function Sidebar() {
         }
         else if (pathname === '/task-manager' || pathname.startsWith('/task-manager/')) {
             setOpenMenu((prev) => (prev === 'task-manager' ? prev : 'task-manager'));
-            if (pathname === '/task-manager' && typeof window !== 'undefined') {
-                const params = new URLSearchParams(window.location.search || '');
-                const type = params.get('type') || '';
-                const board = params.get('board') || (params.get('scope') === 'All Task' ? 'all' : 'mine');
-                const underAll = type === 'Project Task' || ['all', 'group', 'allcompleted', 'cancelled'].includes(board);
-                setOpenSubmenu(underAll ? 'task-manager-All Task' : 'task-manager-My Open Task');
-            }
         }
         else if (pathname === '/inventory' || pathname.startsWith('/inventory/')) {
             setOpenMenu((prev) => (prev === 'inventory' ? prev : 'inventory'));
@@ -860,6 +856,10 @@ export default function Sidebar() {
             setOpenMenu((prev) => (prev === 'Production' ? prev : 'Production'));
         }
     }, [pathname, mounted]);
+
+    useEffect(() => {
+        setPendingTaskFolder('');
+    }, [pathname, taskSearchKey]);
 
     // Auto-scroll to opened dropdown
     useEffect(() => {
@@ -978,14 +978,10 @@ export default function Sidebar() {
     };
 
     // Determine if a subsection is active based on pathname
-    const taskManagerSearch = () => {
-        if (!mounted || typeof window === 'undefined') return '';
-        return window.location.search || '';
-    };
-
     const isTaskFolderActive = (folderId) => {
         if (pathname !== '/task-manager') return false;
-        const params = new URLSearchParams(taskManagerSearch());
+        if (pendingTaskFolder) return pendingTaskFolder === folderId;
+        const params = searchParams || new URLSearchParams();
         const type = params.get('type') || '';
         const board = params.get('board') || (params.get('scope') === 'All Task' ? 'all' : 'mine');
         if (folderId === 'project') return type === 'Project Task';
@@ -997,8 +993,7 @@ export default function Sidebar() {
 
     const isSubmenuActive = (parentId, subItem) => {
         if (parentId === 'task-manager' && subItem?.taskFolder) {
-            if (isTaskFolderActive(subItem.taskFolder)) return true;
-            return Boolean(subItem.children?.some((child) => isSubmenuActive(parentId, child)));
+            return isTaskFolderActive(subItem.taskFolder);
         }
         if (subItem?.href && (pathname === subItem.href || pathname?.startsWith(`${subItem.href}/`))) {
             return true;
@@ -1446,19 +1441,23 @@ export default function Sidebar() {
                                                     const isSubActive = isSubmenuActive(item.id, subItem);
                                                     const isLogout = subItem.label === 'Logout';
 
+                                                    const isTaskFolderParent = isTaskFolderParentSidebarItem(item.id, subItem);
                                                     const subNavClass = `flex items-center w-full px-3 py-2.5 text-sm transition-colors group rounded-lg ${isLogout
                                                         ? 'text-red-400 hover:text-red-300 hover:bg-red-500/10'
                                                         : isSubActive
                                                             ? 'bg-[#5e6c93] !text-white font-medium shadow-sm'
-                                                            : 'text-slate-100 hover:text-white hover:bg-[#252943]/80'
+                                                            : isTaskFolderParent
+                                                                ? 'bg-[#101322] text-slate-100 hover:text-white hover:bg-[#1a1f33]'
+                                                                : 'text-slate-100 hover:text-white hover:bg-[#252943]/80'
                                                         }`;
 
                                                     const isDashboardParent =
                                                         (item.id === 'HRM' && isDashboardParentSidebarItem(subItem.label))
-                                                        || isTaskFolderParentSidebarItem(item.id, subItem);
+                                                        || isTaskFolderParent;
                                                     const subHref = hasChildren && !isDashboardParent
                                                         ? null
                                                         : getSidebarSubmenuHref(item.id, subItem);
+                                                    const showNestedChildren = hasChildren && (isTaskFolderParent || isSubOpen);
 
                                                     return (
                                                         <div
@@ -1476,7 +1475,11 @@ export default function Sidebar() {
                                                                             href={subHref}
                                                                             onClick={() => {
                                                                                 setOpenMenu(item.id);
-                                                                                setOpenSubmenu(subKey);
+                                                                                if (isTaskFolderParent && subItem.taskFolder) {
+                                                                                    setPendingTaskFolder(subItem.taskFolder);
+                                                                                } else {
+                                                                                    setOpenSubmenu(subKey);
+                                                                                }
                                                                             }}
                                                                             className="flex items-center flex-1 min-w-0"
                                                                         >
@@ -1488,6 +1491,7 @@ export default function Sidebar() {
                                                                                 </span>
                                                                             )}
                                                                         </Link>
+                                                                        {isTaskFolderParent ? null : (
                                                                         <button
                                                                             type="button"
                                                                             aria-label={isSubOpen ? `Collapse ${subItem.label} menu` : `Expand ${subItem.label} menu`}
@@ -1504,6 +1508,7 @@ export default function Sidebar() {
                                                                                 className={`transition-transform ${isSubOpen ? 'rotate-90' : ''} ${isSubActive ? '!text-white' : ''}`}
                                                                             />
                                                                         </button>
+                                                                        )}
                                                                     </div>
                                                                 ) : (
                                                                     <Link
@@ -1550,7 +1555,7 @@ export default function Sidebar() {
                                                                 </button>
                                                             )}
 
-                                                            {hasChildren && isSubOpen && (
+                                                            {showNestedChildren && (
                                                                 <div className="ml-4 mt-0.5 space-y-0.5">
                                                                     {subItem.children.map((child, childIdx) => {
                                                                         if (!isSubmenuItemVisible(child)) {
@@ -1581,6 +1586,9 @@ export default function Sidebar() {
                                                                                 {childHref ? (
                                                                                     <Link
                                                                                         href={childHref}
+                                                                                        onClick={() => {
+                                                                                            if (child.taskFolder) setPendingTaskFolder(child.taskFolder);
+                                                                                        }}
                                                                                         className={childNavClass}
                                                                                     >
                                                                                         <SidebarNavIcon icon={child.icon} active={isChildActive && !childIsLogout} size={16} className="mr-2.5" />

@@ -467,6 +467,7 @@ function TaskDetailsPage() {
     const [error, setError] = useState('');
     const [editOpen, setEditOpen] = useState(false);
     const [subtaskOpen, setSubtaskOpen] = useState(false);
+    const [taskBoxesOpen, setTaskBoxesOpen] = useState(false);
     const [noteAction, setNoteAction] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const [updateText, setUpdateText] = useState('');
@@ -529,6 +530,7 @@ function TaskDetailsPage() {
     useEffect(() => {
         let cancelled = false;
         setError('');
+        setTaskBoxesOpen(false);
         load().catch((err) => {
             if (!cancelled) setError(err?.response?.data?.message || 'Could not load this task.');
         });
@@ -975,6 +977,27 @@ function TaskDetailsPage() {
         ? (String(task.parentTaskName || '').trim() || task.parentTaskNumber || 'Main task')
         : (nameLines[0] || 'Task');
     const mainTabKey = isSubtask ? String(task.parentTaskKey || '') : String(task.actionId || taskKey);
+    const mainTabNumber = isSubtask
+        ? (String(task.parentTaskNumber || '').trim() || '')
+        : (listedNumber || listedTaskNumber({ ...task, taskNumber: task.taskNumber || taskNumber }) || task.taskNumber || taskNumber || '');
+    const taskBoxes = showSubtaskTabs ? [
+        {
+            key: mainTabKey,
+            number: mainTabNumber,
+            name: mainTabName,
+            active: !isSubtask,
+            href: `/task-manager/${encodeURIComponent(mainTabKey)}${mainTabNumber ? `?no=${encodeURIComponent(mainTabNumber)}` : ''}`,
+        },
+        ...subtasks.map((item) => ({
+            key: item.actionId,
+            number: item.taskNumber || '',
+            name: item.taskName || item.taskNumber || 'Subtask',
+            active: String(item.actionId || '') === String(task.actionId || taskKey),
+            href: `/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`,
+        })),
+    ] : [];
+    const visibleTaskBoxes = taskBoxesOpen || taskBoxes.length <= 4 ? taskBoxes : taskBoxes.slice(0, 4);
+    const hiddenTaskBoxCount = Math.max(0, taskBoxes.length - visibleTaskBoxes.length);
     const pinned = pinnedAssignee(task);
     const updates = Array.isArray(task.updates) ? task.updates : [];
     const comments = Array.isArray(task.comments) ? task.comments : [];
@@ -1011,6 +1034,42 @@ function TaskDetailsPage() {
             </div>
             <div className="space-y-3">
                 <section className="@container min-w-0">
+                    {showSubtaskTabs ? (
+                        <div className="mb-3 flex flex-wrap items-stretch gap-2">
+                            {visibleTaskBoxes.map((item) => (
+                                <button
+                                    key={item.key}
+                                    type="button"
+                                    onClick={() => {
+                                        if (item.active) return;
+                                        router.push(item.href);
+                                    }}
+                                    className={`min-w-[148px] max-w-[220px] rounded-lg border px-3 py-2 text-left ${item.active ? 'border-[#2563EB] bg-sky-50 text-[#2563EB]' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}`}
+                                >
+                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wide">{item.number || 'Task'}</p>
+                                    <p className="mt-0.5 truncate text-sm font-semibold">{item.name}</p>
+                                </button>
+                            ))}
+                            {hiddenTaskBoxCount > 0 ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setTaskBoxesOpen(true)}
+                                    className="inline-flex min-w-[88px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+                                >
+                                    More ({hiddenTaskBoxCount})
+                                </button>
+                            ) : null}
+                            {taskBoxesOpen && taskBoxes.length > 4 ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setTaskBoxesOpen(false)}
+                                    className="inline-flex min-w-[88px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+                                >
+                                    Less
+                                </button>
+                            ) : null}
+                        </div>
+                    ) : null}
                     <div className="flex flex-wrap items-center gap-3">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
@@ -1097,33 +1156,6 @@ function TaskDetailsPage() {
                             ) : null}
                         </div>
                     </div>
-                    {showSubtaskTabs ? (
-                        <div className="mt-2 flex gap-1 overflow-x-auto border-b border-slate-200">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (!isSubtask || !mainTabKey) return;
-                                    router.push(`/task-manager/${encodeURIComponent(mainTabKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`);
-                                }}
-                                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${!isSubtask ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
-                            >
-                                {mainTabName}
-                            </button>
-                            {subtasks.map((item) => {
-                                const active = String(item.actionId || '') === String(task.actionId || taskKey);
-                                return (
-                                    <button
-                                        key={item.actionId}
-                                        type="button"
-                                        onClick={() => router.push(`/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`)}
-                                        className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${active ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
-                                    >
-                                        {item.taskName || item.taskNumber || 'Subtask'}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    ) : null}
                     {sourceNotice ? (
                         <div className="mt-3">
                             <SourcePendingNotice notice={sourceNotice} onNavigate={openSource} title={workflowTitle} />
