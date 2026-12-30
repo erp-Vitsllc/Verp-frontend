@@ -1640,48 +1640,59 @@ function TaskManagerContent() {
     ), [tasks]);
 
     const workOrderNumbers = useMemo(() => workOrderDisplayNumbers(tasks), [tasks]);
-    const boardSummary = useMemo(() => {
-        const summaryFilters = {
+    const viewTasks = useMemo(() => {
+        const shared = {
             ...listFilter,
             scope: 'All Task',
+            requesterQuery: showRequester ? listFilter.requesterQuery : '',
+            assigneeQuery: showAssignee ? listFilter.assigneeQuery : '',
             includeStatus: true,
             workOrderNumbers,
         };
-        const matchesSummary = (task) => taskMatchesListFilters(rowForViewer(task, viewer), summaryFilters);
-        const otherTasks = tasks.filter((task) => !isProjectTask(task) && matchesSummary(task));
-        const mine = otherTasks.filter((task) => taskInBoard(task, 'mine', viewer));
-        const requests = otherTasks.filter((task) => taskInBoard(task, 'requests', viewer));
-        const review = tasks.filter((task) => taskInBoard(task, 'review', viewer) && matchesSummary(task));
-        const projectScope = typeFilter === 'Project Task' ? scope : 'My Task';
-        const projectTasks = tasks.filter((task) => (
-            isProjectTask(task) && (projectScope === 'All Task' || taskIsMine(task, viewer)) && matchesSummary(task)
+        return tasks
+            .map((task) => rowForViewer(task, viewer))
+            .filter((task) => {
+                if (typeFilter === 'Project Task') {
+                    if (!isProjectTask(task)) return false;
+                } else if (isProjectTask(task) && typeFilter !== 'All Types') {
+                    return false;
+                }
+                return taskMatchesListTab(task, viewer, folderListTab)
+                    && taskMatchesListFilters(task, {
+                        ...shared,
+                        typeFilter: typeFilter === 'Project Task' ? 'Project Task' : typeFilter,
+                    });
+            });
+    }, [tasks, viewer, listFilter, folderListTab, workOrderNumbers, typeFilter, showRequester, showAssignee]);
+    const boardSummary = useMemo(() => {
+        const mineView = folderListTab === 'mine';
+        const inViewerScope = (task) => (folderListTab === 'all' ? true : myOpenTaskForViewer(task, viewer));
+        const openInScope = (task) => taskIsOpenState(task) && inViewerScope(task);
+        const mine = viewTasks.filter((task) => (
+            mineView ? taskInBoard(task, 'mine', viewer) : openInScope(task)
         ));
-        const counted = (boardId, state) => tasks.filter((task) => (
-            taskOnBoardForTab(task, boardId, viewer, state, folderListTab) && matchesSummary(task)
-        )).length;
+        const dueToday = viewTasks.filter((task) => openInScope(task) && taskDueToday(task));
+        const overdue = viewTasks.filter((task) => (
+            openInScope(task) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue')
+        ));
+        const waiting = viewTasks.filter((task) => (
+            openInScope(task) && (
+                taskAwaitingStage(task)
+                || openTaskTabs(task, tabRole(task, viewer)).review
+                || projectTaskBucket(task) === 'approval'
+            )
+        ));
+        const completed = viewTasks.filter((task) => (
+            taskIsCompleted(task) && (folderListTab === 'all' || inViewerScope(task))
+        ));
         return {
-            mine: mine.length,
-            requests: requests.length,
-            review: review.length,
-            all: otherTasks.length,
-            high: mine.filter((task) => task.priority === 'High').length,
-            medium: mine.filter((task) => task.priority === 'Medium').length,
-            low: mine.filter((task) => task.priority === 'Low').length,
-            mineChange: boardChange(mine, requestMonth),
-            requestsChange: boardChange(requests, requestMonth),
-            reviewChange: boardChange(review, requestMonth),
-            allChange: boardChange(otherTasks, requestMonth),
-            projectPending: projectTasks.filter((task) => projectTaskBucket(task) === 'pending').length,
-            projectApproval: projectTasks.filter((task) => projectTaskBucket(task) === 'approval').length,
-            projectCompleted: projectTasks.filter((task) => projectTaskBucket(task) === 'completed').length,
-            overdue: counted('overdue', 'open'),
-            completed: counted('completed', 'closed'),
-            dueToday: counted('today', 'open'),
-            waiting: counted('review', 'open'),
-            open: tasks.filter((task) => taskIsOpenState(task) && matchesSummary(task)).length,
-            pendingActions: counted('mine', 'open'),
+            overdue: overdue.length,
+            completed: completed.length,
+            dueToday: dueToday.length,
+            waiting: waiting.length,
+            pendingActions: mine.length,
         };
-    }, [tasks, viewer, typeFilter, scope, listFilter, folderListTab, workOrderNumbers]);
+    }, [viewTasks, folderListTab, viewer]);
     const parentsWithSubtasks = useMemo(() => parentTaskKeys(tasks), [tasks]);
     const filtered = useMemo(() => {
         const listState = status === 'Completed' || status === 'Rejected' ? 'closed' : stateFilter;
@@ -1828,29 +1839,7 @@ function TaskManagerContent() {
         router.replace(query ? `/task-manager?${query}` : '/task-manager');
     };
 
-    const boardTasks = useMemo(() => {
-        const shared = {
-            ...listFilter,
-            scope: 'All Task',
-            status: 'All Status',
-            includeStatus: false,
-            workOrderNumbers,
-        };
-        return tasks
-            .map((task) => rowForViewer(task, viewer))
-            .filter((task) => {
-                if (typeFilter === 'Project Task') {
-                    if (!isProjectTask(task)) return false;
-                } else if (isProjectTask(task) && typeFilter !== 'All Types') {
-                    return false;
-                }
-                return taskMatchesListTab(task, viewer, folderListTab)
-                    && taskMatchesListFilters(task, {
-                        ...shared,
-                        typeFilter: typeFilter === 'Project Task' ? 'Project Task' : typeFilter,
-                    });
-            });
-    }, [tasks, viewer, listFilter, folderListTab, workOrderNumbers, typeFilter]);
+    const boardTasks = viewTasks;
 
     const boardColumns = useMemo(() => {
         const mineView = folderListTab === 'mine';
