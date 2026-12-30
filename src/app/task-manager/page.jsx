@@ -4,22 +4,24 @@ import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState }
 import { createPortal } from 'react-dom';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
+    AlertCircle,
     ArrowDown,
     ArrowUp,
+    Calendar,
+    CheckCircle2,
     ChevronDown,
     ChevronRight,
     ChevronUp,
-    ClipboardList,
     Briefcase,
+    ClipboardList,
+    Eye,
     Flag,
     Hourglass,
-    Layers,
     LayoutGrid,
     List,
     MoreHorizontal,
     Plus,
     Search,
-    Send,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
 import TaskBoardView from '@/app/task-manager/TaskBoardView';
@@ -39,7 +41,6 @@ import { basePersonName, employeeListName, listedTaskNameLines, personKey, reque
 import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
 import { buildListReturnHref } from '@/utils/listReturnNavigation';
 import { deletedTaskToastDescription, refreshAfterTaskDelete } from '@/app/task-manager/refreshAfterTaskDelete';
-import { isSystemSuperUser } from '@/utils/permissions';
 import {
     canViewTaskFolder,
     firstAllowedTaskFolderHref,
@@ -53,6 +54,11 @@ const PAGE_SIZE_OPTIONS = [
     { id: 'all', label: 'All' },
 ];
 const SCOPES = ['My Task', 'All Task'];
+const LIST_TABS = [
+    { id: 'mine', label: 'My Tasks' },
+    { id: 'all', label: 'All Tasks' },
+    { id: 'requested', label: 'Requested by Me' },
+];
 const TASK_BOARDS = [
     { id: 'mine', label: 'My Open Task' },
     { id: 'today', label: 'Due Today' },
@@ -68,6 +74,7 @@ const TASK_BOARDS = [
     { id: 'acceptance', label: 'Pending Acceptance' },
 ];
 const ALL_USER_BOARDS = ['all', 'group', 'allcompleted', 'cancelled'];
+const MINE_FAMILY_BOARDS = ['mine', 'today', 'overdue', 'review', 'completed', 'acceptance', 'requests'];
 const CLOSED_BOARDS = ['completed', 'allcompleted', 'cancelled'];
 const DATE_RANGES = [
     { id: 'all', label: 'All Days' },
@@ -94,17 +101,15 @@ const PRIORITIES = ['All Priority', 'High', 'Medium', 'Low'];
 
 const AVATAR_COLORS = ['#3B82F6', '#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#0EA5E9', '#EC4899'];
 
-const PENDING_STYLE = 'bg-yellow-100 text-yellow-800';
-
 const STATUS_STYLE = {
-    Pending: PENDING_STYLE,
-    Open: PENDING_STYLE,
-    'Pending Review': PENDING_STYLE,
-    'Pending Due': PENDING_STYLE,
-    Overdue: PENDING_STYLE,
-    'In Progress': PENDING_STYLE,
-    Reopened: PENDING_STYLE,
-    'On Hold': PENDING_STYLE,
+    Pending: 'bg-blue-50 text-blue-600',
+    Open: 'bg-blue-50 text-blue-600',
+    'Pending Review': 'bg-amber-50 text-amber-700',
+    'Pending Due': 'bg-rose-50 text-rose-600',
+    Overdue: 'bg-rose-50 text-rose-600',
+    'In Progress': 'bg-sky-50 text-sky-700',
+    Reopened: 'bg-blue-50 text-blue-600',
+    'On Hold': 'bg-amber-50 text-amber-700',
     Completed: 'bg-emerald-50 text-emerald-600',
     Closed: 'bg-emerald-50 text-emerald-700',
     Cancelled: 'bg-slate-100 text-slate-500',
@@ -112,18 +117,18 @@ const STATUS_STYLE = {
     Dismissed: 'bg-slate-100 text-slate-500',
 };
 
-const PRIORITY_STYLE = {
-    High: 'bg-rose-50 text-rose-600',
-    Medium: 'bg-amber-50 text-amber-600',
-    Low: 'bg-emerald-50 text-emerald-600',
+const PRIORITY_DOT = {
+    High: 'bg-rose-500',
+    Medium: 'bg-amber-400',
+    Low: 'bg-emerald-500',
 };
 
 const TYPE_STYLE = {
-    'System Task': 'bg-sky-50 text-sky-700',
-    'Workflow Task': 'bg-violet-50 text-violet-700',
-    'Work Flow Task': 'bg-violet-50 text-violet-700',
-    'General Task': 'bg-orange-50 text-orange-700',
-    'Project Task': 'bg-indigo-50 text-indigo-700',
+    'System Task': 'bg-blue-50 text-blue-600',
+    'Workflow Task': 'bg-violet-100 text-violet-700',
+    'Work Flow Task': 'bg-violet-100 text-violet-700',
+    'General Task': 'bg-slate-100 text-slate-600',
+    'Project Task': 'bg-emerald-50 text-emerald-700',
 };
 
 function displayTaskType(value) {
@@ -153,6 +158,33 @@ function taskIsClosedState(task) {
 
 function taskIsOpenState(task) {
     return !taskIsClosedState(task);
+}
+
+function parentTaskKeys(tasks = []) {
+    const keys = new Set();
+    tasks.forEach((task) => {
+        const parentKey = String(task?.parentTaskKey || '').trim();
+        if (parentKey) keys.add(parentKey);
+    });
+    return keys;
+}
+
+function isGroupListedTask(task, parentsWithSubtasks) {
+    if (String(task?.parentTaskKey || '').trim()) return true;
+    if (task?.hasSubtasks) return true;
+    return Boolean(parentsWithSubtasks?.has(String(task?.actionId || '')));
+}
+
+function TaskNumberMarks({ task, parentsWithSubtasks }) {
+    const group = isGroupListedTask(task, parentsWithSubtasks);
+    const project = isProjectTask(task) || displayTaskType(task?.taskCategory) === 'Project Task';
+    if (!group && !project) return null;
+    return (
+        <>
+            {group ? <span className="ml-1 font-semibold text-emerald-600">(G)</span> : null}
+            {project ? <span className="ml-1 font-semibold text-violet-600">(P)</span> : null}
+        </>
+    );
 }
 
 /** Work-order tasks only. Bills and every other kind stay on the other tabs. */
@@ -213,7 +245,8 @@ function readTaskListFilters(params) {
             : 'mine';
     const typeFilter = oneOf(paramValue(params, 'type', 'All Types'), TYPE_FILTERS, 'All Types');
     const defaultScope = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task';
-    const defaultStatus = typeFilter === 'Project Task' ? 'All Status' : 'Pending';
+    const defaultTab = defaultScope === 'All Task' ? 'all' : 'mine';
+    const defaultStatus = 'All Status';
     const stateFallback = typeFilter === 'Project Task'
         ? 'all'
         : (CLOSED_BOARDS.includes(board) ? 'closed' : 'open');
@@ -221,6 +254,7 @@ function readTaskListFilters(params) {
         board,
         stateFilter: oneOf(paramValue(params, 'state', stateFallback), ['open', 'closed', 'all'], stateFallback),
         scope: oneOf(paramValue(params, 'scope', defaultScope), SCOPES, defaultScope),
+        listTab: oneOf(paramValue(params, 'list', defaultTab), LIST_TABS.map((item) => item.id), defaultTab),
         typeFilter,
         query: paramValue(params, 'q'),
         requesterQuery: personKey(paramValue(params, 'requester')),
@@ -461,9 +495,15 @@ function currentAssigneeIsViewer(task, viewer) {
         .some((value) => viewerNameHits(names, value));
 }
 
-/** My Open Task folders: assigned to the signed-in user, or requested by that user. */
+/** My Open Task folders: the current assignee is the signed-in user. Requested tasks stay on Requested by Me. */
 function myOpenTaskForViewer(task, viewer) {
-    return currentAssigneeIsViewer(task, viewer) || requestedByViewer(task, viewer);
+    return currentAssigneeIsViewer(task, viewer);
+}
+
+function taskMatchesListTab(task, viewer, tab) {
+    if (tab === 'requested') return requestedByViewer(task, viewer);
+    if (tab === 'mine') return myOpenTaskForViewer(task, viewer);
+    return true;
 }
 
 function taskAwaitingStage(task) {
@@ -520,6 +560,39 @@ function taskInBoard(task, board, viewer) {
         );
     }
     return false;
+}
+
+/** Folder rules for the All Tasks and Requested by Me tabs. My Tasks keeps taskOnBoard. */
+function taskOnBoardForTab(task, board, viewer, stateFilter, tab) {
+    if (MINE_FAMILY_BOARDS.includes(board) && tab === 'all') tab = 'mine';
+    if (tab === 'mine') {
+        if (board === 'all' || board === 'group' || board === 'allcompleted' || board === 'cancelled') {
+            return taskOnBoard(task, board, viewer, stateFilter) && myOpenTaskForViewer(task, viewer);
+        }
+        return taskOnBoard(task, board, viewer, stateFilter);
+    }
+    if (tab === 'requested' && !requestedByViewer(task, viewer)) return false;
+    if (board === 'today') return taskIsOpenState(task) && taskDueToday(task);
+    if (board === 'overdue') return taskIsOpenState(task) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue');
+    if (board === 'review' || board === 'acceptance') {
+        return taskIsOpenState(task) && (taskAwaitingStage(task) || projectTaskBucket(task) === 'approval');
+    }
+    if (board === 'completed' || board === 'allcompleted') return taskIsCompleted(task);
+    if (board === 'cancelled') {
+        const shown = listStatus(task);
+        return shown === 'Cancelled' || shown === 'Rejected';
+    }
+    if (board === 'mine' || board === 'requests') {
+        if (tab === 'requested') {
+            const requesterDone = finishedRoles(task, viewer).includes('requester');
+            if (stateFilter === 'closed') return taskIsClosedState(task) || requesterDone;
+            if (requesterDone) return false;
+            return taskIsOpenState(task);
+        }
+        if (stateFilter === 'closed') return taskIsClosedState(task);
+        return taskIsOpenState(task);
+    }
+    return taskOnBoard(task, board, viewer, stateFilter);
 }
 
 /** Tab membership plus the Open / Closed filter. Review Pending has no state filter. */
@@ -981,8 +1054,7 @@ function taskMatchesListFilters(task, options) {
     if (typeFilter === 'Project Task') {
         if (!isProjectTask(task)) return false;
     } else if (isProjectTask(task)) {
-        if (!options.keepProjectApproval) return false;
-        if (typeFilter !== 'All Types' && typeFilter !== 'Project Task') return false;
+        if (typeFilter !== 'All Types') return false;
     } else if (typeFilter !== 'All Types' && displayTaskType(task.taskCategory) !== typeFilter) {
         return false;
     }
@@ -1142,6 +1214,24 @@ function PrioritySummaryCard({ counts, activePriority, onSelect }) {
 function headerCount(value) {
     const count = Number(value) || 0;
     return count < 10 ? String(count).padStart(2, '0') : String(count);
+}
+
+function FolderStatCard({ label, value, icon: Icon, iconClass, active, onClick }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-4 text-left shadow-sm ${active ? 'border-blue-300 ring-2 ring-blue-100' : 'border-slate-200'}`}
+        >
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}>
+                <Icon size={20} />
+            </span>
+            <span className="min-w-0">
+                <p className="text-sm text-slate-500">{label}</p>
+                <p className="mt-1 text-[28px] font-bold leading-none tabular-nums text-slate-900">{value}</p>
+            </span>
+        </button>
+    );
 }
 
 function HeaderCountCard({ label, value, tone, active, onClick }) {
@@ -1313,6 +1403,7 @@ function TaskManagerContent() {
     const [viewMode, setViewMode] = useState(filtersFromUrl.view);
     const [stateFilter, setStateFilter] = useState(filtersFromUrl.stateFilter);
     const [scope, setScope] = useState(filtersFromUrl.scope);
+    const [listTab, setListTab] = useState(filtersFromUrl.listTab);
     const [typeFilter, setTypeFilter] = useState(filtersFromUrl.typeFilter);
     const [query, setQuery] = useState(filtersFromUrl.query);
     const [requesterQuery, setRequesterQuery] = useState(filtersFromUrl.requesterQuery);
@@ -1336,6 +1427,12 @@ function TaskManagerContent() {
     const [assignTask, setAssignTask] = useState(null);
     const [deleteTask, setDeleteTask] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [subtaskParent, setSubtaskParent] = useState(null);
+    const [detachState, setDetachState] = useState(null);
+    const [detaching, setDetaching] = useState(false);
+    const [closeTask, setCloseTask] = useState(null);
+    const [closeRemarks, setCloseRemarks] = useState('');
+    const [closing, setClosing] = useState(false);
 
     if (urlKeyRef.current !== urlKey) {
         urlKeyRef.current = urlKey;
@@ -1343,6 +1440,7 @@ function TaskManagerContent() {
         setViewMode(filtersFromUrl.view);
         setStateFilter(filtersFromUrl.stateFilter);
         setScope(filtersFromUrl.scope);
+        setListTab(filtersFromUrl.listTab);
         setTypeFilter(filtersFromUrl.typeFilter);
         setQuery(filtersFromUrl.query);
         setRequesterQuery(filtersFromUrl.requesterQuery);
@@ -1361,6 +1459,7 @@ function TaskManagerContent() {
         board: board !== 'mine' ? board : '',
         state: board === 'completed' || stateFilter !== 'open' ? stateFilter : '',
         scope: scope !== (typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task') ? scope : '',
+        list: listTab !== ((typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board)) ? 'all' : 'mine') ? listTab : '',
         type: typeFilter !== 'All Types' ? typeFilter : '',
         q: query || '',
         employee: '',
@@ -1369,7 +1468,7 @@ function TaskManagerContent() {
         date: datePreset !== 'all' ? datePreset : '',
         from: fromDate || '',
         to: toDate || '',
-        status: status !== (typeFilter === 'Project Task' ? 'All Status' : 'Pending') ? status : '',
+        status: status !== 'All Status' ? status : '',
         priority: priority !== 'All Priority' ? priority : '',
         project: projectBucket || '',
         page: page > 1 ? page : '',
@@ -1380,6 +1479,7 @@ function TaskManagerContent() {
         viewMode,
         stateFilter,
         scope,
+        listTab,
         typeFilter,
         query,
         requesterQuery,
@@ -1403,6 +1503,7 @@ function TaskManagerContent() {
             setViewMode(next.view);
             setStateFilter(next.stateFilter);
             setScope(next.scope);
+        setListTab(next.listTab);
             setTypeFilter(next.typeFilter);
             setQuery(next.query);
             setRequesterQuery(next.requesterQuery);
@@ -1516,21 +1617,29 @@ function TaskManagerContent() {
         priority,
     ]);
 
+    const canSeeAllTasks = canViewTaskFolder('task_manager_all');
+    const effectiveListTab = listTab === 'all' && !canSeeAllTasks ? 'mine' : listTab;
+    const folderListTab = MINE_FAMILY_BOARDS.includes(board) && effectiveListTab === 'all' ? 'mine' : effectiveListTab;
+    const peopleScope = folderListTab === 'mine' ? 'My Task' : 'All Task';
+    const showRequester = folderListTab !== 'requested';
+    const showAssignee = folderListTab !== 'mine';
+    const listColSpan = (typeFilter === 'Project Task' ? 6 : 7) + (showRequester ? 1 : 0) + (showAssignee ? 1 : 0);
+
     const requesters = useMemo(
         () => taskRolePeople(
-            tasks.filter((task) => taskMatchesListFilters(task, { ...listFilter, requesterQuery: '', includeStatus: true })),
+            tasks.filter((task) => taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, requesterQuery: '', includeStatus: true })),
             'requester',
             notificationTitle,
         ),
-        [tasks, listFilter],
+        [tasks, listFilter, peopleScope],
     );
     const assignees = useMemo(
         () => taskRolePeople(
-            tasks.filter((task) => taskMatchesListFilters(task, { ...listFilter, assigneeQuery: '', includeStatus: true })),
+            tasks.filter((task) => taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, assigneeQuery: '', includeStatus: true })),
             'assignee',
             notificationTitle,
         ),
-        [tasks, listFilter],
+        [tasks, listFilter, peopleScope],
     );
 
     const boardSummary = useMemo(() => {
@@ -1557,8 +1666,10 @@ function TaskManagerContent() {
             projectPending: projectTasks.filter((task) => projectTaskBucket(task) === 'pending').length,
             projectApproval: projectTasks.filter((task) => projectTaskBucket(task) === 'approval').length,
             projectCompleted: projectTasks.filter((task) => projectTaskBucket(task) === 'completed').length,
-            overdue: tasks.filter((task) => taskIsOpenState(task) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue')).length,
-            completed: tasks.filter((task) => taskIsCompleted(task)).length,
+            overdue: tasks.filter((task) => taskInBoard(task, 'overdue', viewer)).length,
+            completed: tasks.filter((task) => taskInBoard(task, 'completed', viewer)).length,
+            dueToday: tasks.filter((task) => taskInBoard(task, 'today', viewer)).length,
+            waiting: tasks.filter((task) => taskInBoard(task, 'review', viewer)).length,
             open: tasks.filter((task) => taskIsOpenState(task)).length,
             pendingActions: tasks.filter((task) => taskInBoard(task, 'mine', viewer)).length,
         };
@@ -1576,48 +1687,42 @@ function TaskManagerContent() {
     ), [tasks]);
 
     const workOrderNumbers = useMemo(() => workOrderDisplayNumbers(tasks), [tasks]);
-
+    const parentsWithSubtasks = useMemo(() => parentTaskKeys(tasks), [tasks]);
     const filtered = useMemo(() => {
-        const searchAndType = {
-            titles,
-            viewer,
+        const listState = status === 'Completed' || status === 'Rejected' ? 'closed' : stateFilter;
+        const sharedFilters = {
+            ...listFilter,
             scope: 'All Task',
-            typeFilter,
-            query,
-            requesterQuery: '',
-            assigneeQuery: '',
-            activeRange: { from: '', to: '' },
-            status: 'All Status',
-            priority,
-            includeStatus: false,
+            requesterQuery: showRequester ? listFilter.requesterQuery : '',
+            assigneeQuery: showAssignee ? listFilter.assigneeQuery : '',
+            status,
+            includeStatus: true,
+            workOrderNumbers,
         };
         const inProjectBucket = (task) => !projectBucket || projectTaskBucket(task) === projectBucket;
         if (typeFilter === 'Project Task') {
             const statusChosen = status !== 'All Status';
             return tasks
-                .filter((task) => isProjectTask(task) && inProjectBucket(task))
+                .filter((task) => isProjectTask(task) && inProjectBucket(task) && taskMatchesListTab(task, viewer, folderListTab))
                 .map((task) => rowForViewer(task, viewer))
                 .filter((task) => (
                     (statusChosen
                         ? true
-                        : stateFilter === 'open'
+                        : listState === 'open'
                             ? taskIsOpenState(task)
-                            : stateFilter === 'closed'
+                            : listState === 'closed'
                                 ? taskIsClosedState(task)
                                 : true)
                     && taskMatchesListFilters(task, {
-                        ...listFilter,
+                        ...sharedFilters,
                         typeFilter: 'Project Task',
-                        status,
-                        includeStatus: true,
-                        workOrderNumbers,
                     })
                 ));
         }
         if (board === 'group') {
-            const nonProject = tasks.filter((task) => !isProjectTask(task)).map((task) => rowForViewer(task, viewer));
+            const rows = tasks.map((task) => rowForViewer(task, viewer));
             const childrenByParent = new Map();
-            nonProject.forEach((task) => {
+            rows.forEach((task) => {
                 const parentKey = String(task.parentTaskKey || '').trim();
                 if (!parentKey) return;
                 if (!childrenByParent.has(parentKey)) childrenByParent.set(parentKey, []);
@@ -1625,15 +1730,20 @@ function TaskManagerContent() {
             });
             const groupRows = [];
             const seen = new Set();
-            nonProject.forEach((task) => {
+            const rowMatches = (task) => (
+                taskMatchesListTab(task, viewer, folderListTab)
+                && taskMatchesListFilters(task, sharedFilters)
+            );
+            rows.forEach((task) => {
                 if (String(task.parentTaskKey || '').trim()) return;
                 const kids = childrenByParent.get(String(task.actionId || '')) || [];
+                if (!kids.length) return;
                 const parentOpen = taskIsOpenState(task);
                 const childOpen = kids.some((kid) => taskIsOpenState(kid));
-                if (stateFilter === 'open' && !parentOpen && !childOpen) return;
-                if (stateFilter === 'closed' && (parentOpen || childOpen)) return;
-                const parentMatches = taskMatchesListFilters(task, { ...searchAndType, workOrderNumbers });
-                const matchingKids = kids.filter((kid) => taskMatchesListFilters(kid, { ...searchAndType, workOrderNumbers }));
+                if (listState === 'open' && !parentOpen && !childOpen) return;
+                if (listState === 'closed' && (parentOpen || childOpen)) return;
+                const parentMatches = rowMatches(task);
+                const matchingKids = kids.filter((kid) => rowMatches(kid));
                 if (!parentMatches && !matchingKids.length) return;
                 if (!seen.has(task.actionId)) {
                     groupRows.push(task);
@@ -1645,36 +1755,15 @@ function TaskManagerContent() {
                     seen.add(kid.actionId);
                 });
             });
-            nonProject.forEach((task) => {
-                const parentKey = String(task.parentTaskKey || '').trim();
-                if (!parentKey || seen.has(task.actionId)) return;
-                if (nonProject.some((row) => String(row.actionId) === parentKey)) return;
-                if (stateFilter === 'open' && !taskIsOpenState(task)) return;
-                if (stateFilter === 'closed' && !taskIsClosedState(task)) return;
-                if (!taskMatchesListFilters(task, { ...searchAndType, workOrderNumbers })) return;
-                groupRows.push(task);
-                seen.add(task.actionId);
-            });
             return groupRows;
-        }
-        if (board !== 'all') {
-            return tasks
-                .filter((task) => (
-                    taskOnBoard(task, board, viewer, stateFilter)
-                    && taskMatchesListFilters(task, {
-                        ...searchAndType,
-                        workOrderNumbers,
-                    })
-                ))
-                .map((task) => rowForViewer(task, viewer));
         }
         return tasks
             .filter((task) => (
-                taskOnBoard(task, board, viewer, stateFilter)
-                && taskMatchesListFilters(task, { ...listFilter, status, includeStatus: true, workOrderNumbers })
+                taskOnBoardForTab(task, board, viewer, listState, folderListTab)
+                && taskMatchesListFilters(task, sharedFilters)
             ))
             .map((task) => rowForViewer(task, viewer));
-    }, [tasks, board, viewer, listFilter, titles, typeFilter, query, stateFilter, status, priority, projectBucket, workOrderNumbers]);
+    }, [tasks, board, viewer, listFilter, folderListTab, typeFilter, stateFilter, status, projectBucket, workOrderNumbers, showRequester, showAssignee]);
     const sorted = useMemo(
         () => sortTaskRows(filtered, sortKey, sortDirection, titles, viewer, board),
         [filtered, sortKey, sortDirection, titles, board, viewer],
@@ -1721,6 +1810,22 @@ function TaskManagerContent() {
         router.push(taskManagerListHref({ board: 'mine', priority: level }));
     };
 
+    const selectListTab = (next) => {
+        setListTab(next);
+        setScope(next === 'all' ? 'All Task' : 'My Task');
+        if (next === 'mine') setAssigneeQuery('');
+        if (next === 'requested') setRequesterQuery('');
+        setPage(1);
+        const params = new URLSearchParams(window.location.search);
+        const defaultTab = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'all' : 'mine';
+        if (next === defaultTab) params.delete('list');
+        else params.set('list', next);
+        if (next === 'all') params.set('scope', 'All Task');
+        else params.delete('scope');
+        const query = params.toString();
+        router.replace(query ? `/task-manager?${query}` : '/task-manager');
+    };
+
     const selectBoard = (next) => {
         router.push(taskManagerListHref({ board: next, view: viewMode }));
     };
@@ -1735,31 +1840,95 @@ function TaskManagerContent() {
     };
 
     const boardTasks = useMemo(() => {
-        if (typeFilter === 'Project Task') {
-            return tasks
-                .filter((task) => isProjectTask(task))
-                .map((task) => rowForViewer(task, viewer))
-                .filter((task) => taskMatchesListFilters(task, {
-                    ...listFilter,
-                    typeFilter: 'Project Task',
-                    status: 'All Status',
-                    includeStatus: false,
-                    workOrderNumbers,
-                }));
-        }
+        const shared = {
+            ...listFilter,
+            scope: 'All Task',
+            status: 'All Status',
+            includeStatus: false,
+            workOrderNumbers,
+        };
         return tasks
             .map((task) => rowForViewer(task, viewer))
-            .filter((task) => (
-                !isProjectTask(task)
-                && taskOnBoard(task, board, viewer, stateFilter)
-                && taskMatchesListFilters(task, {
-                    ...listFilter,
-                    status: 'All Status',
-                    includeStatus: false,
-                    workOrderNumbers,
-                })
-            ));
-    }, [tasks, viewer, listFilter, workOrderNumbers, typeFilter, board, stateFilter]);
+            .filter((task) => {
+                if (typeFilter === 'Project Task') {
+                    if (!isProjectTask(task)) return false;
+                } else if (isProjectTask(task) && typeFilter !== 'All Types') {
+                    return false;
+                }
+                return taskMatchesListTab(task, viewer, folderListTab)
+                    && taskMatchesListFilters(task, {
+                        ...shared,
+                        typeFilter: typeFilter === 'Project Task' ? 'Project Task' : typeFilter,
+                    });
+            });
+    }, [tasks, viewer, listFilter, folderListTab, workOrderNumbers, typeFilter]);
+
+    const boardColumns = useMemo(() => {
+        const mineView = folderListTab === 'mine';
+        const requestedView = folderListTab === 'requested';
+        const inViewerScope = (task) => {
+            if (folderListTab === 'all') return true;
+            if (requestedView) return requestedByViewer(task, viewer);
+            return myOpenTaskForViewer(task, viewer);
+        };
+        const openInScope = (task) => taskIsOpenState(task) && inViewerScope(task);
+        const columns = [];
+        if (!requestedView) {
+            columns.push({
+                id: 'mine',
+                label: mineView ? 'My Open Task' : 'Open Tasks',
+                tasks: boardTasks.filter((task) => (
+                    mineView ? taskInBoard(task, 'mine', viewer) : openInScope(task)
+                )),
+            });
+        }
+        if (mineView) {
+            columns.push({
+                id: 'requested',
+                label: 'Requested by Me',
+                tasks: boardTasks.filter((task) => taskInBoard(task, 'requests', viewer)),
+            });
+        } else if (requestedView) {
+            columns.push({
+                id: 'requested',
+                label: 'Requested by Me',
+                tasks: boardTasks.filter((task) => openInScope(task)),
+            });
+        }
+        columns.push(
+            {
+                id: 'today',
+                label: 'Due Today',
+                tasks: boardTasks.filter((task) => openInScope(task) && taskDueToday(task)),
+            },
+            {
+                id: 'overdue',
+                label: 'Overdue',
+                tasks: boardTasks.filter((task) => (
+                    openInScope(task) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue')
+                )),
+            },
+            {
+                id: 'review',
+                label: 'Awaiting Approval',
+                tasks: boardTasks.filter((task) => (
+                    openInScope(task) && (
+                        taskAwaitingStage(task)
+                        || openTaskTabs(task, tabRole(task, viewer)).review
+                        || projectTaskBucket(task) === 'approval'
+                    )
+                )),
+            },
+            {
+                id: 'completed',
+                label: 'Completed Tasks',
+                tasks: boardTasks.filter((task) => (
+                    taskIsCompleted(task) && (folderListTab === 'all' || inViewerScope(task))
+                )),
+            },
+        );
+        return columns;
+    }, [boardTasks, folderListTab, viewer]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -1773,6 +1942,7 @@ function TaskManagerContent() {
     const resetFilters = () => {
         const onProject = typeFilter === 'Project Task';
         setScope('All Task');
+        setListTab(onProject || ALL_USER_BOARDS.includes(board) ? 'all' : 'mine');
         setStateFilter(onProject ? 'all' : 'open');
         if (!onProject) setTypeFilter('All Types');
         setPageSizeChoice('10');
@@ -1852,15 +2022,7 @@ function TaskManagerContent() {
                 listReturnHref={listReturnHref}
             >
                 <tr className={`cursor-pointer border-b border-slate-50 hover:bg-slate-50/70 ${nested ? 'border-l-4 border-l-indigo-200 bg-indigo-50/40' : ''}`}>
-                    <td className={`py-3.5 ${nested ? 'pl-8 pr-4' : 'px-4'}`}>
-                        <input
-                            type="checkbox"
-                            checked={selected.has(task.actionId)}
-                            onChange={() => toggleOne(task.actionId)}
-                            aria-label={`Select ${task.taskNumber}`}
-                        />
-                    </td>
-                    <td className={`px-3 py-3.5 ${nested ? 'pl-6' : ''}`}>
+                    <td className={`py-3.5 ${nested ? 'pl-8 pr-3' : 'px-4'}`}>
                         <div className="flex items-center gap-1.5">
                             {tree?.toggle ? (
                                 <button
@@ -1879,7 +2041,10 @@ function TaskManagerContent() {
                             ) : nested ? (
                                 <span className="inline-block h-px w-3 shrink-0 bg-indigo-300" aria-hidden="true" />
                             ) : null}
-                            <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700">{workOrderNumbers.get(task.actionId) || listedTaskNumber(task) || '—'}</p>
+                            <p className="text-[calc(13px*var(--erp-ui))] font-semibold text-slate-700">
+                                {workOrderNumbers.get(task.actionId) || listedTaskNumber(task) || '—'}
+                                <TaskNumberMarks task={task} parentsWithSubtasks={parentsWithSubtasks} />
+                            </p>
                             {tree?.count > 0 ? (
                                 <span
                                     className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-50 px-1.5 text-[calc(11px*var(--erp-ui))] font-semibold text-indigo-700"
@@ -1900,24 +2065,26 @@ function TaskManagerContent() {
                             </span>
                         </td>
                     )}
-                    <td
-                        className="px-3 py-3.5 text-[calc(13px*var(--erp-ui))] text-slate-600 whitespace-nowrap"
-                        title={dateColumnLabel(board)}
-                    >
-                        {formatDisplayDate(rowDate(task, board, viewer)) || '—'}
+                    {showRequester ? (
+                        <td className="px-3 py-3.5">
+                            <PersonCell name={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} photo={task.requesterPhoto} />
+                        </td>
+                    ) : null}
+                    {showAssignee ? (
+                        <td className="px-3 py-3.5">
+                            <AssigneeCell task={task} />
+                        </td>
+                    ) : null}
+                    <td className="px-3 py-3.5 whitespace-nowrap text-[calc(13px*var(--erp-ui))] text-slate-600">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Calendar size={14} className="text-slate-400" />
+                            {formatDisplayDate(task.completionDate) || '—'}
+                        </span>
                     </td>
                     <td className="px-3 py-3.5">
-                        <PersonCell name={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} photo={task.requesterPhoto} />
-                    </td>
-                    <td className="px-3 py-3.5">
-                        <AssigneeCell task={task} />
-                    </td>
-                    <td className="px-3 py-3.5 whitespace-nowrap">
-                        <CompletionDateCell task={task} />
-                    </td>
-                    <td className="px-3 py-3.5">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-[calc(12px*var(--erp-ui))] font-semibold ${PRIORITY_STYLE[task.priority] || ''}`}>
-                            {task.priority}
+                        <span className="inline-flex items-center gap-1.5 text-[calc(13px*var(--erp-ui))] font-medium text-slate-700">
+                            <span className={`h-2 w-2 rounded-full ${PRIORITY_DOT[task.priority] || 'bg-slate-300'}`} />
+                            {task.priority || '—'}
                         </span>
                     </td>
                     <td className="px-3 py-3.5">
@@ -1925,33 +2092,41 @@ function TaskManagerContent() {
                     </td>
                     <td className="px-3 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-1">
-                            {task.taskCategory !== 'Project Task' && (task.canDelete || task.deleteBlockedByAssignee) ? (
-                                <button
-                                    type="button"
-                                    disabled={!task.canDelete}
-                                    title={task.deleteBlockedByAssignee ? 'This task has an assignee. Delete is disabled.' : 'Delete this task'}
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        event.preventDefault();
-                                        if (!task.canDelete) return;
-                                        setOpenMenu(null);
-                                        setDeleteTask(task);
-                                    }}
-                                    className="inline-flex h-8 items-center rounded-lg border border-rose-200 px-2.5 text-[calc(12px*var(--erp-ui))] font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-                                >
-                                    Delete
-                                </button>
-                            ) : null}
+                            <button
+                                type="button"
+                                aria-label={`Open ${task.taskNumber}`}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    event.preventDefault();
+                                    router.push(taskDetailsHref({
+                                        ...task,
+                                        displayTaskNumber: workOrderNumbers.get(task.actionId) || '',
+                                    }));
+                                }}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                            >
+                                <Eye size={16} />
+                            </button>
                             <button
                                 type="button"
                                 aria-label={`Actions for ${task.taskNumber}`}
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     const rect = event.currentTarget.getBoundingClientRect();
+                                    const menuWidth = 192;
+                                    const menuHeight = 196;
+                                    const openUp = window.innerHeight - rect.bottom < menuHeight + 8;
+                                    const top = openUp
+                                        ? Math.max(8, rect.top - menuHeight - 4)
+                                        : rect.bottom + 4;
+                                    const left = Math.min(
+                                        Math.max(8, rect.right - menuWidth),
+                                        window.innerWidth - menuWidth - 8,
+                                    );
                                     setOpenMenu((current) => (
                                         current?.id === task.actionId
                                             ? null
-                                            : { id: task.actionId, top: rect.bottom + 4, left: rect.right - 168 }
+                                            : { id: task.actionId, top, left }
                                     ));
                                 }}
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
@@ -1974,11 +2149,6 @@ function TaskManagerContent() {
                     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h1 className="text-[calc(26px*var(--erp-ui))] font-bold tracking-tight text-slate-900">Task Manager</h1>
-                            <p className="mt-1 text-sm text-slate-500">
-                                {viewMode === 'board'
-                                    ? 'Plan, track and manage tasks across VEGA ERP'
-                                    : (taskFolderForView(board, typeFilter)?.label || 'My Open Task')}
-                            </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
@@ -2003,319 +2173,101 @@ function TaskManagerContent() {
                                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                             >
                                 <Plus size={16} />
-                                {viewMode === 'board' ? 'New Task' : 'Create General Task'}
+                                New Task
                             </button>
                         </div>
                     </div>
 
-                    {viewMode === 'board' ? (
-                        <div>
-                            <div className="mb-4 flex flex-wrap items-end gap-3">
-                                <div>
-                                    <p className="mb-1 text-xs font-semibold text-slate-500">View:</p>
-                                    <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
-                                        <button
-                                            type="button"
-                                            onClick={() => { setScope('My Task'); setPage(1); }}
-                                            className={`h-8 rounded-md px-3 text-sm font-semibold ${scope === 'My Task' ? 'bg-[#2563EB] text-white' : 'text-slate-600'}`}
-                                        >
-                                            My Tasks
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => { setScope('All Task'); setPage(1); }}
-                                            className={`h-8 rounded-md px-3 text-sm font-semibold ${scope === 'All Task' ? 'bg-[#2563EB] text-white' : 'text-slate-600'}`}
-                                        >
-                                            All Tasks
-                                        </button>
-                                    </div>
-                                </div>
-                                <label className="min-w-[150px]">
-                                    <span className="mb-1 block text-xs font-semibold text-slate-500">Task Type</span>
-                                    <select
-                                        value={typeFilter}
-                                        onChange={(event) => {
-                                            setTypeFilter(event.target.value);
-                                            setPage(1);
-                                        }}
-                                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
-                                    >
-                                        {TYPE_FILTERS.map((item) => (
-                                            <option key={item}>{item}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label className="min-w-[140px]">
-                                    <span className="mb-1 block text-xs font-semibold text-slate-500">Priority</span>
-                                    <select
-                                        value={priority}
-                                        onChange={(event) => {
-                                            setPriority(event.target.value);
-                                            setPage(1);
-                                        }}
-                                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
-                                    >
-                                        {PRIORITIES.map((item) => (
-                                            <option key={item}>{item === 'All Priority' ? 'All Priorities' : item}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label className="min-w-[160px]">
-                                    <span className="mb-1 block text-xs font-semibold text-slate-500">Assignee</span>
-                                    <select
-                                        value={assigneeQuery}
-                                        onChange={(event) => {
-                                            setAssigneeQuery(event.target.value);
-                                            setPage(1);
-                                        }}
-                                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
-                                    >
-                                        <option value="">All Assignees</option>
-                                        {assignees.map((person) => (
-                                            <option key={person.key} value={person.key}>{person.name}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label className="min-w-[150px]">
-                                    <span className="mb-1 block text-xs font-semibold text-slate-500">Due Date</span>
-                                    <select
-                                        value={datePreset}
-                                        onChange={(event) => {
-                                            setDatePreset(event.target.value);
-                                            setPage(1);
-                                        }}
-                                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
-                                    >
-                                        {DATE_RANGES.map((item) => (
-                                            <option key={item.id} value={item.id}>{item.id === 'all' ? 'All Dates' : item.label}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                            </div>
-                            {loading ? (
-                                <p className="text-sm text-slate-500">Loading tasks...</p>
-                            ) : error ? (
-                                <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
-                            ) : (
-                                <TaskBoardView
-                                    tasks={boardTasks}
-                                    titles={titles}
-                                    onOpen={(task) => router.push(taskDetailsHref(task))}
-                                />
-                            )}
-                        </div>
-                    ) : (
-                    <>
-                    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        <HeaderCountCard
-                            label="My Pending Actions"
+                    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                        <FolderStatCard
+                            label="My Open Tasks"
                             value={boardSummary.pendingActions}
-                            tone="text-[#2563EB]"
+                            icon={ClipboardList}
+                            iconClass="bg-blue-50 text-blue-600"
                             active={board === 'mine' && typeFilter !== 'Project Task'}
                             onClick={() => selectBoard('mine')}
                         />
-                        <HeaderCountCard
-                            label="Open Tasks"
-                            value={boardSummary.open}
-                            tone="text-[#7C3AED]"
-                            active={board === 'all' && stateFilter === 'open' && typeFilter !== 'Project Task'}
-                            onClick={() => router.push(viewMode === 'board' ? '/task-manager?board=all&state=open&view=board' : '/task-manager?board=all&state=open')}
+                        <FolderStatCard
+                            label="Due Today"
+                            value={boardSummary.dueToday}
+                            icon={Calendar}
+                            iconClass="bg-blue-50 text-blue-600"
+                            active={board === 'today'}
+                            onClick={() => selectBoard('today')}
                         />
-                        <HeaderCountCard
+                        <FolderStatCard
                             label="Overdue"
                             value={boardSummary.overdue}
-                            tone="text-[#DC2626]"
+                            icon={AlertCircle}
+                            iconClass="bg-rose-50 text-rose-600"
                             active={board === 'overdue'}
                             onClick={() => selectBoard('overdue')}
                         />
-                        <HeaderCountCard
+                        <FolderStatCard
+                            label="Waiting for Approval"
+                            value={boardSummary.waiting}
+                            icon={Hourglass}
+                            iconClass="bg-amber-50 text-amber-600"
+                            active={board === 'review'}
+                            onClick={() => selectBoard('review')}
+                        />
+                        <FolderStatCard
                             label="Completed"
                             value={boardSummary.completed}
-                            tone="text-[#16A34A]"
+                            icon={CheckCircle2}
+                            iconClass="bg-emerald-50 text-emerald-600"
                             active={board === 'completed'}
                             onClick={() => selectBoard('completed')}
                         />
                     </div>
 
-                    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        {categorySummary.map((item) => {
-                            const tone = item.type === 'System Task'
-                                ? { accent: 'bg-[#2563EB]', value: 'text-[#2563EB]', label: 'System Tasks' }
-                                : item.type === 'Workflow Task'
-                                    ? { accent: 'bg-[#7C3AED]', value: 'text-[#7C3AED]', label: 'Workflow Tasks' }
-                                    : item.type === 'General Task'
-                                        ? { accent: 'bg-[#D97706]', value: 'text-[#D97706]', label: 'General Tasks' }
-                                        : { accent: 'bg-[#16A34A]', value: 'text-[#16A34A]', label: 'Project Tasks' };
-                            return (
-                                <TypeHeaderCard
-                                    key={item.type}
-                                    label={tone.label}
-                                    open={item.open}
-                                    accent={tone.accent}
-                                    valueTone={tone.value}
-                                    active={item.type === 'Project Task' ? typeFilter === 'Project Task' : typeFilter === item.type}
-                                    onClick={() => {
-                                        if (item.type === 'Project Task') showProjectTasks('');
-                                        else router.push(taskManagerListHref({ board: 'all', type: item.type, view: viewMode }));
-                                    }}
-                                />
-                            );
-                        })}
+                    <div className="mb-4 flex gap-6 border-b border-slate-200">
+                        {LIST_TABS.filter((tab) => tab.id !== 'all' || canSeeAllTasks).map((tab) => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => selectListTab(tab.id)}
+                                className={`-mb-px border-b-2 px-1 pb-2.5 text-sm font-semibold ${effectiveListTab === tab.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
                     </div>
 
-                    <div className="mb-4 flex flex-wrap items-center gap-3">
-                        <div className="flex min-w-[min(100%,320px)] flex-1 items-center gap-2">
-                            <div className="relative min-w-0 flex-1">
-                                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    value={query}
-                                    onChange={(event) => {
-                                        setQuery(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    placeholder="Search by task name, number..."
-                                    aria-label="Search tasks"
-                                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
-                                />
-                            </div>
-                            {board !== 'review' && board !== 'completed' && board !== 'cancelled' && board !== 'acceptance' && board !== 'overdue' && board !== 'reassigned' ? (
-                                <select
-                                    value={stateFilter}
-                                    onChange={(event) => {
-                                        const next = event.target.value;
-                                        setStateFilter(next);
-                                        if (next === 'closed') setStatus('All Status');
-                                        setPage(1);
-                                    }}
-                                    aria-label="Open or closed tasks"
-                                    className="h-9 w-[110px] shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
-                                >
-                                    {(board === 'all' ? [{ id: 'all', label: 'All' }, ...STATE_FILTERS] : STATE_FILTERS).map((item) => (
-                                        <option key={item.id} value={item.id}>{item.label}</option>
-                                    ))}
-                                </select>
-                            ) : null}
-                            {typeFilter === 'Project Task' ? null : (
+                    <div className="mb-4 flex flex-wrap items-end gap-3">
+                        <label className="relative min-w-[min(100%,240px)] flex-1">
+                            <span className="sr-only">Search tasks</span>
+                            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                value={query}
+                                onChange={(event) => {
+                                    setQuery(event.target.value);
+                                    setPage(1);
+                                }}
+                                placeholder="Search tasks..."
+                                aria-label="Search tasks"
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
+                            />
+                        </label>
+                        <label className="min-w-[140px]">
+                            <span className="mb-1 block text-xs font-semibold text-slate-500">Task Type</span>
                             <select
                                 value={typeFilter}
                                 onChange={(event) => {
-                                    const next = event.target.value;
-                                    setTypeFilter(next);
-                                    if (next !== 'Project Task') setProjectBucket('');
+                                    setTypeFilter(event.target.value);
+                                    if (event.target.value !== 'Project Task') setProjectBucket('');
                                     setPage(1);
                                 }}
                                 aria-label="Task type"
-                                className="h-9 w-[158px] shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                             >
-                                {TYPE_FILTERS.filter((item) => item !== 'Project Task').map((item) => (
+                                {TYPE_FILTERS.map((item) => (
                                     <option key={item}>{item}</option>
                                 ))}
                             </select>
-                            )}
-                            <select
-                                value={priority}
-                                onChange={(event) => {
-                                    setPriority(event.target.value);
-                                    setPage(1);
-                                }}
-                                aria-label="Priority"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
-                            >
-                                {PRIORITIES.map((item) => (
-                                    <option key={item}>{item}</option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-                        {board === 'all' ? (
-                        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-slate-100 px-4 py-3">
-                            <PersonFilter
-                                value={requesterQuery}
-                                people={requesters}
-                                emptyLabel="Requester"
-                                searchPlaceholder="Search requester"
-                                ariaLabel="Requester"
-                                onChange={(next) => {
-                                    setRequesterQuery(next);
-                                    setPage(1);
-                                }}
-                            />
-                            <PersonFilter
-                                value={assigneeQuery}
-                                people={assignees}
-                                emptyLabel="Assignee"
-                                searchPlaceholder="Search assignee"
-                                ariaLabel="Assignee"
-                                onChange={(next) => {
-                                    setAssigneeQuery(next);
-                                    setPage(1);
-                                }}
-                            />
-                            <select
-                                value={scope}
-                                onChange={(event) => {
-                                    setScope(event.target.value);
-                                    setPage(1);
-                                }}
-                                aria-label="My task or all tasks"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
-                            >
-                                {SCOPES.map((item) => (
-                                    <option key={item}>{item}</option>
-                                ))}
-                            </select>
-                            <select
-                                value={datePreset}
-                                onChange={(event) => {
-                                    setDatePreset(event.target.value);
-                                    setPage(1);
-                                }}
-                                aria-label="Date range"
-                                title="Matches the request date, the original completion date, or the changed completion date"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-700"
-                            >
-                                {DATE_RANGES.map((item) => (
-                                    <option key={item.id} value={item.id}>{item.label}</option>
-                                ))}
-                            </select>
-                            {datePreset === 'custom' ? (
-                                <>
-                                    <label className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
-                                        <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400">Start</span>
-                                        <input
-                                            type="date"
-                                            value={fromDate}
-                                            max={toDate || undefined}
-                                            onChange={(event) => {
-                                                const next = event.target.value;
-                                                setFromDate(next);
-                                                if (next && toDate && next > toDate) setToDate(next);
-                                                setPage(1);
-                                            }}
-                                            aria-label="Start date"
-                                            className="bg-transparent text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none"
-                                        />
-                                    </label>
-                                    <label className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
-                                        <span className="text-[calc(11px*var(--erp-ui))] font-semibold text-slate-400">End</span>
-                                        <input
-                                            type="date"
-                                            value={toDate}
-                                            min={fromDate || undefined}
-                                            onChange={(event) => {
-                                                setToDate(event.target.value);
-                                                setStateFilter('open');
-                                                setPage(1);
-                                            }}
-                                            aria-label="End date"
-                                            title="Open tasks from the start date through this date. Completed and closed tasks stay hidden."
-                                            className="bg-transparent text-[calc(13px*var(--erp-ui))] text-slate-700 outline-none"
-                                        />
-                                    </label>
-                                </>
-                            ) : null}
+                        </label>
+                        <label className="min-w-[140px]">
+                            <span className="mb-1 block text-xs font-semibold text-slate-500">Status</span>
                             <select
                                 value={status}
                                 onChange={(event) => {
@@ -2323,41 +2275,150 @@ function TaskManagerContent() {
                                     setPage(1);
                                 }}
                                 aria-label="Status"
-                                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-2 text-[calc(13px*var(--erp-ui))] text-slate-600"
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                             >
                                 {status === 'Overdue' ? <option value="Overdue" hidden>Pending Due</option> : null}
                                 {STATUSES.map((item) => (
-                                    <option key={item.value} value={item.value}>{item.label}</option>
+                                    <option key={item.value} value={item.value}>{item.value === 'All Status' ? 'All Statuses' : item.label}</option>
                                 ))}
                             </select>
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="h-9 shrink-0 px-2 text-[calc(13px*var(--erp-ui))] font-semibold text-[#2563EB]"
+                        </label>
+                        <label className="min-w-[140px]">
+                            <span className="mb-1 block text-xs font-semibold text-slate-500">Priority</span>
+                            <select
+                                value={priority}
+                                onChange={(event) => {
+                                    setPriority(event.target.value);
+                                    setPage(1);
+                                }}
+                                aria-label="Priority"
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                             >
-                                Reset
-                            </button>
-                            {typeFilter === 'Project Task' ? (
-                                <div className="ml-1 flex h-9 shrink-0 overflow-hidden rounded-lg border border-slate-200" role="group" aria-label="Expand or collapse projects">
-                                    <button
-                                        type="button"
-                                        onClick={expandAllGroups}
-                                        aria-pressed={allGroupsOpen && Object.keys(groupOverride).length === 0}
-                                        className={`h-9 px-3 text-[calc(13px*var(--erp-ui))] font-semibold ${allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
-                                    >
-                                        Expand all
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={collapseAllGroups}
-                                        aria-pressed={!allGroupsOpen && Object.keys(groupOverride).length === 0}
-                                        className={`h-9 border-l border-slate-200 px-3 text-[calc(13px*var(--erp-ui))] font-semibold ${!allGroupsOpen && Object.keys(groupOverride).length === 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
-                                    >
-                                        Collapse all
-                                    </button>
-                                </div>
-                            ) : null}
+                                {PRIORITIES.map((item) => (
+                                    <option key={item}>{item === 'All Priority' ? 'All Priorities' : item}</option>
+                                ))}
+                            </select>
+                        </label>
+                        {showRequester ? (
+                            <label className="min-w-[160px]">
+                                <span className="mb-1 block text-xs font-semibold text-slate-500">Requester</span>
+                                <select
+                                    value={requesterQuery}
+                                    onChange={(event) => {
+                                        setRequesterQuery(event.target.value);
+                                        setPage(1);
+                                    }}
+                                    aria-label="Requester"
+                                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
+                                >
+                                    <option value="">All Requesters</option>
+                                    {requesters.map((person) => (
+                                        <option key={person.key} value={person.key}>{person.name}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        ) : null}
+                        {showAssignee ? (
+                            <label className="min-w-[160px]">
+                                <span className="mb-1 block text-xs font-semibold text-slate-500">Assignee</span>
+                                <select
+                                    value={assigneeQuery}
+                                    onChange={(event) => {
+                                        setAssigneeQuery(event.target.value);
+                                        setPage(1);
+                                    }}
+                                    aria-label="Assignee"
+                                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
+                                >
+                                    <option value="">All Assignees</option>
+                                    {assignees.map((person) => (
+                                        <option key={person.key} value={person.key}>{person.name}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        ) : null}
+                        <label className="min-w-[150px]">
+                            <span className="mb-1 block text-xs font-semibold text-slate-500">Due Date</span>
+                            <select
+                                value={datePreset}
+                                onChange={(event) => {
+                                    setDatePreset(event.target.value);
+                                    setPage(1);
+                                }}
+                                aria-label="Due Date"
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
+                            >
+                                {DATE_RANGES.map((item) => (
+                                    <option key={item.id} value={item.id}>{item.id === 'all' ? 'All Dates' : item.label}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="h-10 px-2 text-sm font-semibold text-[#2563EB]"
+                        >
+                            Reset
+                        </button>
+                    </div>
+                    {datePreset === 'custom' ? (
+                        <div className="mb-4 flex flex-wrap gap-3">
+                            <label className="flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
+                                <span className="text-xs font-semibold text-slate-400">Start</span>
+                                <input
+                                    type="date"
+                                    value={fromDate}
+                                    max={toDate || undefined}
+                                    onChange={(event) => {
+                                        const next = event.target.value;
+                                        setFromDate(next);
+                                        if (next && toDate && next > toDate) setToDate(next);
+                                        setPage(1);
+                                    }}
+                                    aria-label="Start date"
+                                    className="bg-transparent text-sm text-slate-700 outline-none"
+                                />
+                            </label>
+                            <label className="flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
+                                <span className="text-xs font-semibold text-slate-400">End</span>
+                                <input
+                                    type="date"
+                                    value={toDate}
+                                    min={fromDate || undefined}
+                                    onChange={(event) => {
+                                        setToDate(event.target.value);
+                                        setPage(1);
+                                    }}
+                                    aria-label="End date"
+                                    className="bg-transparent text-sm text-slate-700 outline-none"
+                                />
+                            </label>
                         </div>
+                    ) : null}
+
+                    {viewMode === 'board' ? (
+                        <div>
+                            {loading ? (
+                                <p className="text-sm text-slate-500">Loading tasks...</p>
+                            ) : error ? (
+                                <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
+                            ) : (
+                                <TaskBoardView
+                                    columns={boardColumns}
+                                    titles={titles}
+                                    parentsWithSubtasks={parentsWithSubtasks}
+                                    onOpen={(task) => router.push(taskDetailsHref(task))}
+                                />
+                            )}
+                        </div>
+                    ) : (
+                    <>
+                    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                        {typeFilter === 'Project Task' ? (
+                            <div className="flex justify-end gap-2 border-b border-slate-100 px-4 py-3">
+                                <button type="button" onClick={expandAllGroups} className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700">Expand all</button>
+                                <button type="button" onClick={collapseAllGroups} className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700">Collapse all</button>
+                            </div>
                         ) : null}
 
                         {error && (
@@ -2369,24 +2430,19 @@ function TaskManagerContent() {
                         <div className="overflow-x-auto">
                             <table className="min-w-[1100px] w-full text-left">
                                 <thead>
-                                    <tr className="border-b border-slate-100 text-[calc(12px*var(--erp-ui))] font-semibold text-slate-400">
-                                        <th className="w-10 px-4 py-3">
-                                            <input
-                                                type="checkbox"
-                                                checked={allPageSelected}
-                                                onChange={toggleAllPage}
-                                                aria-label="Select tasks on this page"
-                                            />
-                                        </th>
-                                        <SortableTh label="Task No" columnKey="taskNumber" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
+                                    <tr className="border-b border-slate-100 text-[calc(12px*var(--erp-ui))] font-semibold text-slate-500">
+                                        <SortableTh label="Task ID" columnKey="taskNumber" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-4 py-3" />
                                         <SortableTh label="Task Name" columnKey="name" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         {typeFilter === 'Project Task' ? null : (
-                                            <SortableTh label="Task Type" columnKey="type" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
+                                            <SortableTh label="Type" columnKey="type" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         )}
-                                        <SortableTh label={dateColumnLabel(board)} columnKey="listDate" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
-                                        <SortableTh label="Task Owner" columnKey="requester" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
-                                        <SortableTh label="Assignee" columnKey="assignee" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
-                                        <SortableTh label="Completion Date" columnKey="completionDate" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
+                                        {showRequester ? (
+                                            <SortableTh label="Requester" columnKey="requester" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
+                                        ) : null}
+                                        {showAssignee ? (
+                                            <SortableTh label="Assignee" columnKey="assignee" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
+                                        ) : null}
+                                        <SortableTh label="Due Date" columnKey="completionDate" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         <SortableTh label="Priority" columnKey="priority" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         <SortableTh label="Status" columnKey="status" sortKey={sortKey} sortDirection={sortDirection} onSort={sortBy} className="px-3 py-3" />
                                         <th className="px-3 py-3 text-right">Actions</th>
@@ -2395,14 +2451,14 @@ function TaskManagerContent() {
                                 <tbody>
                                     {loading && (
                                         <tr>
-                                            <td colSpan={typeFilter === 'Project Task' ? 10 : 11} className="px-4 py-16 text-center text-sm text-slate-500">
+                                            <td colSpan={listColSpan} className="px-4 py-16 text-center text-sm text-slate-500">
                                                 Loading notifications...
                                             </td>
                                         </tr>
                                     )}
                                     {!loading && pageRows.length === 0 && (
                                         <tr>
-                                            <td colSpan={typeFilter === 'Project Task' ? 10 : 11} className="px-4 py-16 text-center text-sm text-slate-500">
+                                            <td colSpan={listColSpan} className="px-4 py-16 text-center text-sm text-slate-500">
                                                 No notifications match these filters.
                                             </td>
                                         </tr>
@@ -2474,17 +2530,21 @@ function TaskManagerContent() {
                 </div>
             </div>
             <CreateTaskModal
-                open={createOpen || Boolean(editTask) || Boolean(assignTask)}
+                open={createOpen || Boolean(editTask) || Boolean(assignTask) || Boolean(subtaskParent)}
                 initialTask={assignTask || editTask}
-                mode={assignTask ? 'assign' : editTask ? 'edit' : 'create'}
+                mode={assignTask ? 'assign' : editTask ? 'edit' : subtaskParent ? 'subtask' : 'create'}
+                parentTask={subtaskParent}
+                parentTaskNumber={subtaskParent ? String(subtaskParent.taskNumber || '') : ''}
                 onClose={() => {
                     setCreateOpen(false);
                     setEditTask(null);
                     setAssignTask(null);
+                    setSubtaskParent(null);
                 }}
                 onCreated={(created) => {
-                    if (!editTask && !assignTask) {
+                    if (!editTask && !assignTask && !subtaskParent) {
                         setScope('My Task');
+                        setListTab('mine');
                         setTypeFilter(displayTaskType(created?.taskType || created?.taskCategory) || 'All Types');
                         setQuery('');
                         setRequesterQuery('');
@@ -2501,33 +2561,117 @@ function TaskManagerContent() {
             />
             {openMenu && (
                 <div
-                    className="fixed z-50 w-40 rounded-lg border border-slate-200 bg-white py-1 text-left shadow-lg"
+                    className="fixed z-50 w-48 rounded-lg border border-slate-200 bg-white py-1 text-left shadow-lg"
                     style={{ top: openMenu.top, left: Math.max(8, openMenu.left) }}
                     onClick={(event) => event.stopPropagation()}
                 >
                     {[
-                        { id: 'return', label: 'Return to assignee' },
                         { id: 'edit', label: 'Edit' },
-                        { id: 'assign', label: 'Assign' },
+                        { id: 'delete', label: 'Delete' },
+                        { id: 'subtask', label: 'Create subtask' },
+                        { id: 'detach', label: 'Detach task' },
+                        { id: 'close', label: 'Close task' },
                     ].map((item) => {
                         const task = tasks.find((row) => row.actionId === openMenu.id);
-                        if (item.id === 'return' && !task?.canReturn) return null;
-                        if (item.id === 'edit' && !task?.canEdit) return null;
-                        if (item.id === 'assign' && !task?.canAssign) return null;
                         return (
                             <button
                                 key={item.id}
                                 type="button"
-                                onClick={() => {
+                                onClick={async () => {
                                     setOpenMenu(null);
                                     if (!task) return;
                                     if (item.id === 'edit') {
+                                        if (!task.canEdit) {
+                                            toast({ title: 'Cannot edit this task', description: 'Edit is not available for this task.' });
+                                            return;
+                                        }
                                         setEditTask(task);
-                                    } else if (item.id === 'assign') {
-                                        setAssignTask(task);
-                                    } else if (item.id === 'return') {
-                                        const href = taskDetailsHref(task);
-                                        router.push(href.includes('?') ? `${href}&return=1` : `${href}?return=1`);
+                                        return;
+                                    }
+                                    if (item.id === 'delete') {
+                                        if (displayTaskType(task.taskCategory) !== 'General Task' || !task.canDelete) {
+                                            toast({
+                                                title: 'Cannot delete this task',
+                                                description: task.deleteBlockedByAssignee
+                                                    ? 'This task has an assignee. Delete is disabled.'
+                                                    : 'Delete is available for a general task you created.',
+                                            });
+                                            return;
+                                        }
+                                        setDeleteTask(task);
+                                        return;
+                                    }
+                                    try {
+                                        const res = await axiosInstance.get(
+                                            `/Employee/task-manager/tasks/${encodeURIComponent(task.actionId)}`,
+                                            { skipToast: true },
+                                        );
+                                        const detail = res.data?.task;
+                                        if (!detail) {
+                                            toast({ title: 'Could not open this action', description: 'The task could not be loaded.' });
+                                            return;
+                                        }
+                                        if (item.id === 'subtask') {
+                                            if (detail.parentTaskKey) {
+                                                toast({ title: 'Cannot create a subtask', description: 'Open the main task to create a subtask.' });
+                                                return;
+                                            }
+                                            setSubtaskParent(detail);
+                                            return;
+                                        }
+                                        if (item.id === 'detach') {
+                                            const openSubs = (detail.subtasks || []).filter((row) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(row.status || '')));
+                                            if (!detail.parentTaskKey && openSubs.length === 0) {
+                                                toast({ title: 'Cannot detach this task', description: 'There is no open subtask to detach.' });
+                                                return;
+                                            }
+                                            if (!detail.canDetach) {
+                                                toast({ title: 'Cannot detach this task', description: 'Only the requester or the assignee can detach a subtask.' });
+                                                return;
+                                            }
+                                            setDetachState({
+                                                task: detail,
+                                                key: detail.parentTaskKey ? String(detail.actionId || task.actionId) : '',
+                                                choices: detail.parentTaskKey ? [] : openSubs,
+                                            });
+                                            return;
+                                        }
+                                        const openSubs = (detail.subtasks || []).filter((row) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(row.status || '')));
+                                        if (!detail.parentTaskKey && openSubs.length > 0) {
+                                            toast({ title: 'Cannot close this task', description: 'Close every subtask before closing this main task.' });
+                                            return;
+                                        }
+                                        if (detail.canCompleteGeneral) {
+                                            setCloseRemarks('');
+                                            setCloseTask(detail);
+                                            return;
+                                        }
+                                        if (detail.canCloseUnassigned) {
+                                            setClosing(true);
+                                            try {
+                                                const closed = await axiosInstance.post(
+                                                    `/Employee/task-manager/tasks/${encodeURIComponent(detail.actionId || task.actionId)}/review`,
+                                                    { decision: 'close' },
+                                                    { skipToast: true },
+                                                );
+                                                toast({ title: 'Task closed', description: closed?.data?.message || 'The task is completed.' });
+                                                load();
+                                            } catch (err) {
+                                                toast({ title: 'Could not close the task', description: err?.response?.data?.message || 'Try again.' });
+                                            } finally {
+                                                setClosing(false);
+                                            }
+                                            return;
+                                        }
+                                        toast({
+                                            title: 'Cannot close this task',
+                                            description: detail.closeMessage || 'Close is not available for this task.',
+                                        });
+                                    } catch (err) {
+                                        toast({
+                                            title: 'Could not open this action',
+                                            description: err?.response?.data?.message || 'Try again.',
+                                        });
                                     }
                                 }}
                                 className="block w-full px-3 py-2 text-left text-[calc(13px*var(--erp-ui))] text-slate-700 hover:bg-slate-50"
@@ -2544,12 +2688,7 @@ function TaskManagerContent() {
                         <h2 className="text-base font-semibold text-slate-800">Delete task</h2>
                         <p className="mt-2 text-sm text-slate-600">
                             Delete {deleteTask.taskNumber ? `${deleteTask.taskNumber} — ` : ''}{deleteTask.taskName}?{' '}
-                            {['General Task', 'Project Task'].includes(displayTaskType(deleteTask.taskCategory))
-                                ? 'This removes the task and its notifications.'
-                                : 'This removes the task, its workflow, and its notifications. The record behind it stays.'}
-                            {isSystemSuperUser()
-                                ? ' The assignee will be emailed that admin deleted this task and they no longer need to work on it.'
-                                : ''}
+                            This removes the task and its notifications.
                         </p>
                         <div className="mt-4 flex justify-end gap-2">
                             <button
@@ -2592,6 +2731,142 @@ function TaskManagerContent() {
                                 className="h-9 rounded-lg bg-rose-600 px-3 text-sm font-semibold text-white disabled:opacity-60"
                             >
                                 {deleting ? 'Deleting...' : 'Delete'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {detachState && (
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
+                    <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
+                        <h2 className="text-base font-semibold text-slate-800">Detach task</h2>
+                        <p className="mt-2 text-sm text-slate-600">
+                            {detachState.choices.length
+                                ? 'Choose a subtask, then detach it. The detached task gets a new number and becomes a separate task.'
+                                : 'Detach this subtask? It gets a new number and becomes a separate task.'}
+                        </p>
+                        {detachState.choices.length ? (
+                            <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+                                {detachState.choices.map((item) => {
+                                    const selected = String(item.actionId || '') === String(detachState.key);
+                                    return (
+                                        <button
+                                            key={item.actionId}
+                                            type="button"
+                                            onClick={() => setDetachState((current) => ({ ...current, key: String(item.actionId || '') }))}
+                                            className={`flex w-full items-start justify-between gap-3 border-b border-slate-100 px-3 py-2 text-left last:border-b-0 ${selected ? 'bg-blue-50' : 'bg-white'}`}
+                                        >
+                                            <span className="text-sm font-semibold text-slate-800">{item.taskNumber || 'Task'}</span>
+                                            <span className="min-w-0 truncate text-sm text-slate-500">{item.taskName || ''}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : null}
+                        <div className="mt-4 flex justify-end gap-2">
+                            <button
+                                type="button"
+                                disabled={detaching}
+                                onClick={() => setDetachState(null)}
+                                className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={detaching || !detachState.key}
+                                onClick={async () => {
+                                    setDetaching(true);
+                                    try {
+                                        const detached = await axiosInstance.post(
+                                            `/Employee/task-manager/tasks/${encodeURIComponent(detachState.task.actionId)}/detach`,
+                                            { subtaskKey: detachState.key },
+                                            { skipToast: true },
+                                        );
+                                        toast({
+                                            title: 'Task detached',
+                                            description: detached?.data?.message || 'The subtask is now a separate task.',
+                                        });
+                                        setDetachState(null);
+                                        load();
+                                    } catch (err) {
+                                        toast({
+                                            title: 'Could not detach the task',
+                                            description: err?.response?.data?.message || 'Try again.',
+                                        });
+                                    } finally {
+                                        setDetaching(false);
+                                    }
+                                }}
+                                className="h-9 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:opacity-40"
+                            >
+                                {detaching ? 'Detaching...' : 'Detach'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {closeTask && (
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
+                    <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
+                        <h2 className="text-base font-semibold text-slate-800">Close task</h2>
+                        <p className="mt-2 text-sm text-slate-600">
+                            Close {closeTask.taskNumber ? `${closeTask.taskNumber} — ` : ''}{closeTask.taskName}? The requester is asked to review it.
+                        </p>
+                        <label className="mt-3 block">
+                            <span className="mb-1.5 block text-sm font-semibold text-slate-800">Completion remarks</span>
+                            <textarea
+                                value={closeRemarks}
+                                maxLength={500}
+                                rows={3}
+                                disabled={closing}
+                                placeholder="Enter completion remarks"
+                                onChange={(event) => setCloseRemarks(event.target.value)}
+                                className="w-full resize-none rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500"
+                            />
+                        </label>
+                        <div className="mt-4 flex justify-end gap-2">
+                            <button
+                                type="button"
+                                disabled={closing}
+                                onClick={() => {
+                                    setCloseTask(null);
+                                    setCloseRemarks('');
+                                }}
+                                className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={closing || !closeRemarks.trim()}
+                                onClick={async () => {
+                                    setClosing(true);
+                                    try {
+                                        const closed = await axiosInstance.post(
+                                            `/Employee/task-manager/tasks/${encodeURIComponent(closeTask.actionId)}/completion`,
+                                            { description: closeRemarks.trim() },
+                                            { skipToast: true },
+                                        );
+                                        toast({
+                                            title: 'Closing request submitted',
+                                            description: closed?.data?.message || 'The requester was asked to review this task.',
+                                        });
+                                        setCloseTask(null);
+                                        setCloseRemarks('');
+                                        load();
+                                    } catch (err) {
+                                        toast({
+                                            title: 'Could not close the task',
+                                            description: err?.response?.data?.message || 'Try again.',
+                                        });
+                                    } finally {
+                                        setClosing(false);
+                                    }
+                                }}
+                                className="h-9 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:opacity-40"
+                            >
+                                {closing ? 'Closing...' : 'Close task'}
                             </button>
                         </div>
                     </div>

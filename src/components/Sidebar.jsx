@@ -20,7 +20,6 @@ import {
     Send,
     Hourglass,
     CircleCheck,
-    CircleX,
     Briefcase,
     FileWarning,
     HandCoins,
@@ -201,8 +200,6 @@ const menuItems = [
                 children: [
                     { label: 'Group Task', icon: GitBranch, href: '/task-manager?board=group', permissionModule: 'task_manager_all', taskFolder: 'group' },
                     { label: 'Project Task', icon: Briefcase, href: '/task-manager?board=all&type=Project%20Task', permissionModule: 'task_manager_project', taskFolder: 'project' },
-                    { label: 'Completed Tasks', icon: CircleCheck, href: '/task-manager?board=allcompleted', permissionModule: 'task_manager_completed', taskFolder: 'allcompleted' },
-                    { label: 'Cancelled Task', icon: CircleX, href: '/task-manager?board=cancelled', permissionModule: 'task_manager_cancelled', taskFolder: 'cancelled' },
                 ],
             },
         ],

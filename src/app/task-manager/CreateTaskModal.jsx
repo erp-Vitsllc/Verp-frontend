@@ -31,6 +31,26 @@ const EMPTY_FORM = {
     completionDate: '',
 };
 
+function storedMainTaskNumber(parentTask, fallback = '') {
+    const saved = String(parentTask?.taskNumber || '').trim();
+    if (/^TSK-\d{2}-\d+$/i.test(saved)) return saved;
+    const shown = String(fallback || '').trim();
+    if (/^TSK-\d{2}-\d+$/i.test(shown)) return shown;
+    return saved || shown;
+}
+
+function nextSubtaskNumberOf(parentTask, fallback = '') {
+    const parentNumber = storedMainTaskNumber(parentTask, fallback);
+    if (!/^TSK-\d{2}-\d+$/i.test(parentNumber)) return '';
+    let max = 0;
+    (Array.isArray(parentTask?.subtasks) ? parentTask.subtasks : []).forEach((row) => {
+        const match = new RegExp(`^${parentNumber.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d{2,})$`, 'i').exec(String(row?.taskNumber || '').trim());
+        if (!match) return;
+        max = Math.max(max, Number(match[1]) || 0);
+    });
+    return `${parentNumber}-${String(max + 1).padStart(2, '0')}`;
+}
+
 function fileToDataUrl(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -113,7 +133,7 @@ function toDateInput(value) {
     }).format(date);
 }
 
-export default function CreateTaskModal({ open, onClose, onCreated, initialTask = null, mode = '', parentTask = null }) {
+export default function CreateTaskModal({ open, onClose, onCreated, initialTask = null, mode = '', parentTask = null, parentTaskNumber = '' }) {
     const { toast } = useToast();
     const fileRef = useRef(null);
     const pickerRef = useRef(null);
@@ -192,6 +212,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
 
     const assigning = mode === 'assign';
     const creatingSubtask = mode === 'subtask';
+    const dateLocked = Boolean(initialTask) && !creatingSubtask;
     const assigneeLocked = !assigning && mode === 'edit' && initialTask?.canEdit === false;
     const assigneeOptions = [...employees];
     if (
@@ -251,18 +272,20 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
             return;
         }
         if (!form.completionDate) {
-            setError('Completion date is required.');
+            setError('Due date is required.');
             return;
         }
         setSubmitting(true);
         setError('');
         try {
-            const attachments = await Promise.all(
-                files.map(async (file) => ({
-                    name: file.name,
-                    data: await fileToDataUrl(file),
-                })),
-            );
+            const attachments = creatingSubtask
+                ? []
+                : await Promise.all(
+                    files.map(async (file) => ({
+                        name: file.name,
+                        data: await fileToDataUrl(file),
+                    })),
+                );
             const priority = form.priority;
             const payload = {
                 taskType: creatingSubtask ? 'General Task' : manualTaskType(form.taskType),
@@ -303,6 +326,8 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
 
     const modalTitle = assigning ? 'Assign Task' : creatingSubtask ? 'Create Subtask' : initialTask ? 'Edit Task' : 'Create General Task';
     const fieldClass = 'h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-500';
+    const mainTaskNumber = creatingSubtask ? String(parentTaskNumber || parentTask?.taskNumber || '').trim() : '';
+    const subtaskNumber = creatingSubtask ? nextSubtaskNumberOf(parentTask, parentTaskNumber) : '';
 
     return (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-4">
@@ -323,6 +348,18 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                 </div>
 
                 <div className="space-y-4 overflow-y-auto px-5 py-4">
+                    {creatingSubtask ? (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <label>
+                                <FieldLabel>Main Task No</FieldLabel>
+                                <input value={mainTaskNumber || '—'} readOnly className={`${fieldClass} bg-slate-50`} />
+                            </label>
+                            <label>
+                                <FieldLabel>Subtask No</FieldLabel>
+                                <input value={subtaskNumber || '—'} readOnly className={`${fieldClass} bg-slate-50`} />
+                            </label>
+                        </div>
+                    ) : null}
                     <label className="block">
                         <FieldLabel required>Task Name</FieldLabel>
                         <input
@@ -448,68 +485,71 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                             </div>
                         </div>
                         <label>
-                            <FieldLabel required>Completion Date</FieldLabel>
+                            <FieldLabel required>Due Date</FieldLabel>
                             <input
                                 type="date"
                                 value={form.completionDate}
+                                disabled={dateLocked}
                                 onChange={(event) => setField('completionDate', event.target.value)}
                                 className={fieldClass}
                             />
                         </label>
                     </div>
 
-                    <div>
-                        <FieldLabel>Attachment (Optional)</FieldLabel>
-                        <button
-                            type="button"
-                            onClick={() => fileRef.current?.click()}
-                            onDragOver={(event) => {
-                                event.preventDefault();
-                                setDragging(true);
-                            }}
-                            onDragLeave={() => setDragging(false)}
-                            onDrop={(event) => {
-                                event.preventDefault();
-                                setDragging(false);
-                                addFiles(event.dataTransfer.files);
-                            }}
-                            className={`flex h-10 w-full items-center gap-2 rounded-md border px-3 text-left text-sm ${
-                                dragging ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600'
-                            }`}
-                        >
-                            <Paperclip size={14} className="shrink-0 text-slate-400" />
-                            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">Choose File</span>
-                            <span className="truncate text-slate-400">{files.length ? `${files.length} file${files.length === 1 ? '' : 's'} selected` : 'No file chosen'}</span>
-                        </button>
-                        <input
-                            ref={fileRef}
-                            type="file"
-                            multiple
-                            accept={ERP_ATTACHMENT_ACCEPT}
-                            className="hidden"
-                            onChange={(event) => {
-                                addFiles(event.target.files);
-                                event.target.value = '';
-                            }}
-                        />
-                        {files.length > 0 && (
-                            <ul className="mt-2 space-y-1">
-                                {files.map((file, index) => (
-                                    <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[13px] text-slate-600">
-                                        <span className="truncate">{file.name}</span>
-                                        <button
-                                            type="button"
-                                            aria-label={`Remove ${file.name}`}
-                                            onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                                            className="ml-2 text-slate-400 hover:text-rose-500"
-                                        >
-                                            <X size={14} />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
+                    {creatingSubtask ? null : (
+                        <div>
+                            <FieldLabel>Attachment (Optional)</FieldLabel>
+                            <button
+                                type="button"
+                                onClick={() => fileRef.current?.click()}
+                                onDragOver={(event) => {
+                                    event.preventDefault();
+                                    setDragging(true);
+                                }}
+                                onDragLeave={() => setDragging(false)}
+                                onDrop={(event) => {
+                                    event.preventDefault();
+                                    setDragging(false);
+                                    addFiles(event.dataTransfer.files);
+                                }}
+                                className={`flex h-10 w-full items-center gap-2 rounded-md border px-3 text-left text-sm ${
+                                    dragging ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600'
+                                }`}
+                            >
+                                <Paperclip size={14} className="shrink-0 text-slate-400" />
+                                <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">Choose File</span>
+                                <span className="truncate text-slate-400">{files.length ? `${files.length} file${files.length === 1 ? '' : 's'} selected` : 'No file chosen'}</span>
+                            </button>
+                            <input
+                                ref={fileRef}
+                                type="file"
+                                multiple
+                                accept={ERP_ATTACHMENT_ACCEPT}
+                                className="hidden"
+                                onChange={(event) => {
+                                    addFiles(event.target.files);
+                                    event.target.value = '';
+                                }}
+                            />
+                            {files.length > 0 && (
+                                <ul className="mt-2 space-y-1">
+                                    {files.map((file, index) => (
+                                        <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[13px] text-slate-600">
+                                            <span className="truncate">{file.name}</span>
+                                            <button
+                                                type="button"
+                                                aria-label={`Remove ${file.name}`}
+                                                onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                                                className="ml-2 text-slate-400 hover:text-rose-500"
+                                            >
+                                                <X size={14} />
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    )}
 
                     <p className="flex items-start gap-1.5 text-xs text-slate-500">
                         <Info size={13} className="mt-0.5 shrink-0" />

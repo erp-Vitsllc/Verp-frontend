@@ -14,6 +14,7 @@ import {
     ExternalLink,
     FileText,
     Flag,
+    GitBranch,
     IdCard,
     LayoutGrid,
     List,
@@ -23,11 +24,11 @@ import {
     Pencil,
     RefreshCw,
     Tag,
+    Unlink,
     UserRound,
     X,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
-import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import PermissionGuard from '@/components/PermissionGuard';
@@ -124,6 +125,164 @@ function formatClock(value) {
     }).format(date);
 }
 
+function formatTimelineWhen(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    const day = new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'Asia/Dubai',
+    }).format(date).replace(',', '');
+    const clock = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Dubai',
+    }).format(date).replace(' ', '');
+    return `${day} ${clock}`;
+}
+
+function assignedNameFromDetail(detail) {
+    const match = String(detail || '').match(/(?:assigned to|changed to)\s+(.+?)\.?$/i);
+    return match ? match[1].replace(/\.$/, '').trim() : '';
+}
+
+function timelineTitle(event) {
+    if (event === 'Created') return 'Task created';
+    if (event === 'Assigned' || event === 'Reassigned') return 'Task assigned';
+    if (event === 'Edited') return 'Task edited';
+    if (event === 'Completion Date') return 'Due date changed';
+    if (event === 'Returned') return 'Task returned';
+    if (event === 'Pending Review') return 'Sent for review';
+    if (event === 'Completed') return 'Task completed';
+    if (event === 'Closed') return 'Task closed';
+    if (event === 'Rejected') return 'Task rejected';
+    if (event === 'Reopened') return 'Task reopened';
+    if (event === 'Approved') return 'Task approved';
+    if (event === 'Close Request' || event === 'Request Closed') return 'Close requested';
+    if (event === 'Status') return 'Status changed';
+    return event || 'Task updated';
+}
+
+function dueDateWording(text) {
+    return String(text || '').replace(/completion date/gi, (match) => {
+        if (match === 'Completion Date') return 'Due Date';
+        if (match === 'Completion date') return 'Due date';
+        if (match === 'COMPLETION DATE') return 'DUE DATE';
+        return 'due date';
+    });
+}
+
+function timelineNote(event, detail, actorName) {
+    const shownDetail = dueDateWording(detail);
+    if (event === 'Created') return actorName ? `by ${actorName}` : '';
+    if (event === 'Assigned' || event === 'Reassigned') {
+        const name = assignedNameFromDetail(detail);
+        return name ? `to ${name}` : (actorName ? `by ${actorName}` : '');
+    }
+    if (actorName && shownDetail) return `${shownDetail} · ${actorName}`;
+    return shownDetail || (actorName ? `by ${actorName}` : '');
+}
+
+function activityTimelineItems(task, { isSubtask = false, assigneeLabel = '' } = {}) {
+    const items = [];
+    const history = Array.isArray(task?.history) ? task.history : [];
+    const skip = new Set(['Comment', 'Work Update', 'Requester Notified']);
+    let hasCreated = false;
+    let hasAssigned = false;
+
+    history.forEach((entry, index) => {
+        const event = String(entry?.event || '').trim();
+        if (!event || skip.has(event)) return;
+        if (event === 'Created') hasCreated = true;
+        if (event === 'Assigned' || event === 'Reassigned') hasAssigned = true;
+        items.push({
+            key: `history-${entry?.createdAt || index}-${index}`,
+            title: timelineTitle(event),
+            note: timelineNote(event, entry?.detail, entry?.actorName),
+            at: entry?.createdAt || task?.requestDate,
+        });
+        if (event === 'Created' && !history.some((row) => row?.event === 'Assigned' || row?.event === 'Reassigned')) {
+            const assignedName = assignedNameFromDetail(entry?.detail) || assigneeLabel;
+            if (assignedName) {
+                hasAssigned = true;
+                items.push({
+                    key: `history-assigned-${entry?.createdAt || index}`,
+                    title: 'Task assigned',
+                    note: `to ${assignedName}`,
+                    at: entry?.createdAt || task?.requestDate,
+                });
+            }
+        }
+    });
+
+    if (!hasCreated) {
+        const creator = task?.parentTaskKey
+            ? (task?.requesterName || task?.taskOwnerName || 'System')
+            : (task?.taskOwnerName || task?.requesterName || 'System');
+        items.push({
+            key: 'fallback-created',
+            title: 'Task created',
+            note: `by ${creator}`,
+            at: task?.requestDate || task?.createdAt,
+        });
+    }
+    if (!hasAssigned && assigneeLabel) {
+        items.push({
+            key: 'fallback-assigned',
+            title: 'Task assigned',
+            note: `to ${assigneeLabel}`,
+            at: task?.requestDate || task?.createdAt,
+        });
+    }
+
+    if (!isSubtask) {
+        (Array.isArray(task?.subtasks) ? task.subtasks : []).forEach((subtask, index) => {
+            const label = [subtask.taskNumber, subtask.taskName].filter(Boolean).join(' · ') || 'Subtask';
+            const by = subtask.requestedByName ? `by ${subtask.requestedByName}` : '';
+            const to = subtask.assigneeName ? `to ${subtask.assigneeName}` : '';
+            items.push({
+                key: `subtask-${subtask.actionId || index}`,
+                title: 'Subtask created',
+                note: [label, by || to].filter(Boolean).join(' · '),
+                at: subtask.createdAt,
+            });
+        });
+    }
+
+    return items.sort((a, b) => new Date(a.at || 0) - new Date(b.at || 0));
+}
+
+function ActivityTimeline({ items }) {
+    if (!items.length) return null;
+    return (
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 font-semibold text-[#2563EB]">
+                <GitBranch size={16} /> Activity Timeline
+            </p>
+            <ol className="relative max-h-[320px] space-y-4 overflow-y-auto pl-1">
+                {items.map((item, index) => (
+                    <li key={item.key} className="relative flex gap-3">
+                        <div className="flex w-3 shrink-0 flex-col items-center">
+                            <span className="mt-1.5 h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+                            {index < items.length - 1 ? <span className="mt-1 w-px flex-1 bg-slate-200" /> : null}
+                        </div>
+                        <div className="min-w-0 flex-1 pb-1">
+                            <div className="flex items-start justify-between gap-3">
+                                <p className="text-sm font-semibold text-slate-800">{item.title}</p>
+                                <p className="shrink-0 text-xs text-slate-400">{formatTimelineWhen(item.at)}</p>
+                            </div>
+                            {item.note ? <p className="mt-0.5 text-xs text-slate-500">{item.note}</p> : null}
+                        </div>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
 function formatStamp(value) {
     if (!value) return '—';
     const date = new Date(value);
@@ -183,7 +342,7 @@ function SourcePendingNotice({ notice, onNavigate, title }) {
                     onClick={(event) => onNavigate?.(event, notice.link)}
                     className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white"
                 >
-                    <ExternalLink size={14} /> Open task
+                    <ExternalLink size={14} /> Locate the page
                 </a>
             ) : null}
         </div>
@@ -214,6 +373,7 @@ function overviewLabel(label, task) {
     if (/^change requested$/i.test(label)) return 'Changes requested';
     const profileTask = /profile activation/i.test(`${task?.requestType || ''} ${task?.taskName || ''}`);
     if (label === 'Reason' && profileTask) return 'Reason for Reactivation';
+    if (/^completion date$/i.test(label)) return 'Due Date';
     return label;
 }
 
@@ -252,7 +412,7 @@ function overviewDetailRows(view, task, assigneeLabel) {
         { label: 'Assignee', value: assigneeLabel || '' },
         { label: 'Department', value: task.department || '' },
         { label: 'Priority', value: task.priority || '' },
-        { label: 'Completion Date', value: formatDay(task.completionDate) },
+        { label: 'Due Date', value: formatDay(task.completionDate) },
     ].filter((row) => row.value && row.value !== '—');
 }
 
@@ -265,15 +425,6 @@ function pendingFromError(err, fallbackPath) {
     };
 }
 
-function fileToDataUrl(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Could not read the file.'));
-        reader.readAsDataURL(file);
-    });
-}
-
 function assigneeCloseLabel(task, fallbackName) {
     const name = String(fallbackName || task?.assigneeName || '').trim();
     const empId = String(task?.assigneeEmpId || '').trim();
@@ -282,34 +433,17 @@ function assigneeCloseLabel(task, fallbackName) {
 }
 
 function RequestTaskClosureModal({ task, number, statusText, statusTone, assigneeName, busy, onClose, onSubmit }) {
-    const fileRef = useRef(null);
     const [remarks, setRemarks] = useState('');
-    const [file, setFile] = useState(null);
     const [error, setError] = useState('');
     const taskLabel = [number, task?.taskName].filter(Boolean).join(' : ') || 'Task';
 
-    const pickFile = (list) => {
-        const next = Array.from(list || [])[0];
-        if (!next) return;
-        const check = validateErpUploadFile(next);
-        if (!check.ok) {
-            setError(check.message);
-            return;
-        }
-        setFile(next);
-        setError('');
-    };
-
-    const submit = async (event) => {
+    const submit = (event) => {
         event.preventDefault();
         if (!remarks.trim()) {
             setError('Completion remarks are required.');
             return;
         }
-        const attachments = file
-            ? [{ name: file.name, data: await fileToDataUrl(file) }]
-            : [];
-        onSubmit(remarks.trim(), attachments);
+        onSubmit(remarks.trim());
     };
 
     return (
@@ -357,29 +491,6 @@ function RequestTaskClosureModal({ task, number, statusText, statusTone, assigne
                             className="w-full resize-none rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500"
                         />
                     </label>
-                    <div>
-                        <p className="mb-1.5 text-sm font-semibold text-slate-800">Supporting Attachment (Optional)</p>
-                        <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => fileRef.current?.click()}
-                            className="flex h-10 w-full items-center gap-2 rounded-md border border-slate-200 px-3 text-left text-sm text-slate-600 disabled:opacity-60"
-                        >
-                            <Paperclip size={14} className="shrink-0 text-slate-400" />
-                            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">Choose File</span>
-                            <span className="truncate text-slate-400">{file ? file.name : 'No file chosen'}</span>
-                        </button>
-                        <input
-                            ref={fileRef}
-                            type="file"
-                            accept={ERP_ATTACHMENT_ACCEPT}
-                            className="hidden"
-                            onChange={(event) => {
-                                pickFile(event.target.files);
-                                event.target.value = '';
-                            }}
-                        />
-                    </div>
                     {error ? <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p> : null}
                 </div>
                 <div className="flex justify-end gap-3 px-5 py-4">
@@ -471,8 +582,6 @@ function TaskDetailsPage() {
     const [noteAction, setNoteAction] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const [updateText, setUpdateText] = useState('');
-    const [updateFile, setUpdateFile] = useState(null);
-    const updateFileRef = useRef(null);
     const [people, setPeople] = useState([]);
     const [mentionIds, setMentionIds] = useState([]);
     const [busy, setBusy] = useState(false);
@@ -483,6 +592,9 @@ function TaskDetailsPage() {
     const [deleting, setDeleting] = useState(false);
     const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
     const [closureOpen, setClosureOpen] = useState(false);
+    const [detachOpen, setDetachOpen] = useState(false);
+    const [detachKey, setDetachKey] = useState('');
+    const [detaching, setDetaching] = useState(false);
     const [viewer, setViewer] = useState(null);
 
     useEffect(() => {
@@ -531,6 +643,8 @@ function TaskDetailsPage() {
         let cancelled = false;
         setError('');
         setTaskBoxesOpen(false);
+        setDetachOpen(false);
+        setDetachKey('');
         load().catch((err) => {
             if (!cancelled) setError(err?.response?.data?.message || 'Could not load this task.');
         });
@@ -586,18 +700,13 @@ function TaskDetailsPage() {
         const mentions = [...new Set([...mentionIds, ...mentioned])];
         setBusy(true);
         try {
-            const attachments = updateFile
-                ? [{ name: updateFile.name, data: await fileToDataUrl(updateFile) }]
-                : [];
             const res = await axiosInstance.post(
                 `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/updates`,
-                { text: updateText.trim(), mentions, attachments },
+                { text: updateText.trim(), mentions },
                 { skipToast: true },
             );
             setTask(res.data?.task || null);
             setUpdateText('');
-            setUpdateFile(null);
-            if (updateFileRef.current) updateFileRef.current.value = '';
             setMentionIds([]);
             toast({
                 title: 'Work update added',
@@ -635,12 +744,12 @@ function TaskDetailsPage() {
         }
     };
 
-    const submitClosureRequest = async (description, attachments = []) => {
+    const submitClosureRequest = async (description) => {
         setBusy(true);
         try {
             const res = await axiosInstance.post(
                 `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/completion`,
-                { description, attachments },
+                { description },
                 { skipToast: true },
             );
             setTask(res.data?.task || null);
@@ -676,7 +785,7 @@ function TaskDetailsPage() {
                 setTab('updates');
                 toast({
                     title: 'Date change rejected',
-                    description: res.data?.message || 'The completion date was not changed.',
+                    description: res.data?.message || 'The due date was not changed.',
                 });
             } catch (err) {
                 toast({ title: 'Could not reject the date', description: err?.response?.data?.message || 'Try again.' });
@@ -755,7 +864,7 @@ function TaskDetailsPage() {
             setTab('updates');
             toast({
                 title: 'Date change approved',
-                description: res.data?.message || 'The completion date was changed.',
+                description: res.data?.message || 'The due date was changed.',
             });
         } catch (err) {
             toast({ title: 'Could not approve the date', description: err?.response?.data?.message || 'Try again.' });
@@ -777,7 +886,7 @@ function TaskDetailsPage() {
             setTab('updates');
             toast({
                 title: 'Date change rejected',
-                description: res.data?.message || 'The completion date was not changed.',
+                description: res.data?.message || 'The due date was not changed.',
             });
         } catch (err) {
             toast({ title: 'Could not reject the date', description: err?.response?.data?.message || 'Try again.' });
@@ -973,6 +1082,9 @@ function TaskDetailsPage() {
     const visibleTabs = TABS;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
     const showSubtaskTabs = subtasks.length > 0;
+    const detachableSubtasks = subtasks.filter((item) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(item.status || '')));
+    const blockedByOpenSubtasks = !isSubtask && detachableSubtasks.length > 0;
+    const showDetach = Boolean(task.canDetach) && !actionLocked && detachableSubtasks.length > 0;
     const mainTabName = isSubtask
         ? (String(task.parentTaskName || '').trim() || task.parentTaskNumber || 'Main task')
         : (nameLines[0] || 'Task');
@@ -1013,14 +1125,11 @@ function TaskDetailsPage() {
     const descriptionView = descriptionParts(task.description);
     const overviewText = overviewDescriptionText(descriptionView, task.description);
     const assigneeLabel = pinned?.name || (waitingForRequester ? '' : (task.mainAssigneeName || task.assigneeName || ''));
+    const timelineItems = activityTimelineItems(task, { isSubtask, assigneeLabel });
     const overviewRows = overviewDetailRows(descriptionView, task, assigneeLabel);
     const employeeRecordHref = overviewEmployeeHref(overviewRows, task);
-    const headerClose = generalTask && task.canCloseUnassigned ? closeUnassigned : null;
-    const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral);
-    const workflowTitle = task.taskCategory === 'System Task' || task.taskCategory === 'Workflow Task' || task.taskCategory === 'Work Flow Task'
-        ? `Linked Workflow: ${nameLines[0] || 'Task'}`
-        : '';
-
+    const headerClose = generalTask && task.canCloseUnassigned && !blockedByOpenSubtasks ? closeUnassigned : null;
+    const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral) && !blockedByOpenSubtasks;
     return (
         <Shell>
             <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
@@ -1085,7 +1194,7 @@ function TaskDetailsPage() {
                                         onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
                                         className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
                                     >
-                                        <ExternalLink size={13} /> Open task
+                                        <ExternalLink size={13} /> Locate the page
                                     </a>
                                 ) : null}
                             </div>
@@ -1124,6 +1233,19 @@ function TaskDetailsPage() {
                                     <UserRound size={14} /> Create subtask
                                 </button>
                             ) : null}
+                            {showDetach ? (
+                                <button
+                                    type="button"
+                                    disabled={busy || detaching}
+                                    onClick={() => {
+                                        setDetachKey(isSubtask ? String(task.actionId || taskKey) : '');
+                                        setDetachOpen(true);
+                                    }}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <Unlink size={14} /> Detach
+                                </button>
+                            ) : null}
                             {showEdit ? (
                                 <button
                                     type="button"
@@ -1156,17 +1278,12 @@ function TaskDetailsPage() {
                             ) : null}
                         </div>
                     </div>
-                    {sourceNotice ? (
-                        <div className="mt-3">
-                            <SourcePendingNotice notice={sourceNotice} onNavigate={openSource} title={workflowTitle} />
-                        </div>
-                    ) : null}
                     <div className="mt-2">
                         <div className="min-w-0">
                             {task.dateChangePending && task.dateChangeProposal ? (
                                 <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
                                     <p className="font-semibold">
-                                        {task.dateChangeProposal.requestedByName || 'Someone'} asked to change the completion date.
+                                        {task.dateChangeProposal.requestedByName || 'Someone'} asked to change the due date.
                                     </p>
                                     <p className="mt-1 text-xs text-amber-800">
                                         {task.canDecideDateChange
@@ -1210,7 +1327,7 @@ function TaskDetailsPage() {
                                     <RefreshCw size={14} /> Return to assignee
                                 </button>
                             )}
-                            {task.canApproveGeneral && (
+                            {task.canApproveGeneral && !blockedByOpenSubtasks && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1230,7 +1347,7 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.canSubmitCompletion && (
+                            {task.canSubmitCompletion && !blockedByOpenSubtasks && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1250,7 +1367,7 @@ function TaskDetailsPage() {
                                     <RefreshCw size={14} /> Recall the task
                                 </button>
                             )}
-                            {task.canApproveCompletion && (
+                            {task.canApproveCompletion && !blockedByOpenSubtasks && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1270,7 +1387,7 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.canHandBackToOriginal && (
+                            {task.canHandBackToOriginal && !blockedByOpenSubtasks && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1290,7 +1407,7 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.taskCategory !== 'Project Task' && (task.canDelete || task.deleteBlockedByAssignee) && (
+                            {task.taskCategory === 'General Task' && (task.canDelete || task.deleteBlockedByAssignee) && (
                                 <button
                                     type="button"
                                     disabled={busy || deleting || !task.canDelete}
@@ -1394,7 +1511,7 @@ function TaskDetailsPage() {
                                                             <p className="text-sm font-semibold text-slate-800">{item.authorName || 'System'}</p>
                                                             <p className="text-xs text-slate-400">{formatStamp(item.createdAt)}</p>
                                                         </div>
-                                                        <LinkedText text={item.text} className="mt-1 whitespace-pre-wrap text-sm text-slate-700" />
+                                                        <LinkedText text={dueDateWording(item.text)} className="mt-1 whitespace-pre-wrap text-sm text-slate-700" />
                                                         {(item.attachments || []).map((file, fileIndex) => (
                                                             <a
                                                                 key={`${file.fileName}-${fileIndex}`}
@@ -1437,33 +1554,7 @@ function TaskDetailsPage() {
                                         </div>
                                     )}
                                     <p className="mt-1 text-xs text-slate-500">Type @Name to email that person. With no @, the email goes to the current assignee.</p>
-                                    <input
-                                        ref={updateFileRef}
-                                        type="file"
-                                        accept={ERP_ATTACHMENT_ACCEPT}
-                                        className="hidden"
-                                        disabled={updatesLocked}
-                                        onChange={(event) => {
-                                            const next = event.target.files?.[0];
-                                            if (!next) return;
-                                            const check = validateErpUploadFile(next);
-                                            if (!check.ok) {
-                                                toast({ title: 'Could not attach the file', description: check.message });
-                                                event.target.value = '';
-                                                return;
-                                            }
-                                            setUpdateFile(next);
-                                        }}
-                                    />
-                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                                        <button
-                                            type="button"
-                                            disabled={updatesLocked}
-                                            onClick={() => updateFileRef.current?.click()}
-                                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 disabled:opacity-60"
-                                        >
-                                            <Paperclip size={14} /> {updateFile ? updateFile.name : 'Attach file (optional)'}
-                                        </button>
+                                    <div className="mt-3 flex justify-end">
                                         <button type="button" disabled={updatesLocked || busy || !updateText.trim()} onClick={addUpdate} className="h-9 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white disabled:opacity-60">Post update</button>
                                     </div>
                                 </section>
@@ -1500,9 +1591,10 @@ function TaskDetailsPage() {
                             <DetailRow icon={UserRound} label="Assignee" value={assigneeLabel || '—'} />
                             <DetailRow icon={Tag} label="Category" value={task.department || '—'} />
                             <DetailRow icon={LayoutGrid} label="Module" value={task.moduleLabel || task.relatedTo || '—'} />
-                            <DetailRow icon={Calendar} label="Change Date" value={formatDay(task.completionDate)} />
+                            <DetailRow icon={Calendar} label="Due Date" value={formatDay(task.completionDate)} />
                             <DetailRow icon={Clock} label="Last Updated" value={formatWhen(task.updatedAt || task.requestDate)} />
                         </div>
+                        <ActivityTimeline items={timelineItems} />
                     </aside>
                     ) : null}
                     </div>
@@ -1539,8 +1631,8 @@ function TaskDetailsPage() {
                             setDateOpen(false);
                             setTab('updates');
                             toast({
-                                title: res.data?.outcome === 'pending' ? 'Sent for approval' : 'Completion date changed',
-                                description: res.data?.message || 'The completion date was updated.',
+                                title: res.data?.outcome === 'pending' ? 'Sent for approval' : 'Due date changed',
+                                description: res.data?.message || 'The due date was updated.',
                             });
                         } catch (err) {
                             toast({
@@ -1553,18 +1645,85 @@ function TaskDetailsPage() {
                     }}
                 />
             )}
+            {detachOpen && (
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
+                    <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
+                        <h2 className="text-base font-semibold text-slate-800">Detach subtask</h2>
+                        <p className="mt-2 text-sm text-slate-600">
+                            Choose a task number, then detach it. The detached task gets a new number and becomes a separate task.
+                        </p>
+                        <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+                            {detachableSubtasks.map((item) => {
+                                const selected = String(item.actionId || '') === String(detachKey);
+                                return (
+                                    <button
+                                        key={item.actionId}
+                                        type="button"
+                                        onClick={() => setDetachKey(String(item.actionId || ''))}
+                                        className={`flex w-full items-start justify-between gap-3 border-b border-slate-100 px-3 py-2 text-left last:border-b-0 ${selected ? 'bg-blue-50' : 'bg-white'}`}
+                                    >
+                                        <span className="text-sm font-semibold text-slate-800">{item.taskNumber || 'Task'}</span>
+                                        <span className="min-w-0 truncate text-sm text-slate-500">{item.taskName || ''}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <div className="mt-4 flex justify-end gap-2">
+                            <button
+                                type="button"
+                                disabled={detaching}
+                                onClick={() => {
+                                    setDetachOpen(false);
+                                    setDetachKey('');
+                                }}
+                                className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={detaching || !detachKey}
+                                onClick={async () => {
+                                    setDetaching(true);
+                                    try {
+                                        const detached = await axiosInstance.post(
+                                            `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/detach`,
+                                            { subtaskKey: detachKey },
+                                            { skipToast: true },
+                                        );
+                                        const nextKey = detached?.data?.taskKey || detachKey;
+                                        const nextNumber = detached?.data?.taskNumber || '';
+                                        toast({
+                                            title: 'Subtask detached',
+                                            description: detached?.data?.message || 'The subtask is now a separate task.',
+                                        });
+                                        setDetachOpen(false);
+                                        setDetachKey('');
+                                        router.push(`/task-manager/${encodeURIComponent(nextKey)}${nextNumber ? `?no=${encodeURIComponent(nextNumber)}` : ''}`);
+                                    } catch (err) {
+                                        toast({
+                                            title: 'Could not detach the subtask',
+                                            description: err?.response?.data?.message || 'Try again.',
+                                        });
+                                    } finally {
+                                        setDetaching(false);
+                                    }
+                                }}
+                                className="h-9 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:opacity-40"
+                            >
+                                {detaching ? 'Detaching...' : 'Detach'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {deleteOpen && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
                     <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
                         <h2 className="text-base font-semibold text-slate-800">Delete task</h2>
                         <p className="mt-2 text-sm text-slate-600">
                             Delete {shownNumber ? `${shownNumber} — ` : ''}{task.taskName}?{' '}
-                            {generalTask
-                                ? 'This removes the task and its notifications.'
-                                : 'This removes the task, its workflow, and its notifications. The record behind it stays.'}
-                            {isSystemSuperUser()
-                                ? ' The assignee will be emailed that admin deleted this task and they no longer need to work on it.'
-                                : ''}
+                            This removes the task and its notifications.
                         </p>
                         <div className="mt-4 flex justify-end gap-2">
                             <button
@@ -1613,6 +1772,7 @@ function TaskDetailsPage() {
                     mode={subtaskOpen ? 'subtask' : 'edit'}
                     initialTask={subtaskOpen ? null : task}
                     parentTask={subtaskOpen ? task : null}
+                    parentTaskNumber={subtaskOpen ? shownNumber : ''}
                     onClose={() => {
                         setEditOpen(false);
                         setSubtaskOpen(false);
@@ -1679,7 +1839,7 @@ function TaskDetailsPage() {
                                             ? 'Complete my task'
                                             : 'Confirm Close'}
                     hint={noteAction === 'reject-date'
-                        ? 'A reason is required. The completion date stays the same, and the person who asked is emailed that reason at their company address.'
+                        ? 'A reason is required. The due date stays the same, and the person who asked is emailed that reason at their company address.'
                         : noteAction === 'reopen'
                         ? 'A reason is required. The task becomes Open again. The original assignee is emailed the task number and a link to this page.'
                         : noteAction === 'reject-completion'
@@ -1856,7 +2016,7 @@ function DateChangeApprovalModal({ task, busy, onClose, onApprove, onReject }) {
                     ) : null}
                     {error ? <p className="mt-2 text-sm text-rose-600">{error}</p> : null}
                     <p className="mt-3 text-xs text-slate-500">
-                        Approve changes the completion date to the requested date. Reject keeps the current date and emails the reason to this employee.
+                        Approve changes the due date to the requested date. Reject keeps the current date and emails the reason to this employee.
                     </p>
                 </div>
                 <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
@@ -1909,15 +2069,9 @@ function ChangeCompletionDateModal({ task, busy, onClose, onSave }) {
     const [description, setDescription] = useState('');
     const [error, setError] = useState('');
     const hasReassignee = Boolean(String(task.reassignedAssigneeName || '').trim());
-    const hint = task.dateChangeRole === 'requester'
-        ? (hasReassignee
-            ? 'A description is required. The date changes now. The requester, assignee, and reassignee are emailed at their company address.'
-            : 'A description is required. The date changes now. The requester and assignee are emailed at their company address.')
-        : task.dateChangeRole === 'reassignee'
-            ? 'A description is required. The assignee is emailed at their company address to approve or reject this change. If it is approved, the requester and reassignee are emailed.'
-            : (hasReassignee
-                ? 'A description is required. The requester is emailed at their company address to approve or reject this change. If it is approved, the assignee and reassignee are emailed.'
-                : 'A description is required. The requester is emailed at their company address to approve or reject this change. If it is approved, the assignee is emailed.');
+    const hint = hasReassignee
+        ? 'A description is required. The requester is emailed at their company address to approve or reject this change. If it is approved, the assignee and reassignee are emailed.'
+        : 'A description is required. The requester is emailed at their company address to approve or reject this change. If it is approved, the assignee is emailed.';
     const submit = () => {
         if (!description.trim()) {
             setError('Description is required.');
@@ -1931,10 +2085,10 @@ function ChangeCompletionDateModal({ task, busy, onClose, onSave }) {
                 className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
             >
-                <h2 className="text-base font-semibold text-slate-800">Change completion date</h2>
+                <h2 className="text-base font-semibold text-slate-800">Change due date</h2>
                 <p className="mt-1 text-sm text-slate-500">{hint}</p>
                 <label className="mt-4 block text-xs font-semibold text-slate-500">
-                    Current completion date
+                    Current due date
                     <input
                         type="text"
                         readOnly
@@ -1944,7 +2098,7 @@ function ChangeCompletionDateModal({ task, busy, onClose, onSave }) {
                 </label>
                 {task.originalCompletionDate ? (
                     <label className="mt-3 block text-xs font-semibold text-slate-500">
-                        Original completion date
+                        Original due date
                         <input
                             type="text"
                             readOnly
@@ -1997,7 +2151,7 @@ function ChangeCompletionDateModal({ task, busy, onClose, onSave }) {
                         onClick={submit}
                         className="h-9 rounded-lg bg-[#2563EB] px-3 text-sm font-semibold text-white disabled:opacity-60"
                     >
-                        {busy ? 'Saving...' : (task.dateChangeRole === 'requester' ? 'Change date' : 'Send for approval')}
+                        {busy ? 'Saving...' : 'Send for approval'}
                     </button>
                 </div>
             </div>
@@ -2061,11 +2215,13 @@ function Recipient({ name, role, email, photo, active }) {
 }
 
 function emailPlain(value) {
-    return String(value || '')
+    const text = String(value || '')
         .replace(/<style[\s\S]*?<\/style>/gi, ' ')
         .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/\r?\n/g, ' ')
         .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/p>/gi, '\n\n')
+        .replace(/<\/(p|div|tr|h[1-6]|li|table|section|header|footer)>/gi, '\n')
+        .replace(/<\/t[dh]>/gi, ' ')
         .replace(/<[^>]+>/g, ' ')
         .replace(/&nbsp;/gi, ' ')
         .replace(/&amp;/gi, '&')
@@ -2074,10 +2230,12 @@ function emailPlain(value) {
         .replace(/&#39;|&apos;/gi, "'")
         .replace(/&quot;/gi, '"')
         .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
-        .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
-        .replace(/[ \t]+\n/g, '\n')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim();
+        .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)));
+    return text
+        .split('\n')
+        .map((line) => line.replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n');
 }
 
 function namedEmail(address, task) {
@@ -2110,7 +2268,7 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
             cc: (item.cc || []).filter(Boolean),
             when: item.sentAt,
             failed: Boolean(item.failed),
-            message: emailPlain(item.html) || item.emailType || '',
+            message: dueDateWording(emailPlain(item.html) || item.emailType || ''),
             item,
         })),
         ...updateMails.map((item, index) => ({
@@ -2123,7 +2281,7 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
             cc: [],
             when: item.createdAt,
             failed: !item.emailSent,
-            message: String(item.text || '').trim(),
+            message: dueDateWording(String(item.text || '').trim()),
             item,
         })),
     ].sort((a, b) => new Date(b.when || 0) - new Date(a.when || 0));
@@ -2218,7 +2376,7 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
                             <dt className="text-slate-500">Status</dt><dd className="text-slate-400">:</dd>
                             <dd><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone || 'bg-yellow-100 text-yellow-800'}`}>{statusText}</span></dd>
                             <dt className="self-start text-slate-500">Message</dt><dd className="self-start text-slate-400">:</dd>
-                            <dd className="whitespace-pre-wrap text-slate-700">{open.message || 'No message copy was saved for this email.'}</dd>
+                            <dd className="whitespace-pre-wrap text-left leading-6 text-slate-700">{open.message || 'No message copy was saved for this email.'}</dd>
                         </dl>
                         {erpHref ? (
                             <a

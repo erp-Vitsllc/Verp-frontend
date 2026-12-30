@@ -7,13 +7,14 @@ import { taskNameLines } from '@/app/task-manager/taskNameLines';
 import { employeeListName } from '@/app/task-manager/taskRolePeople';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 
-const COLUMNS = [
-    { id: 'new', label: 'New', bar: 'bg-[#2563EB]' },
-    { id: 'progress', label: 'In Progress', bar: 'bg-orange-400' },
-    { id: 'approval', label: 'Pending Approval', bar: 'bg-[#2563EB]' },
-    { id: 'overdue', label: 'Overdue', bar: 'bg-rose-500' },
-    { id: 'completed', label: 'Completed', bar: 'bg-emerald-500' },
-];
+const COLUMN_BARS = {
+    mine: 'bg-[#2563EB]',
+    requested: 'bg-violet-500',
+    today: 'bg-sky-500',
+    overdue: 'bg-rose-500',
+    review: 'bg-amber-400',
+    completed: 'bg-emerald-500',
+};
 
 const TYPE_META = {
     'System Task': { label: 'System', icon: Monitor, className: 'bg-sky-50 text-sky-700' },
@@ -39,12 +40,9 @@ function closedTask(task) {
 
 export function boardColumnFor(task) {
     if (closedTask(task)) return 'completed';
-    if (task?.reviewPending || task?.completionPending || listStatus(task) === 'Pending Review') return 'approval';
+    if (task?.reviewPending || task?.completionPending || listStatus(task) === 'Pending Review') return 'review';
     if (listStatus(task) === 'Overdue') return 'overdue';
-    const stored = String(task?.status || task?.displayStatus || '').trim();
-    if (stored === 'In Progress' || task?.displayStatus === 'In Progress') return 'progress';
-    if (Array.isArray(task?.updates) && task.updates.length > 0) return 'progress';
-    return 'new';
+    return 'mine';
 }
 
 function formatDue(value) {
@@ -92,7 +90,7 @@ function AssigneeMark({ name, photo }) {
     );
 }
 
-function BoardCard({ task, title, overdue, onOpen }) {
+function BoardCard({ task, title, overdue, onOpen, parentsWithSubtasks }) {
     const type = TYPE_META[task.taskCategory] || TYPE_META['General Task'];
     const TypeIcon = type.icon;
     const priority = task.priority || 'Medium';
@@ -106,7 +104,15 @@ function BoardCard({ task, title, overdue, onOpen }) {
             className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-slate-300"
         >
             <p className="text-sm font-semibold leading-5 text-slate-900">{title}</p>
-            <p className="mt-1 text-xs text-slate-400">ID: {listedTaskNumber(task) || task.taskNumber || '—'}</p>
+            <p className="mt-1 text-xs text-slate-400">
+                ID: {listedTaskNumber(task) || task.taskNumber || '—'}
+                {(String(task?.parentTaskKey || '').trim() || task?.hasSubtasks || parentsWithSubtasks?.has(String(task?.actionId || ''))) ? (
+                    <span className="ml-1 font-semibold text-emerald-600">(G)</span>
+                ) : null}
+                {(Boolean(String(task?.workOrderNo || '').trim()) || /^Work Order\b/i.test(String(task?.requestType || '')) || task?.taskCategory === 'Project Task') ? (
+                    <span className="ml-1 font-semibold text-violet-600">(P)</span>
+                ) : null}
+            </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${type.className}`}>
                     <TypeIcon size={12} /> {type.label}
@@ -129,10 +135,11 @@ function BoardCard({ task, title, overdue, onOpen }) {
     );
 }
 
-export default function TaskBoardView({ tasks, titles, onOpen }) {
-    const grouped = COLUMNS.map((column) => ({
+export default function TaskBoardView({ columns = [], titles, onOpen, parentsWithSubtasks }) {
+    const grouped = columns.map((column) => ({
         ...column,
-        tasks: tasks.filter((task) => boardColumnFor(task) === column.id),
+        bar: column.bar || COLUMN_BARS[column.id] || 'bg-slate-300',
+        tasks: column.tasks || [],
     }));
 
     return (
@@ -158,6 +165,7 @@ export default function TaskBoardView({ tasks, titles, onOpen }) {
                                     title={title}
                                     overdue={column.id === 'overdue'}
                                     onOpen={onOpen}
+                                    parentsWithSubtasks={parentsWithSubtasks}
                                 />
                             );
                         })}
