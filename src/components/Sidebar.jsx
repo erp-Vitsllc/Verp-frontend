@@ -179,7 +179,7 @@ const menuItems = [
         href: '/task-manager',
         submenu: [
             {
-                label: 'My Open Task',
+                label: 'My Task',
                 icon: ClipboardList,
                 href: '/task-manager',
                 permissionModule: 'task_manager_mine',
@@ -188,7 +188,8 @@ const menuItems = [
                     { label: 'Due Today', icon: CalendarClock, href: '/task-manager?board=today', permissionModule: 'task_manager_mine', taskFolder: 'today' },
                     { label: 'Over Due', icon: CalendarX2, href: '/task-manager?board=overdue', permissionModule: 'task_manager_overdue', taskFolder: 'overdue' },
                     { label: 'Awaiting Approval', icon: Hourglass, href: '/task-manager?board=review', permissionModule: 'task_manager_approval', taskFolder: 'review' },
-                    { label: 'Completed Task', icon: CircleCheck, href: '/task-manager?board=completed', permissionModule: 'task_manager_completed', taskFolder: 'completed' },
+                    { label: 'Requested by Me', icon: UserRound, href: '/task-manager?board=requests', permissionModule: 'task_manager_created', taskFolder: 'requests' },
+                    { label: 'Closed Task', icon: CircleCheck, href: '/task-manager?board=completed', permissionModule: 'task_manager_completed', taskFolder: 'completed' },
                 ],
             },
             {
@@ -200,6 +201,7 @@ const menuItems = [
                 children: [
                     { label: 'Group Task', icon: GitBranch, href: '/task-manager?board=group', permissionModule: 'task_manager_all', taskFolder: 'group' },
                     { label: 'Project Task', icon: Briefcase, href: '/task-manager?board=all&type=Project%20Task', permissionModule: 'task_manager_project', taskFolder: 'project' },
+                    { label: 'All Closed Task', icon: CircleCheck, href: '/task-manager?board=allcompleted', permissionModule: 'task_manager_completed', taskFolder: 'allcompleted' },
                 ],
             },
         ],
@@ -984,7 +986,8 @@ function SidebarContent() {
         if (folderId === 'project') return type === 'Project Task';
         if (type === 'Project Task') return false;
         if (folderId === 'review') return board === 'review' || board === 'acceptance';
-        if (folderId === 'mine') return board === 'mine' || board === 'requests';
+        if (folderId === 'mine') return board === 'mine';
+        if (folderId === 'requests') return board === 'requests';
         return board === folderId;
     };
 

@@ -200,7 +200,12 @@ describe('pending hold line', () => {
         assert.equal(matchesStatusFilter({ displayStatus: 'Pending', status: 'Pending' }, 'Pending'), true);
         assert.equal(matchesStatusFilter({ displayStatus: 'Pending Due', status: 'Pending' }, 'Pending'), true);
         assert.equal(matchesStatusFilter(cancelled, 'All Status'), true);
+        assert.equal(listStatus({ displayStatus: 'Rejected', status: 'Rejected' }), 'Cancelled');
         assert.equal(matchesStatusFilter({ displayStatus: 'Rejected' }, 'Rejected'), true);
         assert.equal(matchesStatusFilter({ displayStatus: 'Completed' }, 'Completed'), true);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Closed' }, 'Closed'), true);
+        assert.equal(matchesStatusFilter(cancelled, 'Cancelled'), true);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Rejected' }, 'Cancelled'), true);
+        assert.equal(matchesStatusFilter({ displayStatus: 'Pending' }, 'Cancelled'), false);
     });
 });

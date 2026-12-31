@@ -107,10 +107,10 @@ function BoardCard({ task, title, overdue, onOpen, parentsWithSubtasks }) {
             <p className="mt-1 text-xs text-slate-400">
                 ID: {listedTaskNumber(task) || task.taskNumber || '—'}
                 {(String(task?.parentTaskKey || '').trim() || task?.hasSubtasks || parentsWithSubtasks?.has(String(task?.actionId || ''))) ? (
-                    <span className="ml-1 font-semibold text-emerald-600">(G)</span>
+                    <span className="ml-1 text-[length:inherit] font-[inherit] text-emerald-600">(G)</span>
                 ) : null}
                 {(Boolean(String(task?.workOrderNo || '').trim()) || /^Work Order\b/i.test(String(task?.requestType || '')) || task?.taskCategory === 'Project Task') ? (
-                    <span className="ml-1 font-semibold text-violet-600">(P)</span>
+                    <span className="ml-1 text-[length:inherit] font-[inherit] text-violet-600">(P)</span>
                 ) : null}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">

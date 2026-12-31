@@ -155,8 +155,7 @@ export function completionApprovalStatus(task, viewerIsRequester) {
 
 function terminalListStatus(value) {
     const status = String(value || '').trim();
-    if (status === 'Rejected') return 'Rejected';
-    if (status === 'Dismissed' || status === 'Cancelled') return 'Cancelled';
+    if (status === 'Rejected' || status === 'Dismissed' || status === 'Cancelled') return 'Cancelled';
     if (status === 'Closed' || status === 'Completed' || status === 'Approved') return 'Completed';
     return '';
 }
@@ -184,14 +183,14 @@ const OPEN_LIST_STATUSES = new Set([
     'Pending Due',
 ]);
 
-/** Pending shows open work only. Completed, Rejected, and Cancelled stay on their own choice. */
+/** Pending shows open work only. Completed and Cancelled stay on their own choice. */
 export function matchesStatusFilter(task, selected) {
     const choice = String(selected || 'All Status').trim() || 'All Status';
     if (choice === 'All Status') return true;
     const shown = listStatus(task);
     if (choice === 'Pending') return OPEN_LIST_STATUSES.has(shown);
-    if (choice === 'Completed') return shown === 'Completed';
-    if (choice === 'Rejected') return shown === 'Rejected';
+    if (choice === 'Completed' || choice === 'Closed') return shown === 'Completed' || shown === 'Closed';
+    if (choice === 'Rejected' || choice === 'Cancelled') return shown === 'Cancelled';
     return shown === choice;
 }
 

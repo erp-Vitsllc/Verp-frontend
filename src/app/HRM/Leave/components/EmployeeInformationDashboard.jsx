@@ -1440,6 +1440,19 @@ function isSuspendedAttendance(row) {
     return String(row?.statusKey || '') === 'suspended' || row?.attendanceSuspended === true;
 }
 
+/** Marked holidays stay holidays even when the stored punch is late, early, or missing. */
+function isHolidayAttendance(record, holidayDates) {
+    const date = String(record?.date || '').slice(0, 10);
+    if (String(record?.statusKey || '') === 'holiday') return true;
+    return Boolean(date && holidayDates?.has?.(date));
+}
+
+function holidaySkipsAttendanceDeduction(record, holidayDates) {
+    const key = String(record?.statusKey || '');
+    if (key === 'sandwich' || key === 'suspended' || isSuspendedAttendance(record)) return false;
+    return isHolidayAttendance(record, holidayDates);
+}
+
 /** This day is covered by comp off (the leave or punch that received the hours). */
 function compOffCoversRecord(record, note) {
     if (String(record?.statusKey || '') === 'compoff_leave') return true;
@@ -1449,7 +1462,8 @@ function compOffCoversRecord(record, note) {
     return false;
 }
 
-function attendanceDeductionAmount(record, week, daily, policy, mispunchAmounts, note) {
+function attendanceDeductionAmount(record, week, daily, policy, mispunchAmounts, note, holidayDates) {
+    if (holidaySkipsAttendanceDeduction(record, holidayDates)) return 0;
     if (record?.deductionWaived === true || compOffCoversRecord(record, note)) return 0;
     if (isSuspendedAttendance(record)) return money2(Number(daily) || 0);
     const key = deductionKind(record);
@@ -1603,8 +1617,11 @@ function formatLossHours(hours) {
     return formatDuration(Math.round(Number(hours) * 60));
 }
 
-function attendanceDeductionRows(records, policy, week, daily) {
-    const labeled = (records || []).filter((row) => ATTENDANCE_DEDUCTION_LABEL[shownDeductionKind(row)]);
+function attendanceDeductionRows(records, policy, week, daily, holidayDates) {
+    const labeled = (records || []).filter((row) => (
+        ATTENDANCE_DEDUCTION_LABEL[shownDeductionKind(row)]
+        && !holidaySkipsAttendanceDeduction(row, holidayDates)
+    ));
     const mispunchAmounts = mispunchDayAmounts(
         labeled.filter((row) => shownDeductionKind(row) === 'mispunch'),
         policy,
@@ -1629,7 +1646,7 @@ function attendanceDeductionRows(records, policy, week, daily) {
                 ? 0
                 : dayDeduction
                 ? money2(Number(daily) || 0)
-                : attendanceDeductionAmount(record, week, daily, policy, mispunchAmounts);
+                : attendanceDeductionAmount(record, week, daily, policy, mispunchAmounts, null, holidayDates);
             if (punchOnly && !(amount > 0) && !settled) return;
             const lossHours = dayDeduction
                 ? (dayHoursOf(week, record?.date) || 9)
@@ -2190,7 +2207,7 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
     const yellowLabel = kind === 'attention' ? attentionLabel(record) : '';
     const flexibleDay = isFlexibleWeek(ctx.scheduleWeek);
     const hourSettled = approvedHours != null;
-    const earlyText = forgiven || hourSettled ? '' : dayEarlyText(record, ctx.scheduleWeek);
+    const earlyText = forgiven || hourSettled || isHoliday ? '' : dayEarlyText(record, ctx.scheduleWeek);
     const description = dayDescription(record);
     const adjustment = inMonth && !beforeStart && !ctx.salaryLock?.locked ? ctx.adjustmentByDate.get(dateKey) : null;
     const adjustmentText = adjustmentNote(adjustment ? { date: dateKey, ...adjustment } : null);
@@ -2224,9 +2241,12 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
         : money2((earnsDayRate ? dayRate : 0) + extraPay);
     const deductionWaived = record?.deductionWaived === true;
     let deduct = counted
-        ? money2(attendanceDeductionAmount(payRecord, ctx.scheduleWeek, ctx.salaryDaily, ctx.leavePolicy || {}, ctx.mispunchAmounts, dayNote))
+        ? money2(attendanceDeductionAmount(payRecord, ctx.scheduleWeek, ctx.salaryDaily, ctx.leavePolicy || {}, ctx.mispunchAmounts, dayNote, ctx.holidayDates))
         : null;
-    if (counted && kind === 'absent' && !record && !deductionWaived && !(deduct > 0)) {
+    if (counted && (isHoliday || isWeeklyOff) && !sandwiched) {
+        deduct = 0;
+    }
+    if (counted && kind === 'absent' && !record && !isHoliday && !isWeeklyOff && !deductionWaived && !(deduct > 0)) {
         const unauthTimes = ctx.leavePolicy?.unauthorizedDeductionDays == null ? 2 : n(ctx.leavePolicy.unauthorizedDeductionDays);
         deduct = money2(unauthTimes * dayRate);
     }
@@ -2234,7 +2254,7 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
         deduct = money2(dayRate);
     }
     const doubleDeduction = deduct > 0 && deductionTimes(payRecord, ctx.leavePolicy || {}) === 2;
-    const lateText = forgiven || hourSettled ? '' : dayLateText(record, ctx.scheduleWeek);
+    const lateText = forgiven || hourSettled || isHoliday ? '' : dayLateText(record, ctx.scheduleWeek);
     const visibleLate = lateText && lateText !== '—' && lateText !== '0 Hours' ? lateText : '';
     const visibleEarly = earlyText && earlyText !== '—' && earlyText !== '0 Hours' ? earlyText : '';
     const punchKind = shownEventKind(record);
@@ -2256,10 +2276,10 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
     const compOffInk = 'text-[#0F766E]';
     const timeInTone = timeInLabel === 'Comp Off'
         ? compOffInk
-        : (punchKind === 'late_arrived' || visibleLate || (punchKind === 'mispunch' && missingIn) ? lateInk : '');
+        : (!isHoliday && (punchKind === 'late_arrived' || visibleLate || (punchKind === 'mispunch' && missingIn)) ? lateInk : '');
     const timeOutTone = timeOutLabel === 'Comp Off'
         ? compOffInk
-        : (punchKind === 'early_go' || visibleEarly || (punchKind === 'mispunch' && missingOut) ? lateInk : '');
+        : (!isHoliday && (punchKind === 'early_go' || visibleEarly || (punchKind === 'mispunch' && missingOut)) ? lateInk : '');
     const cellTag = inMonth && !beforeStart ? attendanceCellTag(record, dayNote) : '';
     const offDayOtHours = offDayWorked
         ? paidOvertimeHours(record, dayNote)
@@ -2273,7 +2293,9 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
         ? waivedPunchLabel
         : forgiven && !leaveStatus
         ? 'Present (on time)'
-        : visibleLate && visibleEarly
+        : isHoliday && !sandwiched
+            ? 'Holiday'
+            : visibleLate && visibleEarly
             ? 'Late Arrival · Early Go'
             : (yellowLabel || kindLabel(kind));
     const moreLines = [];
@@ -2285,7 +2307,8 @@ function AttendanceDayCell({ day, ctx, hoveredDate, setHoveredDate, compact = fa
     const otPay = otHours > 0 ? money2(otHours * hourRate) : 0;
     const dayMinutes = scheduled > 0 ? scheduled : 10 * 60;
     const shortOfDay = worked != null && dayMinutes > 0 && worked + 1 < dayMinutes;
-    let sideMode = (deduct > 0 || (shortOfDay && !(otHours > 0))) ? 'deduction' : (otHours > 0 ? 'ot' : '');
+    const offDayPaid = (isHoliday || isWeeklyOff) && !sandwiched;
+    let sideMode = (!offDayPaid && (deduct > 0 || (shortOfDay && !(otHours > 0)))) ? 'deduction' : (otHours > 0 ? 'ot' : '');
     const chargedHours = sideMode === 'deduction'
         ? chargedDeductionHours(payRecord, ctx.scheduleWeek, ctx.leavePolicy || {})
         : 0;
@@ -3898,11 +3921,12 @@ export default function EmployeeInformationDashboard({
     const attendanceMinutes = useMemo(() => {
         if (period === 'all') return { late: null, early: null };
         const source = period === 'month' ? leaveMonthRecords : (profile?.events || []);
+        const working = (source || []).filter((row) => !isHolidayAttendance(row, holidayDates));
         return {
-            late: sumStatusMinutes(source, scheduleWeek, 'late_arrived', 'in'),
-            early: sumStatusMinutes(source, scheduleWeek, 'early_go', 'out'),
+            late: sumStatusMinutes(working, scheduleWeek, 'late_arrived', 'in'),
+            early: sumStatusMinutes(working, scheduleWeek, 'early_go', 'out'),
         };
-    }, [period, leaveMonthRecords, profile?.events, scheduleWeek]);
+    }, [period, leaveMonthRecords, profile?.events, scheduleWeek, holidayDates]);
 
     const yearStats = useMemo(() => profilePeriodStats(profile), [profile]);
     const activeStats = period === 'all' ? allTimeStats || profilePeriodStats(null) : period === 'year' ? yearStats : monthStats;
@@ -4121,7 +4145,10 @@ export default function EmployeeInformationDashboard({
         const mispunchAmounts = mispunchDayAmounts(
             monthRecords.filter((row) => {
                 const date = String(row?.date || '');
-                return (!countFrom || date >= countFrom) && (!countTo || date <= countTo) && deductionKind(row) === 'mispunch';
+                return (!countFrom || date >= countFrom)
+                    && (!countTo || date <= countTo)
+                    && deductionKind(row) === 'mispunch'
+                    && !holidaySkipsAttendanceDeduction(row, holidayDates);
             }),
             policy,
             daily,
@@ -4246,11 +4273,11 @@ export default function EmployeeInformationDashboard({
     const calendarNotes = additionBundle.calendarNotes || {};
     const mispunchAmounts = useMemo(
         () => mispunchDayAmounts(
-            countedRecords.filter((row) => deductionKind(row) === 'mispunch'),
+            countedRecords.filter((row) => deductionKind(row) === 'mispunch' && !holidaySkipsAttendanceDeduction(row, holidayDates)),
             profile?.leavePolicy || {},
             salaryBasis.daily,
         ),
-        [countedRecords, profile?.leavePolicy, salaryBasis.daily],
+        [countedRecords, profile?.leavePolicy, salaryBasis.daily, holidayDates],
     );
     const deductionRows = useMemo(() => {
         const policy = profile?.leavePolicy || {};
@@ -4267,7 +4294,7 @@ export default function EmployeeInformationDashboard({
             statusKey: 'sandwich',
             reason: 'Weekly off or holiday between leave',
         }));
-        const deductionSource = countedRecords;
+        const deductionSource = countedRecords.filter((row) => !holidaySkipsAttendanceDeduction(row, holidayDates));
         const noteOf = (row) => calendarNotes[String(row?.date || '').slice(0, 10)] || null;
         const rowWaived = (row) => row?.deductionWaived === true || hoursForgiven(row);
         const rowSettled = (row) => rowWaived(row) || compOffCoversRecord(row, noteOf(row));
@@ -4310,12 +4337,12 @@ export default function EmployeeInformationDashboard({
             const hours = kind === 'late_arrived' ? gaps.late : gaps.early;
             return hours > 0 ? hours / total : 0;
         };
-        const punchAmountOf = (kind) => countedRecords.reduce((sum, row) => {
+        const punchAmountOf = (kind) => deductionSource.reduce((sum, row) => {
             const share = punchShare(row, kind);
             if (!(share > 0)) return sum;
-            return sum + attendanceDeductionAmount(row, scheduleWeek, daily, policy, mispunchAmounts, noteOf(row)) * share;
+            return sum + attendanceDeductionAmount(row, scheduleWeek, daily, policy, mispunchAmounts, noteOf(row), holidayDates) * share;
         }, 0);
-        const punchCountOf = (kind) => countedRecords.filter((row) => {
+        const punchCountOf = (kind) => deductionSource.filter((row) => {
             const key = deductionKind(row);
             if (key !== 'late_arrived' && key !== 'early_go') return false;
             if (isFlexibleWeek(scheduleWeek)) return key === kind;
@@ -4325,10 +4352,10 @@ export default function EmployeeInformationDashboard({
             const hours = kind === 'late_arrived' ? gaps.late : gaps.early;
             return hours > 0;
         }).length;
-        const missedPunchChargeCount = countedRecords.filter(
+        const missedPunchChargeCount = deductionSource.filter(
             (row) => deductionKind(row) === 'mispunch' && isChargeableMispunch(row),
         ).length;
-        const missedPunchCount = countedRecords.filter((row) => deductionKind(row) === 'mispunch').length;
+        const missedPunchCount = deductionSource.filter((row) => deductionKind(row) === 'mispunch').length;
         const punchAmount = money2([...mispunchAmounts.values()].reduce((sum, amount) => sum + amount, 0));
         const dayRate = payMoney(daily, 2);
         const hourNote = isFlexibleWeek(scheduleWeek)
@@ -4394,7 +4421,7 @@ export default function EmployeeInformationDashboard({
                 count: authCount,
                 amount: money2(deductionSource.reduce((sum, row) => {
                     if (shownDeductionKind(row) !== 'authorized_leave') return sum;
-                    return sum + attendanceDeductionAmount(row, scheduleWeek, daily, policy, mispunchAmounts, noteOf(row));
+                    return sum + attendanceDeductionAmount(row, scheduleWeek, daily, policy, mispunchAmounts, noteOf(row), holidayDates);
                 }, 0)),
                 note: authDays
                     ? `${authDays} × ${authTimes} day × ${dayRate}`
@@ -4445,7 +4472,7 @@ export default function EmployeeInformationDashboard({
                 reason: 'Weekly off or holiday between leave',
             })),
         ];
-        const attendance = attendanceDeductionRows(withSandwich, profile?.leavePolicy || {}, scheduleWeek, salaryBasis.daily);
+        const attendance = attendanceDeductionRows(withSandwich, profile?.leavePolicy || {}, scheduleWeek, salaryBasis.daily, holidayDates);
         const moneyRows = financialDeductionRows({
             fines,
             loans,

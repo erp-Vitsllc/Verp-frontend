@@ -17,7 +17,7 @@ function isInteractiveTarget(target) {
  * Every cell gets a real <a> so right-click uses the browser native menu
  * (Open link in new tab / window) across the whole row.
  */
-function enhanceCellsWithNativeLink(tdChildren, href, onLinkClick) {
+function enhanceCellsWithNativeLink(tdChildren, href, onLinkClick, openInNewTab) {
     return Children.map(tdChildren, (child) => {
         if (!isValidElement(child) || (child.type !== 'td' && child.type !== 'th')) {
             return child;
@@ -32,6 +32,8 @@ function enhanceCellsWithNativeLink(tdChildren, href, onLinkClick) {
                         className="absolute inset-0 z-[1]"
                         tabIndex={-1}
                         aria-hidden="true"
+                        target={openInNewTab ? '_blank' : undefined}
+                        rel={openInNewTab ? 'noopener noreferrer' : undefined}
                         onClick={onLinkClick}
                     />
                     <div className="relative z-[2] pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_select]:pointer-events-auto [&_textarea]:pointer-events-auto [&_label]:pointer-events-auto [&_[data-row-nav-ignore]]:pointer-events-auto">
@@ -53,11 +55,20 @@ export default function ListTableRowLink({
     router,
     listReturnHref,
     enabled = true,
+    openInNewTab = false,
     children,
 }) {
     if (!enabled || !href || !isValidElement(children)) {
         return children;
     }
+
+    const openTask = () => {
+        if (openInNewTab) {
+            window.open(href, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        navigateFromList(router, href, listReturnHref);
+    };
 
     const handleLinkClick = (event) => {
         if (event.defaultPrevented) return;
@@ -68,7 +79,7 @@ export default function ListTableRowLink({
         // Must navigate here — do not call handleNavigateFromListClick after preventDefault,
         // that helper bails when defaultPrevented and left the row click a no-op.
         event.preventDefault();
-        navigateFromList(router, href, listReturnHref);
+        openTask();
     };
 
     const handleRowClick = (event) => {
@@ -79,6 +90,11 @@ export default function ListTableRowLink({
         // Right/middle-click must not navigate — only the browser menu or auxclick on the real <a>.
         if (event.button !== 0) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (openInNewTab) {
+            event.preventDefault();
+            openTask();
+            return;
+        }
         handleNavigateFromListClick(event, router, href, listReturnHref);
     };
 
@@ -87,7 +103,7 @@ export default function ListTableRowLink({
         if (event.defaultPrevented) return;
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            navigateFromList(router, href, listReturnHref);
+            openTask();
         }
     };
 
@@ -95,6 +111,7 @@ export default function ListTableRowLink({
         children.props.children,
         href,
         handleLinkClick,
+        openInNewTab,
     );
 
     return cloneElement(children, {

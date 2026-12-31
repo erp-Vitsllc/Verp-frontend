@@ -7,14 +7,8 @@ import { useToast } from '@/hooks/use-toast';
 import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
 import LinkedText from '@/app/task-manager/linkedText';
 
-const TASK_TYPES = ['General Task'];
-const TASK_TYPE = TASK_TYPES[0];
-
-function manualTaskType(value) {
-    const type = value === 'Work Flow Task' ? 'Workflow Task' : String(value || '').trim();
-    if (type === 'Project Task') return 'Project Task';
-    return TASK_TYPES.includes(type) ? type : TASK_TYPE;
-}
+const TASK_TYPE = 'General Task';
+const TASK_NAME_MAX = 50;
 const PRIORITIES = ['Low', 'Medium', 'High'];
 const PRIORITY_DOT = {
     Low: 'accent-emerald-600',
@@ -153,7 +147,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
         setForm(
             initialTask
                 ? {
-                      taskType: manualTaskType(initialTask.taskCategory || initialTask.taskType),
+                      taskType: TASK_TYPE,
                       priority: initialTask.priority || 'Medium',
                       taskName: initialTask.taskName || '',
                       description: initialTask.description || '',
@@ -267,6 +261,10 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
             setError('Task name is required.');
             return;
         }
+        if (form.taskName.trim().length > TASK_NAME_MAX) {
+            setError('Task name must be 50 characters or less.');
+            return;
+        }
         if (!form.assigneeId) {
             setError('Select an assignee.');
             return;
@@ -288,7 +286,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                 );
             const priority = form.priority;
             const payload = {
-                taskType: creatingSubtask ? 'General Task' : manualTaskType(form.taskType),
+                taskType: TASK_TYPE,
                 priority,
                 taskName: form.taskName.trim(),
                 description: form.description.trim(),
@@ -312,7 +310,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
             });
             onCreated?.(res.data?.task || {
                 actionId: initialTask?.actionId,
-                taskType: manualTaskType(form.taskType),
+                taskType: TASK_TYPE,
                 priority,
                 taskName: form.taskName,
             });
@@ -364,8 +362,9 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                         <FieldLabel required>Task Name</FieldLabel>
                         <input
                             value={form.taskName}
-                            onChange={(event) => setField('taskName', event.target.value)}
+                            onChange={(event) => setField('taskName', event.target.value.slice(0, TASK_NAME_MAX))}
                             placeholder="Enter task name"
+                            maxLength={TASK_NAME_MAX}
                             className={fieldClass}
                         />
                     </label>
@@ -385,84 +384,69 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <label>
-                            <FieldLabel required>Task Type</FieldLabel>
-                            <select
-                                value={creatingSubtask ? 'General Task' : manualTaskType(form.taskType)}
-                                onChange={(event) => setField('taskType', event.target.value)}
-                                disabled={creatingSubtask}
-                                className={fieldClass}
+                    <div>
+                        <FieldLabel required>Assignee</FieldLabel>
+                        <div className="relative" ref={pickerRef}>
+                            <button
+                                type="button"
+                                disabled={loadingPeople || assigneeLocked}
+                                onClick={() => {
+                                    if (justPickedRef.current) {
+                                        setPickerOpen(false);
+                                        return;
+                                    }
+                                    setPickerOpen((open) => !open);
+                                }}
+                                className={`${fieldClass} text-left`}
                             >
-                                {(creatingSubtask ? ['General Task'] : form.taskType === 'Project Task' ? ['Project Task'] : TASK_TYPES).map((item) => (
-                                    <option key={item}>{item}</option>
-                                ))}
-                            </select>
-                        </label>
-                        <div>
-                            <FieldLabel required>Assignee</FieldLabel>
-                            <div className="relative" ref={pickerRef}>
-                                <button
-                                    type="button"
-                                    disabled={loadingPeople || assigneeLocked}
-                                    onClick={() => {
-                                        if (justPickedRef.current) {
-                                            setPickerOpen(false);
-                                            return;
-                                        }
-                                        setPickerOpen((open) => !open);
-                                    }}
-                                    className={`${fieldClass} text-left`}
-                                >
-                                    <span className={selectedEmployee ? 'truncate text-slate-800' : 'truncate text-slate-400'}>
-                                        {loadingPeople
-                                            ? 'Loading users...'
-                                            : selectedEmployee
-                                              ? `${selectedEmployee.name}${selectedEmployee.employeeId ? ` (${selectedEmployee.employeeId})` : ''}`
-                                              : 'Select assignee'}
-                                    </span>
-                                </button>
-                                {pickerOpen && !assigneeLocked ? (
-                                    <div className="absolute bottom-full z-30 mb-1 w-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg">
-                                        <div className="relative border-b border-slate-100 p-2">
-                                            <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                                            <input
-                                                autoFocus
-                                                value={employeeQuery}
-                                                onChange={(event) => setEmployeeQuery(event.target.value)}
-                                                placeholder="Search employee"
-                                                aria-label="Search employee"
-                                                className="h-9 w-full rounded-md border border-slate-200 pl-8 pr-2 text-sm text-slate-800 outline-none focus:border-blue-500"
-                                            />
-                                        </div>
-                                        <ul className="max-h-52 overflow-y-auto py-1">
-                                            {visibleEmployees.length === 0 ? (
-                                                <li className="px-3 py-2 text-sm text-slate-500">No employees found</li>
-                                            ) : visibleEmployees.map((employee) => (
-                                                <li key={employee.id}>
-                                                    <button
-                                                        type="button"
-                                                        onMouseDown={(event) => {
-                                                            event.preventDefault();
-                                                            selectEmployee(employee.id);
-                                                        }}
-                                                        onClick={() => selectEmployee(employee.id)}
-                                                        className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                                                            employee.id === form.assigneeId ? 'bg-blue-50 font-semibold text-[#2563EB]' : 'text-slate-700'
-                                                        }`}
-                                                    >
-                                                        {employee.name}{employee.employeeId ? ` (${employee.employeeId})` : ''}
-                                                    </button>
-                                                </li>
-                                            ))}
-                                        </ul>
+                                <span className={selectedEmployee ? 'truncate text-slate-800' : 'truncate text-slate-400'}>
+                                    {loadingPeople
+                                        ? 'Loading users...'
+                                        : selectedEmployee
+                                          ? `${selectedEmployee.name}${selectedEmployee.employeeId ? ` (${selectedEmployee.employeeId})` : ''}`
+                                          : 'Select assignee'}
+                                </span>
+                            </button>
+                            {pickerOpen && !assigneeLocked ? (
+                                <div className="absolute bottom-full z-30 mb-1 w-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg">
+                                    <div className="relative border-b border-slate-100 p-2">
+                                        <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            autoFocus
+                                            value={employeeQuery}
+                                            onChange={(event) => setEmployeeQuery(event.target.value)}
+                                            placeholder="Search employee"
+                                            aria-label="Search employee"
+                                            className="h-9 w-full rounded-md border border-slate-200 pl-8 pr-2 text-sm text-slate-800 outline-none focus:border-blue-500"
+                                        />
                                     </div>
-                                ) : null}
-                            </div>
-                            {assigneeLocked ? (
-                                <p className="mt-1 text-xs text-slate-500">Only the current assignee or admin super user can change the assignee.</p>
+                                    <ul className="max-h-52 overflow-y-auto py-1">
+                                        {visibleEmployees.length === 0 ? (
+                                            <li className="px-3 py-2 text-sm text-slate-500">No employees found</li>
+                                        ) : visibleEmployees.map((employee) => (
+                                            <li key={employee.id}>
+                                                <button
+                                                    type="button"
+                                                    onMouseDown={(event) => {
+                                                        event.preventDefault();
+                                                        selectEmployee(employee.id);
+                                                    }}
+                                                    onClick={() => selectEmployee(employee.id)}
+                                                    className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
+                                                        employee.id === form.assigneeId ? 'bg-blue-50 font-semibold text-[#2563EB]' : 'text-slate-700'
+                                                    }`}
+                                                >
+                                                    {employee.name}{employee.employeeId ? ` (${employee.employeeId})` : ''}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
                             ) : null}
                         </div>
+                        {assigneeLocked ? (
+                            <p className="mt-1 text-xs text-slate-500">Only the current assignee or admin super user can change the assignee.</p>
+                        ) : null}
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -8,23 +8,28 @@ import {
     ArrowDown,
     ArrowUp,
     Calendar,
-    CheckCircle2,
     ChevronDown,
     ChevronRight,
     ChevronUp,
     Briefcase,
     ClipboardList,
+    Cog,
     Eye,
+    FileText,
     Flag,
+    GitBranch,
     Hourglass,
     LayoutGrid,
     List,
     MoreHorizontal,
     Plus,
     Search,
+    UserRound,
 } from 'lucide-react';
 import CreateTaskModal from '@/app/task-manager/CreateTaskModal';
 import TaskBoardView from '@/app/task-manager/TaskBoardView';
+import TaskOverviewModal from '@/app/task-manager/TaskOverviewModal';
+import TaskDueDateRangePicker from '@/app/task-manager/TaskDueDateRangePicker';
 import ListTableRowLink from '@/components/ListTableRowLink';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
@@ -40,7 +45,6 @@ import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { basePersonName, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from '@/app/task-manager/taskRolePeople';
 import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
 import { buildListReturnHref } from '@/utils/listReturnNavigation';
-import { deletedTaskToastDescription, refreshAfterTaskDelete } from '@/app/task-manager/refreshAfterTaskDelete';
 import {
     canViewTaskFolder,
     firstAllowedTaskFolderHref,
@@ -55,30 +59,43 @@ const PAGE_SIZE_OPTIONS = [
 ];
 const SCOPES = ['My Task', 'All Task'];
 const TASK_BOARDS = [
-    { id: 'mine', label: 'My Open Task' },
+    { id: 'mine', label: 'My Task' },
     { id: 'today', label: 'Due Today' },
     { id: 'overdue', label: 'Over Due' },
     { id: 'review', label: 'Awaiting Approval' },
-    { id: 'completed', label: 'Completed Task' },
+    { id: 'completed', label: 'Closed Task' },
     { id: 'all', label: 'All Task' },
     { id: 'group', label: 'Group Task' },
-    { id: 'allcompleted', label: 'Completed Tasks' },
+    { id: 'allcompleted', label: 'All Closed Task' },
     { id: 'cancelled', label: 'Cancelled Task' },
-    { id: 'requests', label: 'Created by Me' },
+    { id: 'requests', label: 'Requested by Me' },
     { id: 'reassigned', label: 'Reassigned Tasks' },
     { id: 'acceptance', label: 'Pending Acceptance' },
 ];
 const ALL_USER_BOARDS = ['all', 'group', 'allcompleted', 'cancelled'];
 const MINE_FAMILY_BOARDS = ['mine', 'today', 'overdue', 'review', 'completed', 'acceptance', 'requests'];
 const CLOSED_BOARDS = ['completed', 'allcompleted', 'cancelled'];
+const MINE_LIST_TABS = [
+    { id: 'mine', label: 'My Task' },
+    { id: 'today', label: 'Due Today' },
+    { id: 'overdue', label: 'Over Due' },
+    { id: 'review', label: 'Waiting for Approval' },
+    { id: 'requests', label: 'Requested by Me' },
+];
+const ALL_LIST_TABS = [
+    { id: 'all', label: 'All Task' },
+    { id: 'group', label: 'Group Task' },
+    { id: 'project', label: 'Project Task' },
+    { id: 'allcompleted', label: 'All Closed Task' },
+];
 const DATE_RANGES = [
     { id: 'all', label: 'All Days' },
     { id: 'today', label: 'Today' },
-    { id: 'prevDay', label: 'Prev Day' },
+    { id: 'thisWeek', label: 'This Week' },
     { id: 'thisMonth', label: 'This Month' },
-    { id: 'prevMonth', label: 'Prev Month' },
+    { id: 'prevMonth', label: 'Previous Month' },
     { id: 'thisYear', label: 'This Year' },
-    { id: 'prevYear', label: 'Prev Year' },
+    { id: 'prevYear', label: 'Previous Year' },
     { id: 'custom', label: 'Custom' },
 ];
 const TYPE_FILTERS = ['All Types', 'System Task', 'Workflow Task', 'General Task', 'Project Task'];
@@ -90,8 +107,24 @@ const STATUSES = [
     { value: 'All Status', label: 'All Status' },
     { value: 'Pending', label: 'Pending' },
     { value: 'Completed', label: 'Completed' },
-    { value: 'Rejected', label: 'Rejected' },
+    { value: 'Cancelled', label: 'Cancelled' },
 ];
+const GROUP_STATUSES = [
+    { value: 'All Status', label: 'All' },
+    { value: 'Pending', label: 'Pending' },
+    { value: 'Cancelled', label: 'Cancelled' },
+    { value: 'Completed', label: 'Completed' },
+];
+const COMPLETED_STATUSES = [
+    { value: 'Closed', label: 'Closed' },
+    { value: 'Cancelled', label: 'Cancelled' },
+];
+const STATUS_VALUES = [...new Set([
+    ...STATUSES.map((item) => item.value),
+    ...GROUP_STATUSES.map((item) => item.value),
+    ...COMPLETED_STATUSES.map((item) => item.value),
+    'Overdue',
+])];
 const PRIORITIES = ['All Priority', 'High', 'Medium', 'Low'];
 
 const AVATAR_COLORS = ['#3B82F6', '#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#0EA5E9', '#EC4899'];
@@ -176,8 +209,8 @@ function TaskNumberMarks({ task, parentsWithSubtasks }) {
     if (!group && !project) return null;
     return (
         <>
-            {group ? <span className="ml-1 font-semibold text-emerald-600">(G)</span> : null}
-            {project ? <span className="ml-1 font-semibold text-violet-600">(P)</span> : null}
+            {group ? <span className="ml-1 text-[length:inherit] font-[inherit] text-emerald-600">(G)</span> : null}
+            {project ? <span className="ml-1 text-[length:inherit] font-[inherit] text-violet-600">(P)</span> : null}
         </>
     );
 }
@@ -224,7 +257,41 @@ function oneOf(value, allowed, fallback) {
 
 function statusValue(value, fallback = 'Pending') {
     if (value === 'Overdue') return 'Overdue';
-    return STATUSES.some((item) => item.value === value) ? value : fallback;
+    return STATUS_VALUES.includes(value) ? value : fallback;
+}
+
+function statusFilterOptions(board, typeFilter) {
+    if (typeFilter === 'Project Task') return STATUSES;
+    if (board === 'group') return GROUP_STATUSES;
+    if (board === 'completed' || board === 'allcompleted') return COMPLETED_STATUSES;
+    return null;
+}
+
+function defaultStatusForView(board, typeFilter) {
+    if (typeFilter !== 'Project Task' && (board === 'completed' || board === 'allcompleted')) return 'Closed';
+    return 'All Status';
+}
+
+function isAllTaskFamily(board, typeFilter) {
+    return typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board);
+}
+
+function activeListTabId(board, typeFilter) {
+    if (typeFilter === 'Project Task') return 'project';
+    return board;
+}
+
+function taskMatchesAllCard(task, card, viewer) {
+    if (!card) return true;
+    if (!taskIsOpenState(task)) return false;
+    if (card === 'today') return taskDueToday(task);
+    if (card === 'overdue') return taskOverdueByDate(task) || listStatus(task) === 'Overdue';
+    if (card === 'review') {
+        return taskAwaitingStage(task)
+            || openTaskTabs(task, tabRole(task, viewer)).review
+            || projectTaskBucket(task) === 'approval';
+    }
+    return true;
 }
 
 function readTaskListFilters(params) {
@@ -232,16 +299,22 @@ function readTaskListFilters(params) {
     const size = paramValue(params, 'size', '10');
     const boardIds = TASK_BOARDS.map((item) => item.id);
     const rawBoard = paramValue(params, 'board', '');
-    const boardParam = rawBoard === 'acceptance' ? 'review' : rawBoard === 'requests' ? 'mine' : rawBoard;
+    const boardParam = rawBoard === 'acceptance' ? 'review' : rawBoard;
     const board = boardIds.includes(boardParam)
         ? boardParam
         : paramValue(params, 'scope', '') === 'All Task'
             ? 'all'
             : 'mine';
     const typeFilter = oneOf(paramValue(params, 'type', 'All Types'), TYPE_FILTERS, 'All Types');
-    const defaultScope = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task';
-    const defaultStatus = 'All Status';
-    const stateFallback = typeFilter === 'Project Task'
+    const defaultScope = ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task';
+    const defaultStatus = defaultStatusForView(board, typeFilter);
+    const allowedStatuses = (statusFilterOptions(board, typeFilter) || []).map((item) => item.value);
+    const rawStatus = paramValue(params, 'status', defaultStatus);
+    const requestedStatus = statusValue(rawStatus === 'Rejected' ? 'Cancelled' : rawStatus, defaultStatus);
+    const status = allowedStatuses.length
+        ? (allowedStatuses.includes(requestedStatus) || requestedStatus === 'Overdue' ? requestedStatus : defaultStatus)
+        : 'All Status';
+    const stateFallback = typeFilter === 'Project Task' || board === 'group'
         ? 'all'
         : (CLOSED_BOARDS.includes(board) ? 'closed' : 'open');
     return {
@@ -255,9 +328,10 @@ function readTaskListFilters(params) {
         datePreset: oneOf(paramValue(params, 'date', 'all'), DATE_RANGES.map((item) => item.id), 'all'),
         fromDate: paramValue(params, 'from'),
         toDate: paramValue(params, 'to'),
-        status: statusValue(paramValue(params, 'status', defaultStatus), defaultStatus),
+        status,
         priority: oneOf(paramValue(params, 'priority', 'All Priority'), PRIORITIES, 'All Priority'),
         projectBucket: oneOf(paramValue(params, 'project', ''), ['', 'pending', 'approval', 'completed'], ''),
+        allCard: oneOf(paramValue(params, 'card', ''), ['', 'today', 'overdue', 'review'], ''),
         page: Number.isFinite(page) && page > 0 ? page : 1,
         pageSizeChoice: oneOf(size, PAGE_SIZE_OPTIONS.map((item) => item.id), '10'),
         view: paramValue(params, 'view', '') === 'board' ? 'board' : 'list',
@@ -272,10 +346,7 @@ function taskManagerListHref({ board = 'mine', type = '', project = '', priority
         if (project) params.set('project', project);
     } else {
         if (board && board !== 'mine') params.set('board', board);
-        if (type && type !== 'All Types') {
-            params.set('board', board === 'mine' ? 'all' : (board || 'all'));
-            params.set('type', type);
-        }
+        if (type && type !== 'All Types') params.set('type', type);
     }
     if (priority && priority !== 'All Priority') params.set('priority', priority);
     if (view === 'board') params.set('view', 'board');
@@ -517,9 +588,16 @@ function taskOverdueByDate(task) {
 }
 
 function taskInBoard(task, board, viewer) {
-    if (board === 'all' || board === 'group') return taskIsOpenState(task);
-    if (board === 'completed') return taskIsCompleted(task) && myOpenTaskForViewer(task, viewer);
-    if (board === 'allcompleted') return taskIsCompleted(task);
+    if (board === 'all') return taskIsOpenState(task);
+    if (board === 'group') return true;
+    if (board === 'completed') {
+        const shown = listStatus(task);
+        return myOpenTaskForViewer(task, viewer) && (taskIsCompleted(task) || shown === 'Cancelled');
+    }
+    if (board === 'allcompleted') {
+        const shown = listStatus(task);
+        return taskIsCompleted(task) || shown === 'Cancelled';
+    }
     if (board === 'cancelled') {
         const shown = listStatus(task);
         return shown === 'Cancelled' || shown === 'Rejected';
@@ -570,7 +648,14 @@ function taskOnBoardForTab(task, board, viewer, stateFilter, tab) {
     if (board === 'review' || board === 'acceptance') {
         return taskIsOpenState(task) && (taskAwaitingStage(task) || projectTaskBucket(task) === 'approval');
     }
-    if (board === 'completed' || board === 'allcompleted') return taskIsCompleted(task);
+    if (board === 'completed') {
+        const shown = listStatus(task);
+        return taskIsCompleted(task) || shown === 'Cancelled';
+    }
+    if (board === 'allcompleted') {
+        const shown = listStatus(task);
+        return taskIsCompleted(task) || shown === 'Cancelled';
+    }
     if (board === 'cancelled') {
         const shown = listStatus(task);
         return shown === 'Cancelled' || shown === 'Rejected';
@@ -599,7 +684,15 @@ function taskOnBoard(task, board, viewer, stateFilter) {
         if (stateFilter === 'closed') return taskIsClosedState(task);
         return true;
     }
-    if (board === 'completed' || board === 'allcompleted' || board === 'cancelled') return taskInBoard(task, board, viewer);
+    if (board === 'completed') {
+        const shown = listStatus(task);
+        return myOpenTaskForViewer(task, viewer) && (taskIsCompleted(task) || shown === 'Cancelled');
+    }
+    if (board === 'allcompleted') {
+        const shown = listStatus(task);
+        return taskIsCompleted(task) || shown === 'Cancelled';
+    }
+    if (board === 'cancelled') return taskInBoard(task, board, viewer);
     if (board === 'requests') {
         if (taskWaitingOnRequester(task)) return false;
         const requesterDone = finishedRoles(task, viewer).includes('requester');
@@ -691,9 +784,11 @@ function resolveDateRange(preset, customFrom, customTo) {
     if (!today) return { from: '', to: '' };
     const [year, month] = today.split('-').map(Number);
     if (preset === 'today') return { from: today, to: today };
-    if (preset === 'prevDay') {
-        const prev = addDays(today, -1);
-        return { from: prev, to: prev };
+    if (preset === 'thisWeek') {
+        const weekday = new Date(Date.UTC(year, month - 1, Number(today.slice(-2)))).getUTCDay();
+        const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+        const from = addDays(today, mondayOffset);
+        return { from, to: addDays(from, 6) };
     }
     if (preset === 'thisMonth') return monthBounds(year, month);
     if (preset === 'prevMonth') {
@@ -1214,14 +1309,14 @@ function FolderStatCard({ label, value, icon: Icon, iconClass, active, onClick }
         <button
             type="button"
             onClick={onClick}
-            className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-4 text-left shadow-sm ${active ? 'border-blue-300 ring-2 ring-blue-100' : 'border-slate-200'}`}
+            className={`flex min-w-0 flex-col items-start gap-1.5 rounded-xl border bg-white px-2 py-2 text-left shadow-sm ${active ? 'border-blue-300 ring-2 ring-blue-100' : 'border-slate-200'}`}
         >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}>
-                <Icon size={20} />
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${iconClass}`}>
+                <Icon size={14} />
             </span>
             <span className="min-w-0">
-                <p className="text-sm text-slate-500">{label}</p>
-                <p className="mt-1 text-[28px] font-bold leading-none tabular-nums text-slate-900">{value}</p>
+                <p className="text-[11px] font-medium leading-tight text-slate-500">{label}</p>
+                <p className="mt-0.5 text-lg font-bold leading-none tabular-nums text-slate-900">{value}</p>
             </span>
         </button>
     );
@@ -1403,9 +1498,11 @@ function TaskManagerContent() {
     const [datePreset, setDatePreset] = useState(filtersFromUrl.datePreset);
     const [fromDate, setFromDate] = useState(filtersFromUrl.fromDate);
     const [toDate, setToDate] = useState(filtersFromUrl.toDate);
+    const [customCalendarOpen, setCustomCalendarOpen] = useState(false);
     const [status, setStatus] = useState(filtersFromUrl.status);
     const [priority, setPriority] = useState(filtersFromUrl.priority);
     const [projectBucket, setProjectBucket] = useState(filtersFromUrl.projectBucket);
+    const [allCard, setAllCard] = useState(filtersFromUrl.allCard);
     const [pageSizeChoice, setPageSizeChoice] = useState(filtersFromUrl.pageSizeChoice);
     const [page, setPage] = useState(filtersFromUrl.page);
     const [allGroupsOpen, setAllGroupsOpen] = useState(false);
@@ -1417,14 +1514,15 @@ function TaskManagerContent() {
     const [createOpen, setCreateOpen] = useState(false);
     const [editTask, setEditTask] = useState(null);
     const [assignTask, setAssignTask] = useState(null);
-    const [deleteTask, setDeleteTask] = useState(null);
-    const [deleting, setDeleting] = useState(false);
+    const [cancelTask, setCancelTask] = useState(null);
+    const [cancelling, setCancelling] = useState(false);
     const [subtaskParent, setSubtaskParent] = useState(null);
     const [detachState, setDetachState] = useState(null);
     const [detaching, setDetaching] = useState(false);
     const [closeTask, setCloseTask] = useState(null);
     const [closeRemarks, setCloseRemarks] = useState('');
     const [closing, setClosing] = useState(false);
+    const [previewTask, setPreviewTask] = useState(null);
 
     if (urlKeyRef.current !== urlKey) {
         urlKeyRef.current = urlKey;
@@ -1442,6 +1540,7 @@ function TaskManagerContent() {
         setStatus(filtersFromUrl.status);
         setPriority(filtersFromUrl.priority);
         setProjectBucket(filtersFromUrl.projectBucket);
+        setAllCard(filtersFromUrl.allCard);
         setPageSizeChoice(filtersFromUrl.pageSizeChoice);
         setPage(filtersFromUrl.page);
     }
@@ -1449,7 +1548,7 @@ function TaskManagerContent() {
     const listReturnParams = useMemo(() => ({
         board: board !== 'mine' ? board : '',
         state: board === 'completed' || stateFilter !== 'open' ? stateFilter : '',
-        scope: scope !== (typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task') ? scope : '',
+        scope: scope !== (ALL_USER_BOARDS.includes(board) ? 'All Task' : 'My Task') ? scope : '',
         type: typeFilter !== 'All Types' ? typeFilter : '',
         q: query || '',
         employee: '',
@@ -1461,6 +1560,7 @@ function TaskManagerContent() {
         status: status !== 'All Status' ? status : '',
         priority: priority !== 'All Priority' ? priority : '',
         project: projectBucket || '',
+        card: isAllTaskFamily(board, typeFilter) && allCard ? allCard : '',
         page: page > 1 ? page : '',
         size: pageSizeChoice !== '10' ? pageSizeChoice : '',
         view: viewMode === 'board' ? 'board' : '',
@@ -1479,6 +1579,7 @@ function TaskManagerContent() {
         status,
         priority,
         projectBucket,
+        allCard,
         page,
         pageSizeChoice,
     ]);
@@ -1502,6 +1603,7 @@ function TaskManagerContent() {
             setStatus(next.status);
             setPriority(next.priority);
             setProjectBucket(next.projectBucket);
+            setAllCard(next.allCard);
             setPageSizeChoice(next.pageSizeChoice);
             setPage(next.page);
         };
@@ -1605,7 +1707,7 @@ function TaskManagerContent() {
         priority,
     ]);
 
-    const folderListTab = typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board) ? 'all' : 'mine';
+    const folderListTab = ALL_USER_BOARDS.includes(board) ? 'all' : board === 'requests' ? 'requested' : 'mine';
     const peopleScope = folderListTab === 'mine' ? 'My Task' : 'All Task';
     const showRequester = true;
     const showAssignee = folderListTab !== 'mine';
@@ -1664,38 +1766,66 @@ function TaskManagerContent() {
                     });
             });
     }, [tasks, viewer, listFilter, folderListTab, workOrderNumbers, typeFilter, showRequester, showAssignee]);
+    const cardScopeTasks = useMemo(() => {
+        const shared = {
+            ...listFilter,
+            scope: 'All Task',
+            typeFilter: 'All Types',
+            requesterQuery: showRequester ? listFilter.requesterQuery : '',
+            assigneeQuery: showAssignee ? listFilter.assigneeQuery : '',
+            includeStatus: true,
+            workOrderNumbers,
+        };
+        const allFamily = folderListTab === 'all';
+        return tasks
+            .map((task) => rowForViewer(task, viewer))
+            .filter((task) => {
+                if (!taskMatchesListFilters(task, shared)) return false;
+                if (allFamily) return true;
+                if (folderListTab === 'requested') return requestedByViewer(task, viewer);
+                return myOpenTaskForViewer(task, viewer);
+            });
+    }, [tasks, viewer, listFilter, folderListTab, workOrderNumbers, showRequester, showAssignee]);
     const boardSummary = useMemo(() => {
-        const mineView = folderListTab === 'mine';
-        const inViewerScope = (task) => (folderListTab === 'all' ? true : myOpenTaskForViewer(task, viewer));
-        const openInScope = (task) => taskIsOpenState(task) && inViewerScope(task);
-        const mine = viewTasks.filter((task) => (
-            mineView ? taskInBoard(task, 'mine', viewer) : openInScope(task)
-        ));
-        const dueToday = viewTasks.filter((task) => openInScope(task) && taskDueToday(task));
-        const overdue = viewTasks.filter((task) => (
-            openInScope(task) && (taskOverdueByDate(task) || listStatus(task) === 'Overdue')
-        ));
-        const waiting = viewTasks.filter((task) => (
-            openInScope(task) && (
+        const open = cardScopeTasks.filter((task) => taskIsOpenState(task));
+        const typeCount = (type) => open.filter((task) => (
+            type === 'Project Task'
+                ? isProjectTask(task)
+                : displayTaskType(task.taskCategory) === type && !isProjectTask(task)
+        )).length;
+        const requested = tasks
+            .map((task) => rowForViewer(task, viewer))
+            .filter((task) => (
+                requestedByViewer(task, viewer)
+                && taskIsOpenState(task)
+                && taskMatchesListFilters(task, {
+                    ...listFilter,
+                    scope: 'All Task',
+                    typeFilter: 'All Types',
+                    includeStatus: true,
+                    workOrderNumbers,
+                })
+            ));
+        return {
+            pendingActions: open.length,
+            dueToday: open.filter((task) => taskDueToday(task)).length,
+            overdue: open.filter((task) => taskOverdueByDate(task) || listStatus(task) === 'Overdue').length,
+            waiting: open.filter((task) => (
                 taskAwaitingStage(task)
                 || openTaskTabs(task, tabRole(task, viewer)).review
                 || projectTaskBucket(task) === 'approval'
-            )
-        ));
-        const completed = viewTasks.filter((task) => (
-            taskIsCompleted(task) && (folderListTab === 'all' || inViewerScope(task))
-        ));
-        return {
-            overdue: overdue.length,
-            completed: completed.length,
-            dueToday: dueToday.length,
-            waiting: waiting.length,
-            pendingActions: mine.length,
+            )).length,
+            requested: requested.length,
+            group: open.filter((task) => isGroupListedTask(task, parentTaskKeys(cardScopeTasks))).length,
+            system: typeCount('System Task'),
+            general: typeCount('General Task'),
+            workflow: typeCount('Workflow Task'),
+            project: typeCount('Project Task'),
         };
-    }, [viewTasks, folderListTab, viewer]);
+    }, [cardScopeTasks, tasks, viewer, listFilter, workOrderNumbers]);
     const parentsWithSubtasks = useMemo(() => parentTaskKeys(tasks), [tasks]);
     const filtered = useMemo(() => {
-        const listState = status === 'Completed' || status === 'Rejected' ? 'closed' : stateFilter;
+        const listState = status === 'Completed' || status === 'Rejected' || status === 'Cancelled' ? 'closed' : stateFilter;
         const sharedFilters = {
             ...listFilter,
             scope: 'All Task',
@@ -1713,12 +1843,13 @@ function TaskManagerContent() {
                 .map((task) => rowForViewer(task, viewer))
                 .filter((task) => (
                     (statusChosen
-                        ? true
+                        ? (status === 'Cancelled' ? listStatus(task) === 'Cancelled' : listStatus(task) !== 'Cancelled')
                         : listState === 'open'
                             ? taskIsOpenState(task)
                             : listState === 'closed'
-                                ? taskIsClosedState(task)
-                                : true)
+                                ? taskIsClosedState(task) && listStatus(task) !== 'Cancelled'
+                                : listStatus(task) !== 'Cancelled')
+                    && taskMatchesAllCard(task, allCard, viewer)
                     && taskMatchesListFilters(task, {
                         ...sharedFilters,
                         typeFilter: 'Project Task',
@@ -1738,16 +1869,14 @@ function TaskManagerContent() {
             const seen = new Set();
             const rowMatches = (task) => (
                 taskMatchesListTab(task, viewer, folderListTab)
+                && taskMatchesAllCard(task, allCard, viewer)
+                && (status === 'Cancelled' ? listStatus(task) === 'Cancelled' : listStatus(task) !== 'Cancelled')
                 && taskMatchesListFilters(task, sharedFilters)
             );
             rows.forEach((task) => {
                 if (String(task.parentTaskKey || '').trim()) return;
                 const kids = childrenByParent.get(String(task.actionId || '')) || [];
                 if (!kids.length) return;
-                const parentOpen = taskIsOpenState(task);
-                const childOpen = kids.some((kid) => taskIsOpenState(kid));
-                if (listState === 'open' && !parentOpen && !childOpen) return;
-                if (listState === 'closed' && (parentOpen || childOpen)) return;
                 const parentMatches = rowMatches(task);
                 const matchingKids = kids.filter((kid) => rowMatches(kid));
                 if (!parentMatches && !matchingKids.length) return;
@@ -1755,7 +1884,8 @@ function TaskManagerContent() {
                     groupRows.push(task);
                     seen.add(task.actionId);
                 }
-                (parentMatches ? kids : matchingKids).forEach((kid) => {
+                const kidsToShow = status === 'All Status' && parentMatches ? kids : matchingKids;
+                kidsToShow.forEach((kid) => {
                     if (seen.has(kid.actionId)) return;
                     groupRows.push(kid);
                     seen.add(kid.actionId);
@@ -1766,10 +1896,11 @@ function TaskManagerContent() {
         return tasks
             .filter((task) => (
                 taskOnBoardForTab(task, board, viewer, listState, folderListTab)
+                && taskMatchesAllCard(task, folderListTab === 'all' ? allCard : '', viewer)
                 && taskMatchesListFilters(task, sharedFilters)
             ))
             .map((task) => rowForViewer(task, viewer));
-    }, [tasks, board, viewer, listFilter, folderListTab, typeFilter, stateFilter, status, projectBucket, workOrderNumbers, showRequester, showAssignee]);
+    }, [tasks, board, viewer, listFilter, folderListTab, typeFilter, stateFilter, status, projectBucket, allCard, workOrderNumbers, showRequester, showAssignee]);
     const sorted = useMemo(
         () => sortTaskRows(filtered, sortKey, sortDirection, titles, viewer, board),
         [filtered, sortKey, sortDirection, titles, board, viewer],
@@ -1819,15 +1950,45 @@ function TaskManagerContent() {
     const selectBoard = (next) => {
         const params = new URLSearchParams();
         if (next && next !== 'mine') params.set('board', next);
-        if (typeFilter === 'Project Task') {
+        if (typeFilter && typeFilter !== 'All Types' && next !== 'mine') params.set('type', typeFilter);
+        if (viewMode === 'board') params.set('view', 'board');
+        const query = params.toString();
+        router.push(query ? `/task-manager?${query}` : '/task-manager');
+    };
+
+    const selectListTab = (tabId) => {
+        const params = new URLSearchParams();
+        if (tabId === 'project') {
             params.set('board', 'all');
             params.set('type', 'Project Task');
-        } else if (typeFilter && typeFilter !== 'All Types') {
-            params.set('type', typeFilter);
+        } else if (tabId && tabId !== 'mine') {
+            params.set('board', tabId);
         }
         if (viewMode === 'board') params.set('view', 'board');
         const query = params.toString();
         router.push(query ? `/task-manager?${query}` : '/task-manager');
+    };
+
+    const selectTypeCard = (type) => {
+        const params = new URLSearchParams();
+        const nextType = typeFilter === type ? '' : type;
+        if (board && board !== 'mine') params.set('board', board);
+        if (nextType) params.set('type', nextType);
+        if (isAllTaskFamily(board, typeFilter) && allCard) params.set('card', allCard);
+        if (viewMode === 'board') params.set('view', 'board');
+        const query = params.toString();
+        router.push(query ? `/task-manager?${query}` : '/task-manager');
+    };
+
+    const selectAllCard = (card) => {
+        const params = new URLSearchParams();
+        const nextBoard = typeFilter === 'Project Task' ? 'all' : (board && board !== 'mine' ? board : 'all');
+        if (nextBoard !== 'mine') params.set('board', nextBoard);
+        if (typeFilter && typeFilter !== 'All Types') params.set('type', typeFilter);
+        if (card && allCard !== card) params.set('card', card);
+        if (viewMode === 'board') params.set('view', 'board');
+        const query = params.toString();
+        router.push(query ? `/task-manager?${query}` : '/task-manager?board=all');
     };
 
     const selectViewMode = (next) => {
@@ -1851,7 +2012,7 @@ function TaskManagerContent() {
         const columns = [];
         columns.push({
             id: 'mine',
-            label: mineView ? 'My Open Task' : 'Open Tasks',
+            label: mineView ? 'My Task' : 'Open Tasks',
             tasks: boardTasks.filter((task) => (
                 mineView ? taskInBoard(task, 'mine', viewer) : openInScope(task)
             )),
@@ -1882,7 +2043,7 @@ function TaskManagerContent() {
             },
             {
                 id: 'completed',
-                label: 'Completed Tasks',
+                label: 'Closed Tasks',
                 tasks: boardTasks.filter((task) => (
                     taskIsCompleted(task) && (folderListTab === 'all' || inViewerScope(task))
                 )),
@@ -1912,9 +2073,11 @@ function TaskManagerContent() {
         setDatePreset('all');
         setFromDate('');
         setToDate('');
-        setStatus('All Status');
+        setCustomCalendarOpen(false);
+        setStatus(defaultStatusForView(board, typeFilter));
         setPriority('All Priority');
         setProjectBucket('');
+        setAllCard('');
         setSortKey('listDate');
         setSortDirection('desc');
         setPage(1);
@@ -1980,6 +2143,7 @@ function TaskManagerContent() {
                 })}
                 router={router}
                 listReturnHref={listReturnHref}
+                openInNewTab
             >
                 <tr className={`cursor-pointer border-b border-slate-50 hover:bg-slate-50/70 ${nested ? 'border-l-4 border-l-indigo-200 bg-indigo-50/40' : ''}`}>
                     <td className={`py-3.5 ${nested ? 'pl-8 pr-3' : 'px-4'}`}>
@@ -2058,15 +2222,17 @@ function TaskManagerContent() {
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     event.preventDefault();
-                                    router.push(taskDetailsHref({
-                                        ...task,
-                                        displayTaskNumber: workOrderNumbers.get(task.actionId) || '',
-                                    }));
+                                    setOpenMenu(null);
+                                    setPreviewTask({
+                                        actionId: task.actionId,
+                                        displayNumber: workOrderNumbers.get(task.actionId) || listedTaskNumber(task) || task.taskNumber || '',
+                                    });
                                 }}
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
                             >
                                 <Eye size={16} />
                             </button>
+                            {!taskIsClosedState(task) ? (
                             <button
                                 type="button"
                                 aria-label={`Actions for ${task.taskNumber}`}
@@ -2093,6 +2259,7 @@ function TaskManagerContent() {
                             >
                                 <MoreHorizontal size={16} />
                             </button>
+                            ) : null}
                         </div>
                     </td>
                 </tr>
@@ -2138,47 +2305,174 @@ function TaskManagerContent() {
                         </div>
                     </div>
 
-                    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                        <FolderStatCard
-                            label="My Open Tasks"
-                            value={boardSummary.pendingActions}
-                            icon={ClipboardList}
-                            iconClass="bg-blue-50 text-blue-600"
-                            active={board === 'mine' && typeFilter !== 'Project Task'}
-                            onClick={() => selectBoard('mine')}
-                        />
-                        <FolderStatCard
-                            label="Due Today"
-                            value={boardSummary.dueToday}
-                            icon={Calendar}
-                            iconClass="bg-blue-50 text-blue-600"
-                            active={board === 'today'}
-                            onClick={() => selectBoard('today')}
-                        />
-                        <FolderStatCard
-                            label="Overdue"
-                            value={boardSummary.overdue}
-                            icon={AlertCircle}
-                            iconClass="bg-rose-50 text-rose-600"
-                            active={board === 'overdue'}
-                            onClick={() => selectBoard('overdue')}
-                        />
-                        <FolderStatCard
-                            label="Waiting for Approval"
-                            value={boardSummary.waiting}
-                            icon={Hourglass}
-                            iconClass="bg-amber-50 text-amber-600"
-                            active={board === 'review'}
-                            onClick={() => selectBoard('review')}
-                        />
-                        <FolderStatCard
-                            label="Completed"
-                            value={boardSummary.completed}
-                            icon={CheckCircle2}
-                            iconClass="bg-emerald-50 text-emerald-600"
-                            active={board === 'completed'}
-                            onClick={() => selectBoard('completed')}
-                        />
+                    <div className="mb-4 grid grid-cols-9 gap-2">
+                        {isAllTaskFamily(board, typeFilter) ? (
+                            <>
+                                <FolderStatCard
+                                    label="All Task"
+                                    value={boardSummary.pendingActions}
+                                    icon={ClipboardList}
+                                    iconClass="bg-blue-50 text-blue-600"
+                                    active={board === 'all' && typeFilter === 'All Types' && !allCard}
+                                    onClick={() => selectListTab('all')}
+                                />
+                                <FolderStatCard
+                                    label="Due Today"
+                                    value={boardSummary.dueToday}
+                                    icon={Calendar}
+                                    iconClass="bg-blue-50 text-blue-600"
+                                    active={allCard === 'today'}
+                                    onClick={() => selectAllCard('today')}
+                                />
+                                <FolderStatCard
+                                    label="Over Due"
+                                    value={boardSummary.overdue}
+                                    icon={AlertCircle}
+                                    iconClass="bg-rose-50 text-rose-600"
+                                    active={allCard === 'overdue'}
+                                    onClick={() => selectAllCard('overdue')}
+                                />
+                                <FolderStatCard
+                                    label="Waiting for Approval"
+                                    value={boardSummary.waiting}
+                                    icon={Hourglass}
+                                    iconClass="bg-amber-50 text-amber-600"
+                                    active={allCard === 'review'}
+                                    onClick={() => selectAllCard('review')}
+                                />
+                                <FolderStatCard
+                                    label="Group Task"
+                                    value={boardSummary.group}
+                                    icon={GitBranch}
+                                    iconClass="bg-violet-50 text-violet-600"
+                                    active={board === 'group' && typeFilter !== 'Project Task'}
+                                    onClick={() => selectListTab('group')}
+                                />
+                                <FolderStatCard
+                                    label="System Task"
+                                    value={boardSummary.system}
+                                    icon={Cog}
+                                    iconClass="bg-blue-50 text-blue-600"
+                                    active={typeFilter === 'System Task'}
+                                    onClick={() => selectTypeCard('System Task')}
+                                />
+                                <FolderStatCard
+                                    label="Workflow Task"
+                                    value={boardSummary.workflow}
+                                    icon={GitBranch}
+                                    iconClass="bg-violet-50 text-violet-600"
+                                    active={typeFilter === 'Workflow Task'}
+                                    onClick={() => selectTypeCard('Workflow Task')}
+                                />
+                                <FolderStatCard
+                                    label="General Task"
+                                    value={boardSummary.general}
+                                    icon={FileText}
+                                    iconClass="bg-slate-100 text-slate-600"
+                                    active={typeFilter === 'General Task'}
+                                    onClick={() => selectTypeCard('General Task')}
+                                />
+                                <FolderStatCard
+                                    label="Project Task"
+                                    value={boardSummary.project}
+                                    icon={Briefcase}
+                                    iconClass="bg-emerald-50 text-emerald-600"
+                                    active={typeFilter === 'Project Task'}
+                                    onClick={() => selectTypeCard('Project Task')}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <FolderStatCard
+                                    label="My Task"
+                                    value={boardSummary.pendingActions}
+                                    icon={ClipboardList}
+                                    iconClass="bg-blue-50 text-blue-600"
+                                    active={board === 'mine' && typeFilter === 'All Types'}
+                                    onClick={() => selectBoard('mine')}
+                                />
+                                <FolderStatCard
+                                    label="Due Today"
+                                    value={boardSummary.dueToday}
+                                    icon={Calendar}
+                                    iconClass="bg-blue-50 text-blue-600"
+                                    active={board === 'today'}
+                                    onClick={() => selectBoard('today')}
+                                />
+                                <FolderStatCard
+                                    label="Over Due"
+                                    value={boardSummary.overdue}
+                                    icon={AlertCircle}
+                                    iconClass="bg-rose-50 text-rose-600"
+                                    active={board === 'overdue'}
+                                    onClick={() => selectBoard('overdue')}
+                                />
+                                <FolderStatCard
+                                    label="Waiting Approval"
+                                    value={boardSummary.waiting}
+                                    icon={Hourglass}
+                                    iconClass="bg-amber-50 text-amber-600"
+                                    active={board === 'review'}
+                                    onClick={() => selectBoard('review')}
+                                />
+                                <FolderStatCard
+                                    label="Requested by Me"
+                                    value={boardSummary.requested}
+                                    icon={UserRound}
+                                    iconClass="bg-sky-50 text-sky-600"
+                                    active={board === 'requests'}
+                                    onClick={() => selectBoard('requests')}
+                                />
+                                <FolderStatCard
+                                    label="System Task"
+                                    value={boardSummary.system}
+                                    icon={Cog}
+                                    iconClass="bg-blue-50 text-blue-600"
+                                    active={typeFilter === 'System Task'}
+                                    onClick={() => selectTypeCard('System Task')}
+                                />
+                                <FolderStatCard
+                                    label="General Task"
+                                    value={boardSummary.general}
+                                    icon={FileText}
+                                    iconClass="bg-slate-100 text-slate-600"
+                                    active={typeFilter === 'General Task'}
+                                    onClick={() => selectTypeCard('General Task')}
+                                />
+                                <FolderStatCard
+                                    label="Workflow Task"
+                                    value={boardSummary.workflow}
+                                    icon={GitBranch}
+                                    iconClass="bg-violet-50 text-violet-600"
+                                    active={typeFilter === 'Workflow Task'}
+                                    onClick={() => selectTypeCard('Workflow Task')}
+                                />
+                                <FolderStatCard
+                                    label="Project Task"
+                                    value={boardSummary.project}
+                                    icon={Briefcase}
+                                    iconClass="bg-emerald-50 text-emerald-600"
+                                    active={typeFilter === 'Project Task'}
+                                    onClick={() => selectTypeCard('Project Task')}
+                                />
+                            </>
+                        )}
+                    </div>
+
+                    <div className="mb-4 flex flex-wrap items-end gap-1 border-b border-slate-200">
+                        {(isAllTaskFamily(board, typeFilter) ? ALL_LIST_TABS : MINE_LIST_TABS).map((tab) => {
+                            const active = activeListTabId(board, typeFilter) === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => selectListTab(tab.id)}
+                                    className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${active ? 'border-[#2563EB] bg-blue-50 text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
                     </div>
 
                     <div className="mb-4 flex flex-wrap items-end gap-3">
@@ -2196,23 +2490,7 @@ function TaskManagerContent() {
                                 className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400"
                             />
                         </label>
-                        <label className="min-w-[140px]">
-                            <span className="mb-1 block text-xs font-semibold text-slate-500">Task Type</span>
-                            <select
-                                value={typeFilter}
-                                onChange={(event) => {
-                                    setTypeFilter(event.target.value);
-                                    if (event.target.value !== 'Project Task') setProjectBucket('');
-                                    setPage(1);
-                                }}
-                                aria-label="Task type"
-                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
-                            >
-                                {TYPE_FILTERS.map((item) => (
-                                    <option key={item}>{item}</option>
-                                ))}
-                            </select>
-                        </label>
+                        {statusFilterOptions(board, typeFilter) ? (
                         <label className="min-w-[140px]">
                             <span className="mb-1 block text-xs font-semibold text-slate-500">Status</span>
                             <select
@@ -2225,11 +2503,12 @@ function TaskManagerContent() {
                                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                             >
                                 {status === 'Overdue' ? <option value="Overdue" hidden>Pending Due</option> : null}
-                                {STATUSES.map((item) => (
-                                    <option key={item.value} value={item.value}>{item.value === 'All Status' ? 'All Statuses' : item.label}</option>
+                                {statusFilterOptions(board, typeFilter).map((item) => (
+                                    <option key={item.value} value={item.value}>{item.value === 'All Status' && typeFilter === 'Project Task' ? 'All Statuses' : item.label}</option>
                                 ))}
                             </select>
                         </label>
+                        ) : null}
                         <label className="min-w-[140px]">
                             <span className="mb-1 block text-xs font-semibold text-slate-500">Priority</span>
                             <select
@@ -2286,19 +2565,39 @@ function TaskManagerContent() {
                         ) : null}
                         <label className="min-w-[150px]">
                             <span className="mb-1 block text-xs font-semibold text-slate-500">Due Date</span>
-                            <select
-                                value={datePreset}
-                                onChange={(event) => {
-                                    setDatePreset(event.target.value);
-                                    setPage(1);
-                                }}
-                                aria-label="Due Date"
-                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
-                            >
-                                {DATE_RANGES.map((item) => (
-                                    <option key={item.id} value={item.id}>{item.id === 'all' ? 'All Dates' : item.label}</option>
-                                ))}
-                            </select>
+                            <div className="flex items-center gap-2">
+                                <select
+                                    value={datePreset}
+                                    onChange={(event) => {
+                                        const next = event.target.value;
+                                        setDatePreset(next);
+                                        setCustomCalendarOpen(next === 'custom');
+                                        setPage(1);
+                                    }}
+                                    onClick={() => {
+                                        if (datePreset === 'custom') setCustomCalendarOpen(true);
+                                    }}
+                                    aria-label="Due Date"
+                                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
+                                >
+                                    {DATE_RANGES.map((item) => (
+                                        <option key={item.id} value={item.id}>{item.id === 'all' ? 'All Dates' : item.label}</option>
+                                    ))}
+                                </select>
+                                {datePreset === 'custom' ? (
+                                    <TaskDueDateRangePicker
+                                        startValue={fromDate}
+                                        endValue={toDate}
+                                        open={customCalendarOpen}
+                                        onOpenChange={setCustomCalendarOpen}
+                                        onApply={(from, to) => {
+                                            setFromDate(from);
+                                            setToDate(to);
+                                            setPage(1);
+                                        }}
+                                    />
+                                ) : null}
+                            </div>
                         </label>
                         <button
                             type="button"
@@ -2308,41 +2607,6 @@ function TaskManagerContent() {
                             Reset
                         </button>
                     </div>
-                    {datePreset === 'custom' ? (
-                        <div className="mb-4 flex flex-wrap gap-3">
-                            <label className="flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
-                                <span className="text-xs font-semibold text-slate-400">Start</span>
-                                <input
-                                    type="date"
-                                    value={fromDate}
-                                    max={toDate || undefined}
-                                    onChange={(event) => {
-                                        const next = event.target.value;
-                                        setFromDate(next);
-                                        if (next && toDate && next > toDate) setToDate(next);
-                                        setPage(1);
-                                    }}
-                                    aria-label="Start date"
-                                    className="bg-transparent text-sm text-slate-700 outline-none"
-                                />
-                            </label>
-                            <label className="flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2">
-                                <span className="text-xs font-semibold text-slate-400">End</span>
-                                <input
-                                    type="date"
-                                    value={toDate}
-                                    min={fromDate || undefined}
-                                    onChange={(event) => {
-                                        setToDate(event.target.value);
-                                        setPage(1);
-                                    }}
-                                    aria-label="End date"
-                                    className="bg-transparent text-sm text-slate-700 outline-none"
-                                />
-                            </label>
-                        </div>
-                    ) : null}
-
                     {viewMode === 'board' ? (
                         <div>
                             {loading ? (
@@ -2354,7 +2618,7 @@ function TaskManagerContent() {
                                     columns={boardColumns}
                                     titles={titles}
                                     parentsWithSubtasks={parentsWithSubtasks}
-                                    onOpen={(task) => router.push(taskDetailsHref(task))}
+                                    onOpen={(task) => window.open(taskDetailsHref(task), '_blank', 'noopener,noreferrer')}
                                 />
                             )}
                         </div>
@@ -2476,6 +2740,13 @@ function TaskManagerContent() {
                     )}
                 </div>
             </div>
+            {previewTask ? (
+                <TaskOverviewModal
+                    taskKey={previewTask.actionId}
+                    displayNumber={previewTask.displayNumber}
+                    onClose={() => setPreviewTask(null)}
+                />
+            ) : null}
             <CreateTaskModal
                 open={createOpen || Boolean(editTask) || Boolean(assignTask) || Boolean(subtaskParent)}
                 initialTask={assignTask || editTask}
@@ -2513,11 +2784,29 @@ function TaskManagerContent() {
                 >
                     {[
                         { id: 'edit', label: 'Edit' },
-                        { id: 'delete', label: 'Delete' },
+                        { id: 'cancel', label: 'Cancel' },
                         { id: 'subtask', label: 'Create subtask' },
                         { id: 'detach', label: 'Detach task' },
                         { id: 'close', label: 'Close task' },
-                    ].map((item) => {
+                    ].filter((item) => {
+                        const task = tasks.find((row) => row.actionId === openMenu.id);
+                        if (taskIsClosedState(task)) return false;
+                        if (item.id === 'cancel') {
+                            return Boolean(task?.canCancel);
+                        }
+                        if (item.id === 'edit') {
+                            const general = Boolean(String(task?.parentTaskKey || '').trim())
+                                || displayTaskType(task?.taskCategory) === 'General Task';
+                            return Boolean(general && task?.canEdit);
+                        }
+                        if (item.id === 'detach') {
+                            return isGroupListedTask(task, parentsWithSubtasks);
+                        }
+                        if (item.id === 'subtask' || item.id === 'close') {
+                            return Boolean(task?.canManageTask);
+                        }
+                        return true;
+                    }).map((item) => {
                         const task = tasks.find((row) => row.actionId === openMenu.id);
                         return (
                             <button
@@ -2527,24 +2816,19 @@ function TaskManagerContent() {
                                     setOpenMenu(null);
                                     if (!task) return;
                                     if (item.id === 'edit') {
-                                        if (!task.canEdit) {
-                                            toast({ title: 'Cannot edit this task', description: 'Edit is not available for this task.' });
+                                        if (!task.canEdit || (displayTaskType(task.taskCategory) !== 'General Task' && !String(task.parentTaskKey || '').trim())) {
+                                            toast({ title: 'Cannot edit this task', description: 'Edit is available for a general task you created.' });
                                             return;
                                         }
                                         setEditTask(task);
                                         return;
                                     }
-                                    if (item.id === 'delete') {
-                                        if (displayTaskType(task.taskCategory) !== 'General Task' || !task.canDelete) {
-                                            toast({
-                                                title: 'Cannot delete this task',
-                                                description: task.deleteBlockedByAssignee
-                                                    ? 'This task has an assignee. Delete is disabled.'
-                                                    : 'Delete is available for a general task you created.',
-                                            });
+                                    if (item.id === 'cancel') {
+                                        if (!task.canCancel) {
+                                            toast({ title: 'Cannot cancel this task', description: 'Only the requester or the assignee can cancel this task.' });
                                             return;
                                         }
-                                        setDeleteTask(task);
+                                        setCancelTask(task);
                                         return;
                                     }
                                     try {
@@ -2572,7 +2856,7 @@ function TaskManagerContent() {
                                                 return;
                                             }
                                             if (!detail.canDetach) {
-                                                toast({ title: 'Cannot detach this task', description: 'Only the requester or the assignee can detach a subtask.' });
+                                                toast({ title: 'Cannot detach this task', description: 'This task cannot be detached.' });
                                                 return;
                                             }
                                             setDetachState({
@@ -2628,55 +2912,48 @@ function TaskManagerContent() {
                     })}
                 </div>
             )}
-            {deleteTask && (
+            {cancelTask && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
                     <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
-                        <h2 className="text-base font-semibold text-slate-800">Delete task</h2>
+                        <h2 className="text-base font-semibold text-slate-800">Cancel task</h2>
                         <p className="mt-2 text-sm text-slate-600">
-                            Delete {deleteTask.taskNumber ? `${deleteTask.taskNumber} — ` : ''}{deleteTask.taskName}?{' '}
-                            This removes the task and its notifications.
+                            Are you sure to cancel this task?
                         </p>
                         <div className="mt-4 flex justify-end gap-2">
                             <button
                                 type="button"
-                                disabled={deleting}
-                                onClick={() => setDeleteTask(null)}
+                                disabled={cancelling}
+                                onClick={() => setCancelTask(null)}
                                 className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
                             >
-                                Cancel
+                                No
                             </button>
                             <button
                                 type="button"
-                                disabled={deleting}
+                                disabled={cancelling}
                                 onClick={async () => {
-                                    setDeleting(true);
+                                    setCancelling(true);
                                     try {
-                                        const deleted = await axiosInstance.delete(
-                                            `/Employee/task-manager/tasks/${encodeURIComponent(deleteTask.actionId)}`,
+                                        await axiosInstance.post(
+                                            `/Employee/task-manager/tasks/${encodeURIComponent(cancelTask.actionId)}/cancel`,
+                                            {},
                                             { skipToast: true },
                                         );
-                                        toast({
-                                            title: 'Task deleted',
-                                            description: deletedTaskToastDescription(
-                                                displayTaskType(deleteTask.taskCategory),
-                                                deleted?.data,
-                                            ),
-                                        });
-                                        setDeleteTask(null);
-                                        refreshAfterTaskDelete();
+                                        toast({ title: 'Task cancelled', description: 'This task is cancelled. It now shows under Cancelled.' });
+                                        setCancelTask(null);
                                         load();
                                     } catch (err) {
                                         toast({
-                                            title: 'Could not delete the task',
+                                            title: 'Could not cancel the task',
                                             description: err?.response?.data?.message || 'Try again.',
                                         });
                                     } finally {
-                                        setDeleting(false);
+                                        setCancelling(false);
                                     }
                                 }}
                                 className="h-9 rounded-lg bg-rose-600 px-3 text-sm font-semibold text-white disabled:opacity-60"
                             >
-                                {deleting ? 'Deleting...' : 'Delete'}
+                                {cancelling ? 'Cancelling...' : 'Yes, cancel'}
                             </button>
                         </div>
                     </div>
@@ -2730,7 +3007,7 @@ function TaskManagerContent() {
                                             { skipToast: true },
                                         );
                                         toast({
-                                            title: 'Task detached',
+                                            title: detached?.data?.requested ? 'Detach request sent' : 'Task detached',
                                             description: detached?.data?.message || 'The subtask is now a separate task.',
                                         });
                                         setDetachState(null);

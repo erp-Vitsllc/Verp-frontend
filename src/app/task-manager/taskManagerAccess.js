@@ -2,15 +2,16 @@ import { TASK_MANAGER_FOLDER_IDS } from '@/constants/taskManagerModulePermission
 import { getUserPermissions, hasAnyPermission, isAdmin } from '@/utils/permissions';
 
 export const TASK_MANAGER_FOLDERS = [
-    { id: 'mine', label: 'My Open Task', permissionModule: 'task_manager_mine', href: '/task-manager' },
+    { id: 'mine', label: 'My Task', permissionModule: 'task_manager_mine', href: '/task-manager' },
     { id: 'today', label: 'Due Today', permissionModule: 'task_manager_mine', href: '/task-manager?board=today' },
     { id: 'overdue', label: 'Over Due', permissionModule: 'task_manager_overdue', href: '/task-manager?board=overdue' },
     { id: 'review', label: 'Awaiting Approval', permissionModule: 'task_manager_approval', extraModules: ['task_manager_acceptance'], href: '/task-manager?board=review' },
-    { id: 'completed', label: 'Completed Task', permissionModule: 'task_manager_completed', href: '/task-manager?board=completed' },
+    { id: 'requests', label: 'Requested by Me', permissionModule: 'task_manager_created', extraModules: ['task_manager_mine'], href: '/task-manager?board=requests' },
+    { id: 'completed', label: 'Closed Task', permissionModule: 'task_manager_completed', href: '/task-manager?board=completed' },
     { id: 'all', label: 'All Task', permissionModule: 'task_manager_all', href: '/task-manager?board=all' },
     { id: 'group', label: 'Group Task', permissionModule: 'task_manager_all', href: '/task-manager?board=group' },
     { id: 'project', label: 'Project Task', permissionModule: 'task_manager_project', href: '/task-manager?board=all&type=Project%20Task' },
-    { id: 'allcompleted', label: 'Completed Tasks', permissionModule: 'task_manager_completed', href: '/task-manager?board=allcompleted' },
+    { id: 'allcompleted', label: 'All Closed Task', permissionModule: 'task_manager_completed', href: '/task-manager?board=allcompleted' },
     { id: 'cancelled', label: 'Cancelled Task', permissionModule: 'task_manager_cancelled', href: '/task-manager?board=cancelled' },
 ];
 
@@ -59,7 +60,7 @@ export function taskFolderForView(board, typeFilter) {
     if (typeFilter === 'Project Task') {
         return TASK_MANAGER_FOLDERS.find((folder) => folder.id === 'project');
     }
-    const id = board === 'acceptance' ? 'review' : board === 'requests' ? 'mine' : board;
+    const id = board === 'acceptance' ? 'review' : board;
     return TASK_MANAGER_FOLDERS.find((folder) => folder.id === id) || TASK_MANAGER_FOLDERS[0];
 }
 

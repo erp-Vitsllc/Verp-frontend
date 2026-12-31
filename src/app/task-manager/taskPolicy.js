@@ -17,6 +17,10 @@ export function taskAllowsDelete(value) {
     return policyTaskType(value) === 'General Task';
 }
 
+export function taskAllowsEdit(value) {
+    return policyTaskType(value) === 'General Task';
+}
+
 export function taskAllowsManualReassign(value) {
     const type = policyTaskType(value);
     return type === 'System Task' || type === 'General Task';

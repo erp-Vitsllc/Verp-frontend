@@ -42,7 +42,6 @@ import { taskNameLines } from '@/app/task-manager/taskNameLines';
 import { listedTaskNumber, taskNameWithChecklistSection, workOrderPendingTitle } from '@/app/task-manager/workOrderTaskLabel';
 import { listStatus, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
 import { pinnedAssignee, taskWaitingOnRequester, viewerRequestedTask } from '@/app/task-manager/taskInbox';
-import { deletedTaskToastDescription, refreshAfterTaskDelete } from '@/app/task-manager/refreshAfterTaskDelete';
 import { isSystemSuperUser } from '@/utils/permissions';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { buildEmployeeProfileHref } from '@/utils/employeeProfileHref';
@@ -75,6 +74,73 @@ const PRIORITY_STYLE = {
     Medium: 'bg-amber-50 text-amber-700',
     Low: 'bg-emerald-50 text-emerald-700',
 };
+
+function groupTaskPreview(current, key, number, cache) {
+    const cached = cache?.get(key);
+    if (cached && !cached.switching) return cached;
+    if (!current) return null;
+    const rows = Array.isArray(current.subtasks) ? current.subtasks : [];
+    const currentKey = String(current.actionId || '').trim();
+    const parentKey = String(current.parentTaskKey || '').trim() || currentKey;
+    const row = rows.find((item) => String(item.actionId || '') === key);
+    const shared = {
+        subtasks: rows,
+        notifications: current.notifications,
+        switching: true,
+        history: [],
+        updates: [],
+        comments: [],
+        emails: [],
+        canEdit: false,
+        canCancel: false,
+        canDelete: false,
+        canManageTask: false,
+        canDetach: false,
+        canChangeCompletionDate: false,
+        canAddWorkUpdate: false,
+        canCompleteGeneral: false,
+        canCloseUnassigned: false,
+    };
+    if (row) {
+        return {
+            ...shared,
+            actionId: row.actionId,
+            taskNumber: row.taskNumber || number || '',
+            taskName: row.taskName || '',
+            description: '',
+            taskCategory: 'General Task',
+            taskType: row.taskType || 'General Task',
+            priority: row.priority || '',
+            status: row.status || 'Pending',
+            displayStatus: row.status || 'Pending',
+            assigneeId: row.assigneeId || '',
+            assigneeEmpId: row.assigneeEmpId || '',
+            assigneeName: row.assigneeName || '',
+            requesterName: row.requestedByName || '',
+            requestedByName: row.requestedByName || '',
+            completionDate: row.completionDate || null,
+            parentTaskKey: parentKey,
+            parentTaskNumber: current.parentTaskNumber || (currentKey === parentKey ? current.taskNumber : '') || '',
+            parentTaskName: current.parentTaskName || (currentKey === parentKey ? current.taskName : '') || '',
+        };
+    }
+    if (key && key === parentKey && currentKey !== parentKey) {
+        return {
+            ...shared,
+            actionId: parentKey,
+            taskNumber: current.parentTaskNumber || number || '',
+            taskName: current.parentTaskName || 'Main task',
+            description: '',
+            taskCategory: current.taskCategory || '',
+            status: 'Pending',
+            displayStatus: 'Pending',
+            parentTaskKey: '',
+            parentTaskNumber: '',
+            parentTaskName: '',
+        };
+    }
+    return null;
+}
 
 function formatWhen(value) {
     if (!value) return '—';
@@ -158,7 +224,7 @@ function timelineTitle(event) {
     if (event === 'Pending Review') return 'Sent for review';
     if (event === 'Completed') return 'Task completed';
     if (event === 'Closed') return 'Task closed';
-    if (event === 'Rejected') return 'Task rejected';
+    if (event === 'Rejected' || event === 'Cancelled') return 'Task cancelled';
     if (event === 'Reopened') return 'Task reopened';
     if (event === 'Approved') return 'Task approved';
     if (event === 'Close Request' || event === 'Request Closed') return 'Close requested';
@@ -167,12 +233,15 @@ function timelineTitle(event) {
 }
 
 function dueDateWording(text) {
-    return String(text || '').replace(/completion date/gi, (match) => {
-        if (match === 'Completion Date') return 'Due Date';
-        if (match === 'Completion date') return 'Due date';
-        if (match === 'COMPLETION DATE') return 'DUE DATE';
-        return 'due date';
-    });
+    return String(text || '')
+        .replace(/completion date/gi, (match) => {
+            if (match === 'Completion Date') return 'Due Date';
+            if (match === 'Completion date') return 'Due date';
+            if (match === 'COMPLETION DATE') return 'DUE DATE';
+            return 'due date';
+        })
+        .replace(/The status is Rejected/gi, 'The status is Cancelled')
+        .replace(/The status becomes Rejected/gi, 'The status becomes Cancelled');
 }
 
 function timelineNote(event, detail, actorName) {
@@ -570,7 +639,12 @@ function TaskDetailsPage() {
     const backToTaskList = useCallback(() => router.push('/task-manager'), [router]);
     const handleBackToList = useListReturnBack(backToTaskList);
     useRegisterErpBackHandler(handleBackToList);
-    const taskKey = decodeURIComponent(String(params?.taskKey || ''));
+    const routeTaskKey = decodeURIComponent(String(params?.taskKey || ''));
+    const [taskKey, setTaskKey] = useState(routeTaskKey);
+    const routeTaskKeyRef = useRef(routeTaskKey);
+    const taskRef = useRef(null);
+    const loadSeq = useRef(0);
+    const taskCache = useRef(new Map());
     const [taskNumber, setTaskNumber] = useState('');
     const [listedNumber, setListedNumber] = useState('');
     const [tab, setTab] = useState('overview');
@@ -578,7 +652,6 @@ function TaskDetailsPage() {
     const [error, setError] = useState('');
     const [editOpen, setEditOpen] = useState(false);
     const [subtaskOpen, setSubtaskOpen] = useState(false);
-    const [taskBoxesOpen, setTaskBoxesOpen] = useState(false);
     const [noteAction, setNoteAction] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const [updateText, setUpdateText] = useState('');
@@ -586,10 +659,10 @@ function TaskDetailsPage() {
     const [mentionIds, setMentionIds] = useState([]);
     const [busy, setBusy] = useState(false);
     const [sourceBlock, setSourceBlock] = useState(null);
-    const [deleteOpen, setDeleteOpen] = useState(false);
+    const [cancelOpen, setCancelOpen] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
     const [dateOpen, setDateOpen] = useState(false);
     const [dateReviewOpen, setDateReviewOpen] = useState(false);
-    const [deleting, setDeleting] = useState(false);
     const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
     const [closureOpen, setClosureOpen] = useState(false);
     const [detachOpen, setDetachOpen] = useState(false);
@@ -607,10 +680,56 @@ function TaskDetailsPage() {
     }, []);
 
     const load = useCallback(async () => {
+        const seq = loadSeq.current;
         const res = await axiosInstance.get(`/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}`, { skipToast: true });
-        setTask(res.data?.task || null);
+        if (seq !== loadSeq.current) return;
+        const next = res.data?.task || null;
+        if (next?.actionId) taskCache.current.set(String(next.actionId), next);
+        taskRef.current = next;
+        setTask(next);
         setSourceBlock(null);
     }, [taskKey]);
+
+    const openGroupTask = useCallback((nextKey, nextNumber) => {
+        const key = String(nextKey || '').trim();
+        if (!key || key === taskKey) return;
+        const query = nextNumber ? `?no=${encodeURIComponent(nextNumber)}` : '';
+        window.history.pushState({ taskKey: key }, '', `/task-manager/${encodeURIComponent(key)}${query}`);
+        const preview = groupTaskPreview(taskRef.current, key, nextNumber, taskCache.current);
+        if (preview) {
+            taskRef.current = preview;
+            setTask(preview);
+        }
+        setTaskKey(key);
+        setTaskNumber(nextNumber || '');
+        setListedNumber('');
+        setTab('overview');
+        setError('');
+    }, [taskKey]);
+
+    useEffect(() => {
+        taskRef.current = task;
+    }, [task]);
+
+    useEffect(() => {
+        if (!routeTaskKey || routeTaskKey === routeTaskKeyRef.current) return;
+        routeTaskKeyRef.current = routeTaskKey;
+        setTaskKey(routeTaskKey);
+    }, [routeTaskKey]);
+
+    useEffect(() => {
+        const onPopState = () => {
+            const match = window.location.pathname.match(/\/task-manager\/([^/?#]+)/);
+            if (!match) return;
+            const nextKey = decodeURIComponent(match[1]);
+            const query = new URLSearchParams(window.location.search);
+            setTaskKey(nextKey);
+            setTaskNumber(query.get('no') || '');
+            setListedNumber(query.get('label') || '');
+        };
+        window.addEventListener('popstate', onPopState);
+        return () => window.removeEventListener('popstate', onPopState);
+    }, []);
 
     useEffect(() => {
         const query = new URLSearchParams(window.location.search);
@@ -641,12 +760,18 @@ function TaskDetailsPage() {
 
     useEffect(() => {
         let cancelled = false;
+        loadSeq.current += 1;
         setError('');
-        setTaskBoxesOpen(false);
         setDetachOpen(false);
         setDetachKey('');
         load().catch((err) => {
-            if (!cancelled) setError(err?.response?.data?.message || 'Could not load this task.');
+            if (cancelled) return;
+            const message = err?.response?.data?.message || 'Could not load this task.';
+            if (taskRef.current) {
+                toast({ title: 'Could not open this task', description: message });
+                return;
+            }
+            setError(message);
         });
         return () => {
             cancelled = true;
@@ -771,6 +896,24 @@ function TaskDetailsPage() {
     const submitNoteAction = async (description) => {
         const action = noteAction;
         if (!action) return;
+        if (action === 'detach-reject') {
+            setBusy(true);
+            try {
+                const res = await axiosInstance.post(
+                    `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/detach/decision`,
+                    { decision: 'reject', reason: description },
+                    { skipToast: true },
+                );
+                setTask(res.data?.task || null);
+                setNoteAction(null);
+                toast({ title: 'Detach rejected', description: res.data?.message || 'The subtask stays with the main task.' });
+            } catch (err) {
+                toast({ title: 'Could not reject the detach', description: err?.response?.data?.message || 'Try again.' });
+            } finally {
+                setBusy(false);
+            }
+            return;
+        }
         if (action === 'reject-date') {
             setBusy(true);
             try {
@@ -1066,25 +1209,32 @@ function TaskDetailsPage() {
     const statusTone = STATUS_STYLE[presented.tone] || 'bg-slate-100 text-slate-600';
     const generalClosed = generalTask && (task.displayStatus === 'Closed' || task.status === 'Completed');
     const taskFinished = generalClosed || task.displayStatus === 'Closed' || task.displayStatus === 'Completed' || task.status === 'Completed' || task.status === 'Cancelled' || task.status === 'Rejected' || task.closeScheduled || task.completionPending || task.reviewPending;
-    const updatesLocked = generalClosed || task.displayStatus === 'Closed' || task.displayStatus === 'Completed' || task.status === 'Completed' || task.status === 'Closed';
+    const updatesLocked = generalClosed || task.displayStatus === 'Closed' || task.displayStatus === 'Completed' || task.status === 'Completed' || task.status === 'Closed' || task.status === 'Cancelled' || task.status === 'Rejected';
     const waitingForRequester = taskWaitingOnRequester(task);
-    const actionLocked = generalClosed
+    const shownStatus = listStatus(task);
+    const actionLocked = Boolean(task.switching) || generalClosed
         || task.displayStatus === 'Closed'
         || task.displayStatus === 'Completed'
         || task.status === 'Completed'
+        || task.status === 'Closed'
         || task.status === 'Cancelled'
-        || task.status === 'Rejected';
-    const showEdit = Boolean(task.canEdit) && !actionLocked;
+        || task.status === 'Rejected'
+        || shownStatus === 'Completed'
+        || shownStatus === 'Closed'
+        || shownStatus === 'Cancelled'
+        || shownStatus === 'Rejected';
+    const showEdit = generalTask && Boolean(task.canEdit) && !actionLocked;
     const viewerIds = [viewer?.employeeObjectId, viewer?.empObjectId, viewer?._id, viewer?.id, viewer?.userId].map((value) => String(value || '')).filter(Boolean);
     const viewerIsMainAssignee = viewerIds.includes(String(task.assigneeId || task.mainAssigneeId || ''))
         || String(viewer?.name || '').trim().toLowerCase() === String(task.mainAssigneeName || task.assigneeName || '').trim().toLowerCase();
-    const showSubtask = !actionLocked && !isSubtask && (isSystemSuperUser() || viewerIsMainAssignee);
+    const showSubtask = !actionLocked && !isSubtask && Boolean(task.canManageTask);
     const visibleTabs = TABS;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
     const showSubtaskTabs = isSubtask ? Boolean(String(task.parentTaskKey || '').trim()) : subtasks.length > 0;
     const detachableSubtasks = subtasks.filter((item) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(item.status || '')));
     const blockedByOpenSubtasks = !isSubtask && detachableSubtasks.length > 0;
-    const showDetach = Boolean(task.canDetach) && !actionLocked && detachableSubtasks.length > 0;
+    const groupTask = isSubtask || subtasks.length > 0;
+    const showDetach = groupTask && Boolean(task.canDetach) && !actionLocked && detachableSubtasks.length > 0;
     const mainTabName = isSubtask
         ? (String(task.parentTaskName || '').trim() || task.parentTaskNumber || 'Main task')
         : (nameLines[0] || 'Task');
@@ -1099,22 +1249,16 @@ function TaskDetailsPage() {
         active: !isSubtask,
         href: `/task-manager/${encodeURIComponent(mainTabKey)}${mainTabNumber ? `?no=${encodeURIComponent(mainTabNumber)}` : ''}`,
     };
+    const siblingBoxes = subtasks.map((item) => ({
+        key: item.actionId,
+        number: item.taskNumber || '',
+        name: item.taskName || item.taskNumber || 'Subtask',
+        active: String(item.actionId || '') === String(task.actionId || taskKey),
+        href: `/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`,
+    }));
     const taskBoxes = !showSubtaskTabs
         ? []
-        : isSubtask
-            ? [mainTaskBox]
-            : [
-                mainTaskBox,
-                ...subtasks.map((item) => ({
-                    key: item.actionId,
-                    number: item.taskNumber || '',
-                    name: item.taskName || item.taskNumber || 'Subtask',
-                    active: String(item.actionId || '') === String(task.actionId || taskKey),
-                    href: `/task-manager/${encodeURIComponent(item.actionId)}${item.taskNumber ? `?no=${encodeURIComponent(item.taskNumber)}` : ''}`,
-                })),
-            ];
-    const visibleTaskBoxes = taskBoxesOpen || taskBoxes.length <= 4 ? taskBoxes : taskBoxes.slice(0, 4);
-    const hiddenTaskBoxCount = Math.max(0, taskBoxes.length - visibleTaskBoxes.length);
+        : [mainTaskBox, ...siblingBoxes.filter((item) => item.key !== mainTaskBox.key)];
     const pinned = pinnedAssignee(task);
     const updates = Array.isArray(task.updates) ? task.updates : [];
     const comments = Array.isArray(task.comments) ? task.comments : [];
@@ -1133,58 +1277,39 @@ function TaskDetailsPage() {
     const timelineItems = activityTimelineItems(task, { isSubtask, assigneeLabel });
     const overviewRows = overviewDetailRows(descriptionView, task, assigneeLabel);
     const employeeRecordHref = overviewEmployeeHref(overviewRows, task);
-    const headerClose = generalTask && task.canCloseUnassigned && !blockedByOpenSubtasks ? closeUnassigned : null;
-    const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral) && !blockedByOpenSubtasks;
+    const headerClose = generalTask && task.canCloseUnassigned && !blockedByOpenSubtasks && !actionLocked ? closeUnassigned : null;
+    const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral) && !blockedByOpenSubtasks && !actionLocked;
     return (
         <Shell>
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                <button type="button" onClick={handleBackToList} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
-                    <ChevronLeft size={16} /> Task Manager
-                </button>
-                <span>›</span>
-                <span>Tasks</span>
-                <span>›</span>
-                <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
+            <div className="mb-1.5 flex min-w-0 flex-nowrap items-center gap-3">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-sm text-slate-500">
+                    <button type="button" onClick={handleBackToList} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
+                        <ChevronLeft size={16} /> Task Manager
+                    </button>
+                    <span>›</span>
+                    <span>Tasks</span>
+                    <span>›</span>
+                    <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
+                </div>
+                {showSubtaskTabs ? (
+                    <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto">
+                        {taskBoxes.map((item) => (
+                            <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => openGroupTask(item.key, item.number)}
+                                title={item.name || item.number || 'Task'}
+                                className={`inline-flex h-8 shrink-0 items-center justify-center rounded-full border px-3 text-xs font-semibold ${String(item.key) === String(taskKey) ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
+                            >
+                                {item.number || 'Task'}
+                            </button>
+                        ))}
+                    </div>
+                ) : null}
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
                 <section className="@container min-w-0">
-                    {showSubtaskTabs ? (
-                        <div className="mb-3 flex flex-wrap items-stretch gap-2">
-                            {visibleTaskBoxes.map((item) => (
-                                <button
-                                    key={item.key}
-                                    type="button"
-                                    onClick={() => {
-                                        if (item.active) return;
-                                        router.push(item.href);
-                                    }}
-                                    className={`min-w-[148px] max-w-[220px] rounded-lg border px-3 py-2 text-left ${item.active ? 'border-[#2563EB] bg-sky-50 text-[#2563EB]' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}`}
-                                >
-                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wide">{item.number || 'Task'}</p>
-                                    <p className="mt-0.5 truncate text-sm font-semibold">{item.name}</p>
-                                </button>
-                            ))}
-                            {hiddenTaskBoxCount > 0 ? (
-                                <button
-                                    type="button"
-                                    onClick={() => setTaskBoxesOpen(true)}
-                                    className="inline-flex min-w-[88px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
-                                >
-                                    More ({hiddenTaskBoxCount})
-                                </button>
-                            ) : null}
-                            {taskBoxesOpen && taskBoxes.length > 4 ? (
-                                <button
-                                    type="button"
-                                    onClick={() => setTaskBoxesOpen(false)}
-                                    className="inline-flex min-w-[88px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
-                                >
-                                    Less
-                                </button>
-                            ) : null}
-                        </div>
-                    ) : null}
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-nowrap items-start gap-2">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h1 className="wrap-normal text-[clamp(1.15rem,2.6cqw,1.45rem)] font-bold leading-tight text-slate-900">
@@ -1193,15 +1318,6 @@ function TaskDetailsPage() {
                                 <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
                                     {statusText}
                                 </span>
-                                {task.accessPath && !generalTask ? (
-                                    <a
-                                        href={task.accessPath}
-                                        onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
-                                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
-                                    >
-                                        <ExternalLink size={13} /> Locate the page
-                                    </a>
-                                ) : null}
                             </div>
                             {showProject ? <p className="mt-1 text-sm text-slate-500">{projectName}</p> : null}
                             {nameLines.length > 1 ? (
@@ -1210,16 +1326,17 @@ function TaskDetailsPage() {
                             {task.parentTaskKey ? (
                                 <button
                                     type="button"
-                                    onClick={() => router.push(`/task-manager/${encodeURIComponent(task.parentTaskKey)}${task.parentTaskNumber ? `?no=${encodeURIComponent(task.parentTaskNumber)}` : ''}`)}
+                                    onClick={() => openGroupTask(task.parentTaskKey, task.parentTaskNumber)}
                                     className="mt-1 text-sm font-semibold text-[#2563EB]"
                                 >
                                     Under {task.parentTaskNumber || task.parentTaskName || 'main task'}
                                 </button>
                             ) : null}
-                            {task.closeMessage ? <p className="mt-1 text-sm text-slate-500">{task.closeMessage}</p> : null}
                         </div>
-                        <div className="task-action-bar ml-auto flex flex-wrap items-center gap-2">
-                            {task.canChangeCompletionDate ? (
+                        <div className="ml-auto flex min-w-0 max-w-[min(100%,28rem)] flex-col items-end gap-1.5">
+                            {task.closeMessage ? <p className="text-right text-sm text-slate-500">{task.closeMessage}</p> : null}
+                        <div className="task-action-bar flex shrink-0 flex-nowrap items-center justify-end gap-1.5 overflow-x-auto">
+                            {task.canChangeCompletionDate && !actionLocked ? (
                                 <button
                                     type="button"
                                     onClick={() => setDateOpen(true)}
@@ -1283,8 +1400,55 @@ function TaskDetailsPage() {
                             ) : null}
                         </div>
                     </div>
-                    <div className="mt-2">
+                    <div className="mt-1.5">
                         <div className="min-w-0">
+                            {task.detachPending && task.detachRequest ? (
+                                <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                                    <p className="font-semibold">
+                                        {task.detachRequest.requestedByName || 'Someone'} asked to detach this subtask.
+                                    </p>
+                                    <p className="mt-1 text-xs text-amber-800">
+                                        {task.canDecideDetach
+                                            ? 'Approve the detach, or reject it with a reason.'
+                                            : 'Waiting for the subtask requester to approve or reject this detach.'}
+                                    </p>
+                                    {task.canDecideDetach && !actionLocked ? (
+                                        <div className="mt-2 flex gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={busy || detaching}
+                                                onClick={async () => {
+                                                    setDetaching(true);
+                                                    try {
+                                                        const decided = await axiosInstance.post(
+                                                            `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/detach/decision`,
+                                                            { decision: 'approve' },
+                                                            { skipToast: true },
+                                                        );
+                                                        toast({ title: 'Subtask detached', description: decided?.data?.message || 'The subtask is now a separate task.' });
+                                                        await load();
+                                                    } catch (err) {
+                                                        toast({ title: 'Could not approve the detach', description: err?.response?.data?.message || 'Try again.' });
+                                                    } finally {
+                                                        setDetaching(false);
+                                                    }
+                                                }}
+                                                className="inline-flex h-8 items-center rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white disabled:opacity-40"
+                                            >
+                                                Approve detach
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={busy || detaching}
+                                                onClick={() => setNoteAction('detach-reject')}
+                                                className="inline-flex h-8 items-center rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-900 disabled:opacity-40"
+                                            >
+                                                Reject
+                                            </button>
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ) : null}
                             {task.dateChangePending && task.dateChangeProposal ? (
                                 <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
                                     <p className="font-semibold">
@@ -1297,7 +1461,7 @@ function TaskDetailsPage() {
                                                 ? 'Waiting for the assignee to approve, or reject with a reason.'
                                                 : 'Waiting for the requester to approve, or reject with a reason.'}
                                     </p>
-                                    {task.canDecideDateChange ? (
+                                    {task.canDecideDateChange && !actionLocked ? (
                                         <button
                                             type="button"
                                             disabled={busy}
@@ -1310,8 +1474,8 @@ function TaskDetailsPage() {
                                 </div>
                             ) : null}
                         </div>
-                        <div className="task-action-bar mt-3 flex flex-wrap items-center gap-[clamp(0.35rem,1cqw,0.5rem)] empty:hidden">
-                            {task.canReopen && (
+                        <div className="task-action-bar mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto empty:hidden">
+                            {task.canReopen && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1322,7 +1486,7 @@ function TaskDetailsPage() {
                                     <RefreshCw size={14} /> Reopen the task
                                 </button>
                             )}
-                            {task.canReturn && (
+                            {task.canReturn && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1332,7 +1496,7 @@ function TaskDetailsPage() {
                                     <RefreshCw size={14} /> Return to assignee
                                 </button>
                             )}
-                            {task.canApproveGeneral && !blockedByOpenSubtasks && (
+                            {task.canApproveGeneral && !blockedByOpenSubtasks && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1342,7 +1506,7 @@ function TaskDetailsPage() {
                                     <Check size={14} /> Accept & Close
                                 </button>
                             )}
-                            {task.canRejectGeneral && (
+                            {task.canRejectGeneral && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1352,7 +1516,7 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.canSubmitCompletion && !blockedByOpenSubtasks && (
+                            {task.canSubmitCompletion && !blockedByOpenSubtasks && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1362,7 +1526,7 @@ function TaskDetailsPage() {
                                     <Check size={14} /> Complete my task
                                 </button>
                             )}
-                            {(task.canRecallCompletion || task.canRecallGeneral) && (
+                            {(task.canRecallCompletion || task.canRecallGeneral) && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1372,7 +1536,7 @@ function TaskDetailsPage() {
                                     <RefreshCw size={14} /> Recall the task
                                 </button>
                             )}
-                            {task.canApproveCompletion && !blockedByOpenSubtasks && (
+                            {task.canApproveCompletion && !blockedByOpenSubtasks && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1382,7 +1546,7 @@ function TaskDetailsPage() {
                                     <Check size={14} /> Approve
                                 </button>
                             )}
-                            {task.canRejectCompletion && (
+                            {task.canRejectCompletion && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1392,7 +1556,7 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.canHandBackToOriginal && !blockedByOpenSubtasks && (
+                            {task.canHandBackToOriginal && !blockedByOpenSubtasks && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1402,7 +1566,7 @@ function TaskDetailsPage() {
                                     <Check size={14} /> Complete
                                 </button>
                             )}
-                            {task.canRejectWithNote && (
+                            {task.canRejectWithNote && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy}
@@ -1412,23 +1576,22 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.taskCategory === 'General Task' && (task.canDelete || task.deleteBlockedByAssignee) && (
+                            {task.canCancel && !actionLocked && (
                                 <button
                                     type="button"
-                                    disabled={busy || deleting || !task.canDelete}
-                                    title={task.deleteBlockedByAssignee ? 'This task has an assignee. Delete is disabled.' : 'Delete this task'}
-                                    onClick={() => {
-                                        if (task.canDelete) setDeleteOpen(true);
-                                    }}
+                                    disabled={busy || cancelling}
+                                    title="Cancel this task"
+                                    onClick={() => setCancelOpen(true)}
                                     className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
-                                    Delete
+                                    Cancel
                                 </button>
                             )}
                         </div>
+                        </div>
                     </div>
 
-                    <div className="mt-3 flex gap-1 overflow-x-auto border-b border-slate-200">
+                    <div className="mt-2 flex flex-nowrap gap-1 overflow-x-auto border-b border-slate-200">
                         {visibleTabs.map((item) => (
                             <button
                                 key={item.id}
@@ -1441,15 +1604,26 @@ function TaskDetailsPage() {
                         ))}
                     </div>
 
-                    <div className={`mt-3 grid items-start gap-4 ${tab === 'overview' ? '@min-[46rem]:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.75fr)]' : ''}`}>
+                    <div className={`mt-2 grid items-start gap-3 ${tab === 'overview' ? '@min-[46rem]:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.75fr)]' : ''}`}>
                     <div className="min-w-0">
                     <div>
                         {tab === 'overview' && (
                             <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
-                                <p className="flex items-center gap-2 text-base font-semibold text-slate-800">
-                                    <FileText size={16} className="text-[#2563EB]" />
-                                    Task Description
-                                </p>
+                                <div className="flex items-start justify-between gap-3">
+                                    <p className="flex items-center gap-2 text-base font-semibold text-slate-800">
+                                        <FileText size={16} className="text-[#2563EB]" />
+                                        Task Description
+                                    </p>
+                                    {task.accessPath && !generalTask ? (
+                                        <a
+                                            href={task.accessPath}
+                                            onClick={(event) => handleNavigateFromTaskSectionClick(event, router, task.accessPath)}
+                                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
+                                        >
+                                            <ExternalLink size={13} /> Locate the page
+                                        </a>
+                                    ) : null}
+                                </div>
                                 {overviewText ? (
                                     <LinkedText text={overviewText} className="mt-2 block font-semibold leading-6 text-slate-800" />
                                 ) : (
@@ -1534,14 +1708,14 @@ function TaskDetailsPage() {
                                         </div>
                                     )}
                                 </section>
-                                <section className={`rounded-xl border border-slate-200 bg-white p-4 ${updatesLocked ? 'opacity-60' : ''}`}>
+                                {!updatesLocked && !actionLocked && task.canAddWorkUpdate ? (
+                                <section className="rounded-xl border border-slate-200 bg-white p-4">
                                     <h3 className="mb-3 text-base font-semibold text-slate-800">Add Work Update</h3>
                                     <textarea
                                         value={updateText}
                                         onChange={(event) => setUpdateText(event.target.value)}
                                         rows={5}
-                                        disabled={updatesLocked}
-                                        placeholder={updatesLocked ? 'This task is closed. An admin super user can reopen it. The requester of a general task can reopen it with a reason.' : 'Enter an update or remarks...'}
+                                        placeholder="Enter an update or remarks..."
                                         className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:bg-slate-50"
                                     />
                                     {mentionChoices.length > 0 && (
@@ -1560,9 +1734,10 @@ function TaskDetailsPage() {
                                     )}
                                     <p className="mt-1 text-xs text-slate-500">Type @Name to email that person. With no @, the email goes to the current assignee.</p>
                                     <div className="mt-3 flex justify-end">
-                                        <button type="button" disabled={updatesLocked || busy || !updateText.trim()} onClick={addUpdate} className="h-9 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white disabled:opacity-60">Post update</button>
+                                        <button type="button" disabled={busy || !updateText.trim()} onClick={addUpdate} className="h-9 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white disabled:opacity-60">Post update</button>
                                     </div>
                                 </section>
+                                ) : null}
                             </div>
                         )}
                         {tab === 'email' && (
@@ -1655,7 +1830,9 @@ function TaskDetailsPage() {
                     <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
                         <h2 className="text-base font-semibold text-slate-800">Detach subtask</h2>
                         <p className="mt-2 text-sm text-slate-600">
-                            Choose a task number, then detach it. The detached task gets a new number and becomes a separate task.
+                            {task.detachNeedsRequest
+                                ? 'Choose a task number, then send a detach request. The subtask requester must approve it before the task becomes separate.'
+                                : 'Choose a task number, then detach it. The detached task gets a new number and becomes a separate task.'}
                         </p>
                         <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-slate-200">
                             {detachableSubtasks.map((item) => {
@@ -1696,14 +1873,22 @@ function TaskDetailsPage() {
                                             { subtaskKey: detachKey },
                                             { skipToast: true },
                                         );
+                                        setDetachOpen(false);
+                                        setDetachKey('');
+                                        if (detached?.data?.requested) {
+                                            toast({
+                                                title: 'Detach request sent',
+                                                description: detached?.data?.message || 'The subtask requester was asked to approve the detach.',
+                                            });
+                                            await load();
+                                            return;
+                                        }
                                         const nextKey = detached?.data?.taskKey || detachKey;
                                         const nextNumber = detached?.data?.taskNumber || '';
                                         toast({
                                             title: 'Subtask detached',
                                             description: detached?.data?.message || 'The subtask is now a separate task.',
                                         });
-                                        setDetachOpen(false);
-                                        setDetachKey('');
                                         router.push(`/task-manager/${encodeURIComponent(nextKey)}${nextNumber ? `?no=${encodeURIComponent(nextNumber)}` : ''}`);
                                     } catch (err) {
                                         toast({
@@ -1722,50 +1907,48 @@ function TaskDetailsPage() {
                     </div>
                 </div>
             )}
-            {deleteOpen && (
+            {cancelOpen && (
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4">
                     <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
-                        <h2 className="text-base font-semibold text-slate-800">Delete task</h2>
+                        <h2 className="text-base font-semibold text-slate-800">Cancel task</h2>
                         <p className="mt-2 text-sm text-slate-600">
-                            Delete {shownNumber ? `${shownNumber} — ` : ''}{task.taskName}?{' '}
-                            This removes the task and its notifications.
+                            Are you sure to cancel this task?
                         </p>
                         <div className="mt-4 flex justify-end gap-2">
                             <button
                                 type="button"
-                                disabled={deleting}
-                                onClick={() => setDeleteOpen(false)}
+                                disabled={cancelling}
+                                onClick={() => setCancelOpen(false)}
                                 className="h-9 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
                             >
-                                Cancel
+                                No
                             </button>
                             <button
                                 type="button"
-                                disabled={deleting}
+                                disabled={cancelling}
                                 onClick={async () => {
-                                    setDeleting(true);
+                                    setCancelling(true);
                                     try {
-                                        const deleted = await axiosInstance.delete(
-                                            `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}`,
+                                        const cancelled = await axiosInstance.post(
+                                            `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/cancel`,
+                                            {},
                                             { skipToast: true },
                                         );
-                                        toast({
-                                            title: 'Task deleted',
-                                            description: deletedTaskToastDescription(task.taskCategory, deleted?.data),
-                                        });
-                                        refreshAfterTaskDelete();
-                                        router.push('/task-manager');
+                                        toast({ title: 'Task cancelled', description: cancelled?.data?.message || 'This task is cancelled.' });
+                                        setCancelOpen(false);
+                                        setTask(cancelled?.data?.task || task);
                                     } catch (err) {
                                         toast({
-                                            title: 'Could not delete the task',
+                                            title: 'Could not cancel the task',
                                             description: err?.response?.data?.message || 'Try again.',
                                         });
-                                        setDeleting(false);
+                                    } finally {
+                                        setCancelling(false);
                                     }
                                 }}
                                 className="h-9 rounded-lg bg-rose-600 px-3 text-sm font-semibold text-white disabled:opacity-60"
                             >
-                                {deleting ? 'Deleting...' : 'Delete'}
+                                {cancelling ? 'Cancelling...' : 'Yes, cancel'}
                             </button>
                         </div>
                     </div>
@@ -1825,8 +2008,10 @@ function TaskDetailsPage() {
             )}
             {noteAction && (
                 <NoteModal
-                    fieldLabel={noteAction === 'reject-date' || noteAction === 'reopen' || noteAction === 'reject-completion' ? 'Reason' : 'Description'}
-                    title={noteAction === 'reject-date'
+                    fieldLabel={noteAction === 'reject-date' || noteAction === 'detach-reject' || noteAction === 'reopen' || noteAction === 'reject-completion' ? 'Reason' : 'Description'}
+                    title={noteAction === 'detach-reject'
+                        ? 'Reject detach'
+                        : noteAction === 'reject-date'
                         ? 'Reject date change'
                         : noteAction === 'reopen'
                         ? 'Reopen the task'
@@ -1843,14 +2028,16 @@ function TaskDetailsPage() {
                                         : noteAction === 'complete'
                                             ? 'Complete my task'
                                             : 'Confirm Close'}
-                    hint={noteAction === 'reject-date'
+                    hint={noteAction === 'detach-reject'
+                        ? 'A reason is required. The subtask stays with the main task.'
+                        : noteAction === 'reject-date'
                         ? 'A reason is required. The due date stays the same, and the person who asked is emailed that reason at their company address.'
                         : noteAction === 'reopen'
                         ? 'A reason is required. The task becomes Open again. The original assignee is emailed the task number and a link to this page.'
                         : noteAction === 'reject-completion'
                         ? 'A reason is required. It is emailed to the reassigned employee, saved in Emails, and shown in Work Updates. They get Complete my task again.'
                         : noteAction === 'reject' && ['System Task', 'Workflow Task', 'Work Flow Task'].includes(task?.taskCategory)
-                        ? 'A comment is required. The status becomes Rejected.'
+                        ? 'A comment is required. The status becomes Cancelled.'
                         : noteAction === 'reject' || noteAction === 'general-reject'
                         ? 'A comment is required. It is saved in Work Updates.'
                         : noteAction === 'hand-back'
@@ -1866,7 +2053,7 @@ function TaskDetailsPage() {
                                             : sourceNotice
                                                 ? 'This task is still Pending. Open the related task and finish it. It can be completed only when that status is Completed or Closed.'
                                                 : 'Confirming closes this task for both of you. It leaves the open task list.'}
-                    submitLabel={noteAction === 'reject-date'
+                    submitLabel={noteAction === 'detach-reject' || noteAction === 'reject-date'
                         ? 'Reject'
                         : noteAction === 'reopen'
                         ? 'Reopen the task'
