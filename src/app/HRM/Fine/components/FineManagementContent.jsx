@@ -170,7 +170,7 @@ function FineManagementContent({
     const [pendingInboxModalOpen, setPendingInboxModalOpen] = useState(false);
     const [pendingInboxCount, setPendingInboxCount] = useState(0);
     const [sortKey, setSortKey] = useState('slNo');
-    const [sortDirection, setSortDirection] = useState('asc');
+    const [sortDirection, setSortDirection] = useState('desc');
     const fetchingRef = useRef(false);
 
     const listReturnParams = useMemo(() => ({
@@ -549,10 +549,9 @@ function FineManagementContent({
                 compareSortValues(
                     new Date(a.createdAt || a.updatedAt || 0),
                     new Date(b.createdAt || b.updatedAt || 0),
-                    'asc',
+                    dir,
                 ),
             );
-            if (dir === 'desc') list.reverse();
             return list;
         }
         list.sort((a, b) => compareSortValues(getVal(a), getVal(b), dir));

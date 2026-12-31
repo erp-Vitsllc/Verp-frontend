@@ -1273,7 +1273,7 @@ function TaskDetailsPage() {
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     const descriptionView = descriptionParts(task.description);
     const overviewText = overviewDescriptionText(descriptionView, task.description);
-    const assigneeLabel = pinned?.name || (waitingForRequester ? '' : (task.mainAssigneeName || task.assigneeName || ''));
+    const assigneeLabel = pinned?.name || (waitingForRequester ? '' : (task.assigneeName || task.mainAssigneeName || ''));
     const timelineItems = activityTimelineItems(task, { isSubtask, assigneeLabel });
     const overviewRows = overviewDetailRows(descriptionView, task, assigneeLabel);
     const employeeRecordHref = overviewEmployeeHref(overviewRows, task);
@@ -2497,7 +2497,7 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
     const open = rows.find((row) => row.key === selectedKey);
     const taskTitle = taskNameLines(task)[0] || task.taskName || '—';
     const requester = task.requesterBaseName || task.requesterName || task.taskOwnerName || '—';
-    const assignee = task.mainAssigneeName || task.assigneeName || '—';
+    const assignee = task.assigneeName || task.mainAssigneeName || '—';
     const erpHref = accessPath || (typeof window !== 'undefined' ? window.location.pathname + window.location.search : '');
 
     if (rows.length === 0) {

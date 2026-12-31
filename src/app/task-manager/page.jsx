@@ -895,7 +895,7 @@ function taskSortValue(task, key, titles, viewer, board) {
     if (key === 'type') return displayTaskType(task?.taskCategory) || null;
     if (key === 'name') return titles.get(task.actionId) || task?.taskName || null;
     if (key === 'requester') return task?.requesterName || null;
-    if (key === 'assignee') return task?.mainAssigneeName || task?.assigneeName || null;
+    if (key === 'assignee') return task?.assigneeName || task?.mainAssigneeName || null;
     if (key === 'status') return listStatus(task) || null;
     return null;
 }
@@ -1064,21 +1064,12 @@ function AssigneeCell({ task }) {
             </div>
         );
     }
-    const reassignedName = String(task.reassignedAssigneeName || '').trim();
-    const mainName = task.mainAssigneeName || task.assigneeName;
-    const mainPhoto = reassignedName ? task.mainAssigneePhoto : (task.mainAssigneePhoto || task.assigneePhoto);
-    const mainHint = reassignedName
-        ? mainName
-        : (task.assigneeEmpId ? `${mainName} (${task.assigneeEmpId})` : mainName);
+    const currentName = task.assigneeName || task.mainAssigneeName;
+    const currentPhoto = task.assigneePhoto || task.mainAssigneePhoto;
+    const currentHint = task.assigneeEmpId ? `${currentName} (${task.assigneeEmpId})` : currentName;
     return (
         <div className="min-w-[190px]">
-            <PersonCell name={mainName} photo={mainPhoto} hint={mainHint} />
-            {reassignedName ? (
-                <div className="mt-1.5 ml-4 border-l border-slate-200 pl-2">
-                    <p className="text-[calc(11px*var(--erp-ui))] font-medium leading-4 text-slate-400">Reassigned</p>
-                    <PersonCell name={reassignedName} photo={task.reassignedAssigneePhoto} hint={`Reassigned: ${reassignedName}`} />
-                </div>
-            ) : null}
+            <PersonCell name={currentName} photo={currentPhoto} hint={currentHint} />
         </div>
     );
 }
@@ -2131,7 +2122,7 @@ function TaskManagerContent() {
     const renderTaskRow = (task, nested = false, tree = null) => {
         const pendingTitle = workOrderPendingTitle(
             task,
-            employeeListName(task.mainAssigneeName || task.assigneeName || ''),
+            employeeListName(task.assigneeName || task.mainAssigneeName || ''),
         );
         const title = pendingTitle || titles.get(task.actionId) || task.taskName || 'Notification';
         return (
