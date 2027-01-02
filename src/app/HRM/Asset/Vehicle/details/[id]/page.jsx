@@ -5574,9 +5574,11 @@ function VehicleDetailsPageContent() {
                                                     <button
                                                         type="button"
                                                         onClick={() => openFilePreview(url, label || 'Attachment')}
-                                                        className="text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-1"
+                                                        className="text-blue-600 hover:text-blue-700 inline-flex items-center"
+                                                        title={label || 'View attachment'}
+                                                        aria-label={label || 'View attachment'}
                                                     >
-                                                        <Download size={14} /> {label || 'View'}
+                                                        <Download size={14} />
                                                     </button>
                                                 ) : (
                                                     <span className="text-slate-300">-</span>
@@ -5835,9 +5837,11 @@ function VehicleDetailsPageContent() {
                                                                                                 <button
                                                                                                     type="button"
                                                                                                     onClick={() => openVehicleInvoice()}
-                                                                                                    className="text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-1"
+                                                                                                    className="text-blue-600 hover:text-blue-700 inline-flex items-center"
+                                                                                                    title="Invoice"
+                                                                                                    aria-label="Invoice"
                                                                                                 >
-                                                                                                    <Download size={14} /> Invoice
+                                                                                                    <Download size={14} />
                                                                                                 </button>
                                                                                             )
                                                                                             : null}

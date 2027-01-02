@@ -918,7 +918,9 @@ function compareSortValues(left, right) {
 function latestTaskFirst(left, right) {
     const timeGap = timeValue(listActivityDate(right)) - timeValue(listActivityDate(left));
     if (timeGap) return timeGap;
-    return taskSequence(right) - taskSequence(left);
+    const sequenceGap = taskSequence(right) - taskSequence(left);
+    if (sequenceGap) return sequenceGap;
+    return String(left?.actionId || '').localeCompare(String(right?.actionId || ''));
 }
 
 function sortTaskRows(rows, sortKey, sortDirection, titles, viewer, board) {
@@ -1968,8 +1970,9 @@ function TaskManagerContent() {
     const pageBlocks = blockPages[safePage - 1] || [];
     const pageRows = tasksInBlocks(pageBlocks);
     useEffect(() => {
+        if (viewMode === 'board') return;
         saveTaskNavOrder(tasksInBlocks(workOrderBlocks));
-    }, [workOrderBlocks]);
+    }, [viewMode, workOrderBlocks]);
     const tasksBeforePage = blockPages
         .slice(0, safePage - 1)
         .reduce((sum, blocks) => sum + tasksInBlocks(blocks).length, 0);
@@ -2089,6 +2092,21 @@ function TaskManagerContent() {
         );
         return columns;
     }, [boardTasks, folderListTab, viewer]);
+
+    useEffect(() => {
+        if (viewMode !== 'board') return;
+        const seen = new Set();
+        const rows = [];
+        boardColumns.forEach((column) => {
+            (column.tasks || []).forEach((task) => {
+                const key = String(task?.actionId || '').trim();
+                if (!key || seen.has(key)) return;
+                seen.add(key);
+                rows.push(task);
+            });
+        });
+        saveTaskNavOrder(rows);
+    }, [viewMode, boardColumns]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;

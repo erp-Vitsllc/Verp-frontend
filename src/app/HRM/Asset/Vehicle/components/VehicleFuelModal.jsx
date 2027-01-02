@@ -121,6 +121,7 @@ export default function VehicleFuelModal({
     const [matchedBill, setMatchedBill] = useState(null);
     const [gpsStats, setGpsStats] = useState(null);
     const [errors, setErrors] = useState({});
+    const [monthLimitVehicles, setMonthLimitVehicles] = useState([]);
 
     const activeBill = existingBill || matchedBill;
     const isUpdate = Boolean(billIdOf(activeBill));
@@ -128,9 +129,10 @@ export default function VehicleFuelModal({
     const monthClosed = activeBill?.status === 'closed';
     const canSave = canManage && !saving && (!monthClosed || isEditEntry);
     const vehicleLocked = Boolean(lockVehicle || asset?._id || asset?.id);
+    const dropdownVehicles = vehicleLocked ? vehicles : monthLimitVehicles;
     const selectedVehicle = useMemo(
-        () => vehicles.find((v) => String(v._id) === String(vehicleId)) || null,
-        [vehicles, vehicleId],
+        () => dropdownVehicles.find((v) => String(v._id) === String(vehicleId)) || null,
+        [dropdownVehicles, vehicleId],
     );
     const lockedVehicleId = useMemo(
         () => String(asset?._id || asset?.id || vehicleIdOf(existingBill) || ''),
@@ -191,10 +193,42 @@ export default function VehicleFuelModal({
     }, [isOpen, existingBill, editingEntry, vehicleLocked, lockedVehicleId]);
 
     useEffect(() => {
-        if (!isOpen || vehicleLocked || vehicleId || vehicleIdOf(existingBill)) return;
-        const first = firstVehicleId(vehicles);
-        if (first) setVehicleId(first);
-    }, [isOpen, vehicleLocked, vehicleId, vehicles, existingBill]);
+        if (!isOpen || vehicleLocked) {
+            setMonthLimitVehicles([]);
+            return undefined;
+        }
+        let cancelled = false;
+        axiosInstance
+            .get('/VehicleFuel/access-list', { params: { monthKey }, skipToast: true })
+            .then((res) => {
+                if (cancelled) return;
+                const source = Array.isArray(res.data?.limitVehicles) ? res.data.limitVehicles : [];
+                const limited = source
+                    .filter((row) => row?.limited || Number(row?.monthLimit) > 0)
+                    .map((row) => ({
+                        _id: row._id || row.vehicleId,
+                        name: row.name || row.vehicleName,
+                        plate: row.plate || row.plateNo || row.vehicleNumber,
+                        owner: row.owner || row.vehicleOwner || '',
+                        status: 'Assigned',
+                        fuelMonthlyLimit: Number(row.monthLimit ?? row.fuelMonthlyLimit) || 0,
+                    }))
+                    .filter((row) => row._id && Number(row.fuelMonthlyLimit) > 0);
+                setMonthLimitVehicles(limited);
+                setVehicleId((current) => {
+                    const lockedId = vehicleIdOf(existingBill);
+                    if (lockedId && limited.some((row) => String(row._id) === lockedId)) return lockedId;
+                    if (limited.some((row) => String(row._id) === String(current))) return String(current);
+                    return firstVehicleId(limited);
+                });
+            })
+            .catch(() => {
+                if (!cancelled) setMonthLimitVehicles([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen, vehicleLocked, monthKey, existingBill]);
 
     useEffect(() => {
         if (!isOpen || !vehicleLocked || !lockedVehicleId) return;
@@ -438,7 +472,7 @@ export default function VehicleFuelModal({
                                     className={`w-full h-11 px-4 rounded-xl border bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500/20 ${errors.vehicleId ? 'border-red-400' : 'border-slate-200'}`}
                                 >
                                     <option value="">Select vehicle</option>
-                                    {vehicles.map((v) => (
+                                    {dropdownVehicles.map((v) => (
                                         <option key={v._id} value={v._id}>
                                             {vehicleLabel(v)}
                                         </option>
@@ -446,6 +480,11 @@ export default function VehicleFuelModal({
                                 </select>
                                 {selectedVehicle?.owner ? (
                                     <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">Owner: {selectedVehicle.owner}</p>
+                                ) : null}
+                                {!dropdownVehicles.length ? (
+                                    <p className="text-[calc(11px*var(--erp-ui))] text-slate-400 mt-1">
+                                        No vehicles have a monthly limit for this month.
+                                    </p>
                                 ) : null}
                                 {errors.vehicleId && <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.vehicleId}</p>}
                             </>

@@ -967,6 +967,7 @@ function AssetDetailsPageContent() {
                 try {
                     const inboxRes = await axiosInstance.get('/AssetItem/dashboard/pending-inbox', {
                         skipToast: true,
+                        params: { skipSync: '1' },
                     });
                     reviewId = findOwnerOnDutyReviewForAsset(inboxRes.data?.items, asset._id);
                     setPendingOwnerOnDutyReviewId(reviewId);
@@ -2042,7 +2043,10 @@ function AssetDetailsPageContent() {
 
     const loadOwnerOnDutyFlags = async () => {
         try {
-            const inboxRes = await axiosInstance.get('/AssetItem/dashboard/pending-inbox', { skipToast: true });
+            const inboxRes = await axiosInstance.get('/AssetItem/dashboard/pending-inbox', {
+                skipToast: true,
+                params: { skipSync: '1' },
+            });
             setPendingOwnerOnDutyReviewId(
                 findOwnerOnDutyReviewForAsset(inboxRes.data?.items, assetId),
             );
@@ -2887,7 +2891,7 @@ function AssetDetailsPageContent() {
 
                                 const parkingDaysLeft = asset?.onLeaveEndDate ? getRemainingDaysUntil(asset.onLeaveEndDate) : null;
                                 const parkingActionDue = isLeaveActive(asset) && parkingDaysLeft != null && parkingDaysLeft <= 3;
-                                const canReassignCompletedLeave = isAssetController || userIsAdmin;
+                                const canReassignCompletedLeave = isAssetController || userIsAdmin || effectiveIsAssetController;
                                 if (parkingActionDue && canReassignCompletedLeave) {
                                     const toolNo = String(asset?.assetId || '').trim() || 'Tool';
                                     return (
@@ -3431,6 +3435,15 @@ function AssetDetailsPageContent() {
                         returnActionsDisabled={returnHeaderActionsDisabled && !toolsAckEscalationReady}
                         onDutyAction={
                             toolsHeaderOtherButtons.find((button) => button.label === 'Request On Duty') || null
+                        }
+                        extendAction={
+                            isLeaveActive(asset) && (userIsAdmin || effectiveIsAssetController || isAssetController)
+                                ? {
+                                    displayLabel: 'EXTEND',
+                                    disabled: false,
+                                    onClick: () => setShowParkingExtendDialog(true),
+                                }
+                                : null
                         }
                     />
 

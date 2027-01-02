@@ -75,6 +75,7 @@ export default function VehicleFuelTab({ asset, isFlowchartHr = false }) {
     const [canCreateMonthlyLimit, setCanCreateMonthlyLimit] = useState(false);
     const [monthlyLimitDisabledReason, setMonthlyLimitDisabledReason] = useState('');
     const [canEditFuel, setCanEditFuel] = useState(false);
+    const [canEditMonthlyLimit, setCanEditMonthlyLimit] = useState(false);
 
     const loadBills = useCallback(async () => {
         if (!vehicleId) {
@@ -116,21 +117,30 @@ export default function VehicleFuelTab({ asset, isFlowchartHr = false }) {
                 params: { monthKey },
                 skipToast: true,
             });
-            const pending = (Array.isArray(res.data?.pendingLimit) ? res.data.pendingLimit : []).map((row) => ({
+            const source = Array.isArray(res.data?.limitVehicles) && res.data.limitVehicles.length
+                ? res.data.limitVehicles
+                : Array.isArray(res.data?.pendingLimit)
+                  ? res.data.pendingLimit
+                  : [];
+            const pending = source.map((row) => ({
                 _id: row._id || row.vehicleId,
                 name: row.name || row.vehicleName,
                 plate: row.plate || row.plateNo || row.vehicleNumber,
-                fuelMonthlyLimit: Number(row.fuelMonthlyLimit ?? row.monthlyLimit) || 0,
+                fuelMonthlyLimit: Number(row.monthLimit ?? row.fuelMonthlyLimit ?? row.monthlyLimit) || 0,
+                monthLimit: Number(row.monthLimit ?? row.fuelMonthlyLimit ?? row.monthlyLimit) || 0,
+                limited: Boolean(row.limited) || Number(row.monthLimit ?? row.fuelMonthlyLimit) > 0,
             }));
             setLimitVehicles(pending);
             setLimitMonthKey(res.data?.monthKey || monthKey);
             setLimitMonthLabel(res.data?.monthLabel || '');
             setCanCreateMonthlyLimit(Boolean(res.data?.canCreateMonthlyLimit));
             setMonthlyLimitDisabledReason(res.data?.monthlyLimitDisabledReason || '');
+            setCanEditMonthlyLimit(Boolean(res.data?.canEditMonthlyLimit));
         } catch {
             setLimitVehicles([]);
             setCanCreateMonthlyLimit(false);
             setMonthlyLimitDisabledReason('');
+            setCanEditMonthlyLimit(false);
         }
     }, []);
 
@@ -283,7 +293,7 @@ export default function VehicleFuelTab({ asset, isFlowchartHr = false }) {
                             disabled={!canCreateMonthlyLimit}
                             title={
                                 canCreateMonthlyLimit
-                                    ? 'Create monthly limits'
+                                    ? 'Set or update monthly limits'
                                     : monthlyLimitDisabledReason || 'Monthly Limit is not available'
                             }
                             className="px-6 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest transition-all disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-teal-700"
@@ -595,6 +605,7 @@ export default function VehicleFuelTab({ asset, isFlowchartHr = false }) {
                 monthKey={limitMonthKey}
                 monthLabel={limitMonthLabel}
                 canCreate={canCreateMonthlyLimit}
+                canEditExisting={canEditMonthlyLimit}
             />
 
             {closingBill ? (

@@ -102,9 +102,11 @@ function AttachmentCell({ srv, onOpen }) {
                     key={`${item.label}-${idx}`}
                     type="button"
                     onClick={() => onOpen?.(item.url, item.label || 'Attachment')}
-                    className="text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-1"
+                    className="text-blue-600 hover:text-blue-700 inline-flex items-center"
+                    title={item.label || 'View attachment'}
+                    aria-label={item.label || 'View attachment'}
                 >
-                    <Download size={14} /> {item.label || 'View'}
+                    <Download size={14} />
                 </button>
             ))}
         </div>

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import {
     AlertTriangle,
     Car,
-    Banknote,
     Eye,
     Fuel,
     PlusCircle,
@@ -61,9 +60,8 @@ const TYPE_ICON_WRAP =
     'inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm shrink-0';
 
 const FILTERS = [
-    { key: 'added', label: 'Fuel added vehicle', Icon: Fuel, tone: 'pending' },
-    { key: 'not-added', label: 'Not added vehicle', Icon: Car, tone: 'pending' },
-    { key: 'total', label: 'Total month fuel price', Icon: Banknote, tone: 'complete' },
+    { key: 'added', label: 'Monthly limit added', Icon: Fuel, tone: 'pending' },
+    { key: 'not-added', label: 'Monthly limit not added', Icon: Car, tone: 'pending' },
     { key: 'exceeded', label: 'Vehicle exceed limit of fuel', Icon: AlertTriangle, tone: 'pending' },
 ];
 
@@ -150,12 +148,12 @@ export default function VehicleAccessFuelPanel({
     const [canDelete, setCanDelete] = useState(() => isAdmin());
     const [vehicles, setVehicles] = useState([]);
     const [pendingLimit, setPendingLimit] = useState([]);
+    const [limitVehicles, setLimitVehicles] = useState([]);
     const [added, setAdded] = useState([]);
     const [notAdded, setNotAdded] = useState([]);
     const [summary, setSummary] = useState({
         addedCount: 0,
         notAddedCount: 0,
-        totalAmount: 0,
         exceedCount: 0,
     });
     const [monthKey, setMonthKey] = useState(() => fuelMonthKeyOrCurrent(initialMonthKey));
@@ -169,6 +167,7 @@ export default function VehicleAccessFuelPanel({
     const [canCloseMonthlyFuel, setCanCloseMonthlyFuel] = useState(false);
     const [closeMonthlyDisabledReason, setCloseMonthlyDisabledReason] = useState('');
     const [canEditFuel, setCanEditFuel] = useState(false);
+    const [canEditMonthlyLimit, setCanEditMonthlyLimit] = useState(false);
     const [editingBill, setEditingBill] = useState(null);
     const [editingEntry, setEditingEntry] = useState(null);
     const [sortKey, setSortKey] = useState('vehicleName');
@@ -193,12 +192,12 @@ export default function VehicleAccessFuelPanel({
     const applyFuelPayload = useCallback((data) => {
         setVehicles(Array.isArray(data?.vehicles) ? data.vehicles : []);
         setPendingLimit(Array.isArray(data?.pendingLimit) ? data.pendingLimit : []);
+        setLimitVehicles(Array.isArray(data?.limitVehicles) ? data.limitVehicles : []);
         setAdded(Array.isArray(data?.added) ? data.added : []);
         setNotAdded(Array.isArray(data?.notAdded) ? data.notAdded : []);
         setSummary({
             addedCount: Number(data?.summary?.addedCount || 0),
             notAddedCount: Number(data?.summary?.notAddedCount || 0),
-            totalAmount: Number(data?.summary?.totalAmount || 0),
             exceedCount: Number(data?.summary?.exceedCount || 0),
         });
         setMonthLabel(data?.monthLabel || '');
@@ -209,6 +208,7 @@ export default function VehicleAccessFuelPanel({
         setCanCloseMonthlyFuel(Boolean(data?.canCloseMonthlyFuel));
         setCloseMonthlyDisabledReason(data?.closeMonthlyDisabledReason || '');
         setCanEditFuel(Boolean(data?.canEditFuel));
+        setCanEditMonthlyLimit(Boolean(data?.canEditMonthlyLimit));
     }, []);
 
     const loadList = useCallback(async () => {
@@ -251,6 +251,7 @@ export default function VehicleAccessFuelPanel({
                 });
                 setVehicles([]);
                 setPendingLimit([]);
+                setLimitVehicles([]);
                 setAdded([]);
                 setNotAdded([]);
                 setCanCreateMonthlyLimit(false);
@@ -258,6 +259,7 @@ export default function VehicleAccessFuelPanel({
                 setCanCloseMonthlyFuel(false);
                 setCloseMonthlyDisabledReason('');
                 setCanEditFuel(false);
+                setCanEditMonthlyLimit(false);
             }
         } finally {
             if (seq === loadSeq.current) setLoading(false);
@@ -283,15 +285,34 @@ export default function VehicleAccessFuelPanel({
         return added;
     }, [selectedFilter, added, notAdded]);
 
-    const pendingLimitVehicles = useMemo(
+    const fuelAddVehicles = useMemo(() => {
+        const byId = new Map((vehicles || []).map((vehicle) => [String(vehicle._id), vehicle]));
+        const limited = (added || [])
+            .map((row) => {
+                const match = byId.get(String(row.vehicleId));
+                if (match) return match;
+                return {
+                    _id: row.vehicleId,
+                    name: row.vehicleName,
+                    plate: row.plateNo || row.vehicleNumber,
+                    fuelMonthlyLimit: Number(row.monthlyLimit) || 0,
+                };
+            })
+            .filter((vehicle) => vehicle?._id && Number(vehicle.fuelMonthlyLimit) > 0);
+        return limited;
+    }, [added, vehicles]);
+
+    const monthlyLimitVehicles = useMemo(
         () =>
-            (pendingLimit || []).map((row) => ({
+            (limitVehicles.length ? limitVehicles : pendingLimit || []).map((row) => ({
                 _id: row._id || row.vehicleId,
                 name: row.name || row.vehicleName,
                 plate: row.plate || row.plateNo || row.vehicleNumber,
-                fuelMonthlyLimit: Number(row.fuelMonthlyLimit ?? row.monthlyLimit) || 0,
+                fuelMonthlyLimit: Number(row.monthLimit ?? row.fuelMonthlyLimit ?? row.monthlyLimit) || 0,
+                monthLimit: Number(row.monthLimit ?? row.fuelMonthlyLimit ?? row.monthlyLimit) || 0,
+                limited: Boolean(row.limited) || Number(row.monthLimit ?? row.fuelMonthlyLimit) > 0,
             })),
-        [pendingLimit],
+        [limitVehicles, pendingLimit],
     );
 
     const openMonthlyFuelBills = useMemo(
@@ -324,14 +345,13 @@ export default function VehicleAccessFuelPanel({
     const cardHint = (key) => {
         if (loading) return 'Loading…';
         if (key === 'added') {
-            return summary.addedCount > 0 ? `${summary.addedCount} vehicle${summary.addedCount === 1 ? '' : 's'}` : 'None added';
+            return summary.addedCount > 0 ? `${summary.addedCount} vehicle${summary.addedCount === 1 ? '' : 's'}` : 'None set';
         }
         if (key === 'not-added') {
             return summary.notAddedCount > 0
                 ? `${summary.notAddedCount} vehicle${summary.notAddedCount === 1 ? '' : 's'}`
-                : 'All added';
+                : 'All set';
         }
-        if (key === 'total') return formatAmount(summary.totalAmount);
         return summary.exceedCount > 0
             ? `${summary.exceedCount} vehicle${summary.exceedCount === 1 ? '' : 's'}`
             : 'None exceeded';
@@ -340,12 +360,16 @@ export default function VehicleAccessFuelPanel({
     const cardCount = (key) => {
         if (key === 'added') return summary.addedCount;
         if (key === 'not-added') return summary.notAddedCount;
-        if (key === 'total') return summary.totalAmount;
         return summary.exceedCount;
     };
 
     const openAdd = () => {
-        const defaultVehicleId = notAdded[0]?.vehicleId || vehicles[0]?._id || '';
+        const defaultVehicleId =
+            added.find((row) => row?.noFuel)?.vehicleId ||
+            added[0]?.vehicleId ||
+            vehicles.find((vehicle) => Number(vehicle?.fuelMonthlyLimit) > 0)?._id ||
+            vehicles[0]?._id ||
+            '';
         setEditingEntry(null);
         setEditingBill({
             monthKey,
@@ -454,12 +478,10 @@ export default function VehicleAccessFuelPanel({
 
     const listTitle =
         selectedFilter === 'not-added'
-            ? 'Not added vehicles'
+            ? 'Monthly limit not added'
             : selectedFilter === 'exceeded'
               ? 'Vehicles exceeding fuel limit'
-              : selectedFilter === 'total'
-                ? 'Current month fuel records'
-                : 'Fuel added vehicles';
+              : 'Monthly limit added vehicles';
 
     const printVehicleList = (sourceRows, subtitle, fileSuffix) => {
         if (!sourceRows.length) return;
@@ -474,7 +496,7 @@ export default function VehicleAccessFuelPanel({
                     row.vehicleName || '—',
                     row.plateNo || row.vehicleNumber || '—',
                     row.vehicleOwner || '—',
-                    `${row.monthLabel || monthLabel || '—'}${row.status === 'closed' ? ' (Closed)' : ''}${row.noFuel ? ' (Not added)' : ''}`,
+                    `${row.monthLabel || monthLabel || '—'}${row.status === 'closed' ? ' (Closed)' : ''}${row.noFuel ? (selectedFilter === 'not-added' ? ' (Not added)' : ' (No fuel)') : ''}`,
                     formatAmount(row.monthlyLimit),
                     row.noFuel ? '—' : formatAmount(row.amountUsed),
                     formatExcessAmount(rowExcessAmount(row)),
@@ -509,20 +531,16 @@ export default function VehicleAccessFuelPanel({
     const printListedVehicles = () =>
         printVehicleList(sortedRows, `${listTitle}${monthLabel ? ` — ${monthLabel}` : ''}`, selectedFilter);
 
-    const headerPrintRows = monthlyFuelBills.length
-        ? monthlyFuelBills
-        : sortedRows.length
-          ? sortedRows
-          : notAdded;
+    const headerPrintRows = sortedRows.length ? sortedRows : added.length ? added : notAdded;
     const printHeaderVehicles = () =>
         printVehicleList(
             headerPrintRows,
             `${
                 monthlyFuelBills.length
-                    ? 'Fuel added vehicles'
+                    ? 'Monthly limit added vehicles'
                     : sortedRows.length
                       ? listTitle
-                      : 'Not added vehicles'
+                      : 'Monthly limit not added'
             }${monthLabel ? ` — ${monthLabel}` : ''}`,
             monthlyFuelBills.length ? 'added' : sortedRows.length ? selectedFilter : 'not-added',
         );
@@ -582,7 +600,7 @@ export default function VehicleAccessFuelPanel({
                             disabled={!canCreateMonthlyLimit}
                             title={
                                 canCreateMonthlyLimit
-                                    ? 'Create monthly limits'
+                                    ? 'Set or update monthly limits'
                                     : monthlyLimitDisabledReason || 'Monthly Limit is not available'
                             }
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-teal-800 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-teal-700"
@@ -627,7 +645,7 @@ export default function VehicleAccessFuelPanel({
                 <h3 className="text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-slate-500 mb-2">
                     Fuel summary
                 </h3>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {FILTERS.map((box) => {
                         const Icon = box.Icon;
                         const isActive = selectedFilter === box.key;
@@ -657,7 +675,7 @@ export default function VehicleAccessFuelPanel({
                                         >
                                             {box.label}
                                         </span>
-                                        {!loading && box.key !== 'total' && Number(count || 0) > 0 ? (
+                                        {!loading && Number(count || 0) > 0 ? (
                                             <span
                                                 className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[calc(9px*var(--erp-ui))] font-black tabular-nums ${
                                                     box.key === 'exceeded'
@@ -685,7 +703,7 @@ export default function VehicleAccessFuelPanel({
                     isOpen={formOpen}
                     onClose={closeForm}
                     onSaved={handleSaved}
-                    vehicles={vehicles}
+                    vehicles={fuelAddVehicles}
                     existingBill={editingBill}
                     editingEntry={editingEntry}
                     knownBills={[...added, ...notAdded]}
@@ -700,10 +718,11 @@ export default function VehicleAccessFuelPanel({
                     setLimitModalOpen(false);
                     loadList();
                 }}
-                vehicles={pendingLimitVehicles}
+                vehicles={monthlyLimitVehicles}
                 monthKey={monthKey}
                 monthLabel={monthLabel}
                 canCreate={canCreateMonthlyLimit}
+                canEditExisting={canEditMonthlyLimit}
             />
 
             <VehicleAccessFuelCloseMonthlyModal
@@ -759,10 +778,10 @@ export default function VehicleAccessFuelPanel({
                     ) : !sortedRows.length ? (
                         <div className="py-16 text-center text-sm text-slate-500">
                             {selectedFilter === 'not-added'
-                                ? 'Every vehicle has fuel recorded this month.'
+                                ? 'Every assigned vehicle has a monthly limit this month.'
                                 : selectedFilter === 'exceeded'
                                   ? 'No vehicles exceeded the fuel limit this month.'
-                                  : 'No fuel records for this month.'}
+                                  : 'No vehicles have a monthly limit this month.'}
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
@@ -836,7 +855,7 @@ export default function VehicleAccessFuelPanel({
                                                         ) : null}
                                                         {row.noFuel ? (
                                                             <span className="inline-flex rounded-full bg-amber-100 px-1.5 py-px text-[calc(9px*var(--erp-ui))] font-semibold uppercase tracking-wide text-amber-800">
-                                                                Not added
+                                                                {selectedFilter === 'not-added' ? 'Not added' : 'No fuel'}
                                                             </span>
                                                         ) : null}
                                                     </span>
@@ -895,16 +914,27 @@ export default function VehicleAccessFuelPanel({
                                                         )}
                                                         {allowManage && row.status !== 'closed' ? (
                                                             row.noFuel ? (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={(event) => {
-                                                                        event.stopPropagation();
-                                                                        openEdit(row);
-                                                                    }}
-                                                                    className="inline-flex h-7 min-w-[3.85rem] items-center justify-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50"
-                                                                >
-                                                                    Add
-                                                                </button>
+                                                                Number(row.monthlyLimit) > 0 ? (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(event) => {
+                                                                            event.stopPropagation();
+                                                                            openEdit(row);
+                                                                        }}
+                                                                        className="inline-flex h-7 min-w-[3.85rem] items-center justify-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-sky-700 hover:bg-sky-50"
+                                                                    >
+                                                                        Add
+                                                                    </button>
+                                                                ) : (
+                                                                    <button
+                                                                        type="button"
+                                                                        disabled
+                                                                        title="Create a monthly limit first"
+                                                                        className="inline-flex h-7 min-w-[3.85rem] cursor-not-allowed items-center justify-center rounded-md px-2 text-[calc(10px*var(--erp-ui))] font-semibold uppercase tracking-wide text-slate-300"
+                                                                    >
+                                                                        Add
+                                                                    </button>
+                                                                )
                                                             ) : (
                                                                 <VehicleFuelEditButton
                                                                     title="Edit current fuel"

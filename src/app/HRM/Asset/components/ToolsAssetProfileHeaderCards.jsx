@@ -35,6 +35,8 @@ export default function ToolsAssetProfileHeaderCards({
     returnActionsDisabled = false,
     /** Evaluated On Duty action — rendered beside RETURN while the asset is on leave. */
     onDutyAction = null,
+    /** Asset Controller / Admin parking extend — rendered beside ON DUTY while the asset is on leave. */
+    extendAction = null,
     /** Asset controller only, while the employee has not accepted the assignment. */
     forceAssignAction = null,
 }) {
@@ -345,6 +347,25 @@ export default function ToolsAssetProfileHeaderCards({
                                     }}
                                 >
                                     {onDutyAction.loading ? 'Please wait…' : onDutyAction.displayLabel || 'ON DUTY'}
+                                </button>
+                            ) : null}
+                            {extendAction ? (
+                                <button
+                                    type="button"
+                                    disabled={extendAction.disabled}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!extendAction.disabled) extendAction.onClick?.();
+                                    }}
+                                    className={`${ACTION_BTN_BASE} ${extendAction.disabled
+                                        ? 'opacity-50 cursor-not-allowed bg-slate-200/90 text-slate-500'
+                                        : 'hover:opacity-95 hover:shadow-lg active:scale-[0.98] text-indigo-950'
+                                        }`}
+                                    style={{
+                                        backgroundColor: extendAction.disabled ? undefined : '#c7d2fe',
+                                    }}
+                                >
+                                    {extendAction.displayLabel || 'EXTEND'}
                                 </button>
                             ) : null}
                         </div>

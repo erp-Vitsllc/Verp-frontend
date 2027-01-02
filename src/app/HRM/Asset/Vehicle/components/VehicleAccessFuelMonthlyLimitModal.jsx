@@ -15,13 +15,26 @@ function sanitizeLimit(raw) {
     return `${whole.slice(0, 10)}.${fraction.slice(0, 2)}`;
 }
 
+function monthLimitOf(vehicle) {
+    const amount = Number(vehicle?.monthLimit ?? vehicle?.fuelMonthlyLimit);
+    return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
 function rowsFromVehicles(vehicles) {
-    return (Array.isArray(vehicles) ? vehicles : []).map((vehicle) => ({
-        vehicleId: String(vehicle?._id || ''),
-        vehicleNo: vehicle?.plate || vehicle?.assetId || '—',
-        name: vehicle?.name || '—',
-        limit: Number(vehicle?.fuelMonthlyLimit) > 0 ? String(vehicle.fuelMonthlyLimit) : '',
-    }));
+    return (Array.isArray(vehicles) ? vehicles : []).map((vehicle) => {
+        const monthLimit = monthLimitOf(vehicle);
+        return {
+            vehicleId: String(vehicle?._id || vehicle?.vehicleId || ''),
+            vehicleNo: vehicle?.plate || vehicle?.assetId || '—',
+            name: vehicle?.name || '—',
+            limit: monthLimit > 0 ? String(monthLimit) : '0',
+            limited: Boolean(vehicle?.limited) || monthLimit > 0,
+        };
+    });
+}
+
+function selectedFromRows(rows) {
+    return new Set(rows.filter((row) => row.limited).map((row) => rowKey(row)).filter(Boolean));
 }
 
 function rowKey(row) {
@@ -36,6 +49,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
     monthKey,
     monthLabel,
     canCreate = true,
+    canEditExisting = false,
 }) {
     const { toast } = useToast();
     const [rows, setRows] = useState([]);
@@ -44,21 +58,29 @@ export default function VehicleAccessFuelMonthlyLimitModal({
     const [error, setError] = useState('');
 
     useEffect(() => {
-        if (!isOpen) return;
-        setRows(rowsFromVehicles(vehicles));
-        setSelected(new Set());
+        if (!isOpen) {
+            setRows([]);
+            setSelected(new Set());
+            setError('');
+            setSaving(false);
+            return;
+        }
+        const nextRows = rowsFromVehicles(vehicles);
+        setRows(nextRows);
+        setSelected(selectedFromRows(nextRows));
         setError('');
         setSaving(false);
     }, [isOpen, vehicles]);
 
     if (!isOpen) return null;
 
+    const rowLocked = (row) => Boolean(row?.limited) && !canEditExisting;
     const allChecked = rows.length > 0 && rows.every((row) => selected.has(rowKey(row)));
     const someChecked = rows.some((row) => selected.has(rowKey(row)));
 
     const toggleAll = () => {
         if (allChecked) {
-            setSelected(new Set());
+            setSelected(new Set(rows.filter((row) => rowLocked(row)).map((row) => rowKey(row))));
             return;
         }
         setSelected(new Set(rows.map((row) => rowKey(row)).filter(Boolean)));
@@ -66,6 +88,8 @@ export default function VehicleAccessFuelMonthlyLimitModal({
     };
 
     const toggleRow = (vehicleId) => {
+        const row = rows.find((item) => item.vehicleId === String(vehicleId));
+        if (rowLocked(row)) return;
         const key = String(vehicleId);
         setSelected((current) => {
             const next = new Set(current);
@@ -77,9 +101,11 @@ export default function VehicleAccessFuelMonthlyLimitModal({
     };
 
     const setLimit = (vehicleId, value) => {
+        const row = rows.find((item) => item.vehicleId === String(vehicleId));
+        if (rowLocked(row)) return;
         const nextLimit = sanitizeLimit(value);
         setRows((current) =>
-            current.map((row) => (row.vehicleId === vehicleId ? { ...row, limit: nextLimit } : row)),
+            current.map((item) => (item.vehicleId === vehicleId ? { ...item, limit: nextLimit } : item)),
         );
         setSelected((current) => {
             const next = new Set(current);
@@ -119,7 +145,9 @@ export default function VehicleAccessFuelMonthlyLimitModal({
 
     const createLimits = async () => {
         if (!canCreate) return;
-        const chosen = rows.filter((row) => selected.has(rowKey(row)));
+        const chosen = rows.filter(
+            (row) => selected.has(rowKey(row)) && (!row.limited || canEditExisting),
+        );
         if (!chosen.length) {
             setError('Check at least one assigned vehicle, or enter a monthly limit.');
             return;
@@ -143,14 +171,14 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                 })),
             });
             toast({
-                title: 'Monthly limits created',
-                description: res.data?.message || 'Assignees have been emailed.',
+                title: 'Monthly limits saved',
+                description: res.data?.message || 'Monthly limits updated for this month.',
             });
             onCreated?.();
         } catch (err) {
             toast({
                 variant: 'destructive',
-                title: 'Could not create monthly limits',
+                title: 'Could not save monthly limits',
                 description: err?.response?.data?.message || 'Try again in a moment.',
             });
         } finally {
@@ -167,7 +195,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                             Monthly limit
                         </h3>
                         <p className="text-xs text-slate-500 mt-1">
-                            {monthLabel || 'Selected month'} — Assigned vehicles only. Checked or limited vehicles will not appear here again this month. Create emails the assigned employee, or their HOD if they have no company email.
+                            {monthLabel || 'Selected month'} — Assigned vehicles only. If no monthly limit is set this month, the amount is 0. After a limit is saved, only HR can edit or update it. Others can still create a limit for vehicles that do not have one.
                         </p>
                     </div>
                     <button
@@ -211,7 +239,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                                                 type="checkbox"
                                                 checked={selected.has(rowKey(row))}
                                                 onChange={() => toggleRow(row.vehicleId)}
-                                                disabled={saving}
+                                                disabled={saving || rowLocked(row)}
                                                 aria-label={`Select ${row.vehicleNo || row.name || 'vehicle'}`}
                                             />
                                         </td>
@@ -233,7 +261,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                                                     value={row.limit}
                                                     onChange={(event) => setLimit(row.vehicleId, event.target.value)}
                                                     placeholder="0.00"
-                                                    disabled={saving}
+                                                    disabled={saving || rowLocked(row)}
                                                     className="w-full h-10 pl-12 pr-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400 disabled:opacity-60"
                                                 />
                                             </div>
@@ -281,7 +309,7 @@ export default function VehicleAccessFuelMonthlyLimitModal({
                         disabled={saving || !rows.length || !canCreate}
                         className="px-4 py-2 rounded-xl bg-teal-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest hover:bg-teal-800 disabled:opacity-60"
                     >
-                        {saving ? 'Creating…' : 'Create'}
+                        {saving ? 'Saving…' : 'Save'}
                     </button>
                 </div>
             </div>

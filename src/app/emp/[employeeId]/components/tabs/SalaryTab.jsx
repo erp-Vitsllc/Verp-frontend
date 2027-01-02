@@ -1467,6 +1467,10 @@ export default function SalaryTab({
 
     const showYourAssetsAssignedReturnActions = selectedAssignedYourAssetIds.length > 0;
     const showYourAssetsOnDutyAction = selectedOnLeaveYourAssetIds.length > 0;
+    const canExtendParkingFromProfile = Boolean(viewerIsAssetController) || isLoggedInAdmin;
+    const selectedOnLeaveYourAssetRows = selectedYourAssetRows.filter((asset) =>
+        selectedOnLeaveYourAssetIds.some((id) => String(id) === String(asset._id || asset.id)),
+    );
     const showYourAssetsParkOnReturnChoice =
         Boolean(isAssetController) && yourAssetsAssignedLeaveBulkSummary.canSubmitLeave;
 
@@ -2231,6 +2235,7 @@ export default function SalaryTab({
             });
             setParkingExtendModal({ isOpen: false, assets: [] });
             setSelectedOnLeaveAssets([]);
+            setSelectedYourAssets([]);
             await refreshOnLeaveParkingList();
         } catch (error) {
             toast({
@@ -3402,6 +3407,21 @@ export default function SalaryTab({
                                                         </button>
                                                     ) : null}
                                                 </>
+                                            ) : null}
+                                            {canExtendParkingFromProfile && selectedOnLeaveYourAssetRows.length > 0 ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setParkingExtendModal({
+                                                            isOpen: true,
+                                                            assets: selectedOnLeaveYourAssetRows,
+                                                        })
+                                                    }
+                                                    className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                                >
+                                                    <Clock size={14} />
+                                                    EXTEND
+                                                </button>
                                             ) : null}
                                         </>
                                     ) : null}

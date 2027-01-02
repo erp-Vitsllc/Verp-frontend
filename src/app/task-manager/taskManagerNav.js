@@ -34,19 +34,9 @@ export function taskNavRows(tasks) {
     return rows;
 }
 
-export function saveTaskNavOrder(tasks) {
-    if (typeof window === 'undefined') return;
+function parseTaskNavOrder(raw) {
     try {
-        sessionStorage.setItem(TASK_NAV_KEY, JSON.stringify(taskNavRows(tasks)));
-    } catch {
-        /* The details page can rebuild the order from the task list. */
-    }
-}
-
-export function readTaskNavOrder() {
-    if (typeof window === 'undefined') return [];
-    try {
-        const parsed = JSON.parse(sessionStorage.getItem(TASK_NAV_KEY) || '[]');
+        const parsed = JSON.parse(raw || '[]');
         if (!Array.isArray(parsed)) return [];
         return parsed
             .map((item) => ({
@@ -57,6 +47,28 @@ export function readTaskNavOrder() {
     } catch {
         return [];
     }
+}
+
+export function saveTaskNavOrder(tasks) {
+    if (typeof window === 'undefined') return;
+    const payload = JSON.stringify(taskNavRows(tasks));
+    try {
+        sessionStorage.setItem(TASK_NAV_KEY, payload);
+    } catch {
+        /* The details tab can still read the last list from local storage. */
+    }
+    try {
+        localStorage.setItem(TASK_NAV_KEY, payload);
+    } catch {
+        /* Arrow navigation stays hidden when the list order cannot be stored. */
+    }
+}
+
+export function readTaskNavOrder() {
+    if (typeof window === 'undefined') return [];
+    const sessionOrder = parseTaskNavOrder(sessionStorage.getItem(TASK_NAV_KEY));
+    if (sessionOrder.length) return sessionOrder;
+    return parseTaskNavOrder(localStorage.getItem(TASK_NAV_KEY));
 }
 
 export function taskNavIndex(order, taskKey, actionId) {
