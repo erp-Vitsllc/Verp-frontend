@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from './taskRolePeople.js';
+import { eligibleTaskPeople, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from './taskRolePeople.js';
 
 const tasks = [
     {
@@ -65,5 +65,13 @@ describe('task role dropdown people', () => {
         assert.equal(requesters.includes('akash mohanan pillai'), false);
         assert.equal(assignees.includes('farsana ashraf'), false);
         assert.equal(assignees.includes('asset system'), false);
+    });
+
+    it('keeps only dropdown people who are eligible web users', () => {
+        const people = taskRolePeople(tasks, 'assignee');
+        const kept = eligibleTaskPeople(people, [
+            { name: 'Raseel Muhammad', employeeId: 'VEGA-HR-00010' },
+        ]);
+        assert.deepEqual(kept.map((person) => person.name), ['Raseel Muhammad']);
     });
 });

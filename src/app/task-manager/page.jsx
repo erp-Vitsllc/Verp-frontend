@@ -42,7 +42,7 @@ import { clusterWorkOrderTasks, listedTaskNumber, paginateWorkOrderBlocks, taskN
 import { completionApprovalStatus, listStatus, matchesStatusFilter, taskStatusPresentation } from '@/app/task-manager/pendingHoldLine';
 import { finishedWorkRoles, openTaskTabs, pinnedAssignee, taskHasReassignee, taskWaitingOnRequester, viewerIsCurrentHolder, viewerRequestedTask } from '@/app/task-manager/taskInbox';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
-import { basePersonName, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from '@/app/task-manager/taskRolePeople';
+import { basePersonName, eligibleTaskPeople, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from '@/app/task-manager/taskRolePeople';
 import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
 import { buildListReturnHref } from '@/utils/listReturnNavigation';
 import { saveTaskNavOrder } from '@/app/task-manager/taskManagerNav';
@@ -204,16 +204,8 @@ function isGroupListedTask(task, parentsWithSubtasks) {
     return Boolean(parentsWithSubtasks?.has(String(task?.actionId || '')));
 }
 
-function isMainListedTask(task, parentsWithSubtasks) {
-    if (String(task?.parentTaskKey || '').trim()) return false;
-    if (task?.hasSubtasks) return true;
-    return Boolean(parentsWithSubtasks?.has(String(task?.actionId || '')));
-}
-
-function canCreateSubtaskOn(task, parentsWithSubtasks) {
-    if (!task || String(task.parentTaskKey || '').trim()) return false;
-    if (isMainListedTask(task, parentsWithSubtasks)) return true;
-    return displayTaskType(task.taskCategory) === 'General Task';
+function canCreateSubtaskOn(task) {
+    return Boolean(task) && !String(task.parentTaskKey || '').trim();
 }
 
 function TaskNumberMarks({ task, parentsWithSubtasks }) {
@@ -1535,6 +1527,7 @@ function TaskManagerContent() {
     const [closeRemarks, setCloseRemarks] = useState('');
     const [closing, setClosing] = useState(false);
     const [previewTask, setPreviewTask] = useState(null);
+    const [eligiblePeople, setEligiblePeople] = useState([]);
 
     if (urlKeyRef.current !== urlKey) {
         urlKeyRef.current = urlKey;
@@ -1665,6 +1658,21 @@ function TaskManagerContent() {
     }, [load]);
 
     useEffect(() => {
+        let cancelled = false;
+        axiosInstance
+            .get('/Employee/task-manager/assignees', { skipToast: true })
+            .then((res) => {
+                if (!cancelled) setEligiblePeople(Array.isArray(res.data?.employees) ? res.data.employees : []);
+            })
+            .catch(() => {
+                if (!cancelled) setEligiblePeople([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    useEffect(() => {
         if (!openMenu) return undefined;
         const close = () => setOpenMenu(null);
         window.addEventListener('click', close);
@@ -1741,22 +1749,28 @@ function TaskManagerContent() {
         return true;
     };
     const requesters = useMemo(
-        () => taskRolePeople(
-            tasks
-                .filter((task) => taskInPeopleList(task) && taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, requesterQuery: '', includeStatus: true }))
-                .map((task) => ({ ...task, requesterBaseName: listedRequesterName(task), requesterName: listedRequesterName(task) })),
-            'requester',
-            notificationTitle,
+        () => eligibleTaskPeople(
+            taskRolePeople(
+                tasks
+                    .filter((task) => taskInPeopleList(task) && taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, requesterQuery: '', includeStatus: true }))
+                    .map((task) => ({ ...task, requesterBaseName: listedRequesterName(task), requesterName: listedRequesterName(task) })),
+                'requester',
+                notificationTitle,
+            ),
+            eligiblePeople,
         ),
-        [tasks, listFilter, peopleScope, board, viewer, peopleListState, folderListTab, allCard, status, typeFilter, parentsWithSubtasks],
+        [tasks, listFilter, peopleScope, board, viewer, peopleListState, folderListTab, allCard, status, typeFilter, parentsWithSubtasks, eligiblePeople],
     );
     const assignees = useMemo(
-        () => taskRolePeople(
-            tasks.filter((task) => taskInPeopleList(task) && taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, assigneeQuery: '', includeStatus: true })),
-            'assignee',
-            notificationTitle,
+        () => eligibleTaskPeople(
+            taskRolePeople(
+                tasks.filter((task) => taskInPeopleList(task) && taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, assigneeQuery: '', includeStatus: true })),
+                'assignee',
+                notificationTitle,
+            ),
+            eligiblePeople,
         ),
-        [tasks, listFilter, peopleScope, board, viewer, peopleListState, folderListTab, allCard, status, typeFilter, parentsWithSubtasks],
+        [tasks, listFilter, peopleScope, board, viewer, peopleListState, folderListTab, allCard, status, typeFilter, parentsWithSubtasks, eligiblePeople],
     );
 
     const categorySummary = useMemo(() => (
@@ -2829,10 +2843,10 @@ function TaskManagerContent() {
                             return isGroupListedTask(task, parentsWithSubtasks);
                         }
                         if (item.id === 'close') {
-                            return generalTask && Boolean(task?.canManageTask);
+                            return generalTask && Boolean(task?.canClose);
                         }
                         if (item.id === 'subtask') {
-                            return Boolean(task?.canManageTask) && canCreateSubtaskOn(task, parentsWithSubtasks);
+                            return Boolean(task?.canManageTask) && canCreateSubtaskOn(task);
                         }
                         return true;
                     }).map((item) => {
@@ -2858,7 +2872,7 @@ function TaskManagerContent() {
                                             return;
                                         }
                                         if (!task.canCancel) {
-                                            toast({ title: 'Cannot cancel this task', description: 'Only the requester or the assignee can cancel this task.' });
+                                            toast({ title: 'Cannot cancel this task', description: 'Only the requester can cancel this task.' });
                                             return;
                                         }
                                         setCancelTask(task);
@@ -2879,8 +2893,8 @@ function TaskManagerContent() {
                                                 toast({ title: 'Cannot create a subtask', description: 'A subtask cannot have its own subtask.' });
                                                 return;
                                             }
-                                            if (!canCreateSubtaskOn({ ...task, ...detail, parentTaskKey: '' }, parentsWithSubtasks)) {
-                                                toast({ title: 'Cannot create a subtask', description: 'Create subtask is available on a main task or a general task.' });
+                                            if (!canCreateSubtaskOn({ ...task, ...detail, parentTaskKey: detail.parentTaskKey || task.parentTaskKey || '' })) {
+                                                toast({ title: 'Cannot create a subtask', description: 'Open the main task to create a subtask.' });
                                                 return;
                                             }
                                             setSubtaskParent(detail);

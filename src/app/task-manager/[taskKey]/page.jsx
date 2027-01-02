@@ -1315,9 +1315,7 @@ function TaskDetailsPage() {
         || String(viewer?.name || '').trim().toLowerCase() === String(task.mainAssigneeName || task.assigneeName || '').trim().toLowerCase();
     const visibleTabs = TABS;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
-    const isMainTask = !isSubtask && (Boolean(task.hasSubtasks) || subtasks.length > 0);
-    const generalNonGroup = !isSubtask && !workOrderTask && task.taskCategory === 'General Task' && !isMainTask;
-    const showSubtask = !actionLocked && !isSubtask && Boolean(task.canManageTask) && (isMainTask || generalNonGroup);
+    const showSubtask = !actionLocked && !isSubtask && Boolean(task.canManageTask);
     const showSubtaskTabs = isSubtask ? Boolean(String(task.parentTaskKey || '').trim()) : subtasks.length > 0;
     const detachableSubtasks = subtasks.filter((item) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(item.status || '')));
     const blockedByOpenSubtasks = !isSubtask && detachableSubtasks.length > 0;
@@ -1380,24 +1378,6 @@ function TaskDetailsPage() {
                 <span>Tasks</span>
                 <span>›</span>
                 <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
-                {!isSubtask && showSubtaskTabs ? (
-                    <div className="ml-2 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto">
-                        {taskBoxes.map((item) => {
-                            const current = String(item.key) === String(task.actionId || taskKey) || String(item.key) === String(taskKey);
-                            return (
-                                <button
-                                    key={item.key}
-                                    type="button"
-                                    onClick={() => openGroupTask(item.key, item.number)}
-                                    title={item.name || item.number || 'Task'}
-                                    className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-semibold ${current ? 'bg-[#2563EB] text-white' : 'border border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
-                                >
-                                    {item.number || 'Task'}
-                                </button>
-                            );
-                        })}
-                    </div>
-                ) : null}
                 {previousTask || nextTask ? (
                     <div className="ml-auto flex items-center gap-1.5">
                         {previousTask ? (
@@ -1423,23 +1403,23 @@ function TaskDetailsPage() {
             </div>
             <div className="space-y-2">
                 <section className="@container min-w-0">
-                    <div className="flex flex-wrap items-start gap-3">
-                        <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-nowrap items-center gap-3">
+                        <div className="min-w-0 shrink">
+                            <div className="flex flex-nowrap items-center gap-2">
                                 {isSubtask ? (
-                                    <div>
-                                        <h1 className="wrap-normal text-[clamp(1.2rem,2.6cqw,1.55rem)] font-bold leading-tight text-slate-900">
+                                    <div className="min-w-0">
+                                        <h1 className="truncate text-[clamp(1.2rem,2.6cqw,1.55rem)] font-bold leading-tight text-slate-900">
                                             {shownNumber || 'Task'}
                                         </h1>
-                                        {nameLines[0] ? <p className="mt-0.5 text-[clamp(1.05rem,2.2cqw,1.35rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</p> : null}
+                                        {nameLines[0] ? <p className="mt-0.5 truncate text-[clamp(1.05rem,2.2cqw,1.35rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</p> : null}
                                     </div>
                                 ) : (
-                                    <h1 className="wrap-normal text-[clamp(1.2rem,2.6cqw,1.55rem)] font-bold leading-tight text-slate-900">
+                                    <h1 className="truncate text-[clamp(1.2rem,2.6cqw,1.55rem)] font-bold leading-tight text-slate-900">
                                         {shownNumber || 'Task'}
                                         {nameLines[0] ? <span className="font-bold text-[#2563EB]"> | {nameLines[0]}</span> : null}
                                     </h1>
                                 )}
-                                <span className={`max-w-full wrap-normal rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
+                                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
                                     {statusText}
                                 </span>
                             </div>
@@ -1447,10 +1427,10 @@ function TaskDetailsPage() {
                             {nameLines.length > 1 ? (
                                 <p className="mt-1 text-sm text-slate-500">{nameLines.slice(1).join(' · ')}</p>
                             ) : null}
+                            {task.closeMessage ? <p className="mt-1 text-sm leading-5 text-slate-500">{task.closeMessage}</p> : null}
                         </div>
-                        <div className="ml-auto flex min-w-0 max-w-[min(100%,46rem)] flex-col items-end gap-1.5">
-                            {task.closeMessage ? <p className="max-w-[18rem] text-right text-sm leading-5 text-slate-500">{task.closeMessage}</p> : null}
-                        <div className="task-action-bar flex flex-wrap items-center justify-end gap-1.5">
+                        <div className="ml-auto flex shrink-0 items-center">
+                        <div className="task-action-bar flex flex-nowrap items-center justify-end gap-1.5">
                             {showClosureRequest ? (
                                 <button
                                     type="button"
@@ -1508,7 +1488,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={headerClose}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2563EB] bg-white px-3 text-sm font-semibold text-[#2563EB] disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2563EB] bg-white px-3 text-sm font-semibold text-[#2563EB] disabled:opacity-40"
                                 >
                                     <CircleCheck size={14} /> Close task
                                 </button>
@@ -1519,7 +1499,7 @@ function TaskDetailsPage() {
                                     disabled={busy}
                                     title={task.reopenNeedsReason ? 'Enter a reason to reopen this task' : 'Reopen this task'}
                                     onClick={() => (task.reopenNeedsReason ? setNoteAction('reopen') : reopenNow())}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     <RefreshCw size={14} /> Reopen the task
                                 </button>
@@ -1529,7 +1509,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setNoteAction('return')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:opacity-40"
                                 >
                                     <RefreshCw size={14} /> Return to assignee
                                 </button>
@@ -1539,7 +1519,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={approveGeneral}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
                                 >
                                     <Check size={14} /> Accept & Close
                                 </button>
@@ -1549,7 +1529,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setNoteAction('general-reject')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:opacity-40"
                                 >
                                     Reject
                                 </button>
@@ -1559,7 +1539,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setNoteAction('complete')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
                                 >
                                     <Check size={14} /> Complete my task
                                 </button>
@@ -1569,7 +1549,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={recallCompletion}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:opacity-40"
                                 >
                                     <RefreshCw size={14} /> Recall the task
                                 </button>
@@ -1579,7 +1559,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={approveCompletion}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
                                 >
                                     <Check size={14} /> Approve
                                 </button>
@@ -1589,7 +1569,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setNoteAction('reject-completion')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:opacity-40"
                                 >
                                     Reject
                                 </button>
@@ -1599,7 +1579,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setNoteAction('hand-back')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
                                 >
                                     <Check size={14} /> Complete
                                 </button>
@@ -1609,7 +1589,7 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setNoteAction('reject')}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:opacity-40"
                                 >
                                     Reject
                                 </button>
@@ -1746,12 +1726,12 @@ function TaskDetailsPage() {
                         </div>
                     </div>
 
-                    {isSubtask && showSubtaskTabs ? (
+                    {showSubtaskTabs ? (
                         <div className="mt-3 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto">
                             <span className="shrink-0 text-sm font-semibold text-slate-800">Related tasks</span>
                             {taskBoxes.map((item) => {
                                 const current = String(item.key) === String(task.actionId || taskKey) || String(item.key) === String(taskKey);
-                                const role = current ? 'Current' : (item.key === mainTaskBox.key ? 'Parent' : 'Related');
+                                const role = current ? 'Current' : (isSubtask && item.key === mainTaskBox.key ? 'Parent' : 'Related');
                                 return (
                                     <button
                                         key={item.key}
@@ -2623,9 +2603,20 @@ function namedEmail(address, task) {
     return email;
 }
 
+function emailListName(address, task) {
+    const named = namedEmail(address, task);
+    return named.replace(/\s*\([^)]*@[^)]*\)\s*$/, '').trim() || named;
+}
+
+function emailAddressLine(addresses, task) {
+    const labels = (addresses || []).map((address) => namedEmail(address, task)).filter(Boolean);
+    return labels.join(', ') || '—';
+}
+
 function EmailInbox({ sentEmails, updateMails, task, number }) {
     const inboxRef = useRef(null);
     const [inboxHeight, setInboxHeight] = useState(null);
+    const [selectedKey, setSelectedKey] = useState('');
     const rows = [
         ...sentEmails.map((item, index) => ({
             key: String(item.id || `sent-${item.subject || 'email'}-${item.sentAt || index}`),
@@ -2654,6 +2645,8 @@ function EmailInbox({ sentEmails, updateMails, task, number }) {
             item,
         })),
     ].sort((a, b) => new Date(b.when || 0) - new Date(a.when || 0));
+    const selected = rows.find((row) => row.key === selectedKey) || rows[0] || null;
+    const rowKeys = rows.map((row) => row.key).join('|');
 
     useEffect(() => {
         const place = () => {
@@ -2669,6 +2662,15 @@ function EmailInbox({ sentEmails, updateMails, task, number }) {
             window.removeEventListener('resize', place);
         };
     }, [rows.length]);
+
+    useEffect(() => {
+        const keys = rowKeys ? rowKeys.split('|') : [];
+        if (!keys.length) {
+            if (selectedKey) setSelectedKey('');
+            return;
+        }
+        if (!keys.includes(selectedKey)) setSelectedKey(keys[0]);
+    }, [rowKeys, selectedKey]);
 
     if (rows.length === 0) {
         return (
@@ -2687,34 +2689,71 @@ function EmailInbox({ sentEmails, updateMails, task, number }) {
         <div
             ref={inboxRef}
             style={inboxHeight ? { height: inboxHeight } : undefined}
-            className="overflow-y-auto rounded-xl border border-slate-200 bg-[#f3f4f6] p-4"
+            className="grid min-h-0 overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-[minmax(240px,34%)_minmax(0,1fr)]"
         >
-            <h3 className="mb-4 text-base font-semibold text-slate-800">Emails ({rows.length})</h3>
-            <div className="space-y-4">
-                {rows.map((row) => (
-                    <section key={row.key} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                        <div className="border-b border-slate-100 px-4 py-3">
-                            <div className="flex items-start justify-between gap-3">
-                                <h4 className="text-sm font-semibold text-slate-900">{row.subject}</h4>
-                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.failed ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
-                                    {row.failed ? 'Failed' : 'Sent'}
+            <div className="flex min-h-0 flex-col border-b border-slate-200 lg:border-b-0 lg:border-r">
+                <h3 className="shrink-0 border-b border-slate-100 px-4 py-3 text-base font-semibold text-slate-800">Emails ({rows.length})</h3>
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                    {rows.map((row) => {
+                        const active = selected?.key === row.key;
+                        const toLabel = row.to.map((address) => emailListName(address, task)).filter(Boolean).join(', ') || '—';
+                        return (
+                            <button
+                                key={row.key}
+                                type="button"
+                                onClick={() => setSelectedKey(row.key)}
+                                className={`flex w-full items-start gap-3 border-b border-slate-100 px-4 py-3 text-left ${active ? 'border-l-4 border-l-[#2563EB] bg-[#EFF6FF]' : 'border-l-4 border-l-transparent bg-white hover:bg-slate-50'}`}
+                            >
+                                <Mail size={16} className={`mt-0.5 shrink-0 ${active ? 'text-[#2563EB]' : 'text-slate-400'}`} />
+                                <span className="min-w-0 flex-1">
+                                    <span className="flex items-start justify-between gap-2">
+                                        <span className="text-xs text-slate-500">{formatStamp(row.when)}</span>
+                                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.failed ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
+                                            {row.failed ? 'Failed' : 'Sent'}
+                                        </span>
+                                    </span>
+                                    <span className="mt-1 block truncate text-sm font-semibold text-slate-900">{row.subject}</span>
+                                    <span className="mt-0.5 block truncate text-xs text-slate-500">To: {toLabel}</span>
                                 </span>
-                            </div>
-                            <p className="mt-1 text-sm text-slate-500">To: {row.to.map((address) => namedEmail(address, task)).filter(Boolean).join(', ') || '—'}</p>
-                            <p className="text-sm text-slate-500">Sent: {formatStamp(row.when)}</p>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+            <div className="flex min-h-0 flex-col">
+                {selected ? (
+                    <>
+                        <div className="shrink-0 border-b border-slate-100 px-5 py-4">
+                            <h4 className="text-lg font-semibold text-slate-900">{selected.subject}</h4>
+                            <dl className="mt-3 space-y-1 text-sm text-slate-600">
+                                <div className="grid grid-cols-[52px_minmax(0,1fr)] gap-2">
+                                    <dt className="text-slate-400">To</dt>
+                                    <dd className="min-w-0 break-words">{emailAddressLine(selected.to, task)}</dd>
+                                </div>
+                                <div className="grid grid-cols-[52px_minmax(0,1fr)] gap-2">
+                                    <dt className="text-slate-400">CC</dt>
+                                    <dd className="min-w-0 break-words">{emailAddressLine(selected.cc, task)}</dd>
+                                </div>
+                                <div className="grid grid-cols-[52px_minmax(0,1fr)] gap-2">
+                                    <dt className="text-slate-400">Sent</dt>
+                                    <dd>{formatStamp(selected.when)}</dd>
+                                </div>
+                            </dl>
                         </div>
-                        {row.html ? (
-                            <iframe
-                                title={row.subject}
-                                srcDoc={row.html}
-                                sandbox=""
-                                className="h-[820px] w-full border-0 bg-[#f3f4f6]"
-                            />
-                        ) : (
-                            <p className="p-4 text-sm text-slate-500">{row.message || 'No message copy was saved for this email.'}</p>
-                        )}
-                    </section>
-                ))}
+                        <div className="min-h-0 flex-1 overflow-y-auto bg-[#f3f4f6]">
+                            {selected.html ? (
+                                <iframe
+                                    title={selected.subject}
+                                    srcDoc={selected.html}
+                                    sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+                                    className="h-full min-h-[520px] w-full border-0 bg-[#f3f4f6]"
+                                />
+                            ) : (
+                                <p className="whitespace-pre-wrap p-5 text-sm leading-6 text-slate-600">{selected.message || 'No message copy was saved for this email.'}</p>
+                            )}
+                        </div>
+                    </>
+                ) : null}
             </div>
         </div>
     );

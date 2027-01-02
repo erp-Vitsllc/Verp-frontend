@@ -96,3 +96,15 @@ export function taskRolePeople(tasks, role, titleOf = () => '') {
         .map(([key, name]) => ({ key, name }))
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 }
+
+/** Keep dropdown people who are ERP web users with a company email. */
+export function eligibleTaskPeople(people, employees) {
+    const allowed = new Set();
+    (employees || []).forEach((employee) => {
+        const nameKey = personKey(basePersonName(employee?.name));
+        const codeKey = personKey(employee?.employeeId);
+        if (nameKey) allowed.add(nameKey);
+        if (codeKey) allowed.add(codeKey);
+    });
+    return (people || []).filter((person) => allowed.has(personKey(person?.name)) || allowed.has(person?.key));
+}
