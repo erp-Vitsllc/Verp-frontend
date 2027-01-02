@@ -598,7 +598,7 @@ export default function BulkHolderActionModal({
                             {mode === 'transfer' && (
                                 <>
                                     <div className="grid grid-cols-3 gap-2">
-                                        <button
+                                        {isElevated ? <button
                                             type="button"
                                             onClick={() => setActionOption('Leave')}
                                             className={`flex flex-col items-center justify-center p-3 border-2 rounded-2xl transition-all ${actionOption === 'Leave'
@@ -608,7 +608,7 @@ export default function BulkHolderActionModal({
                                         >
                                             <CalendarClock size={22} className="mb-1" />
                                             <span className="text-[calc(10px*var(--erp-ui))] font-bold uppercase text-center leading-tight">Annual Leave</span>
-                                        </button>
+                                        </button> : null}
                                         <button
                                             type="button"
                                             onClick={() => setActionOption('End of Services')}

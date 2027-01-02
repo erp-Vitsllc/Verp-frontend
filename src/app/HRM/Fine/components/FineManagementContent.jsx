@@ -17,7 +17,8 @@ import {
 import { fetchFinePendingInbox } from '@/utils/pendingInboxFetch';
 import { clearModuleNotificationFeedsCache } from '@/utils/moduleNotifications';
 import { Trash2, X, Pencil, ChevronDown, ChevronRight, Bell } from 'lucide-react';
-import SortableTh, { compareSortValues, toggleSortState } from '@/components/SortableTh';
+import SortableTh, { compareSortValues, recordIdSortValue, toggleSortState } from '@/components/SortableTh';
+import ErpListPagination, { ERP_HRM_LIST_PAGE_SIZES, resolveListPageSize } from '@/components/ErpListPagination';
 import { buildFineFocusElementId, runFineListFocusScroll } from '@/utils/fineNotificationRouting';
 import {
     buildGroupMembersForFine,
@@ -169,8 +170,10 @@ function FineManagementContent({
     );
     const [pendingInboxModalOpen, setPendingInboxModalOpen] = useState(false);
     const [pendingInboxCount, setPendingInboxCount] = useState(0);
-    const [sortKey, setSortKey] = useState('slNo');
+    const [sortKey, setSortKey] = useState('fineId');
     const [sortDirection, setSortDirection] = useState('desc');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
     const fetchingRef = useRef(false);
 
     const listReturnParams = useMemo(() => ({
@@ -521,7 +524,8 @@ function FineManagementContent({
         const getVal = (fine) => {
             switch (sortKey) {
                 case 'fineId':
-                    return fine.fineId || '';
+                case 'slNo':
+                    return recordIdSortValue(fine.baseFineId || fine.fineId || '');
                 case 'employeeName':
                     return fine.isGroup
                         ? `Group Request (${fine.empCount || 0})`
@@ -544,19 +548,21 @@ function FineManagementContent({
                     return null;
             }
         };
-        if (sortKey === 'slNo') {
-            list.sort((a, b) =>
-                compareSortValues(
-                    new Date(a.createdAt || a.updatedAt || 0),
-                    new Date(b.createdAt || b.updatedAt || 0),
-                    dir,
-                ),
-            );
-            return list;
-        }
         list.sort((a, b) => compareSortValues(getVal(a), getVal(b), dir));
         return list;
     }, [filteredFines, sortKey, sortDirection]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, selectedFineType, selectedStatus, activeTab, sortKey, sortDirection, pageSize]);
+
+    const finePageSize = resolveListPageSize(pageSize, sortedFines.length);
+    const fineTotalPages = Math.max(1, Math.ceil(sortedFines.length / finePageSize) || 1);
+    const fineSafePage = Math.min(currentPage, fineTotalPages);
+    const pagedFines = useMemo(() => {
+        const start = (fineSafePage - 1) * finePageSize;
+        return sortedFines.slice(start, start + finePageSize);
+    }, [sortedFines, fineSafePage, finePageSize]);
 
     const handleSort = useCallback((key) => {
         const next = toggleSortState(sortKey, sortDirection, key);
@@ -567,9 +573,22 @@ function FineManagementContent({
     const focusFineParam = searchParams.get('focusFine');
 
     useEffect(() => {
+        if (!focusFineParam) return;
+        const focusIndex = sortedFines.findIndex((fine) => {
+            const ids = [fine._id, fine.fineId, fine.baseFineId, ...(fine._ids || [])]
+                .filter(Boolean)
+                .map(String);
+            return ids.includes(String(focusFineParam));
+        });
+        if (focusIndex < 0) return;
+        const nextPage = Math.floor(focusIndex / finePageSize) + 1;
+        setCurrentPage((prev) => (prev === nextPage ? prev : nextPage));
+    }, [focusFineParam, sortedFines, finePageSize]);
+
+    useEffect(() => {
         if (loading || !focusFineParam) return undefined;
         return runFineListFocusScroll(focusFineParam);
-    }, [loading, focusFineParam, filteredFines.length, activeTab, selectedStatus, selectedFineType]);
+    }, [loading, focusFineParam, filteredFines.length, activeTab, selectedStatus, selectedFineType, fineSafePage]);
 
     if (!mounted) {
         return null;
@@ -1089,7 +1108,7 @@ function FineManagementContent({
                                                 </td>
                                             </tr>
                                         ) : (
-                                            sortedFines.map((fine, index) => {
+                                            pagedFines.map((fine, index) => {
                                                 const isCompanyRow = fine.isCompany || fine.employeeName === 'Vega Digital IT Solutions';
                                                 const isGroupRow = fine.isGroup === true;
                                                 const isExpanded = expandedGroups[fine._uiKey];
@@ -1145,7 +1164,7 @@ function FineManagementContent({
                                                                 }`}
                                                         >
                                                             <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm text-gray-500 tabular-nums">
-                                                                {index + 1}
+                                                                {(fineSafePage - 1) * finePageSize + index + 1}
                                                             </td>
                                                             <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium text-gray-900">
                                                                 <div className="flex items-center gap-2">
@@ -1365,6 +1384,17 @@ function FineManagementContent({
                                     </tbody>
                                 </table>
                             </div>
+                            {!loading && sortedFines.length > 0 ? (
+                                <ErpListPagination
+                                    currentPage={fineSafePage}
+                                    pageSize={pageSize}
+                                    totalItems={sortedFines.length}
+                                    onPageChange={setCurrentPage}
+                                    onPageSizeChange={setPageSize}
+                                    itemLabel="fines"
+                                    pageSizes={ERP_HRM_LIST_PAGE_SIZES}
+                                />
+                            ) : null}
                         </div>
         </>
     );

@@ -12,6 +12,7 @@ import {
     IdCard,
     LayoutGrid,
     List,
+    ExternalLink,
     Tag,
     UserRound,
     X,
@@ -313,7 +314,7 @@ function readViewer() {
     }
 }
 
-export default function TaskOverviewModal({ taskKey, displayNumber = '', onClose }) {
+export default function TaskOverviewModal({ taskKey, displayNumber = '', listReturnHref = '', onClose }) {
     const [task, setTask] = useState(null);
     const [error, setError] = useState('');
     const [viewer, setViewer] = useState(null);
@@ -372,6 +373,14 @@ export default function TaskOverviewModal({ taskKey, displayNumber = '', onClose
     const taskType = isSubtask
         ? 'General Task'
         : (task?.taskCategory === 'Work Flow Task' ? 'Workflow Task' : (task?.taskCategory || '—'));
+    const detailsQuery = new URLSearchParams();
+    if (task?.taskNumber) detailsQuery.set('no', task.taskNumber);
+    if (shownNumber) detailsQuery.set('label', shownNumber);
+    const listReturn = String(listReturnHref || '').trim();
+    if (listReturn === '/task-manager' || listReturn.startsWith('/task-manager?')) {
+        detailsQuery.set('return', listReturn);
+    }
+    const detailsHref = `/task-manager/${encodeURIComponent(task?.actionId || taskKey)}${detailsQuery.toString() ? `?${detailsQuery.toString()}` : ''}`;
 
     return (
         <div
@@ -387,14 +396,25 @@ export default function TaskOverviewModal({ taskKey, displayNumber = '', onClose
             >
                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                     <h2 id="task-overview-title" className="text-[16px] font-semibold text-slate-900">Task Overview</h2>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close"
-                        className="rounded-md p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700"
-                    >
-                        <X size={18} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <a
+                            href={detailsHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            <ExternalLink size={14} />
+                            Open task
+                        </a>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close"
+                            className="rounded-md p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700"
+                        >
+                            <X size={18} />
+                        </button>
+                    </div>
                 </div>
 
                 <div className="overflow-y-auto px-5 py-4">

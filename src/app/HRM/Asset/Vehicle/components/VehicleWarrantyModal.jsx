@@ -10,6 +10,7 @@ import { validateErpPdfFile } from '@/utils/uploadFileTypes';
 import { attachmentUrlFromDoc } from '@/utils/storedAttachmentFileName';
 import VehicleEditAttachmentField from './VehicleEditAttachmentField';
 import { saveVehicleProfileCardOrQueue } from '../lib/vehicleProfileCardQueueSave';
+import { vehicleExpiryAfterStartError } from '../utils/vehicleExpiryDateValidation';
 
 const CERTIFICATE_LABEL = 'Warranty Certificate';
 
@@ -277,6 +278,12 @@ export default function VehicleWarrantyModal({
         const next = {};
         if (!formData.startDate) next.startDate = 'Start date is required';
         if (!formData.endDate) next.endDate = 'End date is required';
+        const expiryOrderError = vehicleExpiryAfterStartError(
+            formData.startDate,
+            formData.endDate,
+            'start date',
+        );
+        if (expiryOrderError) next.endDate = expiryOrderError;
         if (!formData.warrantyBy) next.warrantyBy = 'Warranty provider is required';
         setErrors(next);
         return Object.keys(next).length === 0;

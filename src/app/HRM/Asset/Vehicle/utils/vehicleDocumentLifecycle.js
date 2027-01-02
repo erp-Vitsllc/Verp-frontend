@@ -79,6 +79,30 @@ function docSortTime(d) {
     return 0;
 }
 
+const STRUCTURED_VEHICLE_DOC_TYPES = new Set([
+    'registration',
+    'registration attachment',
+    'insurance',
+    'insurance attachment',
+    'warranty',
+    'warranty attachment',
+    'permit',
+    'permit attachment',
+    'mortgage',
+    'petrol',
+    'petrol attachment',
+    'toll',
+    'toll attachment',
+    'service',
+    'basic detail attachment',
+]);
+
+/** Manual Add Document rows (custom types), same idea as employee Document With/Without Expiry. */
+export function isVehicleManualDocument(doc) {
+    const t = normVehicleDocType(doc?.type);
+    return Boolean(t) && !STRUCTURED_VEHICLE_DOC_TYPES.has(t);
+}
+
 function bucketizeDocumentList(list) {
     const basic = [];
     const registration = [];
@@ -87,6 +111,8 @@ function bucketizeDocumentList(list) {
     const permit = [];
     const petrol = [];
     const mortgage = [];
+    const withExpiry = [];
+    const withoutExpiry = [];
     const normType = normVehicleDocType;
 
     for (const d of list) {
@@ -97,7 +123,11 @@ function bucketizeDocumentList(list) {
         else if (t === 'permit' || t === 'permit attachment') permit.push(d);
         else if (t === 'mortgage') mortgage.push(d);
         else if (t === 'petrol' || t === 'petrol attachment') petrol.push(d);
-        else basic.push(d);
+        else if (t === 'basic detail attachment') basic.push(d);
+        else if (t === 'toll' || t === 'toll attachment' || t === 'service') {
+            // Toll lives on the Fuel tab; service files are listed in the service sections.
+        } else if (d?.expiryDate) withExpiry.push(d);
+        else withoutExpiry.push(d);
     }
 
     const byIssueDesc = (a, b) => {
@@ -121,8 +151,10 @@ function bucketizeDocumentList(list) {
     petrol.sort(byIssueDesc);
     mortgage.sort(byIssueDesc);
     basic.sort(byIssueDesc);
+    withExpiry.sort(byIssueDesc);
+    withoutExpiry.sort(byIssueDesc);
 
-    return { basic, registration, insurance, warranty, permit, petrol, mortgage };
+    return { basic, registration, insurance, warranty, permit, petrol, mortgage, withExpiry, withoutExpiry };
 }
 
 /**

@@ -122,7 +122,7 @@ export default function TransferAssetModal({
         if (!isOpen) return;
 
         const initial =
-            initialActionOption === 'End of Services' ? 'End of Services' : 'Leave';
+            initialActionOption === 'End of Services' || !isAssetController ? 'End of Services' : 'Leave';
         setActionOption(initial);
         setLeaveDuration('');
         setRequestDescription('');
@@ -408,7 +408,7 @@ export default function TransferAssetModal({
                                 lockActionOption ? 'grid-cols-1' : 'grid-cols-2'
                             }`}
                         >
-                            {(!lockActionOption || actionOption === 'Leave') && (
+                            {isAssetController && (!lockActionOption || actionOption === 'Leave') && (
                                 <button
                                     type="button"
                                     onClick={() => setActionOption('Leave')}

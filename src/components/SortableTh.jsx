@@ -59,6 +59,14 @@ export default function SortableTh({
     );
 }
 
+/** Numeric tail of a record id, so VEGA-FINE-0051 sorts after VEGA-FINE-0009. */
+export function recordIdSortValue(id) {
+    const text = String(id || '').trim();
+    const match = text.match(/(\d+)(?!.*\d)/);
+    if (!match) return text;
+    return Number(match[1]);
+}
+
 /** Locale-aware compare for list column sorting. */
 export function compareSortValues(a, b, direction = 'asc') {
     const mul = direction === 'desc' ? -1 : 1;

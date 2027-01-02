@@ -11,7 +11,8 @@ import axiosInstance from '@/utils/axios';
 import AddRewardModal from './components/AddRewardModal';
 import PendingRewardRequestsModal from './components/PendingRewardRequestsModal';
 import { Trash2, X, Bell } from 'lucide-react';
-import SortableTh, { compareSortValues, toggleSortState } from '@/components/SortableTh';
+import SortableTh, { compareSortValues, recordIdSortValue, toggleSortState } from '@/components/SortableTh';
+import ErpListPagination, { ERP_HRM_LIST_PAGE_SIZES, resolveListPageSize } from '@/components/ErpListPagination';
 import { useToast } from '@/hooks/use-toast';
 import ErpErrorBanner from '@/components/ErpErrorBanner';
 import { isAdmin } from '@/utils/permissions';
@@ -76,14 +77,6 @@ const AnimatedCounter = ({ value, duration = 600 }) => {
     return <>{count}</>;
 };
 
-function rewardAddedAt(reward) {
-    const created = Date.parse(reward?.createdAt || '');
-    if (Number.isFinite(created)) return created;
-    const updated = Date.parse(reward?.updatedAt || '');
-    if (Number.isFinite(updated)) return updated;
-    return 0;
-}
-
 function RewardContent() {
     const searchParams = useSearchParams();
     const router = useRouter(); // Initialize router
@@ -103,8 +96,10 @@ function RewardContent() {
     const [isEmpModalOpen, setIsEmpModalOpen] = useState(false);
     const [pendingInboxModalOpen, setPendingInboxModalOpen] = useState(false);
     const [pendingInboxCount, setPendingInboxCount] = useState(0);
-    const [sortKey, setSortKey] = useState('slNo');
+    const [sortKey, setSortKey] = useState('rewardId');
     const [sortDirection, setSortDirection] = useState('desc');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
     const fetchingRef = useRef(false);
 
     const listReturnParams = useMemo(() => ({
@@ -274,9 +269,8 @@ function RewardContent() {
         const getVal = (r) => {
             switch (sortKey) {
                 case 'slNo':
-                    return null;
                 case 'rewardId':
-                    return r.rewardId || r._id || '';
+                    return recordIdSortValue(r.rewardId || r._id || '');
                 case 'employeeId':
                     return r.employeeId || '';
                 case 'employeeName':
@@ -288,16 +282,24 @@ function RewardContent() {
                 case 'paymentStatus':
                     return formatRewardPaymentStatusLabel(r) || '';
                 default:
-                    return r.rewardId || '';
+                    return recordIdSortValue(r.rewardId || '');
             }
         };
-        if (sortKey === 'slNo') {
-            list.sort((a, b) => compareSortValues(rewardAddedAt(a), rewardAddedAt(b), dir));
-            return list;
-        }
         list.sort((a, b) => compareSortValues(getVal(a), getVal(b), dir));
         return list;
     }, [filteredRewards, sortKey, sortDirection]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [selectedStatus, filterType, sortKey, sortDirection, pageSize]);
+
+    const rewardPageSize = resolveListPageSize(pageSize, sortedRewards.length);
+    const rewardTotalPages = Math.max(1, Math.ceil(sortedRewards.length / rewardPageSize) || 1);
+    const rewardSafePage = Math.min(currentPage, rewardTotalPages);
+    const pagedRewards = useMemo(() => {
+        const start = (rewardSafePage - 1) * rewardPageSize;
+        return sortedRewards.slice(start, start + rewardPageSize);
+    }, [sortedRewards, rewardSafePage, rewardPageSize]);
 
     const handleSort = useCallback((key) => {
         const next = toggleSortState(sortKey, sortDirection, key);
@@ -644,7 +646,7 @@ function RewardContent() {
                                                 </td>
                                             </tr>
                                         ) : (
-                                            sortedRewards.map((reward, index) => {
+                                            pagedRewards.map((reward, index) => {
                                                 const rewardHref = `/HRM/Reward/rewrd.${reward.rewardId || reward._id}`;
                                                 return (
                                                 <ListTableRowLink
@@ -656,7 +658,7 @@ function RewardContent() {
                                                     className="relative hover:bg-gray-50 transition-colors group cursor-pointer"
                                                 >
                                                     <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm text-gray-500 tabular-nums">
-                                                        <div className="relative z-10 pointer-events-none">{index + 1}</div>
+                                                        <div className="relative z-10 pointer-events-none">{(rewardSafePage - 1) * rewardPageSize + index + 1}</div>
                                                     </td>
                                                     <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium text-gray-900">
                                                         <div className="relative z-10 pointer-events-none">
@@ -732,6 +734,17 @@ function RewardContent() {
                                     </tbody>
                                 </table>
                             </div>
+                            {!loading && sortedRewards.length > 0 ? (
+                                <ErpListPagination
+                                    currentPage={rewardSafePage}
+                                    pageSize={pageSize}
+                                    totalItems={sortedRewards.length}
+                                    onPageChange={setCurrentPage}
+                                    onPageSizeChange={setPageSize}
+                                    itemLabel="rewards"
+                                    pageSizes={ERP_HRM_LIST_PAGE_SIZES}
+                                />
+                            ) : null}
                         </div>
                     </div>
                 </div>

@@ -446,7 +446,7 @@ export function resolveVehicleExpiryFocusFromLabel(label = '') {
     if (l.includes('toll')) return 'vehicleToll';
     if (l.includes('mortgage')) return 'vehicleMortgage';
     if (l.includes('service') || l.includes('gear oil')) return 'vehicleService';
-    return 'vehicleRegistration';
+    return '';
 }
 
 export function resolveVehicleExpiryTabFromLabel(label = '') {
@@ -454,7 +454,10 @@ export function resolveVehicleExpiryTabFromLabel(label = '') {
     if (l.includes('permit')) return 'permit';
     if (l.includes('service') || l.includes('gear oil')) return 'service';
     if (l.includes('petrol') || l.includes('toll') || l.includes('mortgage')) return 'document';
-    return 'basic';
+    if (l.includes('mulkia') || l.includes('registration') || l.includes('insurance') || l.includes('warranty')) {
+        return 'basic';
+    }
+    return 'document';
 }
 
 /**

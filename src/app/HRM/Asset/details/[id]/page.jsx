@@ -69,6 +69,7 @@ import PendingAssetRequestViewModal, {
 } from '../../components/PendingAssetRequestViewModal';
 import ToolsAssetProfileHeaderCards from '../../components/ToolsAssetProfileHeaderCards';
 import AssetHeaderChoiceModal from '../../components/AssetHeaderChoiceModal';
+import ParkingExtendModal from '../../components/ParkingExtendModal';
 import BulkAssignAssetModal from '../../components/BulkAssignAssetModal';
 import { evaluateToolsAssetHeaderActions } from '../../utils/evaluateToolsAssetHeaderActions';
 import { buildAssetGalleryImages } from '../../utils/resolveAssetPrimaryPhoto';
@@ -402,6 +403,8 @@ function AssetDetailsPageContent() {
     const [serviceExtensionDays, setServiceExtensionDays] = useState(1);
     const [serviceExtensionReason, setServiceExtensionReason] = useState('');
     const [isExtendingService, setIsExtendingService] = useState(false);
+    const [showParkingExtendDialog, setShowParkingExtendDialog] = useState(false);
+    const [isExtendingParking, setIsExtendingParking] = useState(false);
     const [showEndOfLifeModal, setShowEndOfLifeModal] = useState(false);
     const [assetActionType, setAssetActionType] = useState('End of Life');
     const [showRejectDialog, setShowRejectDialog] = useState(false);
@@ -710,6 +713,69 @@ function AssetDetailsPageContent() {
             });
         } finally {
             setToolsAckActionBusy(null);
+        }
+    };
+
+    const loadParkedGroupAssets = async () => {
+        const holderId = asset?.assignedTo?._id || asset?.assignedTo;
+        const holderEmployeeId = asset?.assignedTo?.employeeId;
+        if (!holderId && !holderEmployeeId) return asset ? [asset] : [];
+        const response = await axiosInstance.get(`/Employee/${holderEmployeeId || holderId}`, { skipToast: true });
+        const employee = response.data?.employee || response.data;
+        const assets = Array.isArray(employee?.assets) ? employee.assets : [];
+        return assets.filter((row) => isLeaveActive(row));
+    };
+
+    const handleExtendParking = async ({ assetIds, extensionDays, extensionReason }) => {
+        const ids = (assetIds || []).map(String).filter(Boolean);
+        if (!ids.length) {
+            toast({ variant: 'destructive', title: 'No assets', description: 'Select at least one parked asset.' });
+            return;
+        }
+        setIsExtendingParking(true);
+        try {
+            const response = ids.length === 1
+                ? await axiosInstance.put(`/AssetItem/${ids[0]}/on-leave-action`, {
+                    action: 'Extend',
+                    extensionDays,
+                    extensionReason,
+                })
+                : await axiosInstance.put('/AssetItem/bulk/on-leave-action', {
+                    assetIds: ids,
+                    action: 'Extend',
+                    extensionDays,
+                    extensionReason,
+                });
+            toast({
+                title: 'Success',
+                description: response?.data?.message || `Parking extended by ${extensionDays} day(s).`,
+            });
+            setShowParkingExtendDialog(false);
+            fetchAssetDetails();
+            fetchAssetHistory();
+        } catch (err) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not extend parking',
+                description: err?.response?.data?.message || 'Extend failed.',
+            });
+        } finally {
+            setIsExtendingParking(false);
+        }
+    };
+
+    const handleReturnParkedAsset = async () => {
+        try {
+            const response = await axiosInstance.put(`/AssetItem/${assetId}/on-leave-action`, { action: 'Return' });
+            toast({ title: 'Success', description: response?.data?.message || 'Asset returned to the store.' });
+            fetchAssetDetails();
+            fetchAssetHistory();
+        } catch (err) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not return asset',
+                description: err?.response?.data?.message || 'Return failed.',
+            });
         }
     };
 
@@ -2819,9 +2885,10 @@ function AssetDetailsPageContent() {
                                     );
                                 }
 
-                                const leaveDurationComplete = isLeaveDurationComplete(asset);
+                                const parkingDaysLeft = asset?.onLeaveEndDate ? getRemainingDaysUntil(asset.onLeaveEndDate) : null;
+                                const parkingActionDue = isLeaveActive(asset) && parkingDaysLeft != null && parkingDaysLeft <= 3;
                                 const canReassignCompletedLeave = isAssetController || userIsAdmin;
-                                if (leaveDurationComplete && canReassignCompletedLeave) {
+                                if (parkingActionDue && canReassignCompletedLeave) {
                                     const toolNo = String(asset?.assetId || '').trim() || 'Tool';
                                     return (
                                         <div
@@ -2833,16 +2900,35 @@ function AssetDetailsPageContent() {
                                             </div>
                                             <div className="flex-1 min-w-[200px]">
                                                 <p className="text-[calc(10px*var(--erp-ui))] font-black text-amber-600 uppercase tracking-widest leading-none mb-1">
-                                                    Leave complete
+                                                    Parking due
                                                 </p>
                                                 <p className="text-[calc(13px*var(--erp-ui))] font-bold text-amber-950 leading-snug">
-                                                    {toolNo} is complete leave take action. Leave cannot be extended. Reassign this asset to another employee.
+                                                    {parkingDaysLeft < 0
+                                                        ? `${toolNo} parking has ended. Extend the parking, return it to the store, or reassign it to another user.`
+                                                        : `${toolNo} parking ends in ${parkingDaysLeft} day(s). Extend the parking, return it to the store, or reassign it to another user.`}
                                                 </p>
                                             </div>
                                             <button
                                                 type="button"
-                                                onClick={() => setShowAssignModal(true)}
+                                                onClick={() => {
+                                                    if (!(isAssetController || userIsAdmin)) return;
+                                                    setShowParkingExtendDialog(true);
+                                                }}
                                                 className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
+                                            >
+                                                Extend
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleReturnParkedAsset()}
+                                                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
+                                            >
+                                                Return
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAssignModal(true)}
+                                                className="px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest rounded-xl transition-all"
                                             >
                                                 Reassign
                                             </button>
@@ -3439,18 +3525,18 @@ function AssetDetailsPageContent() {
                         isOpen={showReturnChoiceModal}
                         onClose={() => setShowReturnChoiceModal(false)}
                         title="Return"
-                        subtitle="Annual Leave, or return this asset"
+                        subtitle={isAssetController ? 'Park the asset, or return this asset' : 'Return this asset'}
                         options={[
-                            {
+                            ...(isAssetController ? [{
                                 key: 'leave',
                                 label: 'Annual Leave',
-                                displayLabel: 'Annual Leave',
+                                displayLabel: 'Park asset',
                                 disabled: isLeaveActive(asset) || !asset?.assignedTo,
                                 onClick: () => {
                                     setTransferInitialOption('Leave');
                                     setShowTransferModal(true);
                                 },
-                            },
+                            }] : []),
                             (() => {
                                 const viewerIsAssetController = Boolean(
                                     effectiveIsAssetController ||
@@ -4996,6 +5082,16 @@ function AssetDetailsPageContent() {
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
+
+                    <ParkingExtendModal
+                        isOpen={showParkingExtendDialog}
+                        onClose={() => setShowParkingExtendDialog(false)}
+                        onConfirm={handleExtendParking}
+                        showModeChoice
+                        currentAsset={asset}
+                        loadGroupAssets={loadParkedGroupAssets}
+                        submitting={isExtendingParking}
+                    />
 
                     {/* Image Delete Confirmation */}
                     <AlertDialog

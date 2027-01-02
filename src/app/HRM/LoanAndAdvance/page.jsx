@@ -7,7 +7,8 @@ import { Suspense } from 'react'; // Import useRouter
 import PermissionGuard from '@/components/PermissionGuard';
 import ListTableRowLink from '@/components/ListTableRowLink';
 import { Trash2, Bell } from 'lucide-react';
-import SortableTh, { compareSortValues, toggleSortState } from '@/components/SortableTh';
+import SortableTh, { compareSortValues, recordIdSortValue, toggleSortState } from '@/components/SortableTh';
+import ErpListPagination, { ERP_HRM_LIST_PAGE_SIZES, resolveListPageSize } from '@/components/ErpListPagination';
 import { useToast } from '@/hooks/use-toast';
 import { isAdmin } from '@/utils/permissions';
 import {
@@ -109,8 +110,10 @@ function LoanPageContent() {
     const [isDeleting, setIsDeleting] = useState(false);
     const [pendingInboxModalOpen, setPendingInboxModalOpen] = useState(false);
     const [pendingInboxCount, setPendingInboxCount] = useState(0);
-    const [sortKey, setSortKey] = useState('recoveredStatus');
-    const [sortDirection, setSortDirection] = useState('asc');
+    const [sortKey, setSortKey] = useState('id');
+    const [sortDirection, setSortDirection] = useState('desc');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
     const [recoveredFilter, setRecoveredFilter] = useState('All');
 
     const showLoanTab = mounted && canViewLoanList();
@@ -133,8 +136,8 @@ function LoanPageContent() {
     }, [searchParams]);
 
     useEffect(() => {
-        setSortKey('recoveredStatus');
-        setSortDirection('asc');
+        setSortKey('id');
+        setSortDirection('desc');
     }, [selectedStatus, activeTab]);
 
     useEffect(() => {
@@ -285,7 +288,8 @@ function LoanPageContent() {
         const getVal = (item) => {
             switch (sortKey) {
                 case 'id':
-                    return item.loanId || item.id || '';
+                case 'slNo':
+                    return recordIdSortValue(item.loanId || item.id || '');
                 case 'employeeId':
                     return item.employeeId || '';
                 case 'employeeName':
@@ -300,20 +304,21 @@ function LoanPageContent() {
                     return null;
             }
         };
-        if (sortKey === 'slNo') {
-            list.sort((a, b) =>
-                compareSortValues(
-                    new Date(a.createdAt || a.updatedAt || 0),
-                    new Date(b.createdAt || b.updatedAt || 0),
-                    'asc',
-                ),
-            );
-            if (dir === 'desc') list.reverse();
-            return list;
-        }
         list.sort((a, b) => compareSortValues(getVal(a), getVal(b), dir));
         return list;
     }, [filteredData, sortKey, sortDirection]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeTab, selectedStatus, recoveredFilter, sortKey, sortDirection, pageSize]);
+
+    const listPageSize = resolveListPageSize(pageSize, sortedData.length);
+    const listTotalPages = Math.max(1, Math.ceil(sortedData.length / listPageSize) || 1);
+    const listSafePage = Math.min(currentPage, listTotalPages);
+    const pagedData = useMemo(() => {
+        const start = (listSafePage - 1) * listPageSize;
+        return sortedData.slice(start, start + listPageSize);
+    }, [sortedData, listSafePage, listPageSize]);
 
     const handleSort = useCallback(
         (key) => {
@@ -676,7 +681,7 @@ function LoanPageContent() {
                                                     </td>
                                                 </tr>
                                             ) : (
-                                                sortedData.map((item, index) => {
+                                                pagedData.map((item, index) => {
                                                     const loanHref = `/HRM/LoanAndAdvance/${(item.type ? item.type.replace(/\s+/g, '-') : 'Loan')}-${item.id}`;
                                                     return (
                                                         <ListTableRowLink
@@ -688,7 +693,7 @@ function LoanPageContent() {
                                                                 className="relative hover:bg-gray-50 transition-colors group cursor-pointer"
                                                             >
                                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm text-gray-500 tabular-nums">
-                                                                    <div className="relative z-10 pointer-events-none">{index + 1}</div>
+                                                                    <div className="relative z-10 pointer-events-none">{(listSafePage - 1) * listPageSize + index + 1}</div>
                                                                 </td>
                                                                 <td className="px-2 sm:px-4 lg:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium text-gray-900">
                                                                     <div className="relative z-10 pointer-events-none">
@@ -760,6 +765,17 @@ function LoanPageContent() {
                                         </tbody>
                                     </table>
                                 </div>
+                                {!loading && sortedData.length > 0 ? (
+                                    <ErpListPagination
+                                        currentPage={listSafePage}
+                                        pageSize={pageSize}
+                                        totalItems={sortedData.length}
+                                        onPageChange={setCurrentPage}
+                                        onPageSizeChange={setPageSize}
+                                        itemLabel={activeTab === 'Advance' ? 'advances' : 'loans'}
+                                        pageSizes={ERP_HRM_LIST_PAGE_SIZES}
+                                    />
+                                ) : null}
                             </div>
                         ) : null}
                     </div>

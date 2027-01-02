@@ -108,6 +108,7 @@ import EmployeePayrollHistoryPanel from './EmployeePayrollHistoryPanel';
 import AssetHeaderChoiceModal from '@/app/HRM/Asset/components/AssetHeaderChoiceModal';
 import TransferAssetModal from '@/app/HRM/Asset/components/TransferAssetModal';
 import ReturnAssetModal from '@/app/HRM/Asset/components/ReturnAssetModal';
+import ParkingExtendModal from '@/app/HRM/Asset/components/ParkingExtendModal';
 import BulkAssignAssetModal from '@/app/HRM/Asset/components/BulkAssignAssetModal';
 
 /** Extract Mongo id from actionRequiredBy (ObjectId, string, or populated employee). */
@@ -503,6 +504,8 @@ export default function SalaryTab({
     const [selectedCompanyAssets, setSelectedCompanyAssets] = useState([]);
     const [extensionDays, setExtensionDays] = useState(1);
     const [extensionReason, setExtensionReason] = useState('');
+    const [parkingExtendModal, setParkingExtendModal] = useState({ isOpen: false, assets: [] });
+    const [parkingExtendBusy, setParkingExtendBusy] = useState(false);
     /** Parking tab: bulk transfer uses same Leave + duration API as TransferAssetModal (1–30 days). */
     const [bulkParkingTransferDuration, setBulkParkingTransferDuration] = useState('7');
     /** Your Assets: same Leave / EOS / Return modals as asset details. */
@@ -1464,6 +1467,8 @@ export default function SalaryTab({
 
     const showYourAssetsAssignedReturnActions = selectedAssignedYourAssetIds.length > 0;
     const showYourAssetsOnDutyAction = selectedOnLeaveYourAssetIds.length > 0;
+    const showYourAssetsParkOnReturnChoice =
+        Boolean(isAssetController) && yourAssetsAssignedLeaveBulkSummary.canSubmitLeave;
 
     const showYourAssetsPendingRespondActions = selectedPendingYourAssets.length > 0;
 
@@ -2198,6 +2203,43 @@ export default function SalaryTab({
             .catch(() => null);
         if (onLeaveRes?.status === 200) {
             setOnLeaveAssets(filterOnLeaveFlagActiveAssets(onLeaveRes.data.items || []));
+        }
+    };
+
+    const confirmParkingExtend = async ({ assetIds, extensionDays: days, extensionReason: reason }) => {
+        const ids = (assetIds || []).map(String).filter(Boolean);
+        if (!ids.length) return;
+        setParkingExtendBusy(true);
+        try {
+            if (ids.length === 1) {
+                await axiosInstance.put(`/AssetItem/${ids[0]}/on-leave-action`, {
+                    action: 'Extend',
+                    extensionDays: days,
+                    extensionReason: reason,
+                });
+            } else {
+                await axiosInstance.put('/AssetItem/bulk/on-leave-action', {
+                    assetIds: ids,
+                    action: 'Extend',
+                    extensionDays: days,
+                    extensionReason: reason,
+                });
+            }
+            toast({
+                title: 'Success',
+                description: `Parking extended by ${days} day(s) for ${ids.length} asset(s). The assigned employee was emailed.`,
+            });
+            setParkingExtendModal({ isOpen: false, assets: [] });
+            setSelectedOnLeaveAssets([]);
+            await refreshOnLeaveParkingList();
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Could not extend parking',
+                description: error.response?.data?.message || 'Extend failed.',
+            });
+        } finally {
+            setParkingExtendBusy(false);
         }
     };
 
@@ -3216,6 +3258,21 @@ export default function SalaryTab({
                                 >
                                     <CheckCircle2 size={14} />
                                     ON DUTY
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (!isAssetController) return;
+                                        const selected = filteredOnLeaveAssets.filter((asset) =>
+                                            selectedOnLeaveAssets.some((id) => String(id) === String(asset._id || asset.id)),
+                                        );
+                                        if (!selected.length) return;
+                                        setParkingExtendModal({ isOpen: true, assets: selected });
+                                    }}
+                                    className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-700 transition-all shadow-md flex items-center gap-2 active:scale-95"
+                                >
+                                    <Clock size={14} />
+                                    EXTEND
                                 </button>
                             </div>
                         )}
@@ -5195,6 +5252,18 @@ export default function SalaryTab({
                                                                     On Duty
                                                                 </button>
                                                                 <button
+                                                                    onClick={() => {
+                                                                        if (!isAssetController) return;
+                                                                        setParkingExtendModal({ isOpen: true, assets: [asset] });
+                                                                    }}
+                                                                    disabled={!canManageThisParkingAsset || processingOnLeaveAction === asset._id}
+                                                                    className="px-3 py-1.5 bg-indigo-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-indigo-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                                    title="Extend parking"
+                                                                >
+                                                                    <Clock size={12} />
+                                                                    Extend
+                                                                </button>
+                                                                <button
                                                                     onClick={() => handleReportDamage(asset)}
                                                                     disabled={!canManageThisParkingAsset || processingOnLeaveAction === asset._id}
                                                                     className="px-3 py-1.5 bg-rose-500 text-white rounded-lg text-[calc(10px*var(--erp-ui))] font-black hover:bg-rose-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
@@ -5930,7 +5999,7 @@ export default function SalaryTab({
                                                     ? 'Mark Asset Live'
                                                     : onLeaveActionDialog.action === 'OnDutyBulk'
                                                         ? 'Bulk set to On Duty'
-                                                        : onLeaveActionDialog.action === 'Extend'
+                                                        : onLeaveActionDialog.action === 'Extend' || onLeaveActionDialog.action === 'ExtendBulk'
                                                             ? 'Extend Parking Duration'
                                                             : onLeaveActionDialog.action === 'Return' || onLeaveActionDialog.action === 'ReturnBulk' || onLeaveActionDialog.action === 'OnServiceReturn'
                                                                 ? 'Return Asset'
@@ -6021,7 +6090,7 @@ export default function SalaryTab({
                                             />
                                         </div>
                                     </div>
-                                ) : onLeaveActionDialog.action === 'Extend' ? (
+                                ) : onLeaveActionDialog.action === 'Extend' || onLeaveActionDialog.action === 'ExtendBulk' ? (
                                     <div className="space-y-4">
                                         <p>
                                             How many DAYS would you like to EXTEND the parking for asset <strong>{onLeaveActionDialog.asset?.assetId}</strong>?
@@ -6251,10 +6320,10 @@ export default function SalaryTab({
                                     return;
                                 }
 
-                                const isBulk = action === 'ReturnBulk';
+                                const isBulk = action === 'ReturnBulk' || action === 'ExtendBulk';
                                 const assetIdsToProcess = isBulk ? selectedOnLeaveAssets : [asset._id];
                                 const reason = String(extensionReason || '').trim();
-                                if (action === 'Extend' && !reason) {
+                                if ((action === 'Extend' || action === 'ExtendBulk') && !reason) {
                                     toast({
                                         variant: 'destructive',
                                         title: 'Reason required',
@@ -6269,7 +6338,9 @@ export default function SalaryTab({
                                     if (isBulk) {
                                         await axiosInstance.put(`/AssetItem/bulk/on-leave-action`, {
                                             assetIds: assetIdsToProcess,
-                                            action: 'Return',
+                                            action: action === 'ExtendBulk' ? 'Extend' : 'Return',
+                                            extensionDays: action === 'ExtendBulk' ? extensionDays : undefined,
+                                            extensionReason: action === 'ExtendBulk' ? reason : undefined,
                                         });
                                     } else {
                                         await axiosInstance.put(`/AssetItem/${asset._id}/on-leave-action`, {
@@ -6320,7 +6391,7 @@ export default function SalaryTab({
                                             ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                                             : (onLeaveActionDialog.action || '').includes('Return')
                                                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                                                : onLeaveActionDialog.action === 'Extend'
+                                                : onLeaveActionDialog.action === 'Extend' || onLeaveActionDialog.action === 'ExtendBulk'
                                                     ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
                                                     : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                             }
@@ -6335,7 +6406,7 @@ export default function SalaryTab({
                                             ? 'Live'
                                             : (onLeaveActionDialog.action || '').includes('Return')
                                                 ? 'Return'
-                                                : onLeaveActionDialog.action === 'Extend'
+                                                : onLeaveActionDialog.action === 'Extend' || onLeaveActionDialog.action === 'ExtendBulk'
                                                     ? 'Extend'
                                                     : 'Set to On Duty'}
                         </AlertDialogAction>
@@ -6343,18 +6414,28 @@ export default function SalaryTab({
                 </AlertDialogContent>
             </AlertDialog>
 
+            <ParkingExtendModal
+                isOpen={parkingExtendModal.isOpen}
+                onClose={() => setParkingExtendModal({ isOpen: false, assets: [] })}
+                onConfirm={confirmParkingExtend}
+                showModeChoice={false}
+                currentAsset={parkingExtendModal.assets[0] || null}
+                initialAssets={parkingExtendModal.assets}
+                submitting={parkingExtendBusy}
+            />
+
             <AssetHeaderChoiceModal
                 isOpen={showYourAssetsReturnChoice}
                 onClose={() => setShowYourAssetsReturnChoice(false)}
                 title="Return"
-                subtitle="Annual Leave, or Return to asset controller"
+                subtitle={showYourAssetsParkOnReturnChoice ? 'Park the asset, or return it to the asset controller' : 'Return to asset controller'}
                 options={[
-                    {
+                    ...(showYourAssetsParkOnReturnChoice ? [{
                         key: 'leave',
                         label: 'Annual Leave',
-                        displayLabel: 'Annual Leave',
+                        displayLabel: 'Park asset',
                         onClick: openProfileLeaveModal,
-                    },
+                    }] : []),
                     {
                         key: 'others',
                         label: 'Return to asset controller',

@@ -15,6 +15,8 @@ export function isTaskTitleName(value) {
         'asset system',
         'hr',
         'accounts',
+        'payroll',
+        'a user',
         'locator',
         'workflow task',
         'employee',
@@ -85,10 +87,7 @@ export function taskRolePeople(tasks, role, titleOf = () => '') {
     };
     tasks.forEach((task) => {
         if (role === 'assignee') {
-            add(task.assigneeName);
-            add(task.mainAssigneeName);
-            add(task.originalAssigneeName);
-            add(task.reassignedAssigneeName);
+            add(task.assigneeName || task.mainAssigneeName);
             return;
         }
         add(requesterEmployeeName(task));

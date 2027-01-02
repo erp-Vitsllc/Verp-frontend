@@ -52,6 +52,7 @@ import {
     Undo2,
     ArrowRightLeft,
     X,
+    Bell,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNotificationFocusScroll } from '@/hooks/useNotificationFocusScroll';
@@ -403,6 +404,7 @@ function VehicleDetailsPageContent() {
         hasPermission('hrm_asset', 'isDelete')
     );
     const [asset, setAsset] = useState(null);
+    const [vehicleExpiryTasks, setVehicleExpiryTasks] = useState([]);
     const [loading, setLoading] = useState(true);
     const fetchAssetDetailsTicketRef = useRef(0);
     const locatorOverlayRef = useRef(null);
@@ -851,6 +853,28 @@ function VehicleDetailsPageContent() {
             if (timeoutId != null) clearTimeout(timeoutId);
         };
     }, [asset?._id]);
+
+    useEffect(() => {
+        const assetMongoId = String(asset?._id || '').trim();
+        if (!assetMongoId) {
+            setVehicleExpiryTasks([]);
+            return undefined;
+        }
+        let cancelled = false;
+        axiosInstance
+            .get(`/AssetItem/${assetMongoId}/expiry-tasks`, { skipToast: true })
+            .then((res) => {
+                if (!cancelled) {
+                    setVehicleExpiryTasks(Array.isArray(res.data?.tasks) ? res.data.tasks : []);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setVehicleExpiryTasks([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [asset?._id, asset?.updatedAt]);
 
     const fetchAssetDetails = async (opts = {}) => {
         const {
@@ -1585,6 +1609,33 @@ function VehicleDetailsPageContent() {
         [asset?.documents],
     );
 
+    const vehicleExpiryTaskForLabel = (label) => {
+        const needle = String(label || '').trim().toLowerCase();
+        if (!needle) return null;
+        return (
+            vehicleExpiryTasks.find((task) => String(task.label || '').toLowerCase().includes(needle)) ||
+            null
+        );
+    };
+
+    const renderVehicleExpiryTaskBell = (label) => {
+        const task = vehicleExpiryTaskForLabel(label);
+        if (!task?.actionId) return null;
+        return (
+            <button
+                type="button"
+                title={task.taskNumber ? `Open task ${task.taskNumber}` : 'Open expiry task'}
+                onClick={(event) => {
+                    event.stopPropagation();
+                    router.push(`/task-manager/${encodeURIComponent(task.actionId)}`);
+                }}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100"
+            >
+                <Bell size={14} />
+            </button>
+        );
+    };
+
     const normDocType = normVehicleDocType;
     const docDateKey = vehicleDocDateKey;
 
@@ -2232,7 +2283,7 @@ function VehicleDetailsPageContent() {
                         isExpired ? 'border-b border-rose-200' : 'border-b border-slate-50'
                     }`}
                 >
-                    <h3 className={`text-base font-bold ${isExpired ? 'text-rose-700' : 'text-slate-800'}`}>
+                    <h3 className={`text-base font-bold flex items-center gap-2 ${isExpired ? 'text-rose-700' : 'text-slate-800'}`}>
                         Warranty Details
                         {warrantyCards.length > 1 ? ` #${cardIdx + 1}` : ''}
                         {isExpired ? (
@@ -2240,6 +2291,7 @@ function VehicleDetailsPageContent() {
                                 Expired
                             </span>
                         ) : null}
+                        {renderVehicleExpiryTaskBell('Warranty')}
                     </h3>
                     <div
                         className="flex items-center gap-2 shrink-0"
@@ -4123,13 +4175,14 @@ function VehicleDetailsPageContent() {
                                                             isInsuranceExpired ? 'border-b border-rose-200' : 'border-b border-slate-50'
                                                         }`}
                                                     >
-                                                        <h3 className={`text-base font-bold ${isInsuranceExpired ? 'text-rose-700' : 'text-slate-800'}`}>
+                                                        <h3 className={`text-base font-bold flex items-center gap-2 ${isInsuranceExpired ? 'text-rose-700' : 'text-slate-800'}`}>
                                                             Insurance Details
                                                             {isInsuranceExpired ? (
                                                                 <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-600">
                                                                     Expired
                                                                 </span>
                                                             ) : null}
+                                                            {renderVehicleExpiryTaskBell('Insurance Card')}
                                                         </h3>
                                                         <div className="flex items-center gap-2">
                                                             {vehicleCardActionFlags('insurance').showRenew && (
@@ -4394,13 +4447,14 @@ function VehicleDetailsPageContent() {
                                                             isRegistrationExpired ? 'border-b border-rose-200' : 'border-b border-slate-50'
                                                         }`}
                                                     >
-                                                        <h3 className={`text-base font-bold ${isRegistrationExpired ? 'text-rose-700' : 'text-slate-800'}`}>
+                                                        <h3 className={`text-base font-bold flex items-center gap-2 ${isRegistrationExpired ? 'text-rose-700' : 'text-slate-800'}`}>
                                                             Mulkia (Registration)
                                                             {isRegistrationExpired ? (
                                                                 <span className="ml-2 text-[calc(10px*var(--erp-ui))] font-black uppercase tracking-widest text-rose-600">
                                                                     Expired
                                                                 </span>
                                                             ) : null}
+                                                            {renderVehicleExpiryTaskBell('Mulkia (Registration)')}
                                                         </h3>
                                                         <div className="flex items-center gap-2">
                                                             {vehicleCardActionFlags('mulkia').showRenew && (
@@ -4623,7 +4677,10 @@ function VehicleDetailsPageContent() {
                                             {hasMortgageData && (
                                                 <div id="asset-focus-vehicleMortgage" className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden px-2 py-0">
                                                     <div className="px-5 py-4 flex items-center justify-between border-b border-slate-50">
-                                                        <h3 className="text-base font-bold text-slate-800">Mortgage Details</h3>
+                                                        <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                                                            Mortgage Details
+                                                            {renderVehicleExpiryTaskBell('Mortgage')}
+                                                        </h3>
                                                         <div className="flex items-center gap-2">
                                                             {vehicleCardActionFlags('mortgage').showEdit && (
                                                                 <button
@@ -4848,7 +4905,16 @@ function VehicleDetailsPageContent() {
                                             {permitCards.map(({ doc, meta }, idx) => (
                                                 <div key={doc._id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden px-2 py-0">
                                                     <div className="px-5 py-4 flex items-center justify-between border-b border-slate-50">
-                                                        <h3 className="text-base font-bold text-slate-800">Permit Details {permitCards.length > 1 ? `#${idx + 1}` : ''}</h3>
+                                                        <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                                                            Permit Details {permitCards.length > 1 ? `#${idx + 1}` : ''}
+                                                            {doc?.expiryDate
+                                                                ? renderVehicleExpiryTaskBell(
+                                                                      meta?.permitType
+                                                                          ? `Permit (${meta.permitType})`
+                                                                          : 'Permit',
+                                                                  )
+                                                                : null}
+                                                        </h3>
                                                         <div className="flex items-center gap-2">
                                                             {showVehicleCardRenewActions && permitTabAccess.edit && (
                                                                 <button
@@ -5464,6 +5530,8 @@ function VehicleDetailsPageContent() {
                                                 bucket.permit.length > 0 ||
                                                 bucket.mortgage.length > 0 ||
                                                 bucket.basic.length > 0 ||
+                                                (bucket.withExpiry || []).length > 0 ||
+                                                (bucket.withoutExpiry || []).length > 0 ||
                                                 (documentInnerTab === 'live' && !!asset?.invoiceFile) ||
                                                 documentInnerTab === 'live' ||
                                                 documentTabServiceRowsForTab;
@@ -5624,14 +5692,7 @@ function VehicleDetailsPageContent() {
                                             const basicExtraFiles = [];
                                             bucket.basic.forEach((doc) => {
                                                 const docType = normDocType(doc?.type);
-                                                if (
-                                                    docType === 'toll' ||
-                                                    docType === 'toll attachment' ||
-                                                    docType === 'petrol' ||
-                                                    docType === 'petrol attachment'
-                                                ) {
-                                                    return;
-                                                }
+                                                if (docType !== 'basic detail attachment') return;
                                                 const url = viewableFileUrl(doc?.attachment);
                                                 if (!url || url === purchaseInvoiceUrl) return;
                                                 basicExtraFiles.push({
@@ -5641,6 +5702,85 @@ function VehicleDetailsPageContent() {
                                                 });
                                             });
                                             const showBasicDetailsSection = isLiveDocumentTab || purchaseInvoiceUrl || basicExtraFiles.length > 0;
+                                            const withExpiryDocs = bucket.withExpiry || [];
+                                            const withoutExpiryDocs = bucket.withoutExpiry || [];
+                                            const generalDocNote = (doc) => {
+                                                const meta = parseVehicleDocDescription(doc);
+                                                const note = String(meta.note || '').trim();
+                                                if (note) return note;
+                                                const label = vehicleDocumentDescriptionLabel(doc, '');
+                                                return label || '-';
+                                            };
+                                            const generalDocValue = (doc) => {
+                                                const meta = parseVehicleDocDescription(doc);
+                                                if (meta.value == null || meta.value === '') return '-';
+                                                const n = Number(meta.value);
+                                                if (!Number.isFinite(n)) return String(meta.value);
+                                                return `AED ${n.toLocaleString(undefined, {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                })}`;
+                                            };
+                                            const generalDocAttachmentItems = (doc) => {
+                                                const url = viewableFileUrl(doc?.attachment);
+                                                if (!url) return [];
+                                                return [{ url, label: doc.type || 'Attachment', docId: doc._id }];
+                                            };
+                                            const renderGeneralDocActions = (doc) => (
+                                                <div className="flex items-center gap-3">
+                                                    {showDocTabEdit ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setVehicleGeneralDoc(doc);
+                                                                setVehicleGeneralDocRenew(false);
+                                                                setShowVehicleGeneralDocModal(true);
+                                                            }}
+                                                            className="text-blue-500 hover:text-blue-600 transition-colors"
+                                                            title="Edit"
+                                                        >
+                                                            <PencilLine size={16} />
+                                                        </button>
+                                                    ) : null}
+                                                    {showDocTabRenew && doc?.expiryDate ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setVehicleGeneralDoc(doc);
+                                                                setVehicleGeneralDocRenew(true);
+                                                                setShowVehicleGeneralDocModal(true);
+                                                            }}
+                                                            className="text-teal-500 hover:text-teal-600 transition-colors"
+                                                            title="Renew"
+                                                        >
+                                                            <RefreshCw size={16} />
+                                                        </button>
+                                                    ) : null}
+                                                    {showDocTabNotRenew && doc?.expiryDate ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setDocToNotRenew(doc)}
+                                                            className="text-slate-500 hover:text-slate-700 transition-colors"
+                                                            title="Not Renew"
+                                                        >
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                                <circle cx="12" cy="12" r="10" />
+                                                                <path d="M4.9 4.9l14.2 14.2" />
+                                                            </svg>
+                                                        </button>
+                                                    ) : null}
+                                                    {showDocTabDelete ? (
+                                                        <button
+                                                            type="button"
+                                                            className="text-rose-400 hover:text-rose-500 transition-colors"
+                                                            title={isLiveDocumentTab ? 'Delete' : 'Remove'}
+                                                            onClick={() => setDocToDelete(doc)}
+                                                        >
+                                                            <XCircle size={16} />
+                                                        </button>
+                                                    ) : null}
+                                                </div>
+                                            );
 
                                             const openRegistrationEdit = (doc) => {
                                                 if (normDocType(doc.type) === 'registration') {
@@ -6265,6 +6405,97 @@ function VehicleDetailsPageContent() {
                                                                                 </tr>
                                                                             );
                                                                         })}
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {withExpiryDocs.length > 0 && (
+                                                        <div id="asset-focus-vehicleDocuments">
+                                                            {sectionTitle('Document With Expiry')}
+                                                            <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+                                                                <table className="w-full min-w-[1020px]">
+                                                                    <thead className="bg-gray-50/50 border-b border-gray-100">
+                                                                        <tr>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Document Type</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Note</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Issue Date</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Expiry</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Value</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Attachment</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Actions</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody className="divide-y divide-gray-50">
+                                                                        {withExpiryDocs.map((doc, idx) => {
+                                                                            const expired = isLiveDocumentTab && isVehicleExpiryDatePast(doc.expiryDate);
+                                                                            return (
+                                                                                <tr
+                                                                                    key={doc._id || idx}
+                                                                                    className={expired ? 'bg-red-50/70 hover:bg-red-100/70' : 'hover:bg-blue-50/30 transition-colors'}
+                                                                                >
+                                                                                    <td className="px-6 py-4 text-sm font-semibold text-gray-700">
+                                                                                        <span className="inline-flex items-center gap-2">
+                                                                                            {doc.type || 'Document'}
+                                                                                            {isLiveDocumentTab ? renderVehicleExpiryTaskBell(doc.type || 'Document') : null}
+                                                                                        </span>
+                                                                                        {documentInnerTab === 'old' && vehicleDocumentArchiveReasonLabel(doc) ? (
+                                                                                            <span className="mt-0.5 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-400">
+                                                                                                {vehicleDocumentArchiveReasonLabel(doc)}
+                                                                                            </span>
+                                                                                        ) : null}
+                                                                                    </td>
+                                                                                    <td className="px-6 py-4 text-sm text-gray-600">{generalDocNote(doc)}</td>
+                                                                                    <td className="px-6 py-4 text-sm text-gray-600">{formatTableDate(doc.issueDate)}</td>
+                                                                                    <td className={`px-6 py-4 text-sm ${expired ? 'text-red-600 font-semibold' : 'text-gray-600'}`}>
+                                                                                        {formatTableDate(doc.expiryDate)}
+                                                                                    </td>
+                                                                                    <td className="px-6 py-4 text-sm text-gray-600">{generalDocValue(doc)}</td>
+                                                                                    <td className="px-6 py-4 text-sm">{attachmentCell(generalDocAttachmentItems(doc))}</td>
+                                                                                    <td className="px-6 py-4">{renderGeneralDocActions(doc)}</td>
+                                                                                </tr>
+                                                                            );
+                                                                        })}
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {withoutExpiryDocs.length > 0 && (
+                                                        <div>
+                                                            {sectionTitle('Document Without Expiry')}
+                                                            <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+                                                                <table className="w-full min-w-[920px]">
+                                                                    <thead className="bg-gray-50/50 border-b border-gray-100">
+                                                                        <tr>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Document Type</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Note</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Issue Date</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Value</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Attachment</th>
+                                                                            <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-left">Actions</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody className="divide-y divide-gray-50">
+                                                                        {withoutExpiryDocs.map((doc, idx) => (
+                                                                            <tr key={doc._id || idx} className="hover:bg-blue-50/30 transition-colors">
+                                                                                <td className="px-6 py-4 text-sm font-semibold text-gray-700">
+                                                                                    {doc.type || 'Document'}
+                                                                                    {documentInnerTab === 'old' && vehicleDocumentArchiveReasonLabel(doc) ? (
+                                                                                        <span className="mt-0.5 block text-[calc(10px*var(--erp-ui))] font-bold uppercase tracking-wide text-slate-400">
+                                                                                            {vehicleDocumentArchiveReasonLabel(doc)}
+                                                                                        </span>
+                                                                                    ) : null}
+                                                                                </td>
+                                                                                <td className="px-6 py-4 text-sm text-gray-600">{generalDocNote(doc)}</td>
+                                                                                <td className="px-6 py-4 text-sm text-gray-600">{formatTableDate(doc.issueDate)}</td>
+                                                                                <td className="px-6 py-4 text-sm text-gray-600">{generalDocValue(doc)}</td>
+                                                                                <td className="px-6 py-4 text-sm">{attachmentCell(generalDocAttachmentItems(doc))}</td>
+                                                                                <td className="px-6 py-4">{renderGeneralDocActions(doc)}</td>
+                                                                            </tr>
+                                                                        ))}
                                                                     </tbody>
                                                                 </table>
                                                             </div>

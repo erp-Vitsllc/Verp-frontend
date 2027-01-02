@@ -18,6 +18,7 @@ import {
 import { validateErpPdfFile } from '@/utils/uploadFileTypes';
 import { attachmentUrlFromDoc } from '@/utils/storedAttachmentFileName';
 import VehicleEditAttachmentField from './VehicleEditAttachmentField';
+import { vehicleExpiryAfterStartError } from '../utils/vehicleExpiryDateValidation';
 
 const emptyInvoiceRow = () => ({
     rowDocId: null,
@@ -305,6 +306,12 @@ export default function VehicleInsuranceModal({
         const next = {};
         if (!formData.startDate) next.startDate = 'Start date is required';
         if (!formData.expiryDate) next.expiryDate = 'Expiry date is required';
+        const expiryOrderError = vehicleExpiryAfterStartError(
+            formData.startDate,
+            formData.expiryDate,
+            'start date',
+        );
+        if (expiryOrderError) next.expiryDate = expiryOrderError;
         if (!formData.insuranceCompany) next.insuranceCompany = 'Insurance company is required';
         if (!formData.policyNumber) next.policyNumber = 'Policy number is required';
 

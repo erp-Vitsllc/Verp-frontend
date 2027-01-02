@@ -33,9 +33,9 @@ describe('task role dropdown people', () => {
         assert.deepEqual(names, ['Farsana Ashraf', 'Melvin Shijo Tharsis']);
     });
 
-    it('lists assignees who have at least one assignment, including the original holder', () => {
+    it('lists assignees who have at least one current assignment', () => {
         const names = taskRolePeople(tasks, 'assignee').map((person) => person.name);
-        assert.deepEqual(names, ['Akash Mohanan Pillai', 'Raj Angadembe', 'Raseel Muhammad']);
+        assert.deepEqual(names, ['Akash Mohanan Pillai', 'Raseel Muhammad']);
     });
 
     it('matches a requester filter to the employee who requested, not the display label', () => {

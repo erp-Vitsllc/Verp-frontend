@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Info, Paperclip, Search, X } from 'lucide-react';
+import { Info, Search, X } from 'lucide-react';
 import axiosInstance from '@/utils/axios';
 import { useToast } from '@/hooks/use-toast';
-import { ERP_ATTACHMENT_ACCEPT, validateErpUploadFile } from '@/utils/uploadFileTypes';
+import { DatePicker } from '@/components/ui/date-picker';
 import LinkedText from '@/app/task-manager/linkedText';
 
 const TASK_TYPE = 'General Task';
@@ -43,15 +43,6 @@ function nextSubtaskNumberOf(parentTask, fallback = '') {
         max = Math.max(max, Number(match[1]) || 0);
     });
     return `${parentNumber}-${String(max + 1).padStart(2, '0')}`;
-}
-
-function fileToDataUrl(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Could not read the file.'));
-        reader.readAsDataURL(file);
-    });
 }
 
 const DESCRIPTION_PLACEHOLDER = 'Enter task description';
@@ -129,16 +120,14 @@ function toDateInput(value) {
 
 export default function CreateTaskModal({ open, onClose, onCreated, initialTask = null, mode = '', parentTask = null, parentTaskNumber = '' }) {
     const { toast } = useToast();
-    const fileRef = useRef(null);
     const pickerRef = useRef(null);
+    const dueDateRef = useRef(null);
     const justPickedRef = useRef(false);
     const [form, setForm] = useState(EMPTY_FORM);
-    const [files, setFiles] = useState([]);
     const [employees, setEmployees] = useState([]);
     const [loadingPeople, setLoadingPeople] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
-    const [dragging, setDragging] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);
     const [employeeQuery, setEmployeeQuery] = useState('');
 
@@ -156,7 +145,6 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                   }
                 : EMPTY_FORM,
         );
-        setFiles([]);
         setError('');
         setSubmitting(false);
         setPickerOpen(false);
@@ -182,6 +170,13 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
             cancelled = true;
         };
     }, [open]);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const button = dueDateRef.current?.querySelector('button');
+        if (button) button.type = 'button';
+        return undefined;
+    }, [open, form.completionDate, initialTask, mode]);
 
     useEffect(() => {
         if (!pickerOpen) return undefined;
@@ -236,27 +231,11 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
         setError('');
     };
 
-    const addFiles = (list) => {
-        const incoming = Array.from(list || []);
-        if (!incoming.length) return;
-        const next = [...files];
-        for (const file of incoming) {
-            if (next.length >= 5) {
-                setError('You can attach up to 5 files.');
-                break;
-            }
-            const check = validateErpUploadFile(file);
-            if (!check.ok) {
-                setError(check.message);
-                continue;
-            }
-            next.push(file);
-        }
-        setFiles(next);
-    };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
+        // DatePicker opens from a button with no type, so a calendar click would submit this form.
+        const submitter = event.nativeEvent?.submitter;
+        if (submitter && submitter.getAttribute('data-slot') === 'button') return;
         if (!form.taskName.trim()) {
             setError('Task name is required.');
             return;
@@ -276,14 +255,6 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
         setSubmitting(true);
         setError('');
         try {
-            const attachments = creatingSubtask
-                ? []
-                : await Promise.all(
-                    files.map(async (file) => ({
-                        name: file.name,
-                        data: await fileToDataUrl(file),
-                    })),
-                );
             const priority = form.priority;
             const payload = {
                 taskType: TASK_TYPE,
@@ -292,7 +263,7 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                 description: form.description.trim(),
                 assigneeId: form.assigneeId,
                 completionDate: form.completionDate,
-                attachments,
+                attachments: [],
                 ...(assigning ? { assign: true } : {}),
                 ...(creatingSubtask && parentTask?.actionId ? { parentTaskKey: parentTask.actionId } : {}),
             };
@@ -468,72 +439,17 @@ export default function CreateTaskModal({ open, onClose, onCreated, initialTask 
                                 ))}
                             </div>
                         </div>
-                        <label>
+                        <div ref={dueDateRef}>
                             <FieldLabel required>Due Date</FieldLabel>
-                            <input
-                                type="date"
+                            <DatePicker
                                 value={form.completionDate}
+                                onChange={(next) => setField('completionDate', next)}
                                 disabled={dateLocked}
-                                onChange={(event) => setField('completionDate', event.target.value)}
+                                placeholder="Pick a date"
                                 className={fieldClass}
                             />
-                        </label>
-                    </div>
-
-                    {creatingSubtask ? null : (
-                        <div>
-                            <FieldLabel>Attachment (Optional)</FieldLabel>
-                            <button
-                                type="button"
-                                onClick={() => fileRef.current?.click()}
-                                onDragOver={(event) => {
-                                    event.preventDefault();
-                                    setDragging(true);
-                                }}
-                                onDragLeave={() => setDragging(false)}
-                                onDrop={(event) => {
-                                    event.preventDefault();
-                                    setDragging(false);
-                                    addFiles(event.dataTransfer.files);
-                                }}
-                                className={`flex h-10 w-full items-center gap-2 rounded-md border px-3 text-left text-sm ${
-                                    dragging ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600'
-                                }`}
-                            >
-                                <Paperclip size={14} className="shrink-0 text-slate-400" />
-                                <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">Choose File</span>
-                                <span className="truncate text-slate-400">{files.length ? `${files.length} file${files.length === 1 ? '' : 's'} selected` : 'No file chosen'}</span>
-                            </button>
-                            <input
-                                ref={fileRef}
-                                type="file"
-                                multiple
-                                accept={ERP_ATTACHMENT_ACCEPT}
-                                className="hidden"
-                                onChange={(event) => {
-                                    addFiles(event.target.files);
-                                    event.target.value = '';
-                                }}
-                            />
-                            {files.length > 0 && (
-                                <ul className="mt-2 space-y-1">
-                                    {files.map((file, index) => (
-                                        <li key={`${file.name}-${index}`} className="flex items-center justify-between rounded-md bg-slate-50 px-2 py-1 text-[13px] text-slate-600">
-                                            <span className="truncate">{file.name}</span>
-                                            <button
-                                                type="button"
-                                                aria-label={`Remove ${file.name}`}
-                                                onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                                                className="ml-2 text-slate-400 hover:text-rose-500"
-                                            >
-                                                <X size={14} />
-                                            </button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
                         </div>
-                    )}
+                    </div>
 
                     <p className="flex items-start gap-1.5 text-xs text-slate-500">
                         <Info size={13} className="mt-0.5 shrink-0" />

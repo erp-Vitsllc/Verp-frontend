@@ -45,6 +45,7 @@ import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { basePersonName, employeeListName, listedTaskNameLines, personKey, requesterEmployeeName, taskRolePeople } from '@/app/task-manager/taskRolePeople';
 import { usePersistListReturnState } from '@/hooks/usePersistListReturnState';
 import { buildListReturnHref } from '@/utils/listReturnNavigation';
+import { saveTaskNavOrder } from '@/app/task-manager/taskManagerNav';
 import {
     canViewTaskFolder,
     firstAllowedTaskFolderHref,
@@ -203,6 +204,18 @@ function isGroupListedTask(task, parentsWithSubtasks) {
     return Boolean(parentsWithSubtasks?.has(String(task?.actionId || '')));
 }
 
+function isMainListedTask(task, parentsWithSubtasks) {
+    if (String(task?.parentTaskKey || '').trim()) return false;
+    if (task?.hasSubtasks) return true;
+    return Boolean(parentsWithSubtasks?.has(String(task?.actionId || '')));
+}
+
+function canCreateSubtaskOn(task, parentsWithSubtasks) {
+    if (!task || String(task.parentTaskKey || '').trim()) return false;
+    if (isMainListedTask(task, parentsWithSubtasks)) return true;
+    return displayTaskType(task.taskCategory) === 'General Task';
+}
+
 function TaskNumberMarks({ task, parentsWithSubtasks }) {
     const group = isGroupListedTask(task, parentsWithSubtasks);
     const project = isProjectTask(task) || displayTaskType(task?.taskCategory) === 'Project Task';
@@ -273,7 +286,8 @@ function defaultStatusForView(board, typeFilter) {
 }
 
 function isAllTaskFamily(board, typeFilter) {
-    return typeFilter === 'Project Task' || ALL_USER_BOARDS.includes(board);
+    if (ALL_USER_BOARDS.includes(board)) return true;
+    return typeFilter === 'Project Task' && !MINE_FAMILY_BOARDS.includes(board);
 }
 
 function activeListTabId(board, typeFilter) {
@@ -354,11 +368,15 @@ function taskManagerListHref({ board = 'mine', type = '', project = '', priority
     return query ? `/task-manager?${query}` : '/task-manager';
 }
 
-function taskDetailsHref(task, tab) {
+function taskDetailsHref(task, tab, listReturnHref) {
     const query = new URLSearchParams();
     if (task?.taskNumber) query.set('no', task.taskNumber);
     if (task?.displayTaskNumber) query.set('label', task.displayTaskNumber);
     if (tab) query.set('tab', tab);
+    const listReturn = String(listReturnHref || '').trim();
+    if (listReturn === '/task-manager' || listReturn.startsWith('/task-manager?')) {
+        query.set('return', listReturn);
+    }
     const suffix = query.toString() ? `?${query.toString()}` : '';
     return `/task-manager/${encodeURIComponent(task.actionId)}${suffix}`;
 }
@@ -1114,6 +1132,11 @@ function shiftMonthKey(monthKey, delta) {
     return `${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+function listedRequesterName(task) {
+    if (String(task?.parentTaskKey || '').trim()) return task?.requesterName || task?.taskOwnerName || '';
+    return task?.taskOwnerName || task?.requesterName || '';
+}
+
 function taskMatchesListFilters(task, options) {
     const {
         titles,
@@ -1142,15 +1165,13 @@ function taskMatchesListFilters(task, options) {
     if (activeRange?.openOnly && !taskIsOpenState(task)) return false;
     if (!taskMatchesDateRange(task, activeRange)) return false;
     const requesterNeedle = personKey(requesterQuery);
-    if (requesterNeedle && personKey(requesterEmployeeName(task)) !== requesterNeedle) return false;
+    if (requesterNeedle && personKey(basePersonName(listedRequesterName(task))) !== requesterNeedle) return false;
     const assigneeNeedle = personKey(assigneeQuery);
     if (assigneeNeedle) {
         const names = [
             task.assigneeName,
-            task.assigneeEmpId,
-            task.originalAssigneeName,
             task.mainAssigneeName,
-            task.reassignedAssigneeName,
+            task.assigneeEmpId,
         ]
             .map((value) => personKey(basePersonName(value)))
             .filter(Boolean);
@@ -1704,21 +1725,38 @@ function TaskManagerContent() {
     const showAssignee = folderListTab !== 'mine';
     const listColSpan = (typeFilter === 'Project Task' ? 6 : 7) + (showRequester ? 1 : 0) + (showAssignee ? 1 : 0);
 
+    const peopleListState = status === 'Completed' || status === 'Rejected' || status === 'Cancelled' ? 'closed' : stateFilter;
+    const parentsWithSubtasks = useMemo(() => parentTaskKeys(tasks), [tasks]);
+    const taskInPeopleList = (task) => {
+        if (typeFilter === 'Project Task' && !isProjectTask(task)) return false;
+        if (board === 'group') {
+            if (!isGroupListedTask(task, parentsWithSubtasks)) return false;
+            if (!taskMatchesListTab(task, viewer, folderListTab)) return false;
+            const cancelled = listStatus(task) === 'Cancelled';
+            if (status === 'Cancelled' ? !cancelled : cancelled) return false;
+        } else if (!taskOnBoardForTab(task, board, viewer, peopleListState, folderListTab)) {
+            return false;
+        }
+        if (folderListTab === 'all' && !taskMatchesAllCard(task, allCard, viewer)) return false;
+        return true;
+    };
     const requesters = useMemo(
         () => taskRolePeople(
-            tasks.filter((task) => taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, requesterQuery: '', includeStatus: true })),
+            tasks
+                .filter((task) => taskInPeopleList(task) && taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, requesterQuery: '', includeStatus: true }))
+                .map((task) => ({ ...task, requesterBaseName: listedRequesterName(task), requesterName: listedRequesterName(task) })),
             'requester',
             notificationTitle,
         ),
-        [tasks, listFilter, peopleScope],
+        [tasks, listFilter, peopleScope, board, viewer, peopleListState, folderListTab, allCard, status, typeFilter, parentsWithSubtasks],
     );
     const assignees = useMemo(
         () => taskRolePeople(
-            tasks.filter((task) => taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, assigneeQuery: '', includeStatus: true })),
+            tasks.filter((task) => taskInPeopleList(task) && taskMatchesListFilters(task, { ...listFilter, scope: peopleScope, assigneeQuery: '', includeStatus: true })),
             'assignee',
             notificationTitle,
         ),
-        [tasks, listFilter, peopleScope],
+        [tasks, listFilter, peopleScope, board, viewer, peopleListState, folderListTab, allCard, status, typeFilter, parentsWithSubtasks],
     );
 
     const categorySummary = useMemo(() => (
@@ -1814,7 +1852,6 @@ function TaskManagerContent() {
             project: typeCount('Project Task'),
         };
     }, [cardScopeTasks, tasks, viewer, listFilter, workOrderNumbers]);
-    const parentsWithSubtasks = useMemo(() => parentTaskKeys(tasks), [tasks]);
     const filtered = useMemo(() => {
         const listState = status === 'Completed' || status === 'Rejected' || status === 'Cancelled' ? 'closed' : stateFilter;
         const sharedFilters = {
@@ -1916,6 +1953,9 @@ function TaskManagerContent() {
     const safePage = Math.min(page, pageCount);
     const pageBlocks = blockPages[safePage - 1] || [];
     const pageRows = tasksInBlocks(pageBlocks);
+    useEffect(() => {
+        saveTaskNavOrder(tasksInBlocks(workOrderBlocks));
+    }, [workOrderBlocks]);
     const tasksBeforePage = blockPages
         .slice(0, safePage - 1)
         .reduce((sum, blocks) => sum + tasksInBlocks(blocks).length, 0);
@@ -1938,13 +1978,16 @@ function TaskManagerContent() {
         router.push(taskManagerListHref({ board: 'mine', priority: level }));
     };
 
-    const selectBoard = (next) => {
-        const params = new URLSearchParams();
-        if (next && next !== 'mine') params.set('board', next);
-        if (typeFilter && typeFilter !== 'All Types' && next !== 'mine') params.set('type', typeFilter);
+    const pushListView = (params) => {
         if (viewMode === 'board') params.set('view', 'board');
         const query = params.toString();
         router.push(query ? `/task-manager?${query}` : '/task-manager');
+    };
+
+    const selectBoard = (next) => {
+        const params = new URLSearchParams();
+        if (next && next !== 'mine') params.set('board', next);
+        pushListView(params);
     };
 
     const selectListTab = (tabId) => {
@@ -1955,31 +1998,21 @@ function TaskManagerContent() {
         } else if (tabId && tabId !== 'mine') {
             params.set('board', tabId);
         }
-        if (viewMode === 'board') params.set('view', 'board');
-        const query = params.toString();
-        router.push(query ? `/task-manager?${query}` : '/task-manager');
+        pushListView(params);
     };
 
     const selectTypeCard = (type) => {
         const params = new URLSearchParams();
-        const nextType = typeFilter === type ? '' : type;
-        if (board && board !== 'mine') params.set('board', board);
-        if (nextType) params.set('type', nextType);
-        if (isAllTaskFamily(board, typeFilter) && allCard) params.set('card', allCard);
-        if (viewMode === 'board') params.set('view', 'board');
-        const query = params.toString();
-        router.push(query ? `/task-manager?${query}` : '/task-manager');
+        if (isAllTaskFamily(board, typeFilter)) params.set('board', 'all');
+        params.set('type', type);
+        pushListView(params);
     };
 
     const selectAllCard = (card) => {
         const params = new URLSearchParams();
-        const nextBoard = typeFilter === 'Project Task' ? 'all' : (board && board !== 'mine' ? board : 'all');
-        if (nextBoard !== 'mine') params.set('board', nextBoard);
-        if (typeFilter && typeFilter !== 'All Types') params.set('type', typeFilter);
-        if (card && allCard !== card) params.set('card', card);
-        if (viewMode === 'board') params.set('view', 'board');
-        const query = params.toString();
-        router.push(query ? `/task-manager?${query}` : '/task-manager?board=all');
+        params.set('board', 'all');
+        if (card) params.set('card', card);
+        pushListView(params);
     };
 
     const selectViewMode = (next) => {
@@ -2131,7 +2164,7 @@ function TaskManagerContent() {
                 href={taskDetailsHref({
                     ...task,
                     displayTaskNumber: workOrderNumbers.get(task.actionId) || '',
-                })}
+                }, undefined, listReturnHref)}
                 router={router}
                 listReturnHref={listReturnHref}
                 openInNewTab
@@ -2182,7 +2215,7 @@ function TaskManagerContent() {
                     )}
                     {showRequester ? (
                         <td className="px-3 py-3.5">
-                            <PersonCell name={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} photo={task.requesterPhoto} />
+                            <PersonCell name={listedRequesterName(task)} photo={task.requesterPhoto} />
                         </td>
                     ) : null}
                     {showAssignee ? (
@@ -2312,7 +2345,7 @@ function TaskManagerContent() {
                                     value={boardSummary.dueToday}
                                     icon={Calendar}
                                     iconClass="bg-blue-50 text-blue-600"
-                                    active={allCard === 'today'}
+                                    active={board === 'all' && allCard === 'today' && typeFilter === 'All Types'}
                                     onClick={() => selectAllCard('today')}
                                 />
                                 <FolderStatCard
@@ -2320,7 +2353,7 @@ function TaskManagerContent() {
                                     value={boardSummary.overdue}
                                     icon={AlertCircle}
                                     iconClass="bg-rose-50 text-rose-600"
-                                    active={allCard === 'overdue'}
+                                    active={board === 'all' && allCard === 'overdue' && typeFilter === 'All Types'}
                                     onClick={() => selectAllCard('overdue')}
                                 />
                                 <FolderStatCard
@@ -2328,7 +2361,7 @@ function TaskManagerContent() {
                                     value={boardSummary.waiting}
                                     icon={Hourglass}
                                     iconClass="bg-amber-50 text-amber-600"
-                                    active={allCard === 'review'}
+                                    active={board === 'all' && allCard === 'review' && typeFilter === 'All Types'}
                                     onClick={() => selectAllCard('review')}
                                 />
                                 <FolderStatCard
@@ -2336,7 +2369,7 @@ function TaskManagerContent() {
                                     value={boardSummary.group}
                                     icon={GitBranch}
                                     iconClass="bg-violet-50 text-violet-600"
-                                    active={board === 'group' && typeFilter !== 'Project Task'}
+                                    active={board === 'group' && typeFilter === 'All Types'}
                                     onClick={() => selectListTab('group')}
                                 />
                                 <FolderStatCard
@@ -2344,7 +2377,7 @@ function TaskManagerContent() {
                                     value={boardSummary.system}
                                     icon={Cog}
                                     iconClass="bg-blue-50 text-blue-600"
-                                    active={typeFilter === 'System Task'}
+                                    active={board === 'all' && typeFilter === 'System Task' && !allCard}
                                     onClick={() => selectTypeCard('System Task')}
                                 />
                                 <FolderStatCard
@@ -2352,7 +2385,7 @@ function TaskManagerContent() {
                                     value={boardSummary.workflow}
                                     icon={GitBranch}
                                     iconClass="bg-violet-50 text-violet-600"
-                                    active={typeFilter === 'Workflow Task'}
+                                    active={board === 'all' && typeFilter === 'Workflow Task' && !allCard}
                                     onClick={() => selectTypeCard('Workflow Task')}
                                 />
                                 <FolderStatCard
@@ -2360,7 +2393,7 @@ function TaskManagerContent() {
                                     value={boardSummary.general}
                                     icon={FileText}
                                     iconClass="bg-slate-100 text-slate-600"
-                                    active={typeFilter === 'General Task'}
+                                    active={board === 'all' && typeFilter === 'General Task' && !allCard}
                                     onClick={() => selectTypeCard('General Task')}
                                 />
                                 <FolderStatCard
@@ -2368,7 +2401,7 @@ function TaskManagerContent() {
                                     value={boardSummary.project}
                                     icon={Briefcase}
                                     iconClass="bg-emerald-50 text-emerald-600"
-                                    active={typeFilter === 'Project Task'}
+                                    active={board === 'all' && typeFilter === 'Project Task' && !allCard}
                                     onClick={() => selectTypeCard('Project Task')}
                                 />
                             </>
@@ -2387,7 +2420,7 @@ function TaskManagerContent() {
                                     value={boardSummary.dueToday}
                                     icon={Calendar}
                                     iconClass="bg-blue-50 text-blue-600"
-                                    active={board === 'today'}
+                                    active={board === 'today' && typeFilter === 'All Types'}
                                     onClick={() => selectBoard('today')}
                                 />
                                 <FolderStatCard
@@ -2395,7 +2428,7 @@ function TaskManagerContent() {
                                     value={boardSummary.overdue}
                                     icon={AlertCircle}
                                     iconClass="bg-rose-50 text-rose-600"
-                                    active={board === 'overdue'}
+                                    active={board === 'overdue' && typeFilter === 'All Types'}
                                     onClick={() => selectBoard('overdue')}
                                 />
                                 <FolderStatCard
@@ -2403,7 +2436,7 @@ function TaskManagerContent() {
                                     value={boardSummary.waiting}
                                     icon={Hourglass}
                                     iconClass="bg-amber-50 text-amber-600"
-                                    active={board === 'review'}
+                                    active={board === 'review' && typeFilter === 'All Types'}
                                     onClick={() => selectBoard('review')}
                                 />
                                 <FolderStatCard
@@ -2411,7 +2444,7 @@ function TaskManagerContent() {
                                     value={boardSummary.requested}
                                     icon={UserRound}
                                     iconClass="bg-sky-50 text-sky-600"
-                                    active={board === 'requests'}
+                                    active={board === 'requests' && typeFilter === 'All Types'}
                                     onClick={() => selectBoard('requests')}
                                 />
                                 <FolderStatCard
@@ -2419,7 +2452,7 @@ function TaskManagerContent() {
                                     value={boardSummary.system}
                                     icon={Cog}
                                     iconClass="bg-blue-50 text-blue-600"
-                                    active={typeFilter === 'System Task'}
+                                    active={board === 'mine' && typeFilter === 'System Task'}
                                     onClick={() => selectTypeCard('System Task')}
                                 />
                                 <FolderStatCard
@@ -2427,7 +2460,7 @@ function TaskManagerContent() {
                                     value={boardSummary.general}
                                     icon={FileText}
                                     iconClass="bg-slate-100 text-slate-600"
-                                    active={typeFilter === 'General Task'}
+                                    active={board === 'mine' && typeFilter === 'General Task'}
                                     onClick={() => selectTypeCard('General Task')}
                                 />
                                 <FolderStatCard
@@ -2435,7 +2468,7 @@ function TaskManagerContent() {
                                     value={boardSummary.workflow}
                                     icon={GitBranch}
                                     iconClass="bg-violet-50 text-violet-600"
-                                    active={typeFilter === 'Workflow Task'}
+                                    active={board === 'mine' && typeFilter === 'Workflow Task'}
                                     onClick={() => selectTypeCard('Workflow Task')}
                                 />
                                 <FolderStatCard
@@ -2443,7 +2476,7 @@ function TaskManagerContent() {
                                     value={boardSummary.project}
                                     icon={Briefcase}
                                     iconClass="bg-emerald-50 text-emerald-600"
-                                    active={typeFilter === 'Project Task'}
+                                    active={board === 'mine' && typeFilter === 'Project Task'}
                                     onClick={() => selectTypeCard('Project Task')}
                                 />
                             </>
@@ -2609,7 +2642,7 @@ function TaskManagerContent() {
                                     columns={boardColumns}
                                     titles={titles}
                                     parentsWithSubtasks={parentsWithSubtasks}
-                                    onOpen={(task) => window.open(taskDetailsHref(task), '_blank', 'noopener,noreferrer')}
+                                    onOpen={(task) => window.open(taskDetailsHref(task, undefined, listReturnHref), '_blank', 'noopener,noreferrer')}
                                 />
                             )}
                         </div>
@@ -2735,6 +2768,7 @@ function TaskManagerContent() {
                 <TaskOverviewModal
                     taskKey={previewTask.actionId}
                     displayNumber={previewTask.displayNumber}
+                    listReturnHref={listReturnHref}
                     onClose={() => setPreviewTask(null)}
                 />
             ) : null}
@@ -2782,19 +2816,23 @@ function TaskManagerContent() {
                     ].filter((item) => {
                         const task = tasks.find((row) => row.actionId === openMenu.id);
                         if (taskIsClosedState(task)) return false;
+                        const generalTask = displayTaskType(task?.taskCategory) === 'General Task';
                         if (item.id === 'cancel') {
-                            return Boolean(task?.canCancel);
+                            return generalTask && Boolean(task?.canCancel);
                         }
                         if (item.id === 'edit') {
                             const general = Boolean(String(task?.parentTaskKey || '').trim())
-                                || displayTaskType(task?.taskCategory) === 'General Task';
+                                || generalTask;
                             return Boolean(general && task?.canEdit);
                         }
                         if (item.id === 'detach') {
                             return isGroupListedTask(task, parentsWithSubtasks);
                         }
-                        if (item.id === 'subtask' || item.id === 'close') {
-                            return Boolean(task?.canManageTask);
+                        if (item.id === 'close') {
+                            return generalTask && Boolean(task?.canManageTask);
+                        }
+                        if (item.id === 'subtask') {
+                            return Boolean(task?.canManageTask) && canCreateSubtaskOn(task, parentsWithSubtasks);
                         }
                         return true;
                     }).map((item) => {
@@ -2815,6 +2853,10 @@ function TaskManagerContent() {
                                         return;
                                     }
                                     if (item.id === 'cancel') {
+                                        if (displayTaskType(task.taskCategory) !== 'General Task') {
+                                            toast({ title: 'Cannot cancel this task', description: 'Cancel is available for general tasks only.' });
+                                            return;
+                                        }
                                         if (!task.canCancel) {
                                             toast({ title: 'Cannot cancel this task', description: 'Only the requester or the assignee can cancel this task.' });
                                             return;
@@ -2833,8 +2875,12 @@ function TaskManagerContent() {
                                             return;
                                         }
                                         if (item.id === 'subtask') {
-                                            if (detail.parentTaskKey) {
-                                                toast({ title: 'Cannot create a subtask', description: 'Open the main task to create a subtask.' });
+                                            if (detail.parentTaskKey || String(task.parentTaskKey || '').trim()) {
+                                                toast({ title: 'Cannot create a subtask', description: 'A subtask cannot have its own subtask.' });
+                                                return;
+                                            }
+                                            if (!canCreateSubtaskOn({ ...task, ...detail, parentTaskKey: '' }, parentsWithSubtasks)) {
+                                                toast({ title: 'Cannot create a subtask', description: 'Create subtask is available on a main task or a general task.' });
                                                 return;
                                             }
                                             setSubtaskParent(detail);
@@ -2855,6 +2901,10 @@ function TaskManagerContent() {
                                                 key: detail.parentTaskKey ? String(detail.actionId || task.actionId) : '',
                                                 choices: detail.parentTaskKey ? [] : openSubs,
                                             });
+                                            return;
+                                        }
+                                        if (displayTaskType(detail.taskCategory || task.taskCategory) !== 'General Task') {
+                                            toast({ title: 'Cannot close this task', description: 'Close is available for general tasks only.' });
                                             return;
                                         }
                                         const openSubs = (detail.subtasks || []).filter((row) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(row.status || '')));

@@ -17,6 +17,7 @@ import {
 import { validateErpPdfFile } from '@/utils/uploadFileTypes';
 import { attachmentUrlFromDoc } from '@/utils/storedAttachmentFileName';
 import VehicleEditAttachmentField from './VehicleEditAttachmentField';
+import { vehicleExpiryAfterStartError } from '../utils/vehicleExpiryDateValidation';
 
 const emptyInvoiceRow = () => ({
     rowDocId: null,
@@ -241,6 +242,12 @@ export default function VehicleRegistrationModal({
         const next = {};
         if (!formData.registrationDate) next.registrationDate = 'Registration date is required';
         if (!formData.expiryDate) next.expiryDate = 'Expiry date is required';
+        const expiryOrderError = vehicleExpiryAfterStartError(
+            formData.registrationDate,
+            formData.expiryDate,
+            'registration date',
+        );
+        if (expiryOrderError) next.expiryDate = expiryOrderError;
         
         const primaryRow = formData.rows[0];
         const shouldRequireAttachment = isRenew || !existingDoc || !existingDoc.attachment;

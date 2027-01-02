@@ -13,13 +13,10 @@ import {
 
 function shouldIncludeHeaderAction(action, asset) {
     if (action.label === 'TRANSFER ASSET') {
-        if (isLeaveActive(asset) && !isLeaveDurationComplete(asset)) return false;
-        // Reassign menu — available when assigned, or Assign when in pool.
-        // After leave ends, Asset Controller can reassign to another employee.
         return true;
     }
     if (action.label.startsWith('Reassign') || action.label === 'Assign') {
-        return !isLeaveActive(asset) || isLeaveDurationComplete(asset);
+        return true;
     }
     if (action.label === 'Return Asset') {
         return String(asset?.status || '').trim().toLowerCase() !== 'lost';
@@ -150,8 +147,8 @@ export function evaluateToolsAssetHeaderActions(actions, ctx) {
 
             let hasPermission = false;
             if (isTransferReassignBtn || action.label === 'Transfer') {
-                // Reassign / Bulk Reassign — Asset Controller (authorized) or asset owner (assignee) only.
-                hasPermission = isAuthorized || isAssignedUser;
+                // Parked assets can be reassigned only by the Asset Controller.
+                hasPermission = isLeaveActive(asset) ? isAuthorized : (isAuthorized || isAssignedUser);
             } else if (centralizedPermission != null) {
                 hasPermission = centralizedPermission;
             } else if (isEditBtn) {
@@ -213,7 +210,7 @@ export function evaluateToolsAssetHeaderActions(actions, ctx) {
                 hasPermission = false;
             }
 
-            const leaveStillOpen = isLeaveActive(asset) && !isLeaveDurationComplete(asset);
+            const leaveStillOpen = isLeaveActive(asset) && !isAuthorized;
             const isDisabled =
                 action.disabled ||
                 (isTransferReassignBtn && isZeroValueAsset) ||

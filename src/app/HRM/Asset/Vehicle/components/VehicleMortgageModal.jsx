@@ -10,6 +10,7 @@ import { validateErpPdfFile } from '@/utils/uploadFileTypes';
 import { fileNameFromStoredAttachment } from '@/utils/storedAttachmentFileName';
 import VehicleEditAttachmentField from './VehicleEditAttachmentField';
 import { saveVehicleProfileCardOrQueue } from '../lib/vehicleProfileCardQueueSave';
+import { vehicleExpiryAfterStartError } from '../utils/vehicleExpiryDateValidation';
 
 /** Allow empty string or partial decimal input while typing / backspacing. */
 const isEditableNumericInput = (value) => value === '' || /^\d*\.?\d*$/.test(value);
@@ -275,6 +276,16 @@ export default function VehicleMortgageModal({
         try {
             setLoading(true);
             setErrors({});
+            const expiryOrderError = vehicleExpiryAfterStartError(
+                formData.startDate,
+                formData.endDate,
+                'start date',
+            );
+            if (expiryOrderError) {
+                setErrors({ endDate: expiryOrderError });
+                setLoading(false);
+                return;
+            }
             const extraAttachmentsPayload = [];
             for (const row of formData.extraAttachments) {
                 const docName = String(row?.docName || '').trim();
@@ -476,7 +487,10 @@ export default function VehicleMortgageModal({
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-[calc(13px*var(--erp-ui))] font-bold text-slate-600 uppercase tracking-wide">Loan End Date</label>
-                            <DatePicker value={formData.endDate} onChange={(date) => setFormData((p) => ({ ...p, endDate: date || '' }))} placeholder="Select end date" className="w-full h-11 border-slate-200 bg-slate-50 text-slate-800" />
+                            <DatePicker value={formData.endDate} onChange={(date) => setFormData((p) => ({ ...p, endDate: date || '' }))} placeholder="Select end date" className={`w-full h-11 border-slate-200 bg-slate-50 text-slate-800 ${errors.endDate ? 'border-red-400 ring-2 ring-red-400/10' : ''}`} />
+                            {errors.endDate ? (
+                                <p className="text-[calc(11px*var(--erp-ui))] font-medium text-red-500 mt-1">{errors.endDate}</p>
+                            ) : null}
                         </div>
 
                         {/* Row 7 */}

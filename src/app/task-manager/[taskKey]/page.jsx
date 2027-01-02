@@ -8,7 +8,9 @@ import {
     Building2,
     Calendar,
     Check,
+    ChevronDown,
     ChevronLeft,
+    ChevronRight,
     CircleCheck,
     Clock,
     ExternalLink,
@@ -19,12 +21,15 @@ import {
     LayoutGrid,
     List,
     Mail,
+    MessageCircle,
     MoreHorizontal,
     Paperclip,
     Pencil,
     RefreshCw,
     Tag,
+    Trash2,
     Unlink,
+    UserPlus,
     UserRound,
     X,
 } from 'lucide-react';
@@ -45,11 +50,12 @@ import { pinnedAssignee, taskWaitingOnRequester, viewerRequestedTask } from '@/a
 import { isSystemSuperUser } from '@/utils/permissions';
 import { toNextImageProfileSrc } from '@/utils/employeeProfileImage';
 import { buildEmployeeProfileHref } from '@/utils/employeeProfileHref';
+import { latestTaskFirst, readTaskNavOrder, saveTaskNavOrder, taskNavIndex, taskNavRows } from '@/app/task-manager/taskManagerNav';
 
 const TABS = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'updates', label: 'Work Updates' },
-    { id: 'email', label: 'Emails' },
+    { id: 'overview', label: 'Overview', icon: FileText },
+    { id: 'updates', label: 'Work Updates', icon: MessageCircle },
+    { id: 'email', label: 'Emails', icon: Mail },
 ];
 
 const PENDING_STYLE = 'bg-yellow-100 text-yellow-800';
@@ -632,11 +638,27 @@ function NoteModal({ title, hint, submitLabel, busy, onClose, onSubmit, fieldLab
     );
 }
 
+function taskListReturnHref() {
+    if (typeof window === 'undefined') return '';
+    const value = String(new URLSearchParams(window.location.search).get('return') || '').trim();
+    if (value === '/task-manager' || value.startsWith('/task-manager?')) return value;
+    return '';
+}
+
+function taskPageHref(key, number) {
+    const query = new URLSearchParams();
+    if (number) query.set('no', number);
+    const listReturn = taskListReturnHref();
+    if (listReturn) query.set('return', listReturn);
+    const suffix = query.toString() ? `?${query.toString()}` : '';
+    return `/task-manager/${encodeURIComponent(key)}${suffix}`;
+}
+
 function TaskDetailsPage() {
     const params = useParams();
     const router = useRouter();
     const { toast } = useToast();
-    const backToTaskList = useCallback(() => router.push('/task-manager'), [router]);
+    const backToTaskList = useCallback(() => router.push(taskListReturnHref() || '/task-manager'), [router]);
     const handleBackToList = useListReturnBack(backToTaskList);
     useRegisterErpBackHandler(handleBackToList);
     const routeTaskKey = decodeURIComponent(String(params?.taskKey || ''));
@@ -648,6 +670,8 @@ function TaskDetailsPage() {
     const [taskNumber, setTaskNumber] = useState('');
     const [listedNumber, setListedNumber] = useState('');
     const [tab, setTab] = useState('overview');
+    const [moreOpen, setMoreOpen] = useState(false);
+    const [navOrder, setNavOrder] = useState([]);
     const [task, setTask] = useState(null);
     const [error, setError] = useState('');
     const [editOpen, setEditOpen] = useState(false);
@@ -693,8 +717,7 @@ function TaskDetailsPage() {
     const openGroupTask = useCallback((nextKey, nextNumber) => {
         const key = String(nextKey || '').trim();
         if (!key || key === taskKey) return;
-        const query = nextNumber ? `?no=${encodeURIComponent(nextNumber)}` : '';
-        window.history.pushState({ taskKey: key }, '', `/task-manager/${encodeURIComponent(key)}${query}`);
+        window.history.pushState({ taskKey: key }, '', taskPageHref(key, nextNumber));
         const preview = groupTaskPreview(taskRef.current, key, nextNumber, taskCache.current);
         if (preview) {
             taskRef.current = preview;
@@ -706,6 +729,69 @@ function TaskDetailsPage() {
         setTab('overview');
         setError('');
     }, [taskKey]);
+
+    const openNeighborTask = useCallback((nextKey, nextNumber) => {
+        const key = String(nextKey || '').trim();
+        if (!key || key === taskKey) return;
+        window.history.pushState({ taskKey: key }, '', taskPageHref(key, nextNumber));
+        const cached = taskCache.current.get(key);
+        if (cached && !cached.switching) {
+            taskRef.current = cached;
+            setTask(cached);
+        } else {
+            taskRef.current = null;
+            setTask(null);
+        }
+        setTaskKey(key);
+        setTaskNumber(nextNumber || '');
+        setListedNumber('');
+        setTab('overview');
+        setMoreOpen(false);
+        setError('');
+    }, [taskKey]);
+
+    useEffect(() => {
+        let cancelled = false;
+        const currentKey = String(task?.actionId || taskKey || '').trim();
+        const saved = readTaskNavOrder();
+        if (taskNavIndex(saved, taskKey, currentKey) >= 0) {
+            setNavOrder(saved);
+            return undefined;
+        }
+        (async () => {
+            try {
+                const openRes = await axiosInstance.get('/Employee/task-manager/notifications', {
+                    params: { scope: 'open' },
+                    skipToast: true,
+                });
+                const openTasks = Array.isArray(openRes.data?.tasks) ? openRes.data.tasks : [];
+                let rows = openTasks;
+                try {
+                    const closedRes = await axiosInstance.get('/Employee/task-manager/notifications', {
+                        params: { scope: 'closed' },
+                        skipToast: true,
+                    });
+                    const closedTasks = Array.isArray(closedRes.data?.tasks) ? closedRes.data.tasks : [];
+                    const seen = new Set(openTasks.map((item) => String(item.actionId || '')));
+                    rows = [
+                        ...openTasks,
+                        ...closedTasks.filter((item) => !seen.has(String(item.actionId || ''))),
+                    ];
+                } catch {
+                    rows = openTasks;
+                }
+                if (cancelled) return;
+                const ordered = taskNavRows([...rows].sort(latestTaskFirst));
+                saveTaskNavOrder(ordered.map((item) => ({ actionId: item.key, taskNumber: item.number })));
+                setNavOrder(ordered);
+            } catch {
+                if (!cancelled) setNavOrder(saved);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [taskKey, task?.actionId]);
 
     useEffect(() => {
         taskRef.current = task;
@@ -1227,9 +1313,11 @@ function TaskDetailsPage() {
     const viewerIds = [viewer?.employeeObjectId, viewer?.empObjectId, viewer?._id, viewer?.id, viewer?.userId].map((value) => String(value || '')).filter(Boolean);
     const viewerIsMainAssignee = viewerIds.includes(String(task.assigneeId || task.mainAssigneeId || ''))
         || String(viewer?.name || '').trim().toLowerCase() === String(task.mainAssigneeName || task.assigneeName || '').trim().toLowerCase();
-    const showSubtask = !actionLocked && !isSubtask && Boolean(task.canManageTask);
     const visibleTabs = TABS;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+    const isMainTask = !isSubtask && (Boolean(task.hasSubtasks) || subtasks.length > 0);
+    const generalNonGroup = !isSubtask && !workOrderTask && task.taskCategory === 'General Task' && !isMainTask;
+    const showSubtask = !actionLocked && !isSubtask && Boolean(task.canManageTask) && (isMainTask || generalNonGroup);
     const showSubtaskTabs = isSubtask ? Boolean(String(task.parentTaskKey || '').trim()) : subtasks.length > 0;
     const detachableSubtasks = subtasks.filter((item) => !['Completed', 'Cancelled', 'Rejected', 'Closed'].includes(String(item.status || '')));
     const blockedByOpenSubtasks = !isSubtask && detachableSubtasks.length > 0;
@@ -1279,43 +1367,79 @@ function TaskDetailsPage() {
     const employeeRecordHref = overviewEmployeeHref(overviewRows, task);
     const headerClose = generalTask && task.canCloseUnassigned && !blockedByOpenSubtasks && !actionLocked ? closeUnassigned : null;
     const showClosureRequest = generalTask && Boolean(task.canCompleteGeneral) && !blockedByOpenSubtasks && !actionLocked;
+    const navIndex = taskNavIndex(navOrder, taskKey, task.actionId);
+    const previousTask = navIndex > 0 ? navOrder[navIndex - 1] : null;
+    const nextTask = navIndex >= 0 && navIndex < navOrder.length - 1 ? navOrder[navIndex + 1] : null;
     return (
         <Shell>
-            <div className="mb-1.5 flex min-w-0 flex-nowrap items-center gap-3">
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-sm text-slate-500">
-                    <button type="button" onClick={handleBackToList} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
-                        <ChevronLeft size={16} /> Task Manager
-                    </button>
-                    <span>›</span>
-                    <span>Tasks</span>
-                    <span>›</span>
-                    <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
-                </div>
-                {showSubtaskTabs ? (
-                    <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto">
-                        {taskBoxes.map((item) => (
+            <div className="mb-3 flex shrink-0 flex-wrap items-center gap-1.5 text-sm text-slate-500">
+                <button type="button" onClick={handleBackToList} className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900">
+                    <ChevronLeft size={16} /> Task Manager
+                </button>
+                <span>›</span>
+                <span>Tasks</span>
+                <span>›</span>
+                <span className="font-semibold text-slate-800">{shownNumber || 'Task'}</span>
+                {!isSubtask && showSubtaskTabs ? (
+                    <div className="ml-2 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto">
+                        {taskBoxes.map((item) => {
+                            const current = String(item.key) === String(task.actionId || taskKey) || String(item.key) === String(taskKey);
+                            return (
+                                <button
+                                    key={item.key}
+                                    type="button"
+                                    onClick={() => openGroupTask(item.key, item.number)}
+                                    title={item.name || item.number || 'Task'}
+                                    className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-semibold ${current ? 'bg-[#2563EB] text-white' : 'border border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
+                                >
+                                    {item.number || 'Task'}
+                                </button>
+                            );
+                        })}
+                    </div>
+                ) : null}
+                {previousTask || nextTask ? (
+                    <div className="ml-auto flex items-center gap-1.5">
+                        {previousTask ? (
                             <button
-                                key={item.key}
                                 type="button"
-                                onClick={() => openGroupTask(item.key, item.number)}
-                                title={item.name || item.number || 'Task'}
-                                className={`inline-flex h-8 shrink-0 items-center justify-center rounded-full border px-3 text-xs font-semibold ${String(item.key) === String(taskKey) ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
+                                onClick={() => openNeighborTask(previousTask.key, previousTask.number)}
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
                             >
-                                {item.number || 'Task'}
+                                <ChevronLeft size={14} /> Previous
                             </button>
-                        ))}
+                        ) : null}
+                        {nextTask ? (
+                            <button
+                                type="button"
+                                onClick={() => openNeighborTask(nextTask.key, nextTask.number)}
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
+                            >
+                                Next <ChevronRight size={14} />
+                            </button>
+                        ) : null}
                     </div>
                 ) : null}
             </div>
             <div className="space-y-2">
                 <section className="@container min-w-0">
-                    <div className="flex flex-nowrap items-start gap-2">
+                    <div className="flex flex-wrap items-start gap-3">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="wrap-normal text-[clamp(1.15rem,2.6cqw,1.45rem)] font-bold leading-tight text-slate-900">
-                                    {shownNumber ? `${shownNumber} | ` : ''}{nameLines[0]}
-                                </h1>
-                                <span className={`max-w-full wrap-normal rounded-full px-2 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
+                                {isSubtask ? (
+                                    <div>
+                                        <h1 className="wrap-normal text-[clamp(1.2rem,2.6cqw,1.55rem)] font-bold leading-tight text-slate-900">
+                                            {shownNumber || 'Task'}
+                                        </h1>
+                                        {nameLines[0] ? <p className="mt-0.5 text-[clamp(1.05rem,2.2cqw,1.35rem)] font-bold leading-tight text-slate-900">{nameLines[0]}</p> : null}
+                                    </div>
+                                ) : (
+                                    <h1 className="wrap-normal text-[clamp(1.2rem,2.6cqw,1.55rem)] font-bold leading-tight text-slate-900">
+                                        {shownNumber || 'Task'}
+                                        {nameLines[0] ? <span className="font-bold text-[#2563EB]"> | {nameLines[0]}</span> : null}
+                                    </h1>
+                                )}
+                                <span className={`max-w-full wrap-normal rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 ${statusTone}`}>
                                     {statusText}
                                 </span>
                             </div>
@@ -1323,49 +1447,18 @@ function TaskDetailsPage() {
                             {nameLines.length > 1 ? (
                                 <p className="mt-1 text-sm text-slate-500">{nameLines.slice(1).join(' · ')}</p>
                             ) : null}
-                            {task.parentTaskKey ? (
-                                <button
-                                    type="button"
-                                    onClick={() => openGroupTask(task.parentTaskKey, task.parentTaskNumber)}
-                                    className="mt-1 text-sm font-semibold text-[#2563EB]"
-                                >
-                                    Under {task.parentTaskNumber || task.parentTaskName || 'main task'}
-                                </button>
-                            ) : null}
                         </div>
-                        <div className="ml-auto flex min-w-0 max-w-[min(100%,28rem)] flex-col items-end gap-1.5">
-                            {task.closeMessage ? <p className="text-right text-sm text-slate-500">{task.closeMessage}</p> : null}
-                        <div className="task-action-bar flex shrink-0 flex-nowrap items-center justify-end gap-1.5 overflow-x-auto">
-                            {task.canChangeCompletionDate && !actionLocked ? (
-                                <button
-                                    type="button"
-                                    onClick={() => setDateOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
-                                >
-                                    <Calendar size={14} /> Change date: {formatDay(task.completionDate)}
-                                </button>
-                            ) : null}
-                            {showSubtask ? (
+                        <div className="ml-auto flex min-w-0 max-w-[min(100%,46rem)] flex-col items-end gap-1.5">
+                            {task.closeMessage ? <p className="max-w-[18rem] text-right text-sm leading-5 text-slate-500">{task.closeMessage}</p> : null}
+                        <div className="task-action-bar flex flex-wrap items-center justify-end gap-1.5">
+                            {showClosureRequest ? (
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => setSubtaskOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                    onClick={() => setClosureOpen(true)}
+                                    className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg bg-[#2563EB] px-3.5 text-sm font-semibold text-white disabled:opacity-40"
                                 >
-                                    <UserRound size={14} /> Create subtask
-                                </button>
-                            ) : null}
-                            {showDetach ? (
-                                <button
-                                    type="button"
-                                    disabled={busy || detaching}
-                                    onClick={() => {
-                                        setDetachKey(isSubtask ? String(task.actionId || taskKey) : '');
-                                        setDetachOpen(true);
-                                    }}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                    <Unlink size={14} /> Detach
+                                    Request Task Closure
                                 </button>
                             ) : null}
                             {showEdit ? (
@@ -1373,19 +1466,41 @@ function TaskDetailsPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setEditOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     <Pencil size={14} /> Edit
                                 </button>
                             ) : null}
-                            {showClosureRequest ? (
+                            {showSubtask ? (
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => setClosureOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2563EB] bg-white px-3 text-sm font-semibold text-[#2563EB] disabled:opacity-40"
+                                    onClick={() => setSubtaskOpen(true)}
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
-                                    <CircleCheck size={14} /> Request Task Closure
+                                    <UserPlus size={14} /> Create subtask
+                                </button>
+                            ) : null}
+                            {showDetach && !isSubtask ? (
+                                <button
+                                    type="button"
+                                    disabled={busy || detaching}
+                                    onClick={() => {
+                                        setDetachKey('');
+                                        setDetachOpen(true);
+                                    }}
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <Unlink size={14} /> Detach
+                                </button>
+                            ) : null}
+                            {task.canChangeCompletionDate && !actionLocked ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setDateOpen(true)}
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
+                                >
+                                    <Calendar size={14} /> Change Date: {formatDay(task.completionDate)}
                                 </button>
                             ) : null}
                             {headerClose ? (
@@ -1398,83 +1513,6 @@ function TaskDetailsPage() {
                                     <CircleCheck size={14} /> Close task
                                 </button>
                             ) : null}
-                        </div>
-                    </div>
-                    <div className="mt-1.5">
-                        <div className="min-w-0">
-                            {task.detachPending && task.detachRequest ? (
-                                <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-                                    <p className="font-semibold">
-                                        {task.detachRequest.requestedByName || 'Someone'} asked to detach this subtask.
-                                    </p>
-                                    <p className="mt-1 text-xs text-amber-800">
-                                        {task.canDecideDetach
-                                            ? 'Approve the detach, or reject it with a reason.'
-                                            : 'Waiting for the subtask requester to approve or reject this detach.'}
-                                    </p>
-                                    {task.canDecideDetach && !actionLocked ? (
-                                        <div className="mt-2 flex gap-2">
-                                            <button
-                                                type="button"
-                                                disabled={busy || detaching}
-                                                onClick={async () => {
-                                                    setDetaching(true);
-                                                    try {
-                                                        const decided = await axiosInstance.post(
-                                                            `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/detach/decision`,
-                                                            { decision: 'approve' },
-                                                            { skipToast: true },
-                                                        );
-                                                        toast({ title: 'Subtask detached', description: decided?.data?.message || 'The subtask is now a separate task.' });
-                                                        await load();
-                                                    } catch (err) {
-                                                        toast({ title: 'Could not approve the detach', description: err?.response?.data?.message || 'Try again.' });
-                                                    } finally {
-                                                        setDetaching(false);
-                                                    }
-                                                }}
-                                                className="inline-flex h-8 items-center rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white disabled:opacity-40"
-                                            >
-                                                Approve detach
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={busy || detaching}
-                                                onClick={() => setNoteAction('detach-reject')}
-                                                className="inline-flex h-8 items-center rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-900 disabled:opacity-40"
-                                            >
-                                                Reject
-                                            </button>
-                                        </div>
-                                    ) : null}
-                                </div>
-                            ) : null}
-                            {task.dateChangePending && task.dateChangeProposal ? (
-                                <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-                                    <p className="font-semibold">
-                                        {task.dateChangeProposal.requestedByName || 'Someone'} asked to change the due date.
-                                    </p>
-                                    <p className="mt-1 text-xs text-amber-800">
-                                        {task.canDecideDateChange
-                                            ? 'Open the request to see the employee, the dates, and the update, then approve or reject it.'
-                                            : task.dateChangeProposal.requestedByRole === 'reassignee'
-                                                ? 'Waiting for the assignee to approve, or reject with a reason.'
-                                                : 'Waiting for the requester to approve, or reject with a reason.'}
-                                    </p>
-                                    {task.canDecideDateChange && !actionLocked ? (
-                                        <button
-                                            type="button"
-                                            disabled={busy}
-                                            onClick={() => setDateReviewOpen(true)}
-                                            className="mt-2 inline-flex h-8 items-center rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white disabled:opacity-40"
-                                        >
-                                            Review date change
-                                        </button>
-                                    ) : null}
-                                </div>
-                            ) : null}
-                        </div>
-                        <div className="task-action-bar mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto empty:hidden">
                             {task.canReopen && !actionLocked && (
                                 <button
                                     type="button"
@@ -1576,13 +1614,55 @@ function TaskDetailsPage() {
                                     Reject
                                 </button>
                             )}
-                            {task.canCancel && !actionLocked && (
+                            {isSubtask && ((showDetach) || (task.canCancel && !actionLocked)) ? (
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => setMoreOpen((open) => !open)}
+                                        className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
+                                    >
+                                        <MoreHorizontal size={14} /> More <ChevronDown size={14} />
+                                    </button>
+                                    {moreOpen ? (
+                                        <div className="absolute right-0 z-20 mt-1 w-52 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                                            {showDetach ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy || detaching}
+                                                    onClick={() => {
+                                                        setMoreOpen(false);
+                                                        setDetachKey(String(task.actionId || taskKey));
+                                                        setDetachOpen(true);
+                                                    }}
+                                                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50"
+                                                >
+                                                    <Unlink size={14} /> Detach from parent
+                                                </button>
+                                            ) : null}
+                                            {task.canCancel && !actionLocked ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={busy || cancelling}
+                                                    onClick={() => {
+                                                        setMoreOpen(false);
+                                                        setCancelOpen(true);
+                                                    }}
+                                                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"
+                                                >
+                                                    <Trash2 size={14} /> Cancel Task
+                                                </button>
+                                            ) : null}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ) : null}
+                            {task.canCancel && !isSubtask && !actionLocked && (
                                 <button
                                     type="button"
                                     disabled={busy || cancelling}
                                     title="Cancel this task"
                                     onClick={() => setCancelOpen(true)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     Cancel
                                 </button>
@@ -1590,18 +1670,119 @@ function TaskDetailsPage() {
                         </div>
                         </div>
                     </div>
+                    <div className="mt-1.5">
+                        <div className="min-w-0">
+                            {task.detachPending && task.detachRequest ? (
+                                <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                                    <p className="font-semibold">
+                                        {task.detachRequest.requestedByName || 'Someone'} asked to detach this subtask.
+                                    </p>
+                                    <p className="mt-1 text-xs text-amber-800">
+                                        {task.canDecideDetach
+                                            ? 'Approve the detach, or reject it with a reason.'
+                                            : 'Waiting for the subtask requester to approve or reject this detach.'}
+                                    </p>
+                                    {task.canDecideDetach && !actionLocked ? (
+                                        <div className="mt-2 flex gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={busy || detaching}
+                                                onClick={async () => {
+                                                    setDetaching(true);
+                                                    try {
+                                                        const decided = await axiosInstance.post(
+                                                            `/Employee/task-manager/tasks/${encodeURIComponent(taskKey)}/detach/decision`,
+                                                            { decision: 'approve' },
+                                                            { skipToast: true },
+                                                        );
+                                                        toast({ title: 'Subtask detached', description: decided?.data?.message || 'The subtask is now a separate task.' });
+                                                        await load();
+                                                    } catch (err) {
+                                                        toast({ title: 'Could not approve the detach', description: err?.response?.data?.message || 'Try again.' });
+                                                    } finally {
+                                                        setDetaching(false);
+                                                    }
+                                                }}
+                                                className="inline-flex h-8 items-center rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white disabled:opacity-40"
+                                            >
+                                                Approve detach
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={busy || detaching}
+                                                onClick={() => setNoteAction('detach-reject')}
+                                                className="inline-flex h-8 items-center rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-900 disabled:opacity-40"
+                                            >
+                                                Reject
+                                            </button>
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ) : null}
+                            {task.dateChangePending && task.dateChangeProposal ? (
+                                <div className="mt-3 max-w-xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                                    <p className="font-semibold">
+                                        {task.dateChangeProposal.requestedByName || 'Someone'} asked to change the due date.
+                                    </p>
+                                    <p className="mt-1 text-xs text-amber-800">
+                                        {task.canDecideDateChange
+                                            ? 'Open the request to see the employee, the dates, and the update, then approve or reject it.'
+                                            : task.dateChangeProposal.requestedByRole === 'reassignee'
+                                                ? 'Waiting for the assignee to approve, or reject with a reason.'
+                                                : 'Waiting for the requester to approve, or reject with a reason.'}
+                                    </p>
+                                    {task.canDecideDateChange && !actionLocked ? (
+                                        <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => setDateReviewOpen(true)}
+                                            className="mt-2 inline-flex h-8 items-center rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white disabled:opacity-40"
+                                        >
+                                            Review date change
+                                        </button>
+                                    ) : null}
+                                </div>
+                            ) : null}
+                        </div>
+                    </div>
 
-                    <div className="mt-2 flex flex-nowrap gap-1 overflow-x-auto border-b border-slate-200">
-                        {visibleTabs.map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => setTab(item.id)}
-                                className={`whitespace-nowrap border-b-2 px-[clamp(0.5rem,1.4cqw,0.75rem)] py-2 text-[clamp(12px,1.7cqw,14px)] font-semibold ${tab === item.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
+                    {isSubtask && showSubtaskTabs ? (
+                        <div className="mt-3 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto">
+                            <span className="shrink-0 text-sm font-semibold text-slate-800">Related tasks</span>
+                            {taskBoxes.map((item) => {
+                                const current = String(item.key) === String(task.actionId || taskKey) || String(item.key) === String(taskKey);
+                                const role = current ? 'Current' : (item.key === mainTaskBox.key ? 'Parent' : 'Related');
+                                return (
+                                    <button
+                                        key={item.key}
+                                        type="button"
+                                        onClick={() => openGroupTask(item.key, item.number)}
+                                        title={item.name || item.number || 'Task'}
+                                        className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold ${current ? 'border-[#2563EB] bg-white text-[#2563EB] shadow-[inset_0_-2px_0_#2563EB]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
+                                    >
+                                        <span>{item.number || 'Task'}</span>
+                                        <span className={current ? 'font-medium text-[#2563EB]' : 'font-medium text-slate-400'}>{role}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ) : null}
+
+                    <div className="mt-3 flex flex-nowrap gap-1 overflow-x-auto border-b border-slate-200">
+                        {visibleTabs.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setTab(item.id)}
+                                    className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-[clamp(0.5rem,1.4cqw,0.75rem)] py-2 text-[clamp(12px,1.7cqw,14px)] font-semibold ${tab === item.id ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500'}`}
+                                >
+                                    {Icon ? <Icon size={15} /> : null}
+                                    {item.label}
+                                </button>
+                            );
+                        })}
                     </div>
 
                     <div className={`mt-2 grid items-start gap-3 ${tab === 'overview' ? '@min-[46rem]:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.75fr)]' : ''}`}>
@@ -1746,10 +1927,6 @@ function TaskDetailsPage() {
                                 updateMails={updateMails}
                                 task={task}
                                 number={shownNumber || number}
-                                statusText={statusText}
-                                statusTone={statusTone}
-                                accessPath={task.accessPath && !generalTask ? task.accessPath : ''}
-                                onOpenRelated={(event, path) => handleNavigateFromTaskSectionClick(event, router, path)}
                             />
                         )}
                     </div>
@@ -1761,17 +1938,21 @@ function TaskDetailsPage() {
                                 <FileText size={16} className="text-[#2563EB]" /> Task Details
                             </p>
                             <DetailRow icon={FileText} label="Task Type" value={isSubtask ? 'General Task' : (task.taskCategory === 'Work Flow Task' ? 'Workflow Task' : task.taskCategory)} />
-                            <DetailRow
-                                icon={Flag}
-                                label="Priority"
-                                value={task.priority}
-                                pill={PRIORITY_STYLE[task.priority] || 'bg-slate-100 text-slate-600'}
-                            />
-                            <DetailRow icon={UserRound} label="Requester" value={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} />
-                            <DetailRow icon={UserRound} label="Assignee" value={assigneeLabel || '—'} />
+                            {generalTask ? null : (
+                                <>
+                                    <DetailRow
+                                        icon={Flag}
+                                        label="Priority"
+                                        value={task.priority}
+                                        pill={PRIORITY_STYLE[task.priority] || 'bg-slate-100 text-slate-600'}
+                                    />
+                                    <DetailRow icon={UserRound} label="Requester" value={task.parentTaskKey ? (task.requesterName || task.taskOwnerName) : (task.taskOwnerName || task.requesterName)} />
+                                    <DetailRow icon={UserRound} label="Assignee" value={assigneeLabel || '—'} />
+                                </>
+                            )}
                             <DetailRow icon={Tag} label="Category" value={task.department || '—'} />
                             <DetailRow icon={LayoutGrid} label="Module" value={task.moduleLabel || task.relatedTo || '—'} />
-                            <DetailRow icon={Calendar} label="Due Date" value={formatDay(task.completionDate)} />
+                            {generalTask ? null : <DetailRow icon={Calendar} label="Due Date" value={formatDay(task.completionDate)} />}
                             <DetailRow icon={Clock} label="Last Updated" value={formatWhen(task.updatedAt || task.requestDate)} />
                         </div>
                         <ActivityTimeline items={timelineItems} />
@@ -1889,7 +2070,7 @@ function TaskDetailsPage() {
                                             title: 'Subtask detached',
                                             description: detached?.data?.message || 'The subtask is now a separate task.',
                                         });
-                                        router.push(`/task-manager/${encodeURIComponent(nextKey)}${nextNumber ? `?no=${encodeURIComponent(nextNumber)}` : ''}`);
+                                        router.push(taskPageHref(nextKey, nextNumber));
                                     } catch (err) {
                                         toast({
                                             title: 'Could not detach the subtask',
@@ -2442,13 +2623,7 @@ function namedEmail(address, task) {
     return email;
 }
 
-function shortRecipient(address, task) {
-    const named = namedEmail(address, task);
-    return named.replace(/\s*\([^)]*@[^)]*\)\s*$/, '').trim() || named;
-}
-
-function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusTone, accessPath, onOpenRelated }) {
-    const [openKey, setOpenKey] = useState(null);
+function EmailInbox({ sentEmails, updateMails, task, number }) {
     const inboxRef = useRef(null);
     const [inboxHeight, setInboxHeight] = useState(null);
     const rows = [
@@ -2461,6 +2636,7 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
             when: item.sentAt,
             failed: Boolean(item.failed),
             message: dueDateWording(emailPlain(item.html) || item.emailType || ''),
+            html: item.html || '',
             item,
         })),
         ...updateMails.map((item, index) => ({
@@ -2474,6 +2650,7 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
             when: item.createdAt,
             failed: !item.emailSent,
             message: dueDateWording(String(item.text || '').trim()),
+            html: '',
             item,
         })),
     ].sort((a, b) => new Date(b.when || 0) - new Date(a.when || 0));
@@ -2493,27 +2670,15 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
         };
     }, [rows.length]);
 
-    const selectedKey = rows.some((row) => row.key === openKey) ? openKey : rows[0]?.key;
-    const open = rows.find((row) => row.key === selectedKey);
-    const taskTitle = taskNameLines(task)[0] || task.taskName || '—';
-    const requester = task.requesterBaseName || task.requesterName || task.taskOwnerName || '—';
-    const assignee = task.assigneeName || task.mainAssigneeName || '—';
-    const erpHref = accessPath || (typeof window !== 'undefined' ? window.location.pathname + window.location.search : '');
-
     if (rows.length === 0) {
         return (
             <div
                 ref={inboxRef}
                 style={inboxHeight ? { height: inboxHeight } : undefined}
-                className="grid items-stretch gap-4 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.2fr)]"
+                className="overflow-y-auto rounded-xl border border-slate-200 bg-white p-4"
             >
-                <section className="rounded-xl border border-slate-200 bg-white p-4">
-                    <h3 className="mb-3 text-base font-semibold text-slate-800">Emails (0)</h3>
-                    <p className="text-sm text-slate-500">No emails have been sent for this task yet.</p>
-                </section>
-                <section className="overflow-y-auto rounded-xl border border-slate-200 bg-white p-4">
-                    <p className="text-sm text-slate-500">Select an email to read it.</p>
-                </section>
+                <h3 className="mb-3 text-base font-semibold text-slate-800">Emails (0)</h3>
+                <p className="text-sm text-slate-500">No emails have been sent for this task yet.</p>
             </div>
         );
     }
@@ -2522,70 +2687,35 @@ function EmailInbox({ sentEmails, updateMails, task, number, statusText, statusT
         <div
             ref={inboxRef}
             style={inboxHeight ? { height: inboxHeight } : undefined}
-            className="grid items-stretch gap-4 lg:grid-cols-[minmax(260px,0.9fr)_minmax(0,1.2fr)]"
+            className="overflow-y-auto rounded-xl border border-slate-200 bg-[#f3f4f6] p-4"
         >
-            <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <h3 className="shrink-0 border-b border-slate-100 px-4 py-3 text-base font-semibold text-slate-800">Emails ({rows.length})</h3>
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                    {rows.map((row) => {
-                        const selected = row.key === selectedKey;
-                        const toLabel = row.to.map((address) => shortRecipient(address, task)).filter(Boolean).join(', ') || '—';
-                        return (
-                            <button
-                                key={row.key}
-                                type="button"
-                                onClick={() => setOpenKey(row.key)}
-                                className={`flex w-full items-start gap-3 border-b border-slate-100 px-4 py-3 text-left last:border-b-0 ${selected ? 'border-l-4 border-l-[#2563EB] bg-sky-50' : 'border-l-4 border-l-transparent hover:bg-slate-50'}`}
-                            >
-                                <Mail size={16} className="mt-0.5 shrink-0 text-slate-400" />
-                                <span className="min-w-0 flex-1">
-                                    <span className="block text-xs text-slate-400">{formatStamp(row.when)}</span>
-                                    <span className="mt-0.5 block truncate text-sm font-semibold text-slate-800">{row.subject}</span>
-                                    <span className="mt-0.5 block truncate text-xs text-slate-500">To: {toLabel}</span>
-                                </span>
-                                <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.failed ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
+            <h3 className="mb-4 text-base font-semibold text-slate-800">Emails ({rows.length})</h3>
+            <div className="space-y-4">
+                {rows.map((row) => (
+                    <section key={row.key} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                        <div className="border-b border-slate-100 px-4 py-3">
+                            <div className="flex items-start justify-between gap-3">
+                                <h4 className="text-sm font-semibold text-slate-900">{row.subject}</h4>
+                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.failed ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
                                     {row.failed ? 'Failed' : 'Sent'}
                                 </span>
-                            </button>
-                        );
-                    })}
-                </div>
-            </section>
-            <section className="h-full min-h-0 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4">
-                {open ? (
-                    <>
-                        <h3 className="text-base font-semibold text-slate-900">{open.subject}</h3>
-                        <div className="mt-3 space-y-1 text-sm text-slate-600">
-                            <p><span className="inline-block w-10 text-slate-400">To:</span> {open.to.map((address) => namedEmail(address, task)).filter(Boolean).join(', ') || '—'}</p>
-                            <p><span className="inline-block w-10 text-slate-400">CC:</span> {open.cc.map((address) => namedEmail(address, task)).filter(Boolean).join(', ') || '—'}</p>
-                            <p><span className="inline-block w-10 text-slate-400">Sent:</span> {formatStamp(open.when)}</p>
+                            </div>
+                            <p className="mt-1 text-sm text-slate-500">To: {row.to.map((address) => namedEmail(address, task)).filter(Boolean).join(', ') || '—'}</p>
+                            <p className="text-sm text-slate-500">Sent: {formatStamp(row.when)}</p>
                         </div>
-                        <dl className="mt-4 grid grid-cols-[120px_12px_minmax(0,1fr)] gap-y-1.5 text-sm">
-                            <dt className="text-slate-500">Task Number</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{number || '—'}</dd>
-                            <dt className="text-slate-500">Task Title</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{taskTitle}</dd>
-                            <dt className="text-slate-500">Requester</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{requester}</dd>
-                            <dt className="text-slate-500">Assignee</dt><dd className="text-slate-400">:</dd><dd className="font-medium text-slate-800">{assignee}</dd>
-                            <dt className="text-slate-500">Status</dt><dd className="text-slate-400">:</dd>
-                            <dd><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone || 'bg-yellow-100 text-yellow-800'}`}>{statusText}</span></dd>
-                            <dt className="self-start text-slate-500">Message</dt><dd className="self-start text-slate-400">:</dd>
-                            <dd className="whitespace-pre-wrap text-left leading-6 text-slate-700">{open.message || 'No message copy was saved for this email.'}</dd>
-                        </dl>
-                        {erpHref ? (
-                            <a
-                                href={erpHref}
-                                onClick={(event) => {
-                                    if (accessPath) onOpenRelated?.(event, accessPath);
-                                }}
-                                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]"
-                            >
-                                <ExternalLink size={14} /> Open in ERP
-                            </a>
-                        ) : null}
-                    </>
-                ) : (
-                    <p className="text-sm text-slate-500">Select an email to read it.</p>
-                )}
-            </section>
+                        {row.html ? (
+                            <iframe
+                                title={row.subject}
+                                srcDoc={row.html}
+                                sandbox=""
+                                className="h-[820px] w-full border-0 bg-[#f3f4f6]"
+                            />
+                        ) : (
+                            <p className="p-4 text-sm text-slate-500">{row.message || 'No message copy was saved for this email.'}</p>
+                        )}
+                    </section>
+                ))}
+            </div>
         </div>
     );
 }
