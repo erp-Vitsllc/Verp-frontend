@@ -1727,7 +1727,7 @@ function TaskDetailsPage() {
                     </div>
 
                     {showSubtaskTabs ? (
-                        <div className="mt-3 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto">
+                        <div className="mt-3 flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto border-y border-slate-200 bg-white px-3 py-2">
                             <span className="shrink-0 text-sm font-semibold text-slate-800">Related tasks</span>
                             {taskBoxes.map((item) => {
                                 const current = String(item.key) === String(task.actionId || taskKey) || String(item.key) === String(taskKey);
@@ -1738,7 +1738,7 @@ function TaskDetailsPage() {
                                         type="button"
                                         onClick={() => openGroupTask(item.key, item.number)}
                                         title={item.name || item.number || 'Task'}
-                                        className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold ${current ? 'border-[#2563EB] bg-white text-[#2563EB] shadow-[inset_0_-2px_0_#2563EB]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
+                                        className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full border bg-white px-3 text-xs font-semibold ${current ? 'border-[#2563EB] border-b-2 text-[#2563EB]' : 'border-slate-200 text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]'}`}
                                     >
                                         <span>{item.number || 'Task'}</span>
                                         <span className={current ? 'font-medium text-[#2563EB]' : 'font-medium text-slate-400'}>{role}</span>
